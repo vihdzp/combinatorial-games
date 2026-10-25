@@ -242,14 +242,6 @@ theorem coeff_mul_add_of_support_subset_Ici {x y : SurrealHahnSeries} {i j : Sur
     simp_all
   · simp [h]
 
-@[simp]
-theorem antidiagonal_zero_left (x i) : antidiagonal 0 x i = ∅ := by
-  ext; simp
-
-@[simp]
-theorem antidiagonal_zero_right (x i) : antidiagonal x 0 i = ∅ := by
-  ext; simp
-
 open Pointwise in
 theorem support_mul_subset {x y : SurrealHahnSeries} : (x * y).support ⊆ x.support + y.support :=
   HahnSeries.support_mul_subset (x := x.1)
