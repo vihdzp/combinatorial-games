@@ -657,7 +657,8 @@ theorem toSurreal_of_length_le_add_one {x : SurrealHahnSeries} {i : Ordinal}
   obtain hi | hi := hi.eq_or_lt
   · conv_lhs => rw [eq_of_length_eq_add_one hi]
     rw [toSurreal_succ]
-    · simp [term]
+    · rw [term_of_lt]
+      rw [hi, Order.lt_add_one_iff]
     · aesop
   · rw [Order.lt_add_one_iff] at hi
     rw [truncIdx_of_ge hi, term_of_ge hi, add_zero]
