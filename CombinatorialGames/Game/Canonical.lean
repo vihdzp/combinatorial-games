@@ -417,7 +417,7 @@ theorem neg_reverseSet (x : IGame) (p : Player) (z : IGame) :
 theorem reverseSet_congr_left {x y : IGame} (hxy : x ≈ y) (p : Player) (z : IGame) :
     reverseSet x p z = reverseSet y p z := by
   unfold reverseSet
-  cases p <;> simp [hxy.le_congr_left, hxy.le_congr_right]
+  simp_rw [Player.le_congr_right hxy]
 
 theorem lf_of_reverseSet_eq_empty_of_mem_moves {x : IGame} {p : Player} {z : IGame}
     (hx : reverseSet x p z = ∅) {g : IGame} (hg : g ∈ z.moves (-p)) : ¬p.LE g x :=
