@@ -423,7 +423,7 @@ theorem lf_of_reverseSet_eq_empty_of_mem_moves {x : IGame} {p : Player} {z : IGa
     (hx : reverseSet x p z = ∅) {g : IGame} (hg : g ∈ z.moves (-p)) : ¬p.LE g x :=
   fun h => Set.eq_empty_iff_forall_notMem.1 hx g ⟨hg, h⟩
 
-theorem reverseSet_eq_empty_of_isUnreversed_of_mem_moves
+theorem IsUnreversed.reverseSet_eq_empty
     {x : IGame} (hx : IsUnreversed x) {p : Player} {z : IGame} (hz : z ∈ x.moves p) :
     reverseSet x p z = ∅ :=
   Set.eq_empty_iff_forall_notMem.2 fun _ hy => hx.lf_of_mem_moves_of_mem_moves hz hy.1 hy.2
@@ -651,7 +651,7 @@ theorem IsUnreversed.unreverse_eq {x : IGame} (hx : IsUnreversed x) : unreverse 
   refine (Set.iUnion_congr fun y => ?_).trans (Set.iUnion_of_singleton_coe _)
   rw [ih p y.val y.prop (.of_mem_moves y.prop hx)]
   apply unreverse1_of_reverseSet_eq_empty
-  exact reverseSet_eq_empty_of_isUnreversed_of_mem_moves hx y.prop
+  exact hx.reverseSet_eq_empty y.prop
 
 theorem isUnreversed_iff_unreverse_eq {x : IGame} : IsUnreversed x ↔ unreverse x = x := by
   refine ⟨IsUnreversed.unreverse_eq, fun hx ↦ ?_⟩
