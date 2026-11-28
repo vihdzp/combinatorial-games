@@ -385,7 +385,7 @@ moves `-p` could make as a response that reverse the move from `x` to `z`.
 Note that `z` is not necessarily a `p`-option of `x`. -/
 @[expose]
 def reverseSet (x : IGame) (p : Player) (z : IGame) : Set IGame :=
-  {g | g ∈ z.moves (-p) ∧ p.cases (g ≤ x) (x ≤ g)}
+  {g | g ∈ z.moves (-p) ∧ p.LE g x}
 
 instance (x : IGame.{u}) (p : Player) (z : IGame.{u}) : Small.{u} (reverseSet x p z) := by
   unfold reverseSet
@@ -403,8 +403,7 @@ theorem reverseSet_congr_left {x y : IGame} (hxy : x ≈ y) (p : Player) (z : IG
   cases p <;> simp [hxy.le_congr_left, hxy.le_congr_right]
 
 theorem lf_of_reverseSet_eq_empty_of_mem_moves {x : IGame} {p : Player} {z : IGame}
-    (hx : reverseSet x p z = ∅) {g : IGame} (hg : g ∈ z.moves (-p)) :
-    ¬p.cases (g ≤ x) (x ≤ g) :=
+    (hx : reverseSet x p z = ∅) {g : IGame} (hg : g ∈ z.moves (-p)) : ¬p.LE g x :=
   fun h => Set.eq_empty_iff_forall_notMem.1 hx g ⟨hg, h⟩
 
 -- false positive on `hg` which is referenced in the termination proof
@@ -483,7 +482,7 @@ private theorem wsubposition_of_mem_unreverse1 {x : IGame} {p : Player} {z : IGa
 private theorem lf_of_mem_reverseSet_of_mem_unreverse1
     {x : IGame} {p : Player} {z : IGame} {g g' c : IGame}
     (hg : g ∈ reverseSet x p z) (hg' : g' ∈ g.moves p) (hc : c ∈ unreverse1 x p g') :
-    ¬p.cases (x ≤ c) (c ≤ x) := by
+    ¬p.LE x c := by
   induction z using wellFounded_subposition.induction generalizing g g' with | _ z ih
   by_cases hx : reverseSet x p g' = ∅
   · rw [unreverse1_of_reverseSet_eq_empty hx, Set.mem_singleton_iff] at hc
@@ -499,7 +498,7 @@ private theorem lf_of_mem_reverseSet_of_mem_unreverse1
 private theorem lf_of_mem_moves_of_mem_unreverse1
     {x : IGame} {p : Player} {z : IGame} {g : IGame}
     (hz : z ∈ x.moves p) (hg : g ∈ unreverse1 x p z) :
-    ¬p.cases (x ≤ g) (g ≤ x) := by
+    ¬p.LE x g := by
   by_cases hx : reverseSet x p z = ∅
   · rw [unreverse1_of_reverseSet_eq_empty hx, Set.mem_singleton_iff] at hg
     rw [hg]
