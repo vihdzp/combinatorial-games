@@ -310,6 +310,23 @@ theorem of_mem_moves {x y : IGame} {p : Player} (hy : y ∈ x.moves p) (h : IsUn
   rw [isUnreversed_def] at h
   exact (h p y hy).1
 
+theorem subposition {x y : IGame} (hy : Subposition y x) (h : IsUnreversed x) :
+    IsUnreversed y := by
+  induction x using IGame.moveRecOn with | ind x ih
+  rw [subposition_iff_exists] at hy
+  obtain ⟨p, z, hz, hy⟩ := hy
+  rw [wsubposition_iff_eq_or_subposition] at hy
+  obtain rfl | hy := hy
+  · exact .of_mem_moves hz h
+  · exact ih p z hz hy (.of_mem_moves hz h)
+
+theorem wsubposition {x y : IGame} (hy : WSubposition y x) (h : IsUnreversed x) :
+    IsUnreversed y := by
+  rw [wsubposition_iff_eq_or_subposition] at hy
+  obtain rfl | hy := hy
+  · exact h
+  · exact h.subposition hy
+
 theorem lf_of_mem_moves_of_mem_moves {x y z : IGame} {p : Player} (h : IsUnreversed x)
     (hy : y ∈ x.moves p) (hz : z ∈ y.moves (-p)) : ¬p.LE z x := by
   rw [isUnreversed_def] at h
@@ -406,6 +423,17 @@ theorem lf_of_reverseSet_eq_empty_of_mem_moves {x : IGame} {p : Player} {z : IGa
     (hx : reverseSet x p z = ∅) {g : IGame} (hg : g ∈ z.moves (-p)) : ¬p.LE g x :=
   fun h => Set.eq_empty_iff_forall_notMem.1 hx g ⟨hg, h⟩
 
+theorem reverseSet_eq_empty_of_isUnreversed_of_mem_moves
+    {x : IGame} (hx : IsUnreversed x) {p : Player} {z : IGame} (hz : z ∈ x.moves p) :
+    reverseSet x p z = ∅ :=
+  Set.eq_empty_iff_forall_notMem.2 fun _ hy => hx.lf_of_mem_moves_of_mem_moves hz hy.1 hy.2
+
+theorem isUnreversed_of_reverseSet {x : IGame}
+    (hx : ∀ p, ∀ z ∈ x.moves p, reverseSet x p z = ∅)
+    (ih : ∀ p, ∀ z ∈ x.moves p, IsUnreversed z) : IsUnreversed x := by
+  rw [isUnreversed_def]
+  exact fun p y hy => ⟨ih p y hy, fun z hz => lf_of_reverseSet_eq_empty_of_mem_moves (hx p y hy) hz⟩
+
 -- false positive on `hg` which is referenced in the termination proof
 set_option linter.unusedVariables false in
 /-- Repeatedly unreverse the move `z` with respect to a `p`-move from `x`.
@@ -469,6 +497,18 @@ private theorem reverseSet_of_mem_unreverse1 {x : IGame} {p : Player} {z : IGame
     simp_rw [Set.mem_iUnion₂] at hg
     obtain ⟨g', hg', g'', hg'', hg⟩ := hg
     exact ih g' hg' g'' hg'' hg
+
+private theorem isUnreversed_of_mem_unreverse1 {x : IGame} {p : Player} {z : IGame} {g : IGame}
+    (hz : IsUnreversed z) (hg : g ∈ unreverse1 x p z) : IsUnreversed g := by
+  fun_induction unreverse1 x p z with
+  | case1 z hx =>
+    rw [Set.mem_singleton_iff.1 hg]
+    exact hz
+  | case2 z hx ih =>
+    simp_rw [Set.mem_iUnion₂] at hg
+    obtain ⟨g', hg', g'', hg'', hg⟩ := hg
+    exact ih g' hg' g'' hg''
+      (hz.subposition (.trans (.of_mem_moves hg'') (.of_mem_moves hg'.1))) hg
 
 private theorem wsubposition_of_mem_unreverse1 {x : IGame} {p : Player} {z : IGame} {g : IGame}
     (hg : g ∈ unreverse1 x p z) : WSubposition g z := by
@@ -592,69 +632,31 @@ theorem reverseSet_unreverse {x : IGame} {p : Player} {z : IGame} (hz : z ∈ (u
   obtain ⟨⟨g, hg⟩, hz⟩ := hz
   exact reverseSet_of_mem_unreverse1 hz
 
-theorem reverseSet_eq_empty_of_mem_moves_of_unreverse_eq_self
-    {x : IGame} {p : Player} {z : IGame} (hz : z ∈ x.moves p) (hx : unreverse x = x) :
-    reverseSet x p z = ∅ :=
-  reverseSet_unreverse (hx.symm ▸ hz)
+@[simp] protected theorem IsUnreversed.unreverse (x : IGame) : IsUnreversed (unreverse x) := by
+  induction x using IGame.moveRecOn with | ind x ih
+  refine isUnreversed_of_reverseSet (fun p z hz => ?_) (fun p => ?_)
+  · rw [reverseSet_congr_left (unreverse_equiv x)]
+    exact reverseSet_unreverse hz
+  · unfold unreverse
+    rw [moves_ofSets, Set.forall_mem_iUnion]
+    intro y z hz
+    exact isUnreversed_of_mem_unreverse1 (ih p y.val y.prop) hz
 
-theorem unreverse_eq_self_of_reverseSet {x : IGame}
-    (hx : ∀ p, ∀ z ∈ x.moves p, reverseSet x p z = ∅)
-    (ih : ∀ p, ∀ z ∈ x.moves p, unreverse z = z) : unreverse x = x := by
+@[simp]
+theorem IsUnreversed.unreverse_eq {x : IGame} (hx : IsUnreversed x) : unreverse x = x := by
+  induction x using IGame.moveRecOn with | ind x ih
+  refine IGame.ext fun p => ?_
   unfold unreverse
-  ext p z
-  rw [moves_ofSets,
-    Set.iUnion_congr fun g : x.moves p =>
-      (congrArg (unreverse1 x p) (ih p g.val g.prop)).trans
-        (unreverse1_of_reverseSet_eq_empty (hx p g.val g.prop))]
-  simp
+  rw [moves_ofSets]
+  refine (Set.iUnion_congr fun y => ?_).trans (Set.iUnion_of_singleton_coe _)
+  rw [ih p y.val y.prop (.of_mem_moves y.prop hx)]
+  apply unreverse1_of_reverseSet_eq_empty
+  exact reverseSet_eq_empty_of_isUnreversed_of_mem_moves hx y.prop
 
-mutual
-
-theorem unreverse_eq_self_of_mem_moves_of_unreverse_eq_self {x : IGame} {p : Player} {z : IGame}
-    (hz : z ∈ x.moves p) (hx : unreverse x = x) : unreverse z = z :=
-  have hz : z ∈ ⋃ g : x.moves p, unreverse1 x p (unreverse g) := by
-    rwa [← hx, unreverse, moves_ofSets] at hz
-  (Set.mem_iUnion.1 hz).elim fun g hz =>
-    unreverse_eq_self_of_wsubposition_of_unreverse_eq_self
-      (wsubposition_of_mem_unreverse1 hz) (unreverse_unreverse g)
-termination_by (x.birthday, 0)
-decreasing_by
-  · refine .left _ _ ?_
-    exact birthday_lt_of_mem_moves g.prop
-  · refine .left _ _ ?_
-    exact (birthday_unreverse_le g).trans_lt (birthday_lt_of_mem_moves g.prop)
-
-theorem unreverse_unreverse (x : IGame) : unreverse (unreverse x) = unreverse x :=
-  unreverse_eq_self_of_reverseSet
-    (fun p z hz => (reverseSet_congr_left (unreverse_equiv x) p z).trans (reverseSet_unreverse hz))
-    (fun p z hz =>
-      have hz : z ∈ ⋃ g : x.moves p, unreverse1 x p (unreverse g) := by
-        rwa [unreverse, moves_ofSets] at hz
-      (Set.mem_iUnion.1 hz).elim fun g hz =>
-        unreverse_eq_self_of_wsubposition_of_unreverse_eq_self
-          (wsubposition_of_mem_unreverse1 hz) (unreverse_unreverse g))
-termination_by (x.birthday, 0)
-decreasing_by
-  · refine .left _ _ ?_
-    exact birthday_lt_of_mem_moves g.prop
-  · refine .left _ _ ?_
-    exact (birthday_unreverse_le g).trans_lt (birthday_lt_of_mem_moves g.prop)
-
-theorem unreverse_eq_self_of_wsubposition_of_unreverse_eq_self {x z : IGame}
-    (hz : WSubposition z x) (hx : unreverse x = x) : unreverse z = z :=
-  (wsubposition_iff_eq_or_subposition.1 hz).elim (fun hz => hz.symm ▸ hx)
-    (fun hz => (subposition_iff_exists.1 hz).elim fun p hp =>
-      hp.elim fun g hg => hg.elim fun hg hz =>
-        unreverse_eq_self_of_wsubposition_of_unreverse_eq_self hz
-          (unreverse_eq_self_of_mem_moves_of_unreverse_eq_self hg hx))
-termination_by (x.birthday, 1)
-decreasing_by
-  · refine .right _ ?_
-    simp
-  · refine .left _ _ ?_
-    exact birthday_lt_of_mem_moves hg
-
-end
+theorem isUnreversed_iff_unreverse_eq {x : IGame} : IsUnreversed x ↔ unreverse x = x := by
+  refine ⟨IsUnreversed.unreverse_eq, fun hx ↦ ?_⟩
+  rw [← hx]
+  exact .unreverse x
 
 end IGame
 end
