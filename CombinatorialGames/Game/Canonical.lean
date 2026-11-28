@@ -422,10 +422,10 @@ private theorem unreverse1_of_reverseSet_eq_empty {x : IGame} {p : Player} {z : 
     (hx : reverseSet x p z = ∅) : unreverse1 x p z = {z} := by
   rw [unreverse1, ite_eq_left hx]
 
-private theorem unreverse1_of_reverseSet_ne_empty {x : IGame} {p : Player} {z : IGame}
-    (hx : reverseSet x p z ≠ ∅) : unreverse1 x p z =
+private theorem unreverse1_of_reverseSet_nonempty {x : IGame} {p : Player} {z : IGame}
+    (hx : (reverseSet x p z).Nonempty) : unreverse1 x p z =
     ⋃ (g) (_ : g ∈ reverseSet x p z) (g') (_ : g' ∈ g.moves p), unreverse1 x p g' := by
-  rw [unreverse1, ite_eq_right hx]
+  rw [unreverse1, ite_eq_right (Set.ne_empty_iff_nonempty.2 hx)]
 
 private instance (x : IGame.{u}) (p : Player) (z : IGame.{u}) : Small.{u} (unreverse1 x p z) := by
   fun_induction unreverse1 x p z with
@@ -484,13 +484,13 @@ private theorem lf_of_mem_reverseSet_of_mem_unreverse1
     (hg : g ∈ reverseSet x p z) (hg' : g' ∈ g.moves p) (hc : c ∈ unreverse1 x p g') :
     ¬p.LE x c := by
   induction z using wellFounded_subposition.induction generalizing g g' with | _ z ih
-  by_cases hx : reverseSet x p g' = ∅
+  by_cases! hx : reverseSet x p g' = ∅
   · rw [unreverse1_of_reverseSet_eq_empty hx, Set.mem_singleton_iff] at hc
     rw [hc]
     cases p with
     | left => exact fun h => left_lf hg' (hg.2.trans h)
     | right => exact fun h => lf_right hg' (h.trans hg.2)
-  · rw [unreverse1_of_reverseSet_ne_empty hx] at hc
+  · rw [unreverse1_of_reverseSet_nonempty hx] at hc
     simp_rw [Set.mem_iUnion] at hc
     obtain ⟨g'', hg'', g''', hg''', hc⟩ := hc
     exact ih g' (.trans (.of_mem_moves hg') (.of_mem_moves hg.1)) hg'' hg''' hc
@@ -499,13 +499,13 @@ private theorem lf_of_mem_moves_of_mem_unreverse1
     {x : IGame} {p : Player} {z : IGame} {g : IGame}
     (hz : z ∈ x.moves p) (hg : g ∈ unreverse1 x p z) :
     ¬p.LE x g := by
-  by_cases hx : reverseSet x p z = ∅
+  by_cases! hx : reverseSet x p z = ∅
   · rw [unreverse1_of_reverseSet_eq_empty hx, Set.mem_singleton_iff] at hg
     rw [hg]
     cases p with
     | left => exact left_lf hz
     | right => exact lf_right hz
-  · rw [unreverse1_of_reverseSet_ne_empty hx] at hg
+  · rw [unreverse1_of_reverseSet_nonempty hx] at hg
     simp_rw [Set.mem_iUnion] at hg
     obtain ⟨g', hg', g'', hg'', hg⟩ := hg
     exact lf_of_mem_reverseSet_of_mem_unreverse1 hg' hg'' hg
@@ -517,16 +517,16 @@ private theorem unreverse_equiv_aux_left (x : IGame) :
     replace hz : unreverse1 x left z ⊆ ⋃ z : xᴸ, unreverse1 x left z :=
       Set.subset_iUnion (fun z : xᴸ => unreverse1 x left z) ⟨z, hz⟩
     induction z using wellFounded_subposition.induction with | _ z ih
-    by_cases hx : reverseSet x left z = ∅
+    by_cases! hx : reverseSet x left z = ∅
     · apply left_lf
       rw [moves_left_ofSets]
       apply hz
       rw [unreverse1_of_reverseSet_eq_empty hx, Set.mem_singleton_iff]
-    · obtain ⟨g, hg⟩ : (reverseSet x left z).Nonempty := Set.ne_empty_iff_nonempty.1 hx
+    · obtain ⟨g, hg⟩ := hx
       refine lf_of_right_le (le_iff_forall_lf.2 ⟨?_, ?_⟩) hg.1
       · intro g' hg'
         refine ih g' (.trans (.of_mem_moves hg') (.of_mem_moves hg.1)) (subset_trans ?_ hz)
-        rw [unreverse1_of_reverseSet_ne_empty hx]
+        rw [unreverse1_of_reverseSet_nonempty ⟨g, hg⟩]
         exact Set.subset_iUnion₂_of_subset g hg (Set.subset_biUnion_of_mem hg')
       · rw [moves_right_ofSets]
         intro g' hg'
