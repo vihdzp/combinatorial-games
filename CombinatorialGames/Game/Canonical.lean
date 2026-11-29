@@ -593,10 +593,9 @@ private theorem unreverse_equiv_aux_left (x : IGame) :
     rw [moves_right_ofSets]
     exact hz
   · rw [moves_left_ofSets, Set.forall_mem_iUnion, Subtype.forall]
-    refine fun z hz g ↦ lf_of_mem_moves_of_mem_unreverse1 hz
+    exact fun z hz g ↦ lf_of_mem_moves_of_mem_unreverse1 hz
   · rw [moves_right_ofSets]
-    intro z hz
-    exact lf_right hz
+    exact fun z hz => lf_right hz
 
 open scoped Pointwise in
 private theorem unreverse_equiv_aux_right (x : IGame) :
