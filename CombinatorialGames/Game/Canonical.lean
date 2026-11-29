@@ -421,6 +421,9 @@ Note that `z` is not necessarily a `p`-option of `x`. -/
 def reverseSet (x : IGame) (p : Player) (z : IGame) : Set IGame :=
   {g | g ∈ z.moves (-p) ∧ p.LE g x}
 
+theorem mem_reverseSet {x : IGame} {p : Player} {z w : IGame} :
+    w ∈ reverseSet x p z ↔ w ∈ z.moves (-p) ∧ p.LE w x := .rfl
+
 instance (x : IGame.{u}) (p : Player) (z : IGame.{u}) : Small.{u} (reverseSet x p z) := by
   unfold reverseSet
   infer_instance
