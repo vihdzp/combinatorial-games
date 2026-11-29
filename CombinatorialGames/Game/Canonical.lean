@@ -593,8 +593,7 @@ private theorem unreverse_equiv_aux_left (x : IGame) :
     rw [moves_right_ofSets]
     exact hz
   · rw [moves_left_ofSets, Set.forall_mem_iUnion, Subtype.forall]
-    intro z hz g hg
-    exact lf_of_mem_moves_of_mem_unreverse1 hz hg
+    refine fun z hz g ↦ lf_of_mem_moves_of_mem_unreverse1 hz
   · rw [moves_right_ofSets]
     intro z hz
     exact lf_right hz
