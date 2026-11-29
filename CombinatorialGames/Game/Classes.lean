@@ -78,17 +78,13 @@ theorem moves_eq_empty_iff [hx : Dicotic x] : ∀ p q, x.moves p = ∅ ↔ x.mov
 protected theorem of_mem_moves {p : Player} [hx : Dicotic x] (h : y ∈ x.moves p) : Dicotic y :=
   (dicotic_def.1 hx).2 p y h
 
-protected theorem subposition [Dicotic x] (h : Subposition y x) : Dicotic y := by
-  induction x using IGame.moveRecOn generalizing ‹x.Dicotic› with | ind x ih
-  obtain ⟨p, z, hz, hy⟩ := subposition_iff_exists.1 h
-  obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 hy
-  · exact .of_mem_moves hz
-  · exact @ih p z hz (.of_mem_moves hz) hy
+protected theorem wsubposition {x y} [h : Dicotic x] (hy : WSubposition y x) :
+    Dicotic y :=
+  forall_wsubposition h hy fun _ _ hx _ ↦ hx.of_mem_moves
 
-protected theorem wsubposition [Dicotic x] (h : WSubposition y x) : Dicotic y := by
-  obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 h
-  · assumption
-  · exact .subposition hy
+protected theorem subposition {x y} [h : Dicotic x] (hy : Subposition y x) :
+    Dicotic y :=
+  .wsubposition hy.wsubposition
 
 /-- `dicotic` eagerly adds all possible `Dicotic` hypotheses. -/
 elab "dicotic" : tactic =>
@@ -186,6 +182,10 @@ theorem not_lt (x y : IGame) [NegSelfEquiv x] [NegSelfEquiv y] : ¬x < y := by
   apply (lt_asymm · ?_)
   rwa [← IGame.neg_lt_neg_iff, (neg_equiv x).lt_congr (neg_equiv y)]
 
+@[simp]
+theorem not_playerLT (x y : IGame) [NegSelfEquiv x] [NegSelfEquiv y] (p : Player) : ¬p.LT x y := by
+  cases p <;> simp
+
 /-- By setting `y = 0`, we find that in a self-negative game, either the first player always wins,
 or the second player always wins. -/
 theorem equiv_or_fuzzy (x y : IGame) [NegSelfEquiv x] [NegSelfEquiv y] : x ≈ y ∨ x ‖ y := by
@@ -209,6 +209,12 @@ theorem le_iff_equiv : x ≤ y ↔ x ≈ y :=
 
 theorem ge_iff_equiv : y ≤ x ↔ x ≈ y :=
   le_iff_equiv.trans antisymmRel_comm
+
+@[simp]
+theorem playerLE_iff_equiv {p : Player} : p.LE x y ↔ x ≈ y := by
+  cases p with
+  | left => exact le_iff_equiv
+  | right => exact ge_iff_equiv
 
 theorem lf_iff_fuzzy : x ⧏ y ↔ x ‖ y := by simp [comm]
 theorem gf_iff_fuzzy : y ⧏ x ↔ x ‖ y := by simp
@@ -262,19 +268,13 @@ protected theorem of_mem_moves {p} {x y : IGame} [h : WeaklyImpartial x] :
     y ∈ x.moves p → WeaklyImpartial y :=
   (weaklyImpartial_def.1 h).2 p y
 
-protected theorem subposition {x y} [WeaklyImpartial x] (h : Subposition y x) :
-    WeaklyImpartial y := by
-  induction x using IGame.moveRecOn generalizing ‹x.WeaklyImpartial› with | ind x ih
-  obtain ⟨p, z, hz, hy⟩ := subposition_iff_exists.1 h
-  obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 hy
-  · exact .of_mem_moves hz
-  · exact @ih p z hz (.of_mem_moves hz) hy
+protected theorem wsubposition {x y} [h : WeaklyImpartial x] (hy : WSubposition y x) :
+    WeaklyImpartial y :=
+  forall_wsubposition h hy fun _ _ hx _ ↦ hx.of_mem_moves
 
-protected theorem wsubposition {x y} [WeaklyImpartial x] (h : WSubposition y x) :
-    WeaklyImpartial y := by
-  obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 h
-  · assumption
-  · exact .subposition hy
+protected theorem subposition {x y} [h : WeaklyImpartial x] (hy : Subposition y x) :
+    WeaklyImpartial y :=
+  .wsubposition hy.wsubposition
 
 /-- `weakly_impartial` eagerly adds all possible `WeaklyImpartial` hypotheses. -/
 elab "weakly_impartial" : tactic =>
@@ -390,19 +390,13 @@ protected theorem of_mem_moves {p} {x y : IGame} [h : Impartial x] :
     y ∈ x.moves p → Impartial y :=
   (impartial_def.1 h).2 p y
 
-protected theorem subposition {x y} [WeaklyImpartial x] (h : Subposition y x) :
-    WeaklyImpartial y := by
-  induction x using IGame.moveRecOn generalizing ‹x.WeaklyImpartial› with | ind x ih
-  obtain ⟨p, z, hz, hy⟩ := subposition_iff_exists.1 h
-  obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 hy
-  · exact .of_mem_moves hz
-  · exact @ih p z hz (.of_mem_moves hz) hy
+protected theorem wsubposition {x y} [h : Impartial x] (hy : WSubposition y x) :
+    Impartial y :=
+  forall_wsubposition h hy fun _ _ hx _ ↦ hx.of_mem_moves
 
-protected theorem wsubposition {x y} [WeaklyImpartial x] (h : WSubposition y x) :
-    WeaklyImpartial y := by
-  obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 h
-  · assumption
-  · exact .subposition hy
+protected theorem subposition {x y} [h : Impartial x] (hy : Subposition y x) :
+    Impartial y :=
+  .wsubposition hy.wsubposition
 
 /-- `impartial` eagerly adds all possible `Impartial` hypotheses. -/
 elab "impartial" : tactic =>
@@ -530,17 +524,13 @@ theorem left_lt_right [h : Numeric x] (hy : y ∈ xᴸ) (hz : z ∈ xᴿ) : y < 
 protected theorem of_mem_moves {p : Player} [h : Numeric x] (hy : y ∈ x.moves p) : Numeric y :=
   (numeric_def.1 h).2 p y hy
 
-protected theorem subposition [Numeric x] (h : Subposition y x) : Numeric y := by
-  induction x using IGame.moveRecOn generalizing ‹x.Numeric› with | ind x ih
-  obtain ⟨p, z, hz, hy⟩ := subposition_iff_exists.1 h
-  obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 hy
-  · exact .of_mem_moves hz
-  · exact @ih p z hz (.of_mem_moves hz) hy
+protected theorem wsubposition {x y} [h : Numeric x] (hy : WSubposition y x) :
+    Numeric y :=
+  forall_wsubposition h hy fun _ _ hx _ ↦ hx.of_mem_moves
 
-protected theorem wsubposition [Numeric x] (h : WSubposition y x) : Numeric y := by
-  obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 h
-  · assumption
-  · exact .subposition hy
+protected theorem subposition {x y} [h : Numeric x] (hy : Subposition y x) :
+    Numeric y :=
+  .wsubposition hy.wsubposition
 
 /-- `numeric` eagerly adds all possible `Numeric` hypotheses. -/
 elab "numeric" : tactic =>
@@ -699,17 +689,13 @@ instance (p : Player) (x : IGame) [Short x] : Finite (x.moves p) :=
 protected theorem of_mem_moves [h : Short x] {p} (hy : y ∈ x.moves p) : Short y :=
   (short_def.1 h p).2 y hy
 
-protected theorem subposition [Short x] (h : Subposition y x) : Short y := by
-  induction x using IGame.moveRecOn generalizing ‹x.Short› with | ind x ih
-  obtain ⟨p, z, hz, hy⟩ := subposition_iff_exists.1 h
-  obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 hy
-  · exact .of_mem_moves hz
-  · exact @ih p z hz (.of_mem_moves hz) hy
+protected theorem wsubposition {x y} [h : Short x] (hy : WSubposition y x) :
+    Short y :=
+  forall_wsubposition h hy fun _ _ hx _ ↦ hx.of_mem_moves
 
-protected theorem wsubposition [Numeric x] (h : WSubposition y x) : Numeric y := by
-  obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 h
-  · assumption
-  · exact .subposition hy
+protected theorem subposition {x y} [h : Short x] (hy : Subposition y x) :
+    Short y :=
+  .wsubposition hy.wsubposition
 
 /-- `short` eagerly adds all possible `Short` hypotheses. -/
 elab "short" : tactic =>

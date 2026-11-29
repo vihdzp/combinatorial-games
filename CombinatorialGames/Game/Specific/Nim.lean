@@ -5,7 +5,7 @@ Authors: Fox Thomson, Julia Markus Himmel, Violeta Hernández Palacios
 -/
 module
 
-public import CombinatorialGames.Game.Birthday
+public import CombinatorialGames.Game.Canonical
 public import CombinatorialGames.Game.Graph
 public import CombinatorialGames.Nimber.Basic
 
@@ -128,33 +128,20 @@ theorem nim_equiv_iff {a b : Nimber} : nim a ≈ nim b ↔ a = b := by
 theorem nim_fuzzy_iff {a b : Nimber} : nim a ‖ nim b ↔ a ≠ b := by
   rw [← NegSelfEquiv.not_equiv_iff, ne_eq, not_iff_not, nim_equiv_iff]
 
-theorem _root_.Game.birthday_nim (o : Nimber) : Game.birthday (.mk (nim o)) = .of o.val := by
-  apply ((Game.birthday_mk_le _).trans_eq (IGame.birthday_nim o)).antisymm
-  simp_rw [Game.le_birthday_iff, Game.mk_eq_mk]
-  refine fun x hxo ↦ le_of_not_gt fun hxb ↦ ?_
-  rw [← NatOrdinal.val_lt_iff, ← Nimber.of.lt_iff_lt] at hxb
-  induction o using Nimber.induction generalizing x with | _ o iho
-  have hu {u : IGame} (hu : u ∈ (nim (.of x.birthday.val))ᴸ) : u ⧏ x := by
-    rw [moves_nim] at hu
-    obtain ⟨o', ho', rfl⟩ := hu
-    grw [hxo]
-    simpa using (ho'.trans hxb).ne'
-  obtain ⟨y, hy, hxy⟩ | ⟨y, hy, hyx⟩ := (le_def.1 hxo.le).2 _ (mem_moves_nim_of_lt _ hxb)
-  · exact hu hy hxy
-  have hyo := lf_right_of_le hxo.ge hy
-  replace hy := Subposition.of_mem_moves hy
-  induction y using wellFounded_subposition.induction with | h y ihy
-  obtain ⟨w, hw, how⟩ | ⟨w, hw, hxy⟩ := lf_iff_exists_le.1 hyo
-  · refine lf_of_le_left ?_ hw hyx
-    rw [le_iff_forall_lf]
-    constructor <;> intro k hk hk'
-    · exact hu hk ((hxo.le.trans how).trans hk')
-    · have hky := Subposition.trans (.of_mem_moves hk) (.of_mem_moves hw)
-      exact ihy k hky hk' (lf_right_of_le how hk) (hky.trans hy)
-  · rw [moves_nim] at hw
-    obtain ⟨o', ho', rfl⟩ := hw
-    obtain rfl := nim_equiv_iff.1 (NegSelfEquiv.le_iff_equiv.1 (hxy.trans hyx))
-    exact iho _ ho' y ⟨hyx, hxy⟩ (birthday_lt_of_subposition hy)
+theorem isUndominated_nim (o : Nimber) : IsUndominated (nim o) := by
+  simp
+
+@[simp]
+theorem isUnreversed_nim (o : Nimber) : IsUnreversed (nim o) := by
+  rw [isUnreversed_def]
+  simp_rw [forall_mem_moves_nim]
+  refine fun p a ha ↦ ⟨isUnreversed_nim a, fun b hb ↦ ?_⟩
+  simpa using (hb.trans ha).ne
+termination_by o
+
+@[simp] theorem isCanonical_nim (o : Nimber) : IsCanonical (nim o) := ⟨by simp, by simp⟩
+
+theorem _root_.Game.birthday_nim (o : Nimber) : Game.birthday (.mk (nim o)) = .of o.val := by simp
 
 end IGame
 end
