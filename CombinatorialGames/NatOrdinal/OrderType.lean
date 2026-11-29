@@ -17,9 +17,9 @@ This file is devoted to two theorems, which also serve as characterizations of t
 product. Let `α`, `β`, `γ` be well-orders.
 
 - Given the existence of a monotone, surjective map `f : α ⊕ β → γ`, the order type of `γ` is at
-  most the natural sum of the order types of `α` and `β`, and the inequality is strict.
+  most the natural sum of the order types of `α` and `β`, and the inequality is sharp.
 - Given the existence of a monotone, surjective map `f : α × β → γ`, the order type of `γ` is at
-  most the natural product of the order types of `α` and `β`, and the inequality is strict.
+  most the natural product of the order types of `α` and `β`, and the inequality is sharp.
 
 ## Main statements
 
@@ -50,16 +50,6 @@ theorem Monotone.rangeFactorization {f : α → β} (hf : Monotone f) :
     Monotone (rangeFactorization f) :=
   fun _ _ h ↦ hf h
 
--- #43598
-theorem Sum.swap_monotone : Monotone (α := α ⊕ β) Sum.swap :=
-  fun _ _ ↦ swap_le_swap_iff.2
-
-theorem Sum.map_monotone {f : α → β} {g : γ → δ} (hf : Monotone f) (hg : Monotone g) :
-    Monotone (Sum.map f g) := by
-  rintro (x | x) (y | y) (h | h)
-  · exact Sum.inl_mono (hf h)
-  · exact Sum.inr_mono (hg h)
-
 theorem Equiv.emptySum_monotone [IsEmpty α] : Monotone (Equiv.emptySum α β) := by
   simp [Monotone]
 
@@ -78,11 +68,6 @@ variable {α β γ : Type*}
   [LinearOrder α] [LinearOrder β] [LinearOrder γ]
   [WellFoundedLT α] [WellFoundedLT β] [WellFoundedLT γ]
 
--- #43588
-instance : WellFoundedLT (α ⊕ₗ β) :=
-  have H : IsWellOrder _ (Sum.Lex (· < · : α → _) (· < · : β → _)) := inferInstance
-  ⟨H.wf⟩
-
 /-- An order isomorphism between `insert a s` and `s ⊕ₗ PUnit`. -/
 def orderIsoInsert {s : Set α} [DecidablePred (· ∈ s)] {a : α} (ha : ∀ b ∈ s, b < a) :
     (insert a s :) ≃o s ⊕ₗ PUnit :=
@@ -99,17 +84,6 @@ def orderIsoInsert {s : Set α} [DecidablePred (· ∈ s)] {a : α} (ha : ∀ b 
   ⟩
 
 namespace Ordinal
-
--- #43588
-@[simp]
-theorem type_lt_sum_lex {α β : Type u} [LinearOrder α] [LinearOrder β]
-    [WellFoundedLT α] [WellFoundedLT β] : typeLT (α ⊕ₗ β) = typeLT α + typeLT β :=
-  rfl
-
-@[simp]
-theorem type_univ {α : Type*} [LinearOrder α] [WellFoundedLT α] :
-    typeLT (univ (α := α)) = typeLT α :=
-  OrderIso.Set.univ.ordinalType_congr
 
 theorem type_insert {s : Set α} {a : α} (ha : ∀ b ∈ s, b < a) :
     typeLT (insert a s :) = typeLT s + 1 := by
@@ -128,7 +102,7 @@ theorem type_le_iff_forall {x : Ordinal} :
     simpa using h (enum (· < ·) ⟨x, hx⟩)
 
 /-- Well-orders of the same order type are isomorphic. -/
-noncomputable def OrderIso.of_ordinalType_eq {α β : Type u} [LinearOrder α] [LinearOrder β]
+noncomputable def _root_.OrderIso.ofOrdinalTypeEq {α β : Type u} [LinearOrder α] [LinearOrder β]
     [WellFoundedLT α] [WellFoundedLT β] (H : typeLT α = typeLT β) : α ≃o β :=
   .ofRelIsoLT (type_eq.1 H).some
 
@@ -138,7 +112,7 @@ theorem exists_orderIso_sum {α : Type u} [LinearOrder α] [WellFoundedLT α]
       (γ : Type u) (_ : LinearOrder γ) (_ : WellFoundedLT γ)
       (_ : β ⊕ₗ γ ≃o α), typeLT β = x := by
   refine ⟨x.ToType, inferInstance, inferInstance,
-    (typeLT α - x).ToType, inferInstance, inferInstance, .of_ordinalType_eq ?_, by simp⟩
+    (typeLT α - x).ToType, inferInstance, inferInstance, .ofOrdinalTypeEq ?_, by simp⟩
   simpa using Ordinal.add_sub_cancel_of_le hx
 
 end Ordinal
@@ -152,6 +126,10 @@ variable {α β γ : Type u}
   [LinearOrder α] [LinearOrder β] [LinearOrder γ]
   [WellFoundedLT α] [WellFoundedLT β] [WellFoundedLT γ]
 
+@[simp]
+theorem typein_eq_val (x : NatOrdinal.{u}) : typein LT.lt x = Ordinal.lift.{u + 1} x.val :=
+  Ordinal.typein_ordinal _
+
 theorem type_sum_embedding_le {f : α ⊕ β → γ} (hf : Monotone f) (hfs : f.Surjective) :
     NatOrdinal.of (typeLT γ) ≤ .of (typeLT α) + .of (typeLT β) := by
   induction hγ : typeLT γ using WellFoundedLT.induction generalizing α β γ with | ind c IH
@@ -160,7 +138,7 @@ theorem type_sum_embedding_le {f : α ⊕ β → γ} (hf : Monotone f) (hfs : f.
   intro c
   rw [← of_lt_iff]
   let g (x : (f ∘ Sum.inl) ⁻¹' Iio c ⊕ (f ∘ Sum.inr) ⁻¹' Iio c) : Iio c :=
-    x.rec (fun y ↦ ⟨f (.inl y.1), y.2⟩) (fun y ↦ ⟨f (.inr y.1), y.2⟩)
+    x.rec (fun y ↦ ⟨f (.inl y), y.prop⟩) (fun y ↦ ⟨f (.inr y), y.prop⟩)
   apply (IH (f := g) ..).trans_lt
   · obtain ⟨a | b, rfl⟩ := hfs c
     · apply add_lt_add_of_lt_of_le
@@ -211,52 +189,57 @@ theorem exists_sum_embedding (α β : Type u) [LinearOrder α] [LinearOrder β]
     generalizing α β with | ind s IH
   subst H
   -- `wlog` doesn't play well with `induction`, unfortunately.
-  have H {α' β' : Type u} [LinearOrder α'] [LinearOrder β']
+  suffices ∀ {α' β' : Type u} [LinearOrder α'] [LinearOrder β']
       [WellFoundedLT α'] [WellFoundedLT β']
       (H : NatOrdinal.of (typeLT α') + .of (typeLT β') = .of (typeLT α) + .of (typeLT β))
-      (hle : typeLT β' ≤ typeLT α') :
+      (hle : typeLT β' ≤ typeLT α'),
       ∃ (γ : Type u) (_ : LinearOrder γ) (_ : WellFoundedLT γ),
         .of (typeLT α') + .of (typeLT β') = NatOrdinal.of (typeLT γ) ∧
-        ∃ f : α' ⊕ β' →o γ, Function.Surjective f := by
-    obtain hβ₀ | hβ₀ := eq_or_ne (typeLT β') 0
-    · rw [type_eq_zero_iff_isEmpty] at hβ₀
-      exact ⟨α', ‹_›, ‹_›, by simpa, ⟨_, Equiv.sumEmpty_monotone⟩, Equiv.surjective _⟩
-    have hα₀ := (hβ₀.pos.trans_le hle).ne_zero
-    obtain ⟨γ, _, _, δ, _, _, e, hγ⟩ := exists_orderIso_sum (opow_log_le_self ω hα₀)
-    have hδ : typeLT δ < typeLT α' := by
-      have := e.ordinalType_congr
-      rw [type_lt_sum_lex, hγ] at this
-      rw [← sub_eq_of_add_eq this]
-      exact sub_omega0_opow_log_lt hα₀
-    obtain ⟨ε, _, _, hε, ⟨f, hf⟩, hf'⟩ := IH _ (by simpa [← H]) δ β' rfl
-    let g : α' ⊕ β' → γ ⊕ₗ ε := toLex ∘ Sum.map id (f ∘ ofLex) ∘ ofLex ∘
-      OrderIso.sumLexAssoc γ δ β' ∘ toLex ∘ Sum.map e.symm id
-    refine ⟨_, inferInstance, inferInstance, ?_, ⟨g, ?_⟩, ?_⟩
-    · have hα' : of (typeLT α') < ω^ (of (log ω (typeLT α')) + 1) := by
-        rw [of_lt_iff, val_wpow, val_add_one, val_of]
-        exact lt_opow_succ_log_self one_lt_omega0 _
-      have hδ' : of (typeLT δ) < ω^ (of (log ω (typeLT α')) + 1) := (of.strictMono hδ).trans hα'
-      rwa [type_lt_sum_lex, hγ, ← val_of (log _ _), ← val_of (typeLT ε), ← wpow_add_of_lt,
-        ← hε, ← add_assoc, add_left_inj, wpow_add_of_lt, val_of, val_of, ← hγ,
-        ← e.ordinalType_congr, type_lt_sum_lex]
-      · rw [← hε]
-        exact add_lt_wpow hδ' ((of.monotone hle).trans_lt hα')
-    · rintro (x | x) (y | y) (hxy | hxy)
-      · unfold g
-        revert x y
-        simp_rw [e.symm.forall_congr_left]
-        simpa using fun x y hxy ↦ hf (Sum.inl_mono hxy)
-      · simpa [g] using hf (Sum.inr_mono hxy)
-    · apply toLex.surjective.comp <| Function.Surjective.comp _
-        (ofLex.surjective.comp <| (Equiv.surjective _).comp <| toLex.surjective.comp _) <;>
-        rw [Sum.map_surjective]
-      · exact ⟨Function.surjective_id, hf'⟩
-      · exact ⟨e.symm.surjective, Function.surjective_id⟩
-  obtain hle | hle := le_total (typeLT α) (typeLT β)
-  · obtain ⟨γ, _, _, hγ, ⟨f, hf⟩, hf'⟩ := H (add_comm ..) hle
-    rw [add_comm] at hγ
-    exact ⟨γ, ‹_›, ‹_›, hγ, ⟨_, hf.comp Sum.swap_monotone⟩, hf'.comp Sum.swap_surjective⟩
-  · exact H rfl hle
+        ∃ f : α' ⊕ β' →o γ, Function.Surjective f by
+    obtain hle | hle := le_total (typeLT α) (typeLT β)
+    · obtain ⟨γ, _, _, hγ, ⟨f, hf⟩, hf'⟩ := this (add_comm ..) hle
+      rw [add_comm] at hγ
+      exact ⟨γ, ‹_›, ‹_›, hγ, ⟨_, hf.comp Sum.swap_monotone⟩, hf'.comp Sum.swap_surjective⟩
+    · exact this rfl hle
+  intro α' β' _ _ _ _ H hle
+  obtain hβ₀ | hβ₀ := eq_or_ne (typeLT β') 0
+  · rw [type_eq_zero_iff_isEmpty] at hβ₀
+    exact ⟨α', ‹_›, ‹_›, by simpa, ⟨_, Equiv.sumEmpty_monotone⟩, Equiv.surjective _⟩
+  have hα₀ := (hβ₀.pos.trans_le hle).ne_zero
+  obtain ⟨γ, _, _, δ, _, _, e, hγ⟩ := exists_orderIso_sum (opow_log_le_self ω hα₀)
+  have hδ : typeLT δ < typeLT α' := by
+    have := e.ordinalType_congr
+    rw [type_lt_sum_lex, hγ] at this
+    rw [← sub_eq_of_add_eq this]
+    exact sub_omega0_opow_log_lt hα₀
+  obtain ⟨ε, _, _, hε, ⟨f, hf⟩, hf'⟩ := IH _ (by simpa [← H]) δ β' rfl
+  let g : α' ⊕ β' → γ ⊕ₗ ε := toLex ∘ Sum.map id (f ∘ ofLex) ∘ ofLex ∘
+    OrderIso.sumLexAssoc γ δ β' ∘ toLex ∘ Sum.map e.symm id
+  refine ⟨_, inferInstance, inferInstance, ?_, ⟨g, ?_⟩, ?_⟩
+  · have hα' : of (typeLT α') < ω^ (of (log ω (typeLT α')) + 1) := by
+      rw [of_lt_iff, val_wpow, val_add_one, val_of]
+      exact lt_opow_succ_log_self one_lt_omega0 _
+    have hδ' := (of.strictMono hδ).trans hα'
+    rw [type_lt_sum_lex, hγ, of_omega0_opow_add, ← hε, ← add_assoc, add_left_inj,
+      ← of_omega0_opow_add, ← hγ, ← e.ordinalType_congr, type_lt_sum_lex]
+    · rwa [of_lt_iff, val_wpow, val_add_one] at hδ'
+    · rw [← of.lt_iff_lt, ← hε, of_omega0_opow, of_add_one]
+      exact add_lt_wpow hδ' ((of.monotone hle).trans_lt hα')
+  · rintro (x | x) (y | y) (hxy | hxy)
+    · unfold g
+      revert x y
+      simp_rw [e.symm.forall_congr_left]
+      simpa using fun x y hxy ↦ hf (Sum.inl_mono hxy)
+    · simpa [g] using hf (Sum.inr_mono hxy)
+  · apply toLex.surjective.comp <| Function.Surjective.comp _
+      (ofLex.surjective.comp <| (Equiv.surjective _).comp <| toLex.surjective.comp _) <;>
+      rw [Sum.map_surjective]
+    · exact ⟨Function.surjective_id, hf'⟩
+    · exact ⟨e.symm.surjective, Function.surjective_id⟩
+
+-- TODO: we probably want to define `NatOrdinal.lift` before doing this.
+proof_wanted exists_sum_embedding_Iio (x y : NatOrdinal) :
+    ∃ f : Iio x ⊕ Iio y →o Iio (x + y), Function.Surjective f
 
 /-! ### Product embeddings -/
 

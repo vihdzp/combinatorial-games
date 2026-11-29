@@ -5,7 +5,6 @@ Authors: Violeta Hernández Palacios
 -/
 module
 
-public import CombinatorialGames.Game.Classes
 public import CombinatorialGames.Game.Graph
 public import Mathlib.Order.WellQuasiOrder
 
@@ -75,7 +74,7 @@ theorem rel_univ_of_rel_top_compl {α : Type*} [PartialOrder α] [OrderTop α] {
   rw [compl_eq_univ_sdiff, sdiff_sdiff, union_eq_right.2]
   simp
 
-theorem wellFounded_rel [WellQuasiOrderedLE α] : @WellFounded (Set α) (· ≺ ·) := by
+instance wellFounded_rel [WellQuasiOrderedLE α] : @WellFounded (Set α) (· ≺ ·) := by
   rw [wellFounded_iff_isEmpty_descending_chain]
   refine ⟨fun ⟨f, hf⟩ ↦ ?_⟩
   choose g hg using id hf
@@ -88,8 +87,6 @@ theorem wellFounded_rel [WellQuasiOrderedLE α] : @WellFounded (Set α) (· ≺ 
   rw [(hg m).2, mem_sdiff] at this
   exact this.2 h'
 
-instance isWellFounded_rel [WellQuasiOrderedLE α] : IsWellFounded (Set α) (· ≺ ·) :=
-  ⟨wellFounded_rel⟩
 
 /-! ### Poset game -/
 
@@ -103,7 +100,7 @@ variable (α) in
 abbrev _root_.GameGraph.poset : GameGraph (Set α) where
   moves _ x := {y | Poset.Rel y x}
 
-instance : (poset α).IsWellFounded :=
+instance : (poset α).WellFounded :=
   .of_subrelation Poset.Rel <| by simp
 
 /-- A state of the poset game on `α`. -/
@@ -122,8 +119,9 @@ theorem mem_moves_toIGame_of_rel (p) {s t : Set α} (h : Rel t s) :
 protected theorem neg_toIGame (s : Set α) : -toIGame s = toIGame s :=
   neg_toIGame rfl ..
 
-protected instance impartial_toIGame (s : Set α) : (toIGame s).Impartial :=
-  impartial_toIGame rfl ..
+-- TODO: strengthen to `Impartial`
+protected instance weaklyImpartial_toIGame (s : Set α) : (toIGame s).WeaklyImpartial :=
+  weaklyImpartial_toIGame rfl ..
 
 -- TODO: this should generalize to a `Preorder`.
 -- A game should be equal to its antisymmetrization.
@@ -132,7 +130,7 @@ protected instance impartial_toIGame (s : Set α) : (toIGame s).Impartial :=
 a strategy stealing argument with `{⊤}ᶜ`. -/
 theorem univ_fuzzy_zero {α : Type*} [PartialOrder α] [WellQuasiOrderedLE α] [OrderTop α] :
     toIGame (@univ α) ‖ 0 := by
-  apply IGame.Impartial.fuzzy_zero_of_forall_exists
+  apply IGame.WeaklyImpartial.fuzzy_zero_of_forall_exists
     (mem_moves_toIGame_of_rel default top_compl_rel_univ)
   refine fun z hz ↦ ⟨z, ?_, by rfl⟩
   rw [moves_toIGame, mem_image] at hz ⊢
