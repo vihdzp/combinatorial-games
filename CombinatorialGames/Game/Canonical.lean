@@ -57,22 +57,13 @@ theorem of_mem_moves {x y : IGame} {p : Player} (hy : y ∈ x.moves p) (h : IsUn
   rw [isUndominated_def] at h
   exact (h p y hy).1
 
-theorem subposition {x y : IGame} (hy : Subposition y x) (h : IsUndominated x) :
-    IsUndominated y := by
-  induction x using IGame.moveRecOn with | ind x ih
-  rw [subposition_iff_exists] at hy
-  obtain ⟨p, z, hz, hy⟩ := hy
-  rw [wsubposition_iff_eq_or_subposition] at hy
-  obtain rfl | hy := hy
-  · exact .of_mem_moves hz h
-  · exact ih p z hz hy (.of_mem_moves hz h)
-
 theorem wsubposition {x y : IGame} (hy : WSubposition y x) (h : IsUndominated x) :
-    IsUndominated y := by
-  rw [wsubposition_iff_eq_or_subposition] at hy
-  obtain rfl | hy := hy
-  · exact h
-  · exact h.subposition hy
+    IsUndominated y :=
+  forall_wsubposition h hy fun _ _ hx _ ↦ hx.of_mem_moves
+
+theorem subposition {x y : IGame} (hy : Subposition y x) (h : IsUndominated x) :
+    IsUndominated y :=
+  h.wsubposition hy.wsubposition
 
 theorem not_lt_of_mem_moves {x y z : IGame} {p : Player} (h : IsUndominated x)
     (hy : y ∈ x.moves p) (hz : z ∈ x.moves p) : ¬p.LT y z := by
@@ -327,22 +318,13 @@ theorem of_mem_moves {x y : IGame} {p : Player} (hy : y ∈ x.moves p) (h : IsUn
   rw [isUnreversed_def] at h
   exact (h p y hy).1
 
-theorem subposition {x y : IGame} (hy : Subposition y x) (h : IsUnreversed x) :
-    IsUnreversed y := by
-  induction x using IGame.moveRecOn with | ind x ih
-  rw [subposition_iff_exists] at hy
-  obtain ⟨p, z, hz, hy⟩ := hy
-  rw [wsubposition_iff_eq_or_subposition] at hy
-  obtain rfl | hy := hy
-  · exact .of_mem_moves hz h
-  · exact ih p z hz hy (.of_mem_moves hz h)
-
 theorem wsubposition {x y : IGame} (hy : WSubposition y x) (h : IsUnreversed x) :
-    IsUnreversed y := by
-  rw [wsubposition_iff_eq_or_subposition] at hy
-  obtain rfl | hy := hy
-  · exact h
-  · exact h.subposition hy
+    IsUnreversed y :=
+  forall_wsubposition h hy fun _ _ hx _ ↦ hx.of_mem_moves
+
+theorem subposition {x y : IGame} (hy : Subposition y x) (h : IsUnreversed x) :
+    IsUnreversed y :=
+  h.wsubposition hy.wsubposition
 
 theorem lf_of_mem_moves_of_mem_moves {x y z : IGame} {p : Player} (h : IsUnreversed x)
     (hy : y ∈ x.moves p) (hz : z ∈ y.moves (-p)) : ¬p.LE z x := by
