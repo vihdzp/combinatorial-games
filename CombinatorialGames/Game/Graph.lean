@@ -150,8 +150,7 @@ theorem neg_toIGame (h : c.moves left = c.moves right) (a : α) : -c.toIGame a =
   simpa using neg_toLGame h a
 
 theorem impartial_toIGame (h : c.moves left = c.moves right) (a : α) : Impartial (c.toIGame a) := by
-  refine c.moveRecOn a fun b IH ↦ ?_
-  rw [impartial_def, neg_toIGame h]
+  refine c.moveRecOn a fun b IH ↦ Impartial.mk (neg_toIGame h _) ?_
   simp_all
 
 end GameGraph

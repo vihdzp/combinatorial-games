@@ -297,8 +297,7 @@ theorem range_toSignExpansion : Set.range toSignExpansion.{u} = .ofPred SignExpa
     let g : IGame := !{fun p => {s : IGame.{u} | s.birthday < l} ∩
       {s | ∃ _ : s.Numeric, p.LT (toSignExpansion (.mk s)) f}}
     have hgn : g.Numeric := by
-      rw [numeric_def]
-      refine ⟨fun y hy z hz => ?_, fun p y hy => ?_⟩
+      refine Numeric.mk (fun y hy z hz => ?_) (fun p y hy => ?_)
       · rw [moves_ofSets] at hy hz
         exact (@mk_lt_mk y z hy.2.1 hz.2.1).mp (toSignExpansion.lt_iff_lt.1 (hy.2.2.trans hz.2.2))
       · rw [moves_ofSets] at hy

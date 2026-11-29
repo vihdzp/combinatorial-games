@@ -184,7 +184,7 @@ theorem birthday_ofSets_le' {st : Player → Set Surreal.{u}}
     !{st}.birthday ≤ sSup ((fun x => birthday x + 1) '' iUnion st) := by
   choose f hfn hfx hfb using birthday_eq_iGameBirthday
   have : Numeric !{fun p => f '' st p} := by
-    rw [numeric_def]
+    rw [numeric_def']
     simp_rw [moves_ofSets, forall_mem_image]
     refine ⟨fun x hx y hy => ?_, fun p x _ => hfn x⟩
     rw [← mk_lt_mk, hfx x, hfx y]
@@ -209,7 +209,7 @@ theorem birthday_ofSets_singleton_lt_of_birthday_eq {o : NatOrdinal}
     birthday !{{x} | {y}} < o := by
   obtain ⟨x, nx, rfl, hxb⟩ := birthday_eq_iGameBirthday x
   obtain ⟨y, ny, rfl, hyb⟩ := birthday_eq_iGameBirthday y
-  have nxy : !{{x} | {y}}.Numeric := by rw [numeric_def]; aesop
+  have nxy : !{{x} | {y}}.Numeric := by rw [numeric_def']; aesop
   have mxy : mk !{{x} | {y}} = !{{mk x} | {mk y}} := by simp [mk_ofSets]
   by_contra hbxy
   apply hxy.ne
