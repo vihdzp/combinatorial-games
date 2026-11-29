@@ -73,7 +73,7 @@ theorem hereditarily_def {P : IGame → Prop} {x : IGame} :
 theorem iff_hereditarily {P Q : IGame → Prop} {x : IGame}
     (hQ : ∀ x, Q x ↔ P x ∧ ∀ p, ∀ y ∈ x.moves p, Q y) : Q x ↔ Hereditarily P x := by
   rw [hQ, hereditarily_def]
-  congr! 4 with p y hy
+  congr! 4 
   exact iff_hereditarily hQ
 termination_by x
 decreasing_by igame_wf
