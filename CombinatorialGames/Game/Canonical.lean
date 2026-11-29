@@ -467,7 +467,7 @@ private theorem unreverse1_of_reverseSet_eq_empty {x : IGame} {p : Player} {z : 
     (hx : reverseSet x p z = ∅) : unreverse1 x p z = {z} := by
   rw [unreverse1, ite_eq_left hx]
 
-private theorem unreverse1_of_reverseSet_nonempty {x : IGame} {p : Player} {z : IGame}
+private theorem unreverse1_of_nonempty_reverseSet {x : IGame} {p : Player} {z : IGame}
     (hx : (reverseSet x p z).Nonempty) : unreverse1 x p z =
     ⋃ (g) (_ : g ∈ reverseSet x p z) (g') (_ : g' ∈ g.moves p), unreverse1 x p g' := by
   rw [unreverse1, ite_eq_right (Set.ne_empty_iff_nonempty.2 hx)]
@@ -642,7 +642,7 @@ theorem birthday_unreverse_le (x : IGame) : birthday (unreverse x) ≤ birthday 
   exact ((birthday_le_of_wsubposition (wsubposition_of_mem_unreverse1 hg)).trans
     (ih p z.val z.prop)).trans_lt (birthday_lt_of_mem_moves z.prop)
 
-theorem reverseSet_unreverse {x : IGame} {p : Player} {z : IGame} (hz : z ∈ (unreverse x).moves p) :
+theorem reverseSet_of_mem_moves_unreverse {x : IGame} {p : Player} {z : IGame} (hz : z ∈ (unreverse x).moves p) :
     reverseSet x p z = ∅ := by
   unfold unreverse at hz
   rw [moves_ofSets, Set.mem_iUnion] at hz
