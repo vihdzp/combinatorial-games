@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Order.GroupWithZero.Canonical
 public import Mathlib.SetTheory.Ordinal.Arithmetic
+public import Mathlib.SetTheory.Ordinal.Univ
 
 import CombinatorialGames.Tactic.OrdinalAlias
 import Mathlib.Tactic.Abel
@@ -47,6 +48,11 @@ public noncomputable section
 
 ordinal_alias!
   /-- A type synonym for ordinals with natural addition and multiplication. -/ NatOrdinal
+
+open Ordinal in
+@[simp]
+theorem Ordinal.type_lt_natOrdinal : typeLT NatOrdinal.{u} = Ordinal.univ.{u, u + 1} :=
+  Ordinal.type_lt_ordinal
 
 namespace NatOrdinal
 
