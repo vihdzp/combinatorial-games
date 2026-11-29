@@ -358,5 +358,11 @@ theorem type_add_le (s t : Set α) [Add α] [AddLeftMono α] [AddRightMono α] :
   obtain ⟨a, ha, b, hb, rfl⟩ := mem_add.1 hx
   exact ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, rfl⟩
 
+proof_wanted exists_prod_embedding (α β : Type u) [LinearOrder α] [LinearOrder β]
+    [WellFoundedLT α] [WellFoundedLT β] :
+    ∃ (γ : Type u) (_ : LinearOrder γ) (_ : WellFoundedLT γ),
+      .of (typeLT α) * .of (typeLT β) = NatOrdinal.of (typeLT γ) ∧
+      ∃ f : α × β →o γ, Function.Surjective f
+
 end NatOrdinal
 end
