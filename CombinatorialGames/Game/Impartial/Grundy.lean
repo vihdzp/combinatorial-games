@@ -225,5 +225,10 @@ theorem of_grundyFor_left_eq_grundyFor_right {x : IGame}
   have H := of_grundyFor_left_eq_grundyFor_right' h H
   .mk ((neg_congr H).symm.trans ((Impartial.neg_eq (nim _)).symm ▸ H)) h
 
+/-- The birthday of a weakly impartial game matches its Grundy value. -/
+theorem _root_.Game.birthday_eq_grundy (x : IGame) [WeaklyImpartial x] :
+    Game.birthday (.mk x) = .of x.grundy.val := by
+  rw [← Game.mk_eq (nim_grundy_equiv x), Game.birthday_nim]
+
 end IGame
 end

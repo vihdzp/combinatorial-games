@@ -80,6 +80,13 @@ public theorem Relation.transGen_iff_exists {α : Type*} {r : α → α → Prop
   rw [transGen_iff]
   simp [and_or_left, exists_or, and_comm]
 
+open Pointwise in
+@[simp]
+theorem subsingleton_neg {α : Type*} [InvolutiveNeg α] {s : Set α} :
+    (-s).Subsingleton ↔ s.Subsingleton := by
+  rw [← Set.image_neg_eq_neg, Set.subsingleton_image_iff]
+  simp
+
 universe u
 
 open Set Pointwise
@@ -353,6 +360,15 @@ macro "igame_wf" config:Lean.Parser.Tactic.optConfig : tactic =>
   `(tactic| all_goals solve_by_elim $config
     [Prod.Lex.left, Prod.Lex.right, PSigma.Lex.left, PSigma.Lex.right,
     Subposition.of_mem_moves, Subposition.trans, Subtype.prop] )
+
+theorem forall_wsubposition {P : IGame → Prop} {x y : IGame} (hx : P x) (hy : WSubposition y x)
+    (H : ∀ x p, P x → ∀ y ∈ moves p x, P y) : P y := by
+  rw [wsubposition_iff_eq_or_subposition, subposition_iff_exists] at hy
+  obtain rfl | ⟨p, z, hz, hxz⟩ := hy
+  · exact hx
+  · exact forall_wsubposition (H _ _ hx _ hz) hxz H
+termination_by x
+decreasing_by igame_wf
 
 /-! ### Basic games -/
 
@@ -663,7 +679,7 @@ theorem neg_equiv_neg_iff {x y : IGame} : -x ≈ -y ↔ x ≈ y := by
 theorem neg_equiv {x y : IGame} : -x ≈ y ↔ x ≈ -y := by
   simpa using @neg_equiv_neg_iff x (-y)
 
-alias ⟨_, neg_congr⟩ := neg_equiv_neg_iff
+@[gcongr] alias ⟨_, neg_congr⟩ := neg_equiv_neg_iff
 
 @[simp]
 theorem neg_fuzzy_neg_iff {x y : IGame} : -x ‖ -y ↔ x ‖ y := by
@@ -1004,6 +1020,7 @@ theorem moves_right_ofNat (n : ℕ) [n.AtLeastTwo] : ofNat(n)ᴿ = ∅ :=
 theorem natCast_succ_eq (n : ℕ) : (n + 1 : IGame) = !{{(n : IGame)} | ∅} := by
   ext p; cases p <;> simp
 
+@[simp]
 theorem subsingleton_moves_natCast {n : ℕ} {p : Player} : (moves p n).Subsingleton := by
   cases n <;> cases p <;> simp
 
@@ -1039,6 +1056,10 @@ theorem intCast_neg (n : ℤ) : ((-n : ℤ) : IGame) = -(n : IGame) := by
     | zero => simp
     | succ n => rfl
   | negSucc n => exact (neg_neg _).symm
+
+@[simp]
+theorem subsingleton_moves_intCast {n : ℤ} {p : Player} : (moves p n).Subsingleton := by
+  obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg <;> simp
 
 theorem eq_sub_one_of_mem_moves_left_intCast {n : ℤ} {x : IGame} (hx : x ∈ nᴸ) :
     x = (n - 1 : ℤ) := by
