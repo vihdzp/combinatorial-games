@@ -8,7 +8,6 @@ module
 public import CombinatorialGames.NatOrdinal.Pow
 
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
-public import Mathlib.Data.Sigma.Order
 
 /-!
 # Maximal order types of embeddings
@@ -58,23 +57,6 @@ theorem Equiv.emptySum_monotone [IsEmpty α] : Monotone (Equiv.emptySum α β) :
 
 theorem Equiv.sumEmpty_monotone [IsEmpty β] : Monotone (Equiv.sumEmpty α β) := by
   simp [Monotone]
-
--- #46204
-instance Sigma.wellFounded {ι : Type*} {α : ι → Type*}
-    {r : ι → ι → Prop} {s : ∀ i, α i → α i → Prop}
-    [WellFounded r] [∀ i, WellFounded (s i)] : WellFounded (Lex r s) := by
-  constructor
-  rw [Sigma.forall]
-  refine WellFounded.fix' r fun i IH a ↦ WellFounded.fix' (s i)
-    (motive := fun a ↦ Acc (Lex r s) ⟨i, a⟩) (fun a IHa ↦ .intro _ fun ⟨j, b⟩ h ↦ ?_) a
-  cases h with
-  | left _ _ hji => exact IH j hji b
-  | right _ _ hba => exact IHa b hba
-
-instance Sigma.wellFoundedLT {ι : Type*} {α : ι → Type*} [LT ι] [WellFoundedLT ι]
-    [∀ i, LT (α i)] [∀ i, WellFoundedLT (α i)] :
-    WellFoundedLT (Σₗ i, α i) :=
-  wellFounded
 
 end Preorder
 
