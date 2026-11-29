@@ -10,6 +10,7 @@ public import CombinatorialGames.NatOrdinal.Basic
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.Data.Fintype.Order
 public import Mathlib.Order.CompleteLattice.PiLex
+public import Mathlib.SetTheory.Ordinal.Univ
 
 import Mathlib.Order.ConditionallyCompleteLattice.WithTop
 
@@ -24,9 +25,11 @@ This file defines the type `SignExpansion` and constructs its basic instances. W
 to the development of surreal numbers.
 -/
 
-universe u
+universe u v
 
 @[expose] public section
+
+open Ordinal
 
 /-! ### For Mathlib -/
 
@@ -91,6 +94,158 @@ theorem Pi.Lex.le_neg_iff {α : Type*} [LinearOrder α] {x y : Lex (α → SignT
     x ≤ -y ↔ y ≤ -x := by
   simpa using Pi.Lex.neg_le_neg_iff (x := -x)
 
+@[simp]
+theorem Ordinal.enum_le_enum'' {α : Type*} [LinearOrder α] [WellFoundedLT α]
+    {o₁ o₂ : Set.Iio (typeLT α)} :
+    enum (· < ·) o₁ ≤ enum (α := α) (· < ·) o₂ ↔ o₁ ≤ o₂ := by
+  rw [← enum_le_enum, not_lt]
+
+@[simp]
+theorem Ordinal.type_univ {α : Type*} [LinearOrder α] [WellFoundedLT α] :
+    typeLT (Set.univ (α := α)) = typeLT α :=
+  OrderIso.Set.univ.ordinalType_congr
+
+theorem Ordinal.lift_type_le_of_strictMono {α : Type u} {β : Type v}
+    [LinearOrder α] [WellFoundedLT α] [LinearOrder β] [WellFoundedLT β]
+    {f : α → β} (hf : StrictMono f) :
+    lift.{v} (typeLT α) ≤ lift.{u} (typeLT β) := by
+  rw [lift_type_le.{u, v, 0}]
+  exact ⟨(RelEmbedding.ofMonotone f hf).collapse⟩
+
+theorem Ordinal.type_le_of_strictMono {α β : Type u}
+    [LinearOrder α] [WellFoundedLT α] [LinearOrder β] [WellFoundedLT β]
+    {f : α → β} (hf : StrictMono f) :
+    typeLT α ≤ typeLT β := by
+  simpa using lift_type_le_of_strictMono hf
+
+theorem Ordinal.lift_type_le_of_surjective {α : Type u} {β : Type v}
+    [LinearOrder α] [WellFoundedLT α] [LinearOrder β] [WellFoundedLT β]
+    {f : α → β} (hf : Monotone f) (hf' : f.Surjective) :
+    lift.{u} (typeLT β) ≤ lift.{v} (typeLT α) := by
+  rw [← type_univ, ← hf'.range_eq]
+  exact lift_type_le_of_strictMono (Set.rangeSplitting_strictMono hf)
+
+theorem Ordinal.type_le_of_surjective {α β : Type u}
+    [LinearOrder α] [WellFoundedLT α] [LinearOrder β] [WellFoundedLT β]
+    {f : α → β} (hf : Monotone f) (hf' : f.Surjective) :
+    typeLT β ≤ typeLT α := by
+  simpa using lift_type_le_of_surjective hf hf'
+
+attribute [gcongr] Ordinal.lift_le Ordinal.lift_lt
+
+theorem Ordinal.lift_lt_univ (o : Ordinal) : lift.{u + 1, u} o < univ.{u, u + 1} :=
+  Ordinal.liftPrincipalSeg.lt_top o
+
+@[simp]
+theorem Ordinal.lift_lt_univ' (o : Ordinal) : lift.{max (u + 1) v, u} o < univ.{u, v} :=
+  Ordinal.liftPrincipalSeg.lt_top o
+
+theorem Ordinal.lift_le_univ (o : Ordinal) : lift.{u + 1, u} o ≤ univ.{u, u + 1} :=
+  (lift_lt_univ o).le
+
+@[simp]
+theorem Ordinal.lift_le_univ' (o : Ordinal) : lift.{max (u + 1) v, u} o ≤ univ.{u, v} :=
+  (lift_lt_univ' o).le
+
+theorem Ordinal.lt_univ {o} : o < univ.{u, u + 1} ↔ ∃ c', lift.{u + 1, u} c' = o := by
+  simpa using (Ordinal.liftPrincipalSeg.{u, u + 1}.mem_range_iff_rel).symm
+
+theorem Ordinal.lt_univ' {o} : o < univ.{u, v} ↔ ∃ c', lift.{max (u + 1) v, u} c' = o := by
+  simpa using (Ordinal.liftPrincipalSeg.{u, v}.mem_range_iff_rel).symm
+
+set_option backward.isDefEq.respectTransparency.types false in
+/-- Principal segment embedding sending `x : Ordinal` to `lift x`, and `⊤` to `univ`. -/
+def Ordinal.withTopPrincipalSeg : WithTop Ordinal.{u} <i Ordinal.{max (u + 1) v} where
+  toFun := WithTop.recTopCoe univ.{u, v} (lift.{max (u + 1) v, u})
+  inj' x y := by
+    cases x <;> cases y
+    · simp
+    · simpa using (lift_lt_univ' _).ne'
+    · simpa using (lift_lt_univ' _).ne
+    · simp
+  map_rel_iff' {x y} := by
+    cases x <;> cases y
+    · simp
+    · simp
+    · simp
+    · simp
+  top := univ.{u, v} + 1
+  mem_range_iff_rel' a := by
+    rw [Order.lt_add_one_iff, le_iff_lt_or_eq, lt_univ', Set.mem_range, WithTop.exists, or_comm]
+    apply or_congr
+    · simp
+    · simp [eq_comm]
+
+@[simp]
+theorem Ordinal.top_withTopPrincipalSeg : withTopPrincipalSeg.{u, v}.top = univ.{u, v} + 1 :=
+  rfl
+
+@[simp]
+theorem Ordinal.withTopPrincipalSeg_coe (x : Ordinal.{u}) :
+    withTopPrincipalSeg.{u, v} x = lift.{max (u + 1) v} x :=
+  rfl
+
+@[simp]
+theorem Ordinal.withTopPrincipalSeg_top : withTopPrincipalSeg.{u, v} ⊤ = univ.{u, v} :=
+  rfl
+
+@[simp]
+theorem Ordinal.withTopPrincipalSeg_le_lift {x : WithTop Ordinal.{u}} {y : Ordinal.{u}} :
+    withTopPrincipalSeg.{u, v} x ≤ lift.{max (u + 1) v} y ↔ x ≤ y := by
+  cases x <;> simp
+
+@[simp]
+theorem Ordinal.withTopPrincipalSeg_lt_lift {x : WithTop Ordinal.{u}} {y : Ordinal.{u}} :
+    withTopPrincipalSeg.{u, v} x < lift.{max (u + 1) v} y ↔ x < y := by
+  cases x <;> simp
+
+@[simp]
+theorem Ordinal.withTopPrincipalSeg_le_univ {x : WithTop Ordinal.{u}} :
+    withTopPrincipalSeg.{u, v} x ≤ univ.{u, v} := by
+  simpa using withTopPrincipalSeg.lt_top x
+
+theorem Ordinal.type_setOfPred_lt_withTop (x : WithTop Ordinal.{u}) :
+    typeLT {y : Ordinal | y < x} = withTopPrincipalSeg.{u, u + 1} x := by
+  cases x with
+  | top =>
+    suffices {y : Ordinal | y < (⊤ : WithTop Ordinal)} = .univ by rw [this]; simp
+    simp
+  | coe x =>
+    suffices {y : Ordinal | (y : WithTop Ordinal) < x} = Set.Iio x by rw [this]; simp
+    simp [Set.Iio_def]
+
+theorem NatOrdinal.type_setOfPred_lt_withTop (x : WithTop NatOrdinal.{u}) :
+    typeLT {y : NatOrdinal | y < x} = withTopPrincipalSeg.{u, u + 1} (x.map NatOrdinal.val) := by
+  cases x with
+  | top => exact Ordinal.type_setOfPred_lt_withTop ⊤
+  | coe x => exact Ordinal.type_setOfPred_lt_withTop x.val
+
+@[simp]
+theorem _root_.WithTop.map_le_coe {α β : Type*} [Preorder α] [Preorder β] {f : α ≃o β}
+    {x : WithTop α} {y : β} : x.map f ≤ y ↔ x ≤ f.symm y := by
+  cases x with
+  | top => simp
+  | coe x => simp [f.le_symm_apply]
+
+set_option backward.isDefEq.respectTransparency.types false in
+/-- An initial segment embedding between subsets. -/
+@[simp]
+def InitialSeg.interLowerSet {α : Type*} [Preorder α] (s t : Set α) (ht : IsLowerSet t) :
+    (s ∩ t :) ≤i s where
+  toFun x := ⟨x, x.prop.1⟩
+  inj' _ := by grind
+  map_rel_iff' := by simp
+  mem_range_of_rel' := by simp; grind [IsLowerSet]
+
+/-- If `i ≤ j`, then `Iio i` is an initial segment of `Iio j`. -/
+@[implicit_reducible, simps]
+def Set.initialSegIioIioOfLE {α : Type*} [LinearOrder α] {i j : α} (h : i ≤ j) :
+    Iio i ≤i Iio j where
+  toFun k := ⟨k, k.property.trans_le h⟩
+  inj' _ _ _ := by aesop
+  map_rel_iff' := by aesop
+  mem_range_of_rel' x k h := ⟨⟨k.val, (Subtype.coe_lt_coe.2 h).trans x.property⟩, rfl⟩
+
 /-! ### Sign expansions -/
 
 noncomputable section
@@ -140,6 +295,29 @@ theorem apply_eq_zero_of_le {x : SignExpansion} {o o' : NatOrdinal}
     (hoo' : o ≤ o') (ho : x o = 0) : x o' = 0 :=
   isUpperSet_preimage_singleton_zero x hoo' ho
 
+open Classical in
+/-- Create a new sign expansion by selecting a subset of indices. -/
+def select (x : SignExpansion.{u}) (s : Set NatOrdinal.{u}) : SignExpansion.{u} where
+  sign o := if ho : lift.{u + 1} o.val < typeLT s then x <| enum (· < · : s → _) ⟨_, ho⟩ else 0
+  isUpperSet_preimage_singleton_zero' a b hab ha := by
+    rw [Set.mem_preimage] at ha ⊢
+    split_ifs with hs
+    · have hab' : lift.{u + 1} a.val ≤ lift.{u + 1} b.val := by simpa
+      rw [dite_eq_left (hab'.trans_lt hs)] at ha
+      apply x.isUpperSet_preimage_singleton_zero _ ha
+      simpa
+    · rfl
+
+theorem select_apply_of_lt {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdinal.{u}}
+    (ho : lift.{u + 1} o.val < typeLT s) : x.select s o = x (enum (· < · : s → _) ⟨_, ho⟩) :=
+  dite_eq_left ho
+
+theorem select_apply_of_gt {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdinal.{u}}
+    (ho : typeLT s ≤ lift.{u + 1} o.val) : x.select s o = 0 :=
+  dite_eq_right ho.not_gt
+
+/-! ### Length function -/
+
 /-- The length of a sign expansion is the smallest ordinal at which it equals zero,
 or `⊤` is no such ordinal exists. -/
 @[no_expose]
@@ -162,6 +340,83 @@ theorem apply_ne_zero {x : SignExpansion} {o : NatOrdinal} : x o ≠ 0 ↔ o < x
 
 theorem length_eq_top {x : SignExpansion} : x.length = ⊤ ↔ ∀ o, x o ≠ 0 := by
   simpa [apply_eq_zero] using WithTop.eq_top_iff_forall_gt
+
+theorem preimage_compl_zero (x : SignExpansion) : x ⁻¹' {0}ᶜ = {y : NatOrdinal | y < x.length} := by
+  ext
+  simp [apply_eq_zero]
+
+private theorem enum_sep {x : SignExpansion} {s : Set NatOrdinal} (o) :
+    (enum (· < · : {y ∈ s | y < x.length} → _) o).val =
+      enum (· < · : s → _) ⟨o.val, o.prop.trans_le <| type_mono <| Set.sep_subset ..⟩ := by
+  let f := InitialSeg.interLowerSet s {y | y < x.length}
+    fun a b ha hb ↦ by grw [Set.mem_ofPred, ha]; exact hb
+  change ((enum _).toInitialSeg.trans f o).val =
+    ((Set.initialSegIioIioOfLE (type_mono <| Set.sep_subset ..)).trans (enum _).toInitialSeg o)
+  congr
+  subsingleton
+
+theorem select_apply_of_lt' {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdinal.{u}}
+    (ho : lift.{u + 1} o.val < typeLT {y ∈ s | y < x.length}) :
+    x.select s o = x (enum (· < · : {y ∈ s | y < x.length} → _) ⟨_, ho⟩) := by
+  rw [enum_sep]
+  exact select_apply_of_lt ..
+
+set_option backward.isDefEq.respectTransparency.types false in
+theorem select_apply_of_ge' {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdinal.{u}}
+    (ho : typeLT {y ∈ s | y < x.length} ≤ lift.{u + 1} o.val) :
+    x.select s o = 0 := by
+  dsimp [select]
+  split_ifs with ho'
+  · contrapose! ho
+    rw [apply_ne_zero] at ho
+    let y : {y ∈ s | y < x.length} := ⟨_, by simp, ho⟩
+    have ⟨z, hz⟩ : y ∈ Set.range (enum (· < ·)) := by simp
+    have hz' := enum_sep z
+    rw [hz] at hz'
+    dsimp [y] at hz'
+    rw [Subtype.val_inj, (enum _).eq_iff_eq, Subtype.mk_eq_mk] at hz'
+    rw [hz']
+    exact z.prop
+  · rfl
+
+theorem select_apply_eq_zero {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdinal.{u}} :
+    x.select s o = 0 ↔ typeLT {y ∈ s | y < x.length} ≤ lift.{u + 1} o.val := by
+  refine ⟨?_, select_apply_of_ge'⟩
+  contrapose!
+  intro hx
+  rw [select_apply_of_lt' hx, apply_ne_zero]
+  grind
+
+theorem select_apply_ne_zero {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdinal.{u}} :
+    x.select s o ≠ 0 ↔ lift.{u + 1} o.val < typeLT {y ∈ s | y < x.length} := by
+  simpa using select_apply_eq_zero.not
+
+theorem length_select (x : SignExpansion) (s : Set NatOrdinal) :
+    withTopPrincipalSeg.{u, u + 1} ((x.select s).length.map NatOrdinal.val) =
+      typeLT ({y ∈ s | y < x.length}) := by
+  apply eq_of_forall_ge_iff
+  intro o
+  obtain ho | ho := lt_or_ge o univ.{u, u + 1}
+  · obtain ⟨o, rfl⟩ := lt_univ.1 ho
+    conv_rhs => rw [← NatOrdinal.val_of o, ← select_apply_eq_zero]
+    simp [apply_eq_zero]
+  · apply iff_of_true
+    · grw [← ho]
+      simp
+    · grw [← ho, ← type_lt_natOrdinal]
+      exact type_set_le _
+
+theorem length_select_le_typeLT (x : SignExpansion) (s : Set NatOrdinal.{u}) :
+    withTopPrincipalSeg.{u, u + 1} ((x.select s).length.map NatOrdinal.val) ≤ typeLT s := by
+  rw [length_select]
+  exact type_mono (Set.sep_subset ..)
+
+theorem length_select_le (x : SignExpansion) (s : Set NatOrdinal.{u}) :
+    (x.select s).length ≤ x.length := by
+  rw [← WithTop.map_le_iff NatOrdinal.val (by simp), ← withTopPrincipalSeg.le_iff_le,
+    length_select, ← NatOrdinal.type_setOfPred_lt_withTop]
+  apply type_mono
+  simp
 
 /-! ### Basic sign expansions -/
 
