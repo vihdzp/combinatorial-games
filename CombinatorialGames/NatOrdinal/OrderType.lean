@@ -25,8 +25,11 @@ product. Let `α`, `β`, `γ` be well-orders.
 
 - `type_sum_embedding_le`: inequality for the sum case
 - `exists_sum_embedding`: equality for the sum case
+- `type_prod_embedding_le`: inequality for the product case
 
-TODO: prove product case
+## TODO
+
+Prove the inequality for the product case is strict.
 -/
 
 open Ordinal Order Set
@@ -56,9 +59,22 @@ theorem Equiv.emptySum_monotone [IsEmpty α] : Monotone (Equiv.emptySum α β) :
 theorem Equiv.sumEmpty_monotone [IsEmpty β] : Monotone (Equiv.sumEmpty α β) := by
   simp [Monotone]
 
-instance [WellFoundedLT α] {β : α → Type*} [∀ i, Preorder (β i)] [∀ i, WellFoundedLT (β i)] :
-    WellFoundedLT (Σₗ i, β i) := by
-  sorry
+-- #46204
+instance Sigma.wellFounded {ι : Type*} {α : ι → Type*}
+    {r : ι → ι → Prop} {s : ∀ i, α i → α i → Prop}
+    [WellFounded r] [∀ i, WellFounded (s i)] : WellFounded (Lex r s) := by
+  constructor
+  rw [Sigma.forall]
+  refine WellFounded.fix' r fun i IH a ↦ WellFounded.fix' (s i)
+    (motive := fun a ↦ Acc (Lex r s) ⟨i, a⟩) (fun a IHa ↦ .intro _ fun ⟨j, b⟩ h ↦ ?_) a
+  cases h with
+  | left _ _ hji => exact IH j hji b
+  | right _ _ hba => exact IHa b hba
+
+instance Sigma.wellFoundedLT {ι : Type*} {α : ι → Type*} [LT ι] [WellFoundedLT ι]
+    [∀ i, LT (α i)] [∀ i, WellFoundedLT (α i)] :
+    WellFoundedLT (Σₗ i, α i) :=
+  wellFounded
 
 end Preorder
 
@@ -84,6 +100,11 @@ def orderIsoInsert {s : Set α} [DecidablePred (· ∈ s)] {a : α} (ha : ∀ b 
   ⟩
 
 namespace Ordinal
+
+@[simp]
+theorem type_univ {α : Type*} [LinearOrder α] [WellFoundedLT α] :
+    typeLT (univ (α := α)) = typeLT α :=
+  OrderIso.Set.univ.ordinalType_congr
 
 theorem type_insert {s : Set α} {a : α} (ha : ∀ b ∈ s, b < a) :
     typeLT (insert a s :) = typeLT s + 1 := by
@@ -172,7 +193,7 @@ theorem type_sum_embedding_range_le {f : α ⊕ β → γ} (hf : Monotone f) :
 theorem type_union_le (s t : Set α) :
     NatOrdinal.of (typeLT (s ∪ t :)) ≤ .of (typeLT s) + .of (typeLT t) := by
   let f (x : s ⊕ t) : (s ∪ t :) :=
-    x.rec (fun y ↦ ⟨y, subset_union_left y.2⟩) (fun y ↦ ⟨y, subset_union_right y.2⟩)
+    x.rec (fun y ↦ ⟨y, subset_union_left y.prop⟩) (fun y ↦ ⟨y, subset_union_right y.prop⟩)
   apply type_sum_embedding_le (f := f) <;> intro <;> aesop
 
 theorem le_type_add_of_codisjoint {s t : Set α} (h : Codisjoint s t) :
@@ -250,11 +271,11 @@ theorem type_prod_embedding_le {α β γ : Type u} [LinearOrder α] [LinearOrder
   obtain hα₀ | hα₀ := eq_or_ne (typeLT α) 0
   · rw [type_eq_zero_iff_isEmpty] at hα₀
     have := hfs.isEmpty
-    simp [type_eq_zero_of_empty]
+    simp [type_of_isEmpty]
   obtain hβ₀ | hβ₀ := eq_or_ne (typeLT β) 0
   · rw [type_eq_zero_iff_isEmpty] at hβ₀
     have := hfs.isEmpty
-    simp [type_eq_zero_of_empty]
+    simp [type_of_isEmpty]
   have hα := opow_log_le_self ω hα₀
   have hβ := opow_log_le_self ω hβ₀
   obtain ⟨β₁, _, _, β₂, _, _, eβ, hβ₁⟩ := exists_orderIso_sum hβ
@@ -266,8 +287,7 @@ theorem type_prod_embedding_le {α β γ : Type u} [LinearOrder α] [LinearOrder
       rw [hα₁] at heα
       rw [← Ordinal.sub_eq_of_add_eq heα.symm]
       exact sub_omega0_opow_log_lt hα₀
-    rw [heα, hα₁, ← val_of (log _ _), ← val_of (typeLT α₂), ← wpow_add_of_lt, add_mul,
-      ← of_omega0_opow, ← hα₁]
+    rw [heα, hα₁, of_omega0_opow_add, add_mul, ← of_omega0_opow, ← hα₁]
     · let e : α₁ × β ⊕ α₂ × β ≃ α × β :=
         (Equiv.sumProdDistrib α₁ α₂ β).symm.trans (Equiv.prodCongr (toLex.trans eα) (.refl _))
       have he : Monotone e := by rintro (x | x) (y | y) (hxy | hxy) <;> simpa [e]
@@ -283,8 +303,7 @@ theorem type_prod_embedding_le {α β γ : Type u} [LinearOrder α] [LinearOrder
         dsimp
         rw [← image_union, range_inl_union_range_inr, image_univ]
         simpa using hfs.range_eq
-    · rw [of_lt_iff, val_wpow, val_add_one, val_of]
-      apply (lt_opow_succ_log_self one_lt_omega0 _).trans_le'
+    · apply (lt_opow_succ_log_self one_lt_omega0 _).trans_le'
       rw [heα]
       exact self_le_add_left ..
   obtain hβ | hβ := (hβ₁ ▸ hβ).lt_or_eq
@@ -292,8 +311,7 @@ theorem type_prod_embedding_le {α β γ : Type u} [LinearOrder α] [LinearOrder
       rw [hβ₁] at heβ
       rw [← Ordinal.sub_eq_of_add_eq heβ.symm]
       exact sub_omega0_opow_log_lt hβ₀
-    rw [heβ, hβ₁, ← val_of (log _ _), ← val_of (typeLT β₂), ← wpow_add_of_lt, mul_add,
-      ← of_omega0_opow, ← hβ₁]
+    rw [heβ, hβ₁, of_omega0_opow_add, mul_add, ← of_omega0_opow, ← hβ₁]
     · let e : α × β₁ ⊕ α × β₂ ≃ α × β :=
         (Equiv.prodSumDistrib α β₁ β₂).symm.trans (Equiv.prodCongr (.refl _) (toLex.trans eβ))
       have he : Monotone e := by rintro (x | x) (y | y) (hxy | hxy) <;> simpa [e]
@@ -309,8 +327,7 @@ theorem type_prod_embedding_le {α β γ : Type u} [LinearOrder α] [LinearOrder
         dsimp
         rw [← image_union, range_inl_union_range_inr, image_univ]
         simpa using hfs.range_eq
-    · rw [of_lt_iff, val_wpow, val_add_one, val_of]
-      apply (lt_opow_succ_log_self one_lt_omega0 _).trans_le'
+    · apply (lt_opow_succ_log_self one_lt_omega0 _).trans_le'
       rw [heβ]
       exact self_le_add_left ..
   rw [of_le_iff, type_le_iff_forall]
@@ -354,56 +371,10 @@ theorem type_prod_embedding_range_le {f : α × β → γ} (hf : Monotone f) :
 open Pointwise in
 theorem type_add_le (s t : Set α) [Add α] [AddLeftMono α] [AddRightMono α] :
     NatOrdinal.of (typeLT (s + t :)) ≤ .of (typeLT s) * .of (typeLT t) := by
-  let f (x : s × t) : (s + t :) := ⟨_, add_mem_add x.1.2 x.2.2⟩
-  apply type_prod_embedding_le (f := f)
-  · intro x y ⟨h₁, h₂⟩
-    apply add_le_add <;> assumption
-  · rintro ⟨x, hx⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_add.1 hx
-    exact ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, rfl⟩
-
-private abbrev finsetType (l : Finset (NatOrdinal.{u} ×ₗ α)) : Type u :=
-  Lex <| Σ x : Shrink.{u} l, (ω ^ (ofLex ((equivShrink _).symm x).1).1.val).ToType
-
-private theorem type_finsetType (l : Finset (NatOrdinal ×ₗ α)) :
-    typeLT (finsetType l) = (l.sum ((ω^ ·) ∘ of ∘ Prod.fst ∘ ofLex)).val := by
-  sorry
-
-#exit
-theorem exists_prod_embedding (α β : Type u) [LinearOrder α] [LinearOrder β]
-    [WellFoundedLT α] [WellFoundedLT β] :
-    ∃ (γ : Type u) (_ : LinearOrder γ) (_ : WellFoundedLT γ),
-      .of (typeLT α) * .of (typeLT β) = NatOrdinal.of (typeLT γ) ∧
-      ∃ f : α × β →o γ, Function.Surjective f := by
-  obtain hα₀ | hα₀ := eq_or_ne (typeLT α) 0
-  · rw [type_eq_zero_iff_isEmpty] at hα₀
-    exact ⟨PEmpty, inferInstance, inferInstance, by simp [type_eq_zero_of_empty],
-      ⟨Equiv.equivPEmpty _, Subsingleton.monotone _⟩, Equiv.surjective _⟩
-  obtain hβ₀ | hβ₀ := eq_or_ne (typeLT β) 0
-  · rw [type_eq_zero_iff_isEmpty] at hβ₀
-    exact ⟨PEmpty, inferInstance, inferInstance, by simp [type_eq_zero_of_empty],
-      ⟨Equiv.equivPEmpty _, Subsingleton.monotone _⟩, Equiv.surjective _⟩
-  obtain ⟨α₁, _, _, α₂, _, _, eα, hα₁⟩ := exists_orderIso_sum (opow_log_le_self ω hα₀)
-  obtain ⟨β₁, _, _, β₂, _, _, eβ, hβ₁⟩ := exists_orderIso_sum (opow_log_le_self ω hβ₀)
-  -- TODO: do I use this?
-  have hα₁' := hα₁ ▸ opow_log_le_self _ hα₀
-  have hβ₁' := hβ₁ ▸ opow_log_le_self _ hβ₀
-  have hα₂ : typeLT α₂ < typeLT α := by
-    have := eα.ordinalType_congr
-    rw [type_lt_sum_lex, hα₁] at this
-    rw [← sub_eq_of_add_eq this]
-    exact sub_omega0_opow_log_lt hα₀
-  have hβ₂ : typeLT β₂ < typeLT β := by
-    have := eβ.ordinalType_congr
-    rw [type_lt_sum_lex, hβ₁] at this
-    rw [← sub_eq_of_add_eq this]
-    exact sub_omega0_opow_log_lt hβ₀
-  obtain hα | hα := (hα₁ ▸ opow_log_le_self _ hα₀).lt_or_eq
-  · obtain ⟨γ₁, _, _, hγ₁, ⟨f₁, hf₁⟩, hf₁'⟩ := exists_prod_embedding α₁ β₁
-
-
-termination_by (typeLT α, typeLT β)
-
+  let f (x : s × t) : (s + t :) := ⟨_, add_mem_add x.1.prop x.2.prop⟩
+  refine type_prod_embedding_le (f := f) (fun x y ⟨h₁, h₂⟩ ↦ add_le_add h₁ h₂) fun ⟨x, hx⟩ ↦ ?_
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_add.1 hx
+  exact ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, rfl⟩
 
 end NatOrdinal
 end
