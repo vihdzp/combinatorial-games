@@ -547,7 +547,7 @@ private theorem lf_of_mem_reverseSet_of_mem_unreverse1
     cases p with
     | left => exact fun h => left_lf hg' (hg.2.trans h)
     | right => exact fun h => lf_right hg' (h.trans hg.2)
-  · rw [unreverse1_of_reverseSet_nonempty hx] at hc
+  · rw [unreverse1_of_nonempty_reverseSet hx] at hc
     simp_rw [Set.mem_iUnion] at hc
     obtain ⟨g'', hg'', g''', hg''', hc⟩ := hc
     exact ih g' (.trans (.of_mem_moves hg') (.of_mem_moves hg.1)) hg'' hg''' hc
@@ -562,7 +562,7 @@ private theorem lf_of_mem_moves_of_mem_unreverse1
     cases p with
     | left => exact left_lf hz
     | right => exact lf_right hz
-  · rw [unreverse1_of_reverseSet_nonempty hx] at hg
+  · rw [unreverse1_of_nonempty_reverseSet hx] at hg
     simp_rw [Set.mem_iUnion] at hg
     obtain ⟨g', hg', g'', hg'', hg⟩ := hg
     exact lf_of_mem_reverseSet_of_mem_unreverse1 hg' hg'' hg
@@ -583,7 +583,7 @@ private theorem unreverse_equiv_aux_left (x : IGame) :
       refine lf_of_right_le (le_iff_forall_lf.2 ⟨?_, ?_⟩) hg.1
       · intro g' hg'
         refine ih g' (.trans (.of_mem_moves hg') (.of_mem_moves hg.1)) (subset_trans ?_ hz)
-        rw [unreverse1_of_reverseSet_nonempty ⟨g, hg⟩]
+        rw [unreverse1_of_nonempty_reverseSet ⟨g, hg⟩]
         exact Set.subset_iUnion₂_of_subset g hg (Set.subset_biUnion_of_mem hg')
       · rw [moves_right_ofSets]
         intro g' hg'
@@ -642,8 +642,8 @@ theorem birthday_unreverse_le (x : IGame) : birthday (unreverse x) ≤ birthday 
   exact ((birthday_le_of_wsubposition (wsubposition_of_mem_unreverse1 hg)).trans
     (ih p z.val z.prop)).trans_lt (birthday_lt_of_mem_moves z.prop)
 
-theorem reverseSet_of_mem_moves_unreverse {x : IGame} {p : Player} {z : IGame} (hz : z ∈ (unreverse x).moves p) :
-    reverseSet x p z = ∅ := by
+theorem reverseSet_of_mem_moves_unreverse {x : IGame} {p : Player} {z : IGame}
+    (hz : z ∈ (unreverse x).moves p) : reverseSet x p z = ∅ := by
   unfold unreverse at hz
   rw [moves_ofSets, Set.mem_iUnion] at hz
   obtain ⟨⟨g, hg⟩, hz⟩ := hz
@@ -653,7 +653,7 @@ theorem reverseSet_of_mem_moves_unreverse {x : IGame} {p : Player} {z : IGame} (
   induction x using IGame.moveRecOn with | ind x ih
   refine isUnreversed_of_reverseSet (fun p z hz => ?_) (fun p => ?_)
   · rw [reverseSet_congr_left (unreverse_equiv x)]
-    exact reverseSet_unreverse hz
+    exact reverseSet_of_mem_moves_unreverse hz
   · unfold unreverse
     rw [moves_ofSets, Set.forall_mem_iUnion]
     intro y z hz
