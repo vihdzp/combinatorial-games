@@ -228,6 +228,7 @@ theorem _root_.WithTop.map_le_coe {α β : Type*} [Preorder α] [Preorder β] {f
   | coe x => simp [f.le_symm_apply]
 
 set_option backward.isDefEq.respectTransparency.types false in
+/-- An initial segment embedding between subsets. -/
 @[simp]
 def InitialSeg.interLowerSet {α : Type*} [Preorder α] (s t : Set α) (ht : IsLowerSet t) :
     (s ∩ t :) ≤i s where
