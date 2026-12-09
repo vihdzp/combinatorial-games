@@ -141,7 +141,7 @@ decreasing_by igame_wf
 
 @[simp]
 theorem birthday_toIGame (o : NatOrdinal) : o.toIGame.birthday = o := by
-  rw [toIGame_def, birthday_ofSets, image_empty, csSup_empty, max_bot_right, image_image]
+  rw [toIGame_def, birthday_ofSets, image_empty, sSup_empty, max_bot_right, image_image]
   conv_rhs => rw [← iSup_succ o, ← sSup_range]
   simp_rw [← image_eq_range, succ_eq_add_one]
   congr!
