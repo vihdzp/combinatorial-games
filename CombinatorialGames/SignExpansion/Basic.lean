@@ -156,7 +156,7 @@ theorem Ordinal.lt_univ' {o} : o < univ.{u, v} ↔ ∃ c', lift.{max (u + 1) v, 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Principal segment embedding sending `x : Ordinal` to `lift x`, and `⊤` to `univ`. -/
 def Ordinal.withTopPrincipalSeg : WithTop Ordinal.{u} <i Ordinal.{max (u + 1) v} where
-  toFun := WithTop.recTopCoe univ.{u, v} (lift.{max (u + 1) v, u})
+  toFun := WithTop.recTopCoe univ.{u, v} lift.{max (u + 1) v, u}
   inj' x y := by
     cases x <;> cases y
     · simp
