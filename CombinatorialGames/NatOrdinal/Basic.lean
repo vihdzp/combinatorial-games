@@ -105,7 +105,7 @@ private theorem add_comm' (a b : NatOrdinal) : a + b = b + a := by
 termination_by (a, b)
 
 private theorem add_zero' (a : NatOrdinal) : a + 0 = a := by
-  rw [add_def, ciSup_of_empty fun _ : Iio 0 ↦ _, max_bot_right]
+  rw [add_def, iSup_of_empty fun _ : Iio 0 ↦ _, max_bot_right]
   convert iSup_succ a with x
   cases x
   exact add_zero' _
