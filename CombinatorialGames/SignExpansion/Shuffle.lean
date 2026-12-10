@@ -76,7 +76,7 @@ theorem select_apply_of_lt {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdi
     (ho : lift.{u + 1} o.val < typeLT s) : x.select s o = x (enum (· < · : s → _) ⟨_, ho⟩) :=
   dite_eq_left ho
 
-theorem select_apply_of_gt {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdinal.{u}}
+theorem select_apply_of_ge {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdinal.{u}}
     (ho : typeLT s ≤ lift.{u + 1} o.val) : x.select s o = 0 :=
   dite_eq_right ho.not_gt
 
