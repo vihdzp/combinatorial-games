@@ -76,7 +76,7 @@ theorem select_apply_of_lt {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdi
     (ho : lift.{u + 1} o.val < typeLT s) : x.select s o = x (enum (· < · : s → _) ⟨_, ho⟩) :=
   dite_eq_left ho
 
-theorem select_apply_of_gt {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdinal.{u}}
+theorem select_apply_of_ge {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdinal.{u}}
     (ho : typeLT s ≤ lift.{u + 1} o.val) : x.select s o = 0 :=
   dite_eq_right ho.not_gt
 
@@ -125,6 +125,12 @@ theorem select_apply_ne_zero {x : SignExpansion} {s : Set NatOrdinal} {o : NatOr
     x.select s o ≠ 0 ↔ lift.{u + 1} o.val < typeLT {y ∈ s | y < x.length} := by
   simpa using select_apply_eq_zero.not
 
+@[simp]
+theorem select_empty (x : SignExpansion) : select x ∅ = 0 := by
+  ext o
+  apply select_apply_of_ge
+  sorry
+
 theorem length_select (x : SignExpansion) (s : Set NatOrdinal) :
     withTopPrincipalSeg.{u, u + 1} ((x.select s).length.map NatOrdinal.val) =
       typeLT ({y ∈ s | y < x.length}) := by
@@ -172,7 +178,15 @@ theorem ssubset_iff_subset_ne {x y : SignExpansion} : x ⊂ y ↔ x ⊆ y ∧ x 
 def lengthPlus (x : SignExpansion) : WithTop NatOrdinal :=
   (x.select (x ⁻¹' {1})).length
 
+theorem lengthPlus_def (x : SignExpansion) :
+    withTopPrincipalSeg.{u, u + 1} ((x.select (x ⁻¹' {1})).length.map NatOrdinal.val) =
+      typeLT (x ⁻¹' {1}) := by
+  refine (length_select ..).trans (type_set_congr ?_)
+  ext
+  simp +contextual [← apply_ne_zero]
+
 @[simp]
-theorem lengthPlus_restrict_top
+theorem lengthPlus_top_restrict (o : WithTop NatOrdinal) : lengthPlus (⊤ ↾ o) = o := by
+  sorry
 
 end SignExpansion

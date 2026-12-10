@@ -16,39 +16,40 @@ universe u v
 public section
 namespace Ordinal
 
+variable {α : Type u} [LinearOrder α] [WellFoundedLT α]
+
 @[simp]
-theorem enum_le_enum'' {α : Type*} [LinearOrder α] [WellFoundedLT α]
-    {o₁ o₂ : Set.Iio (typeLT α)} :
+theorem enum_le_enum'' {o₁ o₂ : Set.Iio (typeLT α)} :
     enum (· < ·) o₁ ≤ enum (α := α) (· < ·) o₂ ↔ o₁ ≤ o₂ := by
   rw [← enum_le_enum, not_lt]
 
 @[simp]
-theorem type_univ {α : Type*} [LinearOrder α] [WellFoundedLT α] :
-    typeLT (Set.univ (α := α)) = typeLT α :=
+theorem type_univ : typeLT (Set.univ (α := α)) = typeLT α :=
   OrderIso.Set.univ.ordinalType_congr
 
-theorem lift_type_le_of_strictMono {α : Type u} {β : Type v}
-    [LinearOrder α] [WellFoundedLT α] [LinearOrder β] [WellFoundedLT β]
+/-- Who knows why `congr` refuses to do this for us. -/
+theorem type_set_congr {s t : Set α} (h : s = t) : typeLT s = typeLT t := by
+  subst h
+  rfl
+
+theorem lift_type_le_of_strictMono {β : Type v} [LinearOrder β] [WellFoundedLT β]
     {f : α → β} (hf : StrictMono f) :
     lift.{v} (typeLT α) ≤ lift.{u} (typeLT β) := by
   rw [lift_type_le.{u, v, 0}]
   exact ⟨(RelEmbedding.ofMonotone f hf).collapse⟩
 
-theorem type_le_of_strictMono {α β : Type u}
-    [LinearOrder α] [WellFoundedLT α] [LinearOrder β] [WellFoundedLT β]
+theorem type_le_of_strictMono {β : Type u} [LinearOrder β] [WellFoundedLT β]
     {f : α → β} (hf : StrictMono f) :
     typeLT α ≤ typeLT β := by
   simpa using lift_type_le_of_strictMono hf
 
-theorem lift_type_le_of_surjective {α : Type u} {β : Type v}
-    [LinearOrder α] [WellFoundedLT α] [LinearOrder β] [WellFoundedLT β]
+theorem lift_type_le_of_surjective {β : Type v} [LinearOrder β] [WellFoundedLT β]
     {f : α → β} (hf : Monotone f) (hf' : f.Surjective) :
     lift.{u} (typeLT β) ≤ lift.{v} (typeLT α) := by
   rw [← type_univ, ← hf'.range_eq]
   exact lift_type_le_of_strictMono (Set.rangeSplitting_strictMono hf)
 
-theorem type_le_of_surjective {α β : Type u}
-    [LinearOrder α] [WellFoundedLT α] [LinearOrder β] [WellFoundedLT β]
+theorem type_le_of_surjective {β : Type u} [LinearOrder β] [WellFoundedLT β]
     {f : α → β} (hf : Monotone f) (hf' : f.Surjective) :
     typeLT β ≤ typeLT α := by
   simpa using lift_type_le_of_surjective hf hf'
