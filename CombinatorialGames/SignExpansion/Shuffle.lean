@@ -166,4 +166,13 @@ theorem subset_def {x y : SignExpansion} : x ⊆ y ↔ ∃ s, x = y.select s :=
 theorem ssubset_iff_subset_ne {x y : SignExpansion} : x ⊂ y ↔ x ⊆ y ∧ x ≠ y :=
   .rfl
 
+/-! ### Length of pluses and minuses -/
+
+/-- The length of the pluses of `x`. -/
+def lengthPlus (x : SignExpansion) : WithTop NatOrdinal :=
+  (x.select (x ⁻¹' {1})).length
+
+@[simp]
+theorem lengthPlus_restrict_top
+
 end SignExpansion

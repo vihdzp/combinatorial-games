@@ -25,11 +25,9 @@ This file defines the type `SignExpansion` and constructs its basic instances. W
 to the development of surreal numbers.
 -/
 
-universe u v
+universe u
 
 @[expose] public section
-
-open Ordinal
 
 /-! ### For Mathlib -/
 
@@ -142,8 +140,6 @@ theorem mk_eq_mk {f g h₁ h₂} : mk f h₁ = mk g h₂ ↔ f = g := by
 theorem apply_eq_zero_of_le {x : SignExpansion} {o o' : NatOrdinal}
     (hoo' : o ≤ o') (ho : x o = 0) : x o' = 0 :=
   isUpperSet_preimage_singleton_zero x hoo' ho
-
-/-! ### Length function -/
 
 /-- The length of a sign expansion is the smallest ordinal at which it equals zero,
 or `⊤` is no such ordinal exists. -/
