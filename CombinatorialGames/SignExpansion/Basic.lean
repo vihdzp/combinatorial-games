@@ -182,6 +182,10 @@ theorem setOfPred_lt_length (x : SignExpansion) : {y : NatOrdinal | y < x.length
   ext o
   simp [apply_eq_zero]
 
+theorem support_subset_of_length_le {x y : SignExpansion} (h : x.length ≤ y.length) :
+    x.support ⊆ y.support := by
+  grind [setOfPred_lt_length]
+
 /-! ### Basic sign expansions -/
 
 /-- The constant sign expansion `sss...` -/

@@ -55,6 +55,11 @@ theorem lift_typein_apply {α : Type u} {β : Type v} {r : α → α → Prop} {
   congr 1
   subsingleton
 
+theorem _root_.OrderIso.lift_ordinalType_congr {α : Type u} {β : Type v}
+    [LinearOrder α] [LinearOrder β]
+    [WellFoundedLT α] [WellFoundedLT β] (h : α ≃o β) : lift.{v} (typeLT α) = lift.{u} (typeLT β) :=
+  h.toRelIsoLT.ordinal_lift_type_eq
+
 variable {α : Type u} [LinearOrder α] [WellFoundedLT α]
 
 @[simp]
