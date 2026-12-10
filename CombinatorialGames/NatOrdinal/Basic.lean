@@ -49,10 +49,17 @@ public noncomputable section
 ordinal_alias!
   /-- A type synonym for ordinals with natural addition and multiplication. -/ NatOrdinal
 
-open Ordinal in
+namespace Ordinal
+
 @[simp]
-theorem Ordinal.type_lt_natOrdinal : typeLT NatOrdinal.{u} = Ordinal.univ.{u, u + 1} :=
+theorem type_lt_natOrdinal : typeLT NatOrdinal.{u} = Ordinal.univ.{u, u + 1} :=
   Ordinal.type_lt_ordinal
+
+@[simp]
+theorem typein_natOrdinal (o : NatOrdinal.{u}) : typein LT.lt o = lift.{u + 1} o.val :=
+  typein_ordinal o
+
+end Ordinal
 
 namespace NatOrdinal
 

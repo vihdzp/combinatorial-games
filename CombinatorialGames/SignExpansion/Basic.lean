@@ -880,7 +880,7 @@ theorem length_toSignExpansion (o : NatOrdinal) : length o = o := by
 theorem toSignExpansion_apply_of_lt (h : o₂ < o₁) : toSignExpansion o₁ o₂ = 1 := by
   aesop
 
-theorem toSignExpansion_apply_of_le (h : o₁ ≤ o₂) : toSignExpansion o₁ o₂ = 0 := by
+theorem toSignExpansion_apply_of_ge (h : o₁ ≤ o₂) : toSignExpansion o₁ o₂ = 0 := by
   aesop
 
 end NatOrdinal
