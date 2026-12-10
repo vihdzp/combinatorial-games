@@ -79,6 +79,16 @@ theorem type_set_congr {s t : Set α} (h : s = t) : typeLT s = typeLT t := by
 theorem lift_strictMono : StrictMono lift.{u, v} :=
   fun _ _ h ↦ lift_lt.2 h
 
+theorem lift_type_image {β : Type v} [LinearOrder β] [WellFoundedLT β]
+    {f : α → β} (hf : StrictMono f) (s : Set α) :
+    lift.{u} (typeLT (f '' s)) = lift.{v} (typeLT s) :=
+  (hf.strictMonoOn s).orderIso.lift_ordinalType_congr.symm
+
+theorem type_image {β : Type u} [LinearOrder β] [WellFoundedLT β]
+    {f : α → β} (hf : StrictMono f) (s : Set α) :
+    typeLT (f '' s) = typeLT s := by
+  simpa using lift_type_image hf s
+
 theorem lift_type_le_of_strictMono {β : Type v} [LinearOrder β] [WellFoundedLT β]
     {f : α → β} (hf : StrictMono f) :
     lift.{v} (typeLT α) ≤ lift.{u} (typeLT β) := by

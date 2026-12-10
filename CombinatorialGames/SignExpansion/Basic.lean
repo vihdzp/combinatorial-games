@@ -186,6 +186,13 @@ theorem support_subset_of_length_le {x y : SignExpansion} (h : x.length ≤ y.le
     x.support ⊆ y.support := by
   grind [setOfPred_lt_length]
 
+theorem support_ext {x y : SignExpansion} (h : x.support = y.support)
+    (H : ∀ o ∈ x.support, x o = y o) : x = y := by
+  ext o
+  by_cases ho : o ∈ x.support
+  · exact H o ho
+  · rwa [notMem_support_iff.1 ho, eq_comm, ← notMem_support_iff, ← h]
+
 /-! ### Basic sign expansions -/
 
 /-- The constant sign expansion `sss...` -/

@@ -24,6 +24,15 @@ universe u v
 
 open Ordinal Set
 
+@[simp]
+theorem Set.range_cast {α β : Type _} (h : α = β) : range (cast h) = univ :=
+  (Equiv.cast h).range_eq_univ
+
+theorem Set.range_subtypeMk {α β : Type*} (p : β → Prop) (f : α → β) (hf : ∀ o, p (f o)) :
+    range (fun o ↦ Subtype.mk (f o) (hf o)) = (↑) ⁻¹' range f := by
+  aesop
+
+-- TODO: this is hiding some def-eq abuse
 theorem NatOrdinal.type_setOfPred_lt_withTop (x : WithTop NatOrdinal.{u}) :
     typeLT {y : NatOrdinal | y < x} = withTopPrincipalSeg.{u, u + 1} (x.map NatOrdinal.val) := by
   cases x with
@@ -42,15 +51,6 @@ theorem _root_.WithTop.map_le_coe {α β : Type*} [Preorder α] [Preorder β] {f
 def InitialSeg.interLowerSet {α : Type*} [Preorder α] (s t : Set α) (ht : IsLowerSet t) :
     (s ∩ t :) ≤i s where
   toFun x := ⟨x, x.prop.1⟩
-  inj' := id fun _ ↦ by grind
-  map_rel_iff' := by simp
-  mem_range_of_rel' := by simp; grind [IsLowerSet]
-
-/-- An initial segment embedding between subsets. -/
-@[simp]
-def InitialSeg.lowerSet {α : Type*} [Preorder α] (s t : Set α) (hs : IsLowerSet s) (ht : s ⊆ t) :
-    s ≤i t where
-  toFun x := ⟨x, ht x.prop⟩
   inj' := id fun _ ↦ by grind
   map_rel_iff' := by simp
   mem_range_of_rel' := by simp; grind [IsLowerSet]
@@ -223,7 +223,8 @@ private def selectFunAux (x : SignExpansion.{u}) (s : Set NatOrdinal.{u}) :
     · simp [hb]
   ⟩, by simp⟩
 
-/-- The function which tracks the original index of every sign in the support of `x.select s`. -/
+/-- An auxiliary function which tracks the original index of every sign
+in the support of `x.select s`. -/
 def selectFun (x : SignExpansion) (s : Set NatOrdinal) : (x.select s).support → NatOrdinal :=
   Subtype.val ∘ (selectFunAux x s).trans
     (OrderIso.ofRelIsoLT <| enum (· < · : (s ∩ x.support :) → _))
@@ -269,17 +270,6 @@ theorem range_selectFun (x : SignExpansion) (s : Set NatOrdinal) :
   rw [selectFun, range_comp, OrderIso.range_eq]
   grind
 
-theorem support_select_of_subset {x : SignExpansion} {s : Set NatOrdinal} (hs : x.support ⊆ s) :
-    (x.select s).support = x.support := by
-  rw! [support_select, inter_eq_right.2 hs]
-  simp [setOfPred_lt_length]
-
-theorem selectFun_of_support_subset {x : SignExpansion} {s : Set NatOrdinal} (hs : x.support ⊆ s)
-    {o : NatOrdinal} (ho : o ∈ (x.select s).support) : selectFun x s ⟨o, ho⟩ = o := by
-  suffices x.selectFun s = Subtype.val from congrFun this _
-  rw [← selectFun_strictMono.range_inj_of_wellFoundedLT (Subtype.val_strictMono _),
-    range_selectFun, inter_eq_right.2 hs, Subtype.range_val, support_select_of_subset hs]
-
 theorem type_support_select (x : SignExpansion.{u}) (s : Set NatOrdinal) :
     typeLT (x.select s).support = typeLT (s ∩ x.support :) := by
   simpa using (selectFunAux x s).lift_ordinalType_congr
@@ -304,11 +294,73 @@ theorem type_support_select_preimage (x : SignExpansion) {s : SignType} (hs : s 
   ext
   aesop (add simp [apply_eq_zero])
 
+private theorem support_select_inter_support {x : SignExpansion} {s : Set NatOrdinal} :
+    (x.select (s ∩ x.support)).support = (x.select s).support := by
+  rw! [support_select, inter_assoc, inter_self, ← support_select]
+  rfl
+
+theorem selectFun_inter_support {x : SignExpansion} {s : Set NatOrdinal}
+    {o : NatOrdinal} (ho : o ∈ (x.select (s ∩ x.support)).support) :
+    selectFun x (s ∩ x.support) ⟨o, ho⟩ =
+      selectFun x s ⟨o, by exact support_select_inter_support ▸ ho⟩ := by
+  suffices selectFun x (s ∩ x.support) =
+    selectFun x s ∘ orderIsoOfEq _ _ support_select_inter_support by simp [this]
+  rw [← selectFun_strictMono.range_inj_of_wellFoundedLT,
+    range_selectFun, inter_assoc, inter_self, EquivLike.range_comp, range_selectFun]
+  exact selectFun_strictMono.comp (OrderIso.strictMono _)
+
 @[simp]
-theorem select_zero (s : Set NatOrdinal) : select 0 s = 0 := by
-  ext o
-  apply select_apply_of_ge'
-  trans 0 <;> simp
+theorem select_inter_support {x : SignExpansion} {s : Set NatOrdinal} :
+    select x (s ∩ x.support) = select x s := by
+  refine support_ext support_select_inter_support fun o ho ↦ ?_
+  rw [select_apply_of_mem_support ho, selectFun_inter_support ho, ← select_apply_of_mem_support]
+
+private theorem support_select_of_subset {x : SignExpansion} {s : Set NatOrdinal}
+    (hs : x.support ⊆ s) : (x.select s).support = x.support := by
+  rw! [support_select, inter_eq_right.2 hs]
+  simp [setOfPred_lt_length]
+
+theorem selectFun_of_support_subset {x : SignExpansion} {s : Set NatOrdinal} (hs : x.support ⊆ s)
+    {o : NatOrdinal} (ho : o ∈ (x.select s).support) : selectFun x s ⟨o, ho⟩ = o := by
+  suffices x.selectFun s = Subtype.val from congrFun this _
+  rw [← selectFun_strictMono.range_inj_of_wellFoundedLT (Subtype.val_strictMono _),
+    range_selectFun, inter_eq_right.2 hs, Subtype.range_val, support_select_of_subset hs]
+
+theorem select_of_support_subset {x : SignExpansion} {s : Set NatOrdinal} (hs : x.support ⊆ s) :
+    select x s = x := by
+  refine support_ext (support_select_of_subset hs) fun o ho ↦ ?_
+  rw [select_apply_of_mem_support ho, selectFun_of_support_subset hs ho]
+
+private theorem support_select_selectFun_image {x : SignExpansion}
+    {s : Set NatOrdinal} {t : Set (x.select s).support} :
+    (x.select (selectFun _ _ '' t)).support = ((x.select s).select (Subtype.val '' t)).support := by
+  simp_rw [support_select]
+  rw! [inter_eq_left.2, inter_eq_left.2]
+  · rw [type_image selectFun_strictMono, type_image (Subtype.val_strictMono _)]
+  · simp
+  · rw [image_subset_iff]
+    exact fun _ _ ↦ selectFun_mem_support _
+
+theorem select_selectFun_image (x : SignExpansion)
+    {s : Set NatOrdinal} (t : Set (x.select s).support) :
+    x.select (selectFun _ _ '' t) = (x.select s).select (Subtype.val '' t) := by
+  refine support_ext support_select_selectFun_image fun o ho ↦ ?_
+  rw [select_apply_of_mem_support ho]
+  suffices x.selectFun (x.selectFun s '' t) =
+      fun o ↦ x.selectFun s ⟨(x.select s).selectFun (Subtype.val '' t)
+        (orderIsoOfEq _ _ support_select_selectFun_image o), selectFun_mem_support _⟩ by
+    rw [this, ← select_apply_of_mem_support, ← select_apply_of_mem_support]
+    rfl
+  rw [← selectFun_strictMono.range_inj_of_wellFoundedLT]
+  · rw [range_selectFun, range_comp', Set.range_subtypeMk, Set.range_comp', EquivLike.range_eq_univ]
+    simpa using! fun _ _ ↦ selectFun_mem_support _
+  · refine selectFun_strictMono.comp fun _ _ _ ↦ ?_
+    simpa
+
+open Set.Notation in
+theorem select_select (x : SignExpansion) (s t : Set NatOrdinal) :
+    (x.select s).select t = x.select (selectFun _ _ '' (x.select s).support ↓∩ t) := by
+  rw [← select_inter_support, inter_comm, select_selectFun_image, Subtype.image_preimage_coe]
 
 @[simp]
 theorem select_empty (x : SignExpansion) : select x ∅ = 0 := by
@@ -316,12 +368,10 @@ theorem select_empty (x : SignExpansion) : select x ∅ = 0 := by
   apply select_apply_of_ge
   simp
 
-theorem select_of_support_subset {x : SignExpansion} {s : Set NatOrdinal} (hs : x.support ⊆ s) :
-    select x s = x := by
-  ext o
-  by_cases ho : o ∈ (x.select s).support
-  · rw [select_apply_of_mem_support ho, selectFun_of_support_subset hs ho]
-  · rwa [notMem_support_iff.1 ho, eq_comm, ← notMem_support_iff, ← support_select_of_subset hs]
+@[simp]
+theorem select_zero (s : Set NatOrdinal) : select 0 s = 0 := by
+  rw [← select_inter_support]
+  simp
 
 @[simp]
 theorem select_univ (x : SignExpansion) : select x .univ = x :=
@@ -373,6 +423,12 @@ theorem subset_rfl {x : SignExpansion} : x ⊆ x :=
 theorem length_le_of_subset {x y : SignExpansion} (h : x ⊆ y) : x.length ≤ y.length := by
   obtain ⟨s, rfl⟩ := h
   exact length_select_le y s
+
+theorem subset_trans {x y z : SignExpansion} (h₁ : x ⊆ y) (h₂ : y ⊆ z) : x ⊆ z := by
+  obtain ⟨s, rfl⟩ := h₁
+  obtain ⟨t, rfl⟩ := h₂
+  rw [select_select]
+  exact select_subset ..
 
 /-! #### Length of pluses -/
 
