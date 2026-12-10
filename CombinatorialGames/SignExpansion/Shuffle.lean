@@ -64,48 +64,16 @@ theorem InitialSeg.le_orderEmbedding {α β : Type*}
 public noncomputable section
 namespace SignExpansion
 
-/-! ### "Lifted" length -/
+/-! ### Order type of support -/
 
-/--
-The order type of the non-zero entries of the sign expansion.
-
-This is similar to `SignExpansion.length`, but takes values in `Ordinal.{u + 1}` instead of
-`WithTop NatOrdinal.{u}`.
--/
-def liftLength (x : SignExpansion.{u}) : Ordinal.{u + 1} :=
-  typeLT (x ⁻¹' {0}ᶜ)
-
-@[simp]
-theorem type_preimage_compl_zero (x : SignExpansion.{u}) : typeLT (x ⁻¹' {0}ᶜ) = x.liftLength :=
-  (rfl)
-
-theorem liftLength_le_univ (x : SignExpansion.{u}) : x.liftLength ≤ .univ.{u, u + 1} :=
-  (type_set_le _).trans_eq type_lt_natOrdinal
-
-theorem liftLength_def (x : SignExpansion) :
-    x.liftLength = withTopPrincipalSeg.{u, u + 1} (x.length.map NatOrdinal.val) := by
-  rw! [liftLength, preimage_compl_zero, NatOrdinal.type_setOfPred_lt_withTop]
+theorem type_support_eq_withTopPrincipalSeg (x : SignExpansion) :
+    typeLT x.support = withTopPrincipalSeg.{u, u + 1} (x.length.map NatOrdinal.val) := by
+  rw! [← setOfPred_lt_length, NatOrdinal.type_setOfPred_lt_withTop]
   rfl
 
-@[simp]
-theorem liftLength_neg (x : SignExpansion) : liftLength (-x) = liftLength x := by
-  simp [liftLength_def]
-
-@[simp]
-theorem liftLength_zero : liftLength 0 = 0 := by
-  simp [liftLength_def]
-
-@[simp]
-theorem liftLength_bot : liftLength ⊥ = .univ.{u, u + 1} := by
-  simp [liftLength_def]
-
-@[simp]
-theorem liftLength_top : liftLength ⊤ = .univ.{u, u + 1} := by
-  simp [liftLength_def]
-
-theorem liftLength_eq_smallLength (x : SignExpansion) [x.Small] :
-    x.liftLength = lift.{u + 1, u} (Small.length x).val := by
-  rw [liftLength_def, ← Small.coe_length, WithTop.map_coe]
+theorem type_support_eq_smallLength (x : SignExpansion) [x.Small] :
+    typeLT x.support = lift.{u + 1, u} (Small.length x).val := by
+  rw [type_support_eq_withTopPrincipalSeg, ← Small.coe_length, WithTop.map_coe]
   simp
 
 /-! ### Select signs -/
@@ -168,32 +136,34 @@ theorem select_apply_of_ge {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdi
     (ho : typeLT s ≤ lift.{u + 1} o.val) : x.select s o = 0 :=
   dite_eq_right ho.not_gt
 
-private theorem enum_sep {x : SignExpansion} {s : Set NatOrdinal} (o) :
-    (enum (· < · : {y ∈ s | y < x.length} → _) o).val =
+private theorem enum_inter {x : SignExpansion} {s : Set NatOrdinal} (o) :
+    (enum (· < · : (s ∩ x.support :) → _) o).val =
       enum (· < · : s → _) ⟨o.val, o.prop.trans_le <| type_mono <| Set.sep_subset ..⟩ := by
-  let f := InitialSeg.interLowerSet s {y | y < x.length}
-    fun a b ha hb ↦ by grw [Set.mem_ofPred, ha]; exact hb
+  let f := InitialSeg.interLowerSet s _ x.isLowerSet_support
   change ((enum _).toInitialSeg.trans f o).val =
     ((Set.initialSegIioIioOfLE (type_mono <| Set.sep_subset ..)).trans (enum _).toInitialSeg o)
   congr
   subsingleton
 
 theorem select_apply_of_lt' {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdinal.{u}}
-    (ho : lift.{u + 1} o.val < typeLT {y ∈ s | y < x.length}) :
-    x.select s o = x (enum (· < · : {y ∈ s | y < x.length} → _) ⟨_, ho⟩) := by
-  rw [enum_sep]
+    (ho : lift.{u + 1} o.val < typeLT (s ∩ x.support :)) :
+    x.select s o = x (enum (· < · : (s ∩ x.support :) → _) ⟨_, ho⟩) := by
+  rw [enum_inter]
   exact select_apply_of_lt ..
 
 theorem select_apply_of_ge' {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdinal.{u}}
-    (ho : typeLT {y ∈ s | y < x.length} ≤ lift.{u + 1} o.val) :
+    (ho : typeLT (s ∩ x.support :) ≤ lift.{u + 1} o.val) :
     x.select s o = 0 := by
   dsimp [select]
   split_ifs with ho'
   · contrapose! ho
     rw [apply_ne_zero] at ho
-    let y : {y ∈ s | y < x.length} := ⟨_, by simp, ho⟩
+    let y : (s ∩ x.support :) := ⟨_, by
+      constructor; swap
+      · rwa [← setOfPred_lt_length]
+      · simp⟩
     have ⟨z, hz⟩ : y ∈ Set.range (enum (· < ·)) := by simp
-    have hz' := enum_sep z
+    have hz' := enum_inter z
     rw [hz] at hz'
     dsimp [y] at hz'
     rw [Subtype.val_inj, (enum _).eq_iff_eq, Subtype.mk_eq_mk] at hz'
@@ -202,15 +172,15 @@ theorem select_apply_of_ge' {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrd
   · rfl
 
 theorem select_apply_eq_zero {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdinal.{u}} :
-    x.select s o = 0 ↔ typeLT {y ∈ s | y < x.length} ≤ lift.{u + 1} o.val := by
+    x.select s o = 0 ↔ typeLT (s ∩ x.support :) ≤ lift.{u + 1} o.val := by
   refine ⟨?_, select_apply_of_ge'⟩
   contrapose!
   intro hx
-  rw [select_apply_of_lt' hx, apply_ne_zero]
+  rw [select_apply_of_lt' hx, ← mem_support_iff]
   grind
 
 theorem select_apply_ne_zero {x : SignExpansion} {s : Set NatOrdinal} {o : NatOrdinal.{u}} :
-    x.select s o ≠ 0 ↔ lift.{u + 1} o.val < typeLT {y ∈ s | y < x.length} := by
+    x.select s o ≠ 0 ↔ lift.{u + 1} o.val < typeLT (s ∩ x.support :) := by
   simpa using select_apply_eq_zero.not
 
 @[simp]
@@ -225,14 +195,14 @@ theorem select_empty (x : SignExpansion) : select x ∅ = 0 := by
   apply select_apply_of_ge
   simp
 
-theorem select_of_preimage_subset {x : SignExpansion} {s : Set NatOrdinal} (hs : x ⁻¹' {0}ᶜ ⊆ s) :
+theorem select_of_support_subset {x : SignExpansion} {s : Set NatOrdinal} (hs : x.support ⊆ s) :
     select x s = x := by
   ext o
   sorry
 
 @[simp]
 theorem select_univ (x : SignExpansion) : select x .univ = x :=
-  select_of_preimage_subset (by simp)
+  select_of_support_subset (by simp)
 
 @[simp]
 theorem select_setOfPred_lt (x : SignExpansion) (o : WithTop NatOrdinal) :
@@ -245,9 +215,9 @@ theorem select_Iio (x : SignExpansion) (o : NatOrdinal) :
   convert select_setOfPred_lt x o
   simp
 
-theorem liftLength_select (x : SignExpansion.{u}) (s : Set NatOrdinal) :
-    (x.select s).liftLength = typeLT {y ∈ s | y < x.length} := by
-  rw [liftLength_def]
+theorem type_support_select (x : SignExpansion.{u}) (s : Set NatOrdinal) :
+    typeLT (x.select s).support = typeLT (s ∩ x.support :) := by
+  rw [type_support_eq_withTopPrincipalSeg]
   apply eq_of_forall_ge_iff
   intro o
   obtain ho | ho := lt_or_ge o Ordinal.univ.{u, u + 1}
@@ -260,17 +230,30 @@ theorem liftLength_select (x : SignExpansion.{u}) (s : Set NatOrdinal) :
     · grw [← ho, ← type_lt_natOrdinal]
       exact type_set_le _
 
-theorem liftLength_select_le_type (x : SignExpansion) (s : Set NatOrdinal.{u}) :
-    (x.select s).liftLength ≤ typeLT s := by
-  rw [liftLength_select]
+theorem type_support_select_le_type (x : SignExpansion) (s : Set NatOrdinal.{u}) :
+    typeLT (x.select s).support ≤ typeLT s := by
+  rw [type_support_select]
   exact type_mono (Set.sep_subset ..)
 
 theorem length_select_le (x : SignExpansion) (s : Set NatOrdinal.{u}) :
     (x.select s).length ≤ x.length := by
   rw [← WithTop.map_le_iff NatOrdinal.val (by simp), ← withTopPrincipalSeg.le_iff_le,
-    ← liftLength_def, liftLength_select, ← NatOrdinal.type_setOfPred_lt_withTop]
+    ← type_support_eq_withTopPrincipalSeg, ← type_support_eq_withTopPrincipalSeg,
+    type_support_select]
   apply type_mono
   simp
+
+theorem type_support_select_preimage (x : SignExpansion) {s : SignType} (hs : s ≠ 0) :
+    typeLT (x.select (x ⁻¹' {s})).support = typeLT (x ⁻¹' {s}) := by
+  rw [type_support_select]
+  apply type_set_congr
+  ext
+  aesop (add simp [apply_eq_zero])
+
+/-- Map the signs of the support of `x.select s` into the corresopnding signs of
+the support of `x`. -/
+def selectFun (x : SignExpansion) (s : Set NatOrdinal) (a : (x.select s).support) : x.support :=
+  sorry
 
 /-! ### Subset relation -/
 
@@ -311,13 +294,6 @@ theorem length_select_preimage_one (x : SignExpansion) :
     (x.select (x ⁻¹' {1})).length = x.lengthPlus :=
   (rfl)
 
-theorem type_preimage_one (x : SignExpansion) :
-    typeLT (x ⁻¹' {1}) = (x.select (x ⁻¹' {1})).liftLength := by
-  rw [liftLength_select]
-  apply type_set_congr
-  ext
-  simp +contextual [← apply_ne_zero]
-
 @[simp]
 theorem lengthPlus_zero : lengthPlus 0 = 0 := by
   simp [lengthPlus]
@@ -333,7 +309,7 @@ theorem lengthPlus_bot : lengthPlus ⊥ = 0 := by
 
 @[simp]
 theorem lengthPlus_top_trunc (o : WithTop NatOrdinal) : lengthPlus (⊤ ↾ o) = o := by
-  rw [lengthPlus, select_of_preimage_subset]
+  rw [lengthPlus, select_of_support_subset]
   · simp
   · intro; aesop
 
@@ -350,13 +326,6 @@ def lengthMinus (x : SignExpansion) : WithTop NatOrdinal :=
 theorem length_select_preimage_neg_one (x : SignExpansion) :
     (x.select (x ⁻¹' {-1})).length = x.lengthMinus :=
   (rfl)
-
-theorem type_preimage_neg_one (x : SignExpansion) :
-    typeLT (x ⁻¹' {-1}) = (x.select (x ⁻¹' {-1})).liftLength := by
-  rw [liftLength_select]
-  apply type_set_congr
-  ext
-  simp +contextual [← apply_ne_zero]
 
 @[simp]
 theorem lengthPlus_neg (x : SignExpansion) : lengthPlus (-x) = lengthMinus x := by
@@ -389,16 +358,83 @@ theorem lengthMinus_top_trunc (o : WithTop NatOrdinal) : lengthMinus (⊤ ↾ o)
 theorem lengthMinus_top : lengthMinus ⊤ = 0 := by
   simpa using lengthMinus_top_trunc ⊤
 
-/-! ### Additive shuffles -/
+/-! ### Additive subshuffles -/
 
+/--
+The data associated to an additive subshuffle. See `IsAddShuffle` for the predicate.
+
+Intuitively, an additive subshuffle is the result of "intercalating" subsets out of two other sign
+sequences.
+-/
 structure AddShuffle (x y : SignExpansion.{u}) : Type (u + 1) where
+  /-- The target of the additive shuffle. -/
   target : SignExpansion.{u}
-  shuffle : target ⁻¹' {0}ᶜ → x ⁻¹' {0}ᶜ ⊕ y ⁻¹' {0}ᶜ
+  /-- The additive shuffle. -/
+  shuffle : target.support → x.support ⊕ y.support
+  /-- A shuffle defines a monotone function onto the disjoint union. -/
   shuffle_monotone : Monotone shuffle
-  target_apply (o : target ⁻¹' {0}ᶜ) :
+  /-- The target's entries are the shuffled entries of `x` and `y` -/
+  target_apply (o : target.support) :
     target o = (shuffle o).elim (⇑x ∘ Subtype.val) (⇑y ∘ Subtype.val)
 
-def IsAddShuffle (x y z : SignExpansion) : Prop :=
+/-- `z.IsAddShuffle x y` means that `z` is the target of an `AddShuffle` of `x` and `y`. -/
+def IsAddShuffle (z x y : SignExpansion) : Prop :=
   ∃ s : AddShuffle x y, s.target = z
+
+theorem AddShuffle.isAddShuffle_target {x y : SignExpansion} (s : AddShuffle x y) :
+    s.target.IsAddShuffle x y :=
+  ⟨s, rfl⟩
+
+/-- The trivial shuffle. -/
+def AddShuffle.zero (x y : SignExpansion) : AddShuffle x y where
+  target := 0
+  shuffle := isEmptyElim
+  shuffle_monotone := isEmptyElim
+  target_apply := isEmptyElim
+
+theorem IsAddShuffle.zero (x y : SignExpansion) : IsAddShuffle 0 x y :=
+  ⟨.zero x y, rfl⟩
+
+/-- Shuffle by taking only the left entries. -/
+def AddShuffle.left (x y : SignExpansion) : AddShuffle x y where
+  target := x
+  shuffle := Sum.inl
+  shuffle_monotone := Sum.inl_mono
+  target_apply _ := rfl
+
+theorem IsAddShuffle.left (x y : SignExpansion) : x.IsAddShuffle x y :=
+  ⟨.left x y, rfl⟩
+
+/-- Shuffle by taking only the right entries. -/
+def AddShuffle.right (x y : SignExpansion) : AddShuffle x y where
+  target := y
+  shuffle := Sum.inr
+  shuffle_monotone := Sum.inr_mono
+  target_apply _ := rfl
+
+theorem IsAddShuffle.right (x y : SignExpansion) : y.IsAddShuffle x y :=
+  ⟨.right x y, rfl⟩
+
+/-- Compose an additive shuffle through a monotone map. -/
+def AddShuffle.subset {z x y : SignExpansion} (s : AddShuffle x y)
+    (f : z.support → s.target.support) (hf : Monotone f)
+    (hz : ∀ o : z.support, z o = s.target (f o)) : AddShuffle x y where
+  target := z
+  shuffle := s.shuffle ∘ f
+  shuffle_monotone := s.shuffle_monotone.comp hf
+  target_apply o := by
+    rw [Function.comp_apply, ← s.target_apply]
+    exact hz o
+
+theorem IsAddShuffle.subset {z₁ z₂ x y : SignExpansion} (hz : z₁ ⊆ z₂) (h : z₂.IsAddShuffle x y) :
+    z₁.IsAddShuffle x y := by
+  obtain ⟨s, rfl⟩ := h
+  obtain ⟨t, rfl⟩ := hz
+
+proof_wanted IsAddShuffle.length_le_add {z x y : SignExpansion} (hz : z.IsAddShuffle x y) :
+    z.length ≤ x.length + y.length
+
+proof_wanted IsAddShuffle.lengthPlus_le_add {z x y : SignExpansion} (hz : z.IsAddShuffle x y) :
+    z.lengthPlus ≤ x.lengthPlus + y.lengthPlus
 
 end SignExpansion
