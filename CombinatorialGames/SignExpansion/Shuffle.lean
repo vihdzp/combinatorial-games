@@ -389,6 +389,16 @@ theorem lengthMinus_top_trunc (o : WithTop NatOrdinal) : lengthMinus (⊤ ↾ o)
 theorem lengthMinus_top : lengthMinus ⊤ = 0 := by
   simpa using lengthMinus_top_trunc ⊤
 
+/-! ### Additive shuffles -/
 
+structure AddShuffle (x y : SignExpansion.{u}) : Type (u + 1) where
+  target : SignExpansion.{u}
+  shuffle : target ⁻¹' {0}ᶜ → x ⁻¹' {0}ᶜ ⊕ y ⁻¹' {0}ᶜ
+  shuffle_monotone : Monotone shuffle
+  target_apply (o : target ⁻¹' {0}ᶜ) :
+    target o = (shuffle o).elim (⇑x ∘ Subtype.val) (⇑y ∘ Subtype.val)
+
+def IsAddShuffle (x y z : SignExpansion) : Prop :=
+  ∃ s : AddShuffle x y, s.target = z
 
 end SignExpansion
