@@ -380,8 +380,8 @@ theorem select_univ (x : SignExpansion) : select x .univ = x :=
 @[simp]
 theorem select_Iio (x : SignExpansion) (o : NatOrdinal) :
     x.select (Iio o) = x ↾ o := by
-  ext a
   rw [← Subtype.range_coe (s := Iio o)]
+  ext a
   by_cases! ha : a < o
   · rw [select_range_Iio_apply_of_lt x (Subtype.val_strictMono _) ⟨_, ha⟩,
       Subtype.coe_mk, trunc_apply_of_coe_lt (WithTop.coe_strictMono ha)]
@@ -510,7 +510,7 @@ theorem lengthMinus_top : lengthMinus ⊤ = 0 := by
 The data associated to an additive subshuffle. See `IsAddShuffle` for the predicate.
 
 Intuitively, an additive subshuffle is the result of "intercalating" subsets out of two other sign
-sequences.
+sequences. See Gonshor, Chapter 7.
 -/
 structure AddShuffle (x y : SignExpansion.{u}) : Type (u + 1) where
   /-- The target of the additive shuffle. -/
@@ -574,9 +574,7 @@ def AddShuffle.subset {z x y : SignExpansion} (s : AddShuffle x y)
   le_of_shuffle_le {a b} h := by
     by_contra! hba
     exact (hf hba).not_ge (s.le_of_shuffle_le h)
-  target_apply o := by
-    rw [Function.comp_apply, ← s.target_apply]
-    exact hz o
+  target_apply o := by rw [Function.comp_apply, ← s.target_apply, hz]
 
 theorem IsAddShuffle.subset {z₁ z₂ x y : SignExpansion} (hz : z₁ ⊆ z₂) (h : z₂.IsAddShuffle x y) :
     z₁.IsAddShuffle x y := by
@@ -590,5 +588,70 @@ proof_wanted IsAddShuffle.length_le_add {z x y : SignExpansion} (hz : z.IsAddShu
 
 proof_wanted IsAddShuffle.lengthPlus_le_add {z x y : SignExpansion} (hz : z.IsAddShuffle x y) :
     z.lengthPlus ≤ x.lengthPlus + y.lengthPlus
+
+/-! ### Multiplicative subshuffles -/
+
+/--
+The data associated to a multiplicative subshuffle. See `IsMulShuffle` for the predicate.
+
+This is formally analogous to `AddShuffle` after replacing the sum type by a product type. See
+Gonshor, Chapter 7.
+-/
+structure MulShuffle (x y : SignExpansion.{u}) : Type (u + 1) where
+  /-- The target of the multiplicative shuffle. -/
+  target : SignExpansion.{u}
+  /-- The multiplicative shuffle. -/
+  shuffle : target.support → x.support × y.support
+  /-- A shuffle preserves the order within each component. -/
+  le_of_shuffle_le {a b} : shuffle a ≤ shuffle b → a ≤ b
+  /-- The target's entries are the shuffled entries of `x` and `y` -/
+  target_apply (o : target.support) : target o = x (shuffle o).1 * y (shuffle o).2
+
+/-- `z.IsMulShuffle x y` means that `z` is the target of a `MulShuffle` of `x` and `y`. -/
+def IsMulShuffle (z x y : SignExpansion) : Prop :=
+  ∃ s : MulShuffle x y, s.target = z
+
+theorem MulShuffle.isMulShuffle_target {x y : SignExpansion} (s : MulShuffle x y) :
+    s.target.IsMulShuffle x y :=
+  ⟨s, rfl⟩
+
+theorem MulShuffle.injective_shuffle {x y : SignExpansion} (s : MulShuffle x y) :
+    s.shuffle.Injective :=
+  fun _ _ h ↦ (s.le_of_shuffle_le h.le).antisymm (s.le_of_shuffle_le h.ge)
+
+/-- The trivial shuffle. -/
+def MulShuffle.zero (x y : SignExpansion) : AddShuffle x y where
+  target := 0
+  shuffle := isEmptyElim
+  le_of_shuffle_le {a} := isEmptyElim a
+  target_apply := isEmptyElim
+
+theorem IsMulShuffle.zero (x y : SignExpansion) : IsAddShuffle 0 x y :=
+  ⟨.zero x y, rfl⟩
+
+/-- Compose a multiplicative shuffle through a strictly monotone map. -/
+def MulShuffle.subset {z x y : SignExpansion} (s : MulShuffle x y)
+    (f : z.support → s.target.support) (hf : StrictMono f)
+    (hz : ∀ o : z.support, z o = s.target (f o)) : MulShuffle x y where
+  target := z
+  shuffle := s.shuffle ∘ f
+  le_of_shuffle_le {a b} h := by
+    by_contra! hba
+    exact (hf hba).not_ge (s.le_of_shuffle_le h)
+  target_apply o := by rw [Function.comp_apply, ← s.target_apply, hz]
+
+theorem IsMulShuffle.subset {z₁ z₂ x y : SignExpansion} (hz : z₁ ⊆ z₂) (h : z₂.IsMulShuffle x y) :
+    z₁.IsMulShuffle x y := by
+  obtain ⟨s, rfl⟩ := h
+  obtain ⟨t, rfl⟩ := hz
+  exact ⟨s.subset (fun x ↦ ⟨selectFun s.target t x, selectFun_mem_support x⟩)
+    (fun _ ↦ by simp) (fun o ↦ select_apply_of_mem_support o.prop), rfl⟩
+
+/-
+-- Missing the `Mathlib.Algebra.Order.Ring.WithTop` import to state this.
+
+proof_wanted IsMulShuffle.length_le_mul {z x y : SignExpansion} (hz : z.IsMulShuffle x y) :
+    z.length ≤ x.length * y.length
+-/
 
 end SignExpansion
