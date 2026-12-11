@@ -645,7 +645,7 @@ theorem leftOrdContinuous_algClosure : LeftOrdContinuous algClosure := by
   have hbdd := algClosure_monotone.map_bddAbove hs.bddAbove
   have Hs := IsAlgClosed.sSup (by simp) (by simpa) hbdd
   refine ⟨algClosure_monotone.mem_upperBounds_image hs.1, fun y hy ↦ (csSup_le' hy).trans' ?_⟩
-  rw [Hs.algClosure_le_iff, ← hs.csSup_eq hs₀]
+  rw [Hs.algClosure_le_iff, ← hs.sSup_eq]
   exact csSup_le' fun z hz ↦ (le_algClosure _).trans <| le_csSup hbdd (mem_image_of_mem _ hz)
 
 @[simp]
@@ -688,7 +688,7 @@ instance : _root_.IsAlgClosed Nimber := by
 theorem isClub_ofPred_isAlgClosed : IsClub (ofPred IsAlgClosed) where
   isCofinal a := ⟨_, .algClosure _, le_algClosure a⟩
   dirSupClosed s hs hs₀ _ a ha := by
-    rw [← ha.csSup_eq hs₀]
+    rw [← ha.sSup_eq]
     exact IsAlgClosed.sSup hs hs₀ ha.bddAbove
 
 theorem exists_isAlgClosed_between {x : Nimber} (hx : algClosure 0 ≤ x) :
