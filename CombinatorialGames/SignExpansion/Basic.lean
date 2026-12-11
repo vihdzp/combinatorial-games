@@ -178,6 +178,26 @@ theorem setOfPred_lt_length (x : SignExpansion) : {y : NatOrdinal | y < x.length
   ext o
   simp [apply_eq_zero]
 
+@[simp]
+theorem support_subset_iff {x y : SignExpansion} :
+    x.support ⊆ y.support ↔ x.length ≤ y.length := by
+  obtain he | he := (WithTop.some '' (y ⁻¹' {0})).eq_empty_or_nonempty
+  · unfold support length
+    simp_all
+  · conv_rhs => rhs; rw [length]
+    rw [le_csInf_iff' he]
+    simp [Set.subset_def, ← apply_eq_zero, not_imp_not]
+
+@[simp]
+theorem support_eq_iff {x y : SignExpansion} :
+    x.support = y.support ↔ x.length = y.length := by
+  simp [le_antisymm_iff]
+
+@[simp]
+theorem support_ssubset_iff {x y : SignExpansion} :
+    x.support ⊂ y.support ↔ x.length < y.length := by
+  simp [lt_iff_le_and_ne]
+
 /-! ### Basic sign expansions -/
 
 /-- The constant sign expansion `sss...` -/
@@ -269,13 +289,13 @@ instance : Neg SignExpansion where
 @[simp] theorem coe_neg (x : SignExpansion) : ⇑(-x : SignExpansion) = -⇑x := rfl
 theorem neg_apply (x : SignExpansion) (o : NatOrdinal) : (-x) o = -x o := rfl
 @[simp] theorem neg_mk (f h) : -mk f h = mk (-f) (by simpa) := rfl
-@[simp] theorem support_neg (x : SignExpansion) : (-x).support = x.support := by ext; simp
 
 @[simp] theorem neg_zero : -(0 : SignExpansion) = 0 := rfl
 @[simp] theorem neg_bot : -(⊥ : SignExpansion) = ⊤ := rfl
 @[simp] theorem neg_top : -(⊤ : SignExpansion) = ⊥ := rfl
 
 @[simp] theorem length_neg (x : SignExpansion) : length (-x) = length x := by simp [length]
+@[simp] theorem support_neg (x : SignExpansion) : (-x).support = x.support := by simp
 @[simp] theorem small_neg_iff {x : SignExpansion} : (-x).Small ↔ x.Small := by
   simp [small_iff_length_ne_top]
 
@@ -911,7 +931,7 @@ theorem length_toSignExpansion (o : NatOrdinal) : length o = o := by
 theorem toSignExpansion_apply_of_lt (h : o₂ < o₁) : toSignExpansion o₁ o₂ = 1 := by
   aesop
 
-theorem toSignExpansion_apply_of_le (h : o₁ ≤ o₂) : toSignExpansion o₁ o₂ = 0 := by
+theorem toSignExpansion_apply_of_ge (h : o₁ ≤ o₂) : toSignExpansion o₁ o₂ = 0 := by
   aesop
 
 end NatOrdinal
