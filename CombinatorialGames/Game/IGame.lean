@@ -365,6 +365,27 @@ theorem zero_def : (0 : IGame) = !{fun _ ↦ ∅} := rfl
 
 instance : Inhabited IGame := ⟨0⟩
 
+theorem moves_nonempty_of_ne_zero {x : IGame} (hx : x ≠ 0) : ∃ p, (x.moves p).Nonempty := by
+  contrapose! hx
+  ext
+  simp [hx]
+
+@[simp]
+theorem wsubposition_zero_left {x : IGame} : WSubposition 0 x := by
+  obtain rfl | hx := eq_or_ne x 0
+  · simp
+  · obtain ⟨p, y, hy⟩ := moves_nonempty_of_ne_zero hx
+    trans y
+    · exact wsubposition_zero_left
+    · exact .of_mem_moves hy
+termination_by x
+decreasing_by igame_wf
+
+@[simp]
+theorem wsubposition_zero_right {x : IGame} : WSubposition x 0 ↔ x = 0 where
+  mp h := wsubposition_antisymm h wsubposition_zero_left
+  mpr := by rintro rfl; simp
+
 /-- The game `1 = !{{0} | ∅}`. -/
 instance : One IGame := ⟨!{{0} | ∅}⟩
 
@@ -686,6 +707,28 @@ theorem neg_fuzzy {x y : IGame} : -x ‖ y ↔ x ‖ -y := by
   simpa using @IGame.neg_fuzzy_neg_iff x 0
 @[simp] theorem zero_fuzzy_neg {x : IGame} : 0 ‖ -x ↔ 0 ‖ x := by
   simpa using @IGame.neg_fuzzy_neg_iff 0 x
+
+private theorem subposition_neg_neg {x y : IGame} (h : Subposition x y) :
+    Subposition (-x) (-y) := by
+  rw [subposition_iff_exists] at h
+  obtain ⟨p, z, hz, hxz⟩ := h
+  apply subposition_of_wsubposition_of_subposition (y := -z)
+  · rw [wsubposition_iff_eq_or_subposition] at hxz
+    obtain rfl | hxz := hxz
+    · simp
+    · exact (subposition_neg_neg hxz).wsubposition
+  · refine .of_mem_moves (p := -p) ?_
+    simpa
+termination_by y
+decreasing_by igame_wf
+
+@[simp]
+theorem subposition_neg_neg_iff {x y : IGame} : Subposition (-x) (-y) ↔ Subposition x y :=
+  ⟨by simpa using @subposition_neg_neg (-x) (-y), subposition_neg_neg⟩
+
+@[simp]
+theorem wsubposition_neg_neg_iff {x y : IGame} : WSubposition (-x) (-y) ↔ WSubposition x y := by
+  simp [wsubposition_iff_eq_or_subposition]
 
 /-! ### Addition and subtraction -/
 

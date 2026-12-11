@@ -54,10 +54,10 @@ theorem zero_fuzzy_star : 0 ‖ ⋆ := ⟨star_lf_zero, zero_lf_star⟩
 
 @[simp] theorem star_mul_star : ⋆ * ⋆ = ⋆ := by ext p; cases p <;> simp [mulOption]
 
-@[simp] protected instance Dicotic.star : Dicotic ⋆ := by rw [dicotic_def]; simp
-protected instance Impartial.star : Impartial ⋆ := by rw [impartial_def]; simp [star]
-@[simp] protected instance Short.star : Short ⋆ := by rw [short_def]; simp
-@[simp] theorem not_numeric_star : ¬Numeric ⋆ := by rw [numeric_def]; simp
+@[simp] protected instance Dicotic.star : Dicotic ⋆ := by rw [dicotic_def']; simp
+protected instance Impartial.star : Impartial ⋆ := by rw [impartial_def']; simp [star]
+@[simp] protected instance Short.star : Short ⋆ := by rw [short_def']; simp
+@[simp] theorem not_numeric_star : ¬Numeric ⋆ := by rw [numeric_def']; simp
 
 /-! ### Half -/
 
@@ -75,8 +75,8 @@ theorem zero_lt_half : 0 < ½ := by game_cmp
 theorem half_lt_one : ½ < 1 := by game_cmp
 theorem half_add_half_equiv_one : ½ + ½ ≈ 1 := by game_cmp
 
-@[simp] protected instance Numeric.half : Numeric ½ := by rw [numeric_def]; simp
-protected instance Short.half : Short ½ := by rw [short_def]; simp
+@[simp] protected instance Numeric.half : Numeric ½ := by rw [numeric_def']; simp
+protected instance Short.half : Short ½ := by rw [short_def']; simp
 
 /-! ### Up and down -/
 
@@ -102,8 +102,8 @@ theorem star_lt_up_add_up : ⋆ < ↑ + ↑ := by game_cmp
 /-- The upstart equality. -/
 theorem ofSets_zero_up : !{{0} | {↑}} ≈ ↑ + ↑ + ⋆ := by game_cmp
 
-protected instance Dicotic.up : Dicotic ↑ := by rw [dicotic_def]; simp
-protected instance Short.up : Short ↑ := by rw [short_def]; simp
+protected instance Dicotic.up : Dicotic ↑ := by rw [dicotic_def']; simp
+protected instance Short.up : Short ↑ := by rw [short_def']; simp
 
 /-- The game `↓ = {⋆ | 0}`. -/
 def down : IGame :=
@@ -129,8 +129,8 @@ theorem down_add_down_lt_star : ↓ + ↓ < ⋆ := by game_cmp
 
 theorem ofSets_down_zero : !{{↓} | {0}} ≈ ↓ + ↓ + ⋆ := by game_cmp
 
-protected instance Dicotic.down : Dicotic ↓ := by rw [dicotic_def]; simp
-protected instance Short.down : Short ↓ := by rw [short_def]; simp
+protected instance Dicotic.down : Dicotic ↓ := by rw [dicotic_def']; simp
+protected instance Short.down : Short ↓ := by rw [short_def']; simp
 
 /-! ### Tiny and miny -/
 
@@ -156,7 +156,7 @@ theorem moves_right_tiny (x : IGame) : (⧾x)ᴿ = {!{{0} | {-x}}} :=
 theorem dicotic_tiny_iff {x : IGame} : Dicotic (⧾x) ↔ Dicotic x := by
   trans Dicotic !{{0} | {-x}}
   all_goals
-    rw [dicotic_def]
+    rw [dicotic_def']
     simp
 
 instance (x : IGame) [Dicotic x] : Dicotic (⧾x) := by rwa [dicotic_tiny_iff]
@@ -165,7 +165,7 @@ instance (x : IGame) [Dicotic x] : Dicotic (⧾x) := by rwa [dicotic_tiny_iff]
 theorem short_tiny_iff {x : IGame} : Short (⧾x) ↔ Short x := by
   trans Short !{{0} | {-x}}
   all_goals
-    rw [short_def]
+    rw [short_def']
     simp
 
 instance (x : IGame) [Short x] : Short (⧾x) := by rwa [short_tiny_iff]
@@ -270,14 +270,14 @@ theorem switch_zero : ±0 = ⋆ := by
 
 @[simp]
 theorem dicotic_switch_iff {x : IGame} : Dicotic (±x) ↔ Dicotic x := by
-  rw [dicotic_def]; simp
+  rw [dicotic_def']; simp
 
 instance (x : IGame) [Dicotic x] : Dicotic (±x) := by
   rwa [dicotic_switch_iff]
 
 @[simp]
 theorem short_switch_iff {x : IGame} : Short (±x) ↔ Short x := by
-  rw [short_def]; simp
+  rw [short_def']; simp
 
 instance (x : IGame) [Short x] : Short (±x) := by
   rwa [short_switch_iff]

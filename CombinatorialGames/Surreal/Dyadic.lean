@@ -253,7 +253,7 @@ instance _root_.IGame.Short.dyadic (x : Dyadic) : Short x := by
   rw [toIGame]
   split_ifs with h
   · exact .intCast _
-  · rw [short_def]
+  · rw [short_def']
     simpa using ⟨.dyadic _, .dyadic _⟩
 termination_by x.den
 decreasing_by dyadic_wf
@@ -315,7 +315,7 @@ instance _root_.IGame.Numeric.dyadic (x : Dyadic) : Numeric x := by
   by_cases h : x.den = 1
   · rw [toIGame_of_den_eq_one h]
     infer_instance
-  · rw [numeric_def, toIGame_of_den_ne_one h]
+  · rw [numeric_def', toIGame_of_den_ne_one h]
     have := IGame.Numeric.dyadic (lower x)
     have := IGame.Numeric.dyadic (upper x)
     have := toIGame_lt_toIGame_aux (lower_lt_upper x)
