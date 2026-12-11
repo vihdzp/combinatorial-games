@@ -333,7 +333,7 @@ theorem trunc_apply_of_le_coe {x : SignExpansion} {o₁ : WithTop NatOrdinal}
     {o₂ : NatOrdinal} (h : o₁ ≤ o₂) : (x ↾ o₁) o₂ = 0 := ite_eq_right h.not_gt
 
 @[simp]
-theorem neg_trunc (x : SignExpansion) (o : WithTop NatOrdinal) : -x ↾ o = (-x) ↾ o := by
+theorem neg_trunc (x : SignExpansion) (o : WithTop NatOrdinal) : (-x) ↾ o = -x ↾ o := by
   aesop
 
 theorem support_trunc (x : SignExpansion) (o : WithTop NatOrdinal) :
