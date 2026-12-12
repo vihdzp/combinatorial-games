@@ -130,8 +130,6 @@ theorem den_ne_one_of_den_lt {x y : Dyadic} (h : x.den < y.den) : y.den ≠ 1 :=
 @[simp] theorem toRat_eq_intCast {x : Dyadic} {y : ℤ} : x.toRat = y ↔ x = y := by norm_cast
 @[simp] theorem intCast_eq_toRat {x : ℤ} {y : Dyadic} : x = y.toRat ↔ x = y := by norm_cast
 
-instance : Inhabited Dyadic := ⟨0⟩
-
 @[simp] theorem num_zero : (0 : Dyadic).num = 0 := rfl
 @[simp] theorem den_zero : (0 : Dyadic).den = 1 := rfl
 
@@ -157,14 +155,8 @@ attribute [norm_cast] toRat_one
 @[simp] theorem num_neg (x : Dyadic) : (-x).num = -x.num := congrArg Rat.num (toRat_neg x)
 @[simp] theorem den_neg (x : Dyadic) : (-x).den = x.den := (congrArg Rat.den (toRat_neg x) :)
 
-instance : SMul Nat Dyadic where
-  smul x y := x * y
-
 @[norm_cast] theorem toRat_nsmul (x : ℕ) (y : Dyadic) : (x • y).toRat = x • y.toRat :=
   (toRat_mul x y).trans (by simp)
-
-instance : SMul Int Dyadic where
-  smul x y := x * y
 
 @[norm_cast] theorem toRat_zsmul (x : ℤ) (y : Dyadic) : (x • y).toRat = x • y.toRat :=
   (toRat_mul x y).trans (by simp)
