@@ -5,14 +5,12 @@ Authors: Violeta Hernández Palacios
 -/
 module
 
-public import CombinatorialGames.Game.Canonical
 public import CombinatorialGames.Surreal.Cut.Birthday
 public import CombinatorialGames.Surreal.Real
 
 import CombinatorialGames.Mathlib.WithTop
 import CombinatorialGames.Surreal.Birthday.Dyadic
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Order.ConditionallyCompleteLattice.Finset
 
 /-!
 # Least infinite cut
