@@ -330,11 +330,11 @@ theorem neg_rightGame_image (s : Set Game) : -rightGame '' s = leftGame '' (-s) 
   rw [← image_neg_of_apply_neg_eq_neg]
   simp
 
-@[simp] theorem neg_leftSurreal (x : Surreal) : -leftSurreal x = rightSurreal (-x) := by
-  ext; simp [le_neg]
-
-@[simp] theorem neg_rightSurreal (x : Surreal) : -rightSurreal x = leftSurreal (-x) := by
+@[simp] theorem leftSurreal_neg (x : Surreal) : leftSurreal (-x) = -rightSurreal x := by
   ext; simp [lt_neg]
+
+@[simp] theorem rightSurreal_neg (x : Surreal) : rightSurreal (-x) = -leftSurreal x := by
+  ext; simp [le_neg]
 
 @[simp]
 theorem neg_leftSurreal_image (s : Set Surreal) : -leftSurreal '' s = rightSurreal '' (-s) := by
@@ -345,6 +345,14 @@ theorem neg_leftSurreal_image (s : Set Surreal) : -leftSurreal '' s = rightSurre
 theorem neg_rightSurreal_image (s : Set Surreal) : -rightSurreal '' s = leftSurreal '' (-s) := by
   rw [← image_neg_of_apply_neg_eq_neg]
   simp
+
+@[simp]
+theorem neg_leftSurreal_zero : -leftSurreal 0 = rightSurreal 0 := by
+  rw [← rightSurreal_neg, neg_zero]
+
+@[simp]
+theorem neg_rightSurreal_zero : -rightSurreal 0 = leftSurreal 0 := by
+  rw [← leftSurreal_neg, neg_zero]
 
 @[simp]
 theorem le_leftSurreal_iff {x : Cut} {y : Surreal} : x ≤ leftSurreal y ↔ y ∈ x.right := by
@@ -363,11 +371,11 @@ theorem leftSurreal_lt_iff {x : Surreal} {y : Cut} : leftSurreal x < y ↔ x ∈
 
 @[simp]
 theorem rightSurreal_le_iff {x : Surreal} {y : Cut} : rightSurreal x ≤ y ↔ x ∈ y.left := by
-  simpa [← neg_rightSurreal] using @le_leftSurreal_iff (-y) (-x)
+  simpa using @le_leftSurreal_iff (-y) (-x)
 
 @[simp]
 theorem lt_rightSurreal_iff {x : Cut} {y : Surreal} : x < rightSurreal y ↔ y ∈ x.right := by
-  simpa [← neg_rightSurreal] using @leftSurreal_lt_iff (-y) (-x)
+  simpa using @leftSurreal_lt_iff (-y) (-x)
 
 theorem leftSurreal_lt_rightSurreal (x : Surreal) : leftSurreal x < rightSurreal x := by
   simp
@@ -424,44 +432,77 @@ theorem rightGame_le_leftGame_iff {x : Game} :
     rightGame x ≤ leftGame x ↔ x ∉ range Surreal.toGame := by
   simpa using leftGame_lt_rightGame_iff.not
 
+theorem rightGame_le_of_leftGame_lt {x : Game} {y : Cut} (hx : leftGame x < y) :
+    rightGame x ≤ y := by
+  by_cases hx' : x ∈ range Surreal.toGame
+  · obtain ⟨x, rfl⟩ := hx'
+    simp_all
+  · apply hx.le.trans'
+    rwa [rightGame_le_leftGame_iff]
+
+theorem le_leftGame_of_lt_rightGame {x : Game} {y : Cut} (hx : y < rightGame x) :
+    y ≤ leftGame x := by
+  revert hx
+  simpa using rightGame_le_of_leftGame_lt (x := -x) (y := -y)
+
 @[simp]
 theorem leftGame_ne_bot (x : Game) : leftGame x ≠ ⊥ := by
   apply_fun left
   rw [left_bot, Set.ne_empty_iff_nonempty, left_leftGame]
   refine ⟨-(x.birthday + 1), fun h ↦ ?_⟩
   simpa [zero_lt_one.not_ge] using (Game.neg_toGame_birthday_le x).trans h
+@[simp]
+theorem bot_lt_leftGame (x : Game) : ⊥ < leftGame x :=
+  (leftGame_ne_bot x).bot_lt
 
 @[simp]
 theorem leftGame_ne_top (x : Game) : leftGame x ≠ ⊤ := by
   apply_fun right
   rw [right_top, Set.ne_empty_iff_nonempty, right_leftGame]
   exact ⟨x.birthday, Game.le_toGame_birthday x⟩
+@[simp]
+theorem leftGame_lt_top (x : Game) : leftGame x < ⊤ :=
+  (leftGame_ne_top x).lt_top
 
 @[simp]
 theorem rightGame_ne_bot (x : Game) : rightGame x ≠ ⊥ := by
   rw [ne_eq, ← neg_inj, ← leftGame_neg, neg_bot]
   exact leftGame_ne_top _
+@[simp]
+theorem bot_lt_rightGame (x : Game) : ⊥ < rightGame x :=
+  (rightGame_ne_bot x).bot_lt
 
 @[simp]
 theorem rightGame_ne_top (x : Game) : rightGame x ≠ ⊤ := by
   rw [ne_eq, ← neg_inj, ← leftGame_neg, neg_top]
   exact leftGame_ne_bot _
+@[simp]
+theorem rightGame_lt_top (x : Game) : rightGame x < ⊤ :=
+  (rightGame_ne_top x).lt_top
 
 @[simp]
 theorem leftSurreal_ne_bot (x : Surreal) : leftSurreal x ≠ ⊥ := by
   simpa using leftGame_ne_bot x.toGame
+@[simp]
+theorem bot_lt_leftSurreal (x : Surreal) : ⊥ < leftSurreal x :=
+  (leftSurreal_ne_bot x).bot_lt
 
 @[simp]
 theorem leftSurreal_ne_top (x : Surreal) : leftSurreal x ≠ ⊤ := by
   simpa using leftGame_ne_top x.toGame
+theorem leftSurreal_lt_top (x : Surreal) : leftSurreal x < ⊤ := by simp
 
 @[simp]
 theorem rightSurreal_ne_bot (x : Surreal) : rightSurreal x ≠ ⊥ := by
   simpa using rightGame_ne_bot x.toGame
+theorem bot_lt_rightSurreal (x : Surreal) : ⊥ < rightSurreal x := by simp
 
 @[simp]
 theorem rightSurreal_ne_top (x : Surreal) : rightSurreal x ≠ ⊤ := by
   simpa using rightGame_ne_top x.toGame
+@[simp]
+theorem rightSurreal_lt_top (x : Surreal) : rightSurreal x < ⊤ :=
+  (rightSurreal_ne_top x).lt_top
 
 theorem sInf_leftSurreal_right (x : Cut) : sInf (leftSurreal '' x.right) = x := by
   ext y
@@ -499,11 +540,11 @@ theorem rightSurreal_mem_of_sInf_eq {s : Set Cut.{u}} {x : Surreal} [Small.{u} s
 
 theorem rightSurreal_mem_of_sSup_eq {s : Set Cut} {x : Surreal} :
     sSup s = rightSurreal x → rightSurreal x ∈ s := by
-  simpa [← neg_sSup, ← neg_rightSurreal] using @leftSurreal_mem_of_sInf_eq (-s) (-x)
+  simpa [← neg_sSup] using @leftSurreal_mem_of_sInf_eq (-s) (-x)
 
 theorem leftSurreal_mem_of_sSup_eq {s : Set Cut.{u}} {x : Surreal} [Small.{u} s] :
     sSup s = leftSurreal x → leftSurreal x ∈ s := by
-  simpa [← neg_sSup, ← neg_leftSurreal] using @rightSurreal_mem_of_sInf_eq (-s) (-x)
+  simpa [← neg_sSup] using @rightSurreal_mem_of_sInf_eq (-s) (-x)
 
 /-! ### Group action by translation -/
 
@@ -591,6 +632,19 @@ If `infRight x ≤ supLeft x` then `leftGame x = supLeft x` and `rightGame x = i
 def supLeft (x : IGame) : Cut :=
   ⨆ i ∈ xᴸ, rightGame (.mk i)
 
+theorem supLeft_le_iff {x : IGame} {y : Cut} :
+    supLeft x ≤ y ↔ ∀ z ∈ xᴸ, rightGame (.mk z) ≤ y := by
+  simp [supLeft]
+
+theorem lt_supLeft_iff {x : IGame} {y : Cut} :
+    y < supLeft x ↔ ∃ z ∈ xᴸ, y < rightGame (.mk z) := by
+  simpa using supLeft_le_iff.not
+
+theorem le_supLeft_of_mem {x y : IGame} (hy : y ∈ xᴸ) :
+    rightGame (.mk y) ≤ supLeft x := by
+  -- TODO: why do we need `apply`?
+  apply le_iSup₂ y hy
+
 theorem left_supLeft (x : IGame) :
     (supLeft x).left = ⋃ i ∈ xᴸ, {y | y.toGame ≤ .mk i} := by
   simp [supLeft]
@@ -603,12 +657,27 @@ theorem supLeft_mem_of_short {x : IGame} [Short x] (hx : xᴸ.Nonempty) :
     ∃ y ∈ xᴸ, rightGame (.mk y) = supLeft x :=
   Set.Nonempty.ciSup_mem_image _ hx (Short.finite_moves _ x)
 
+theorem supLeft_of_eq_empty {x : IGame} (hx : xᴸ = ∅) : supLeft x = ⊥ := by
+  simp [supLeft, hx]
+
 /-- The infimum $R'(x)$ of all left cuts of right options of `x`.
 
 If `infRight x ≤ supLeft x` then `leftGame x = supLeft x` and `rightGame x = infRight x`; otherwise,
 `x` is equivalent to the simplest surreal between `supLeft x` and `infRight x`. -/
 def infRight (x : IGame) : Cut :=
   ⨅ i ∈ xᴿ, leftGame (.mk i)
+
+theorem le_infRight_iff {x : IGame} {y : Cut} :
+    y ≤ infRight x ↔ ∀ z ∈ xᴿ, y ≤ leftGame (.mk z) := by
+  simp [infRight]
+
+theorem infRight_lt_iff {x : IGame} {y : Cut} :
+    infRight x < y ↔ ∃ z ∈ xᴿ, leftGame (.mk z) < y := by
+  simpa using le_infRight_iff.not
+
+theorem infRight_le_of_mem {x y : IGame} (hy : y ∈ xᴿ) :
+    infRight x ≤ leftGame (.mk y) :=
+  iInf₂_le _ hy
 
 theorem left_infRight (x : IGame) :
     (infRight x).left = ⋂ i ∈ xᴿ, {y | y.toGame ⧏ .mk i} := by
@@ -622,6 +691,9 @@ theorem infRight_mem_of_short {x : IGame} [Short x] (hx : xᴿ.Nonempty) :
     ∃ y ∈ xᴿ, leftGame (.mk y) = infRight x :=
   -- TODO: missing Mathlib lemma
   Set.Nonempty.ciSup_mem_image (α := Cutᵒᵈ) _ hx (Short.finite_moves _ x)
+
+theorem infRight_of_eq_empty {x : IGame} (hx : xᴿ = ∅) : infRight x = ⊤ := by
+  simp [infRight, hx]
 
 @[simp]
 theorem infRight_neg (x : IGame) : infRight (-x) = -supLeft x := by
@@ -706,6 +778,9 @@ theorem simplestBtwn_leftSurreal_rightSurreal (x : Surreal) :
     simplestBtwn (leftSurreal_lt_rightSurreal x) = x := by
   convert simplestBtwn_leftGame_rightGame (x := x.toGame) _ <;> simp
 
+theorem simplestBtwn_eq_zero {x y : Cut} (h : Fits 0 x y) : simplestBtwn h.lt = 0 := by
+  simpa using birthday_simplestBtwn_le_of_fits h
+
 /-- If `x` is a game with `supLeft x < infRight x`, then the simplest number between those two cuts
 is equal to `x`. -/
 theorem simplestBtwn_supLeft_infRight {x : IGame} (h : supLeft x < infRight x) :
@@ -740,6 +815,29 @@ theorem supLeft_lt_infRight_iff {x : IGame} :
 theorem infRight_le_supLeft_iff {x : IGame} :
     infRight x ≤ supLeft x ↔ .mk x ∉ range Surreal.toGame := by
   simpa using supLeft_lt_infRight_iff.not
+
+theorem leftGame_le_of_eq_empty {x : IGame} (hx : xᴸ = ∅) :
+    leftGame (.mk x) ≤ leftSurreal 0 := by
+  apply supLeft_of_eq_empty at hx
+  obtain h | h := (hx ▸ bot_le (a := infRight x)).eq_or_lt
+  · rw [leftGame_eq_supLeft_of_le h.ge, hx]
+    exact bot_le
+  · rw [← simplestBtwn_supLeft_infRight h, leftGame_toGame]
+    obtain hx' | hx' := le_or_gt (infRight x) (rightSurreal 0)
+    · rw [(leftSurreal_covBy_rightSurreal 0).le_iff_lt_left]
+      apply hx'.trans_lt'
+      rw [leftSurreal_lt_iff]
+      exact (fits_simplestBtwn h).2
+    · rw [simplestBtwn_eq_zero]
+      constructor
+      · simp [hx]
+      · rw [← leftSurreal_lt_iff]
+        exact (leftSurreal_lt_rightSurreal 0).trans hx'
+
+theorem le_rightGame_of_eq_empty {x : IGame} (hx : xᴿ = ∅) :
+    rightSurreal 0 ≤ rightGame (.mk x) := by
+  revert hx
+  simpa using leftGame_le_of_eq_empty (x := -x)
 
 /-! ### Some explicit calculations with cuts -/
 
@@ -817,8 +915,14 @@ namespace Numeric
 
 attribute [simp, instance] Numeric.leftSurreal Numeric.rightSurreal
 
-instance (x : Cut) [hx : x.Numeric] : (-x).Numeric := by
-  cases hx <;> simp
+protected instance neg (x : Cut) [hx : x.Numeric] : (-x).Numeric := by
+  cases hx with
+  | leftSurreal => rw [← rightSurreal_neg]; exact .rightSurreal _
+  | rightSurreal => rw [← leftSurreal_neg]; exact .leftSurreal _
+
+@[simp]
+theorem neg_iff {x : Cut} : (-x).Numeric ↔ x.Numeric :=
+  ⟨fun _ ↦ by simpa using @Numeric.neg (-x), @Numeric.neg x⟩
 
 instance (x : Surreal) (y : Cut) [hy : y.Numeric] : (x +ᵥ y).Numeric := by
   cases hy <;> simp
@@ -930,6 +1034,22 @@ theorem vadd_eq_self {x : Cut} [x.Numeric] {a : Surreal} : a +ᵥ x = x ↔ a = 
 
 end Numeric
 
+theorem rightGame_lt_of_leftGame_lt {x : Game} {y : Cut} (hx : leftGame x < y) (hy : ¬y.Numeric) :
+    rightGame x < y := by
+  by_cases hx' : x ∈ range Surreal.toGame
+  · obtain ⟨x, rfl⟩ := hx'
+    apply lt_of_le_of_ne
+    · simp_all
+    · rintro rfl
+      simp at hy
+  · apply hx.trans_le'
+    rwa [rightGame_le_leftGame_iff]
+
+theorem lt_leftGame_of_lt_rightGame {x : Game} {y : Cut} (hx : y < rightGame x) (hy : ¬y.Numeric) :
+    y < leftGame x := by
+  revert hx hy
+  simpa using rightGame_lt_of_leftGame_lt (x := -x) (y := -y)
+
 /-- Returns the surreal defining the cut. -/
 noncomputable def toSurreal (x : Cut) [x.Numeric] : Surreal :=
   Numeric.recOn' x (fun y ↦ y) (fun y ↦ y)
@@ -952,7 +1072,9 @@ theorem mem_right_of_toSurreal_lt (x : Cut) [hx : x.Numeric] {y : Surreal} (h : 
 
 @[simp]
 theorem toSurreal_neg (x : Cut) [hx : x.Numeric] : (-x).toSurreal = -x.toSurreal := by
-  cases hx <;> simp
+  cases hx with
+  | leftSurreal => simp [← rightSurreal_neg]
+  | rightSurreal => simp [← leftSurreal_neg]
 
 end Cut
 end Surreal

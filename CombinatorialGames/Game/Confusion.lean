@@ -7,6 +7,8 @@ module
 
 public import CombinatorialGames.Surreal.Cut.Basic
 
+import Mathlib.Algebra.Order.Group.OrderIso
+
 /-!
 # Confusion intervals of games
 
@@ -90,7 +92,7 @@ theorem confusionInterval_switch_of_numeric (x : IGame) [x.Numeric] :
   by_cases hx : 0 ≤ x
   · rw [confusionInterval, leftGame_switch_of_numeric hx, rightGame_switch_of_numeric hx]
     ext
-    simp
+    simp [neg_le]
   · rw [Game.mk_eq <| IGame.switch_equiv_zero hx, eq_comm]
     simpa [Set.Icc_eq_empty_iff, ← Surreal.mk_lt_mk] using hx
 
