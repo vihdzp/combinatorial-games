@@ -98,6 +98,14 @@ theorem exists_lt_leftSurreal_of_lt_infty {x : Cut} (hx : x < ∞) :
     ∃ n : ℕ, x < leftSurreal n := by
   rwa [infty, lt_iSup_iff] at hx
 
+theorem exists_lt_natCast_of_leftGame_lt_infty {x : Game} (hx : leftGame x < ∞) :
+    ∃ n : ℕ, x < n := by
+  obtain ⟨n, hn⟩ := exists_lt_rightSurreal_of_lt_infty hx
+  use n + 1
+  apply lt_of_le_of_lt (b := (n : Game))
+  · simpa using hn
+  · simp
+
 theorem lt_infty_iff_exists_le_leftSurreal_realCast {x : Cut} :
     x < ∞ ↔ ∃ r : ℝ, x ≤ leftSurreal r := by
   refine ⟨fun hx ↦ ?_, fun ⟨n, hn⟩ ↦ hn.trans_lt (leftSurreal_realCast_lt_infty n)⟩
@@ -317,6 +325,7 @@ theorem sub_one_mem_right_infty_iff {a : Surreal} :
 @[simp] theorem natCast_vadd_infty (n : ℕ) : (n : Surreal) +ᵥ ∞ = ∞ := by ext; simp
 @[simp] theorem one_vadd_infty : (1 : Surreal) +ᵥ ∞ = ∞ := by ext; simp
 
+@[simp]
 theorem not_numeric_infty : ¬∞.Numeric :=
   fun h ↦ by simpa using @Numeric.vadd_eq_self ∞ h 1
 
@@ -374,21 +383,6 @@ theorem birthday_infty : ∞.birthday = NatOrdinal.of ω := by
   · by_contra! h
     exact (lt_infty_of_birthday_lt h infty_lt_top.ne).false
 
-theorem rightGame_lt_infty_of_leftGame {x : Game} (hx : leftGame x < ∞) :
-    rightGame x < ∞ := by
-  obtain ⟨n, hn⟩ := lt_infty_iff_exists_le_leftSurreal_intCast.1 hx
-  apply (rightSurreal_intCast_lt_infty (n + 1)).trans'
-  rw [lt_rightSurreal_iff, right_rightGame, Set.mem_ofPred_eq]
-  rw [le_leftSurreal_iff, right_leftGame, Set.mem_ofPred_eq] at hn
-  grw [hn]
-  simpa using (zero_lt_one' Game).not_ge
-
-theorem neg_infty_lt_leftGame_lt_infty_of_rightGame {x : Game} (hx : -∞ < rightGame x) :
-    -∞ < leftGame x := by
-  rw [Cut.neg_lt] at hx ⊢
-  revert hx
-  simpa using rightGame_lt_infty_of_leftGame (x := -x)
-
 end Cut
 end Surreal
 
@@ -406,7 +400,7 @@ theorem leftGame_lt_infty : leftGame (.mk x) < ∞ := by
   simpa [← Game.mk_le_mk] using hn.le
 
 theorem rightGame_lt_infty : rightGame (.mk x) < ∞ :=
-  rightGame_lt_infty_of_leftGame (leftGame_lt_infty x)
+  rightGame_lt_of_leftGame_lt (leftGame_lt_infty x) not_numeric_infty
 
 theorem neg_infty_lt_leftGame : -∞ < leftGame (.mk x) := by
   simpa [Cut.neg_lt] using Short.rightGame_lt_infty (-x)
@@ -477,7 +471,7 @@ theorem leftGame_lt_infty : leftGame (.mk x) < ∞ := by
         grw [this, ha', leftSurreal_intCast_lt_infty]
 
 theorem rightGame_lt_infty : rightGame (.mk x) < ∞ :=
-  rightGame_lt_infty_of_leftGame (leftGame_lt_infty hx)
+  rightGame_lt_of_leftGame_lt (leftGame_lt_infty hx) not_numeric_infty
 
 theorem neg_infty_lt_leftGame : -∞ < leftGame (.mk x) := by
   simpa [Cut.neg_lt] using rightGame_lt_infty hx.neg
@@ -501,6 +495,12 @@ theorem neg_infty_lt_supLeft (hx' : xᴸ.Nonempty) : -∞ < supLeft x := by
 theorem neg_infty_lt_infRight : -∞ < infRight x := by
   revert hx
   simpa [Cut.neg_lt] using supLeft_lt_infty (x := -x)
+
+theorem exists_lt_natCast : ∃ n : ℕ, x < n :=
+  mod_cast exists_lt_natCast_of_leftGame_lt_infty (leftGame_lt_infty hx)
+
+theorem exists_neg_natCast_lt : ∃ n : ℕ, -n < x := by
+  simpa [IGame.neg_lt] using exists_lt_natCast hx.neg
 
 end IsUndominated
 end IGame
