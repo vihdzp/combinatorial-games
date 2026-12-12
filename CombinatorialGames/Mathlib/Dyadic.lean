@@ -212,6 +212,19 @@ theorem mkRat_add_mkRat_self {m n : ℤ} {k : ℕ} (h : k ∈ Submonoid.powers 2
     Dyadic.mkRat m h + Dyadic.mkRat n h = .mkRat (m + n) h := by
   ext; simp [Rat.mkRat_eq_div, add_div]
 
+theorem mem_range_toRat {x : ℚ} : x ∈ Set.range toRat ↔ x.den ∈ Submonoid.powers 2 := by
+  constructor
+  · rintro ⟨x, rfl⟩
+    exact den_mem_powers x
+  · refine fun hx ↦ ⟨Dyadic.mkRat x.num hx, ?_⟩
+    simp
+
+instance : DecidablePred (· ∈ Set.range toRat) :=
+  fun x ↦ decidable_of_iff (2 ^ Nat.log 2 x.den = x.den) <| by
+    dsimp
+    rw [mem_range_toRat, Submonoid.mem_powers_iff, Nat.pow_log_eq_self_iff two_ne_zero,
+      Set.mem_range]
+
 -- #46066
 instance : DenselyOrdered Dyadic where
   dense x y h := by

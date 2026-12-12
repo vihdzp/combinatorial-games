@@ -65,18 +65,22 @@ theorem moves_left_toIGame (x : ℝ) : xᴸ = (↑) '' {q : Dyadic | q.toRat < x
 theorem moves_right_toIGame (x : ℝ) : xᴿ = (↑) '' {q : Dyadic | x < q.toRat} :=
   moves_right_ofSets ..
 
+@[simp]
 theorem forall_mem_moves_left_toIGame {P : IGame → Prop} {x : ℝ} :
     (∀ y ∈ xᴸ, P y) ↔ ∀ q : Dyadic, q.toRat < x → P q := by
   aesop
 
+@[simp]
 theorem exists_mem_moves_left_toIGame {P : IGame → Prop} {x : ℝ} :
     (∃ y ∈ xᴸ, P y) ↔ ∃ q : Dyadic, q.toRat < x ∧ P q := by
   aesop
 
+@[simp]
 theorem forall_mem_moves_right_toIGame {P : IGame → Prop} {x : ℝ} :
     (∀ y ∈ xᴿ, P y) ↔ ∀ q : Dyadic, x < q.toRat → P q := by
   aesop
 
+@[simp]
 theorem exists_mem_moves_right_toIGame {P : IGame → Prop} {x : ℝ} :
     (∃ y ∈ xᴿ, P y) ↔ ∃ q : Dyadic, x < q.toRat ∧ P q := by
   aesop
@@ -88,6 +92,10 @@ theorem mem_moves_left_toIGame_of_lt {q : Dyadic} {x : ℝ} (h : q.toRat < x) :
 theorem mem_moves_right_toIGame_of_lt {q : Dyadic} {x : ℝ} (h : x < q.toRat) :
     (q : IGame) ∈ xᴿ := by
   simpa
+
+theorem moves_subset_range_toIGame {x : ℝ} {p : Player} :
+    moves p x ⊆ .range Dyadic.toIGame := by
+  cases p <;> simp
 
 /-- `Real.toIGame` as an `OrderEmbedding`. -/
 @[simps!]
