@@ -39,9 +39,6 @@ section Preorder
 
 variable {α β : Type*}
 
-theorem Sum.swap_surjective : Function.Surjective (α := α ⊕ β) Sum.swap :=
-  Sum.swap_leftInverse.surjective
-
 variable [Preorder α] [Preorder β]
 
 theorem Monotone.rangeFactorization {f : α → β} (hf : Monotone f) :
