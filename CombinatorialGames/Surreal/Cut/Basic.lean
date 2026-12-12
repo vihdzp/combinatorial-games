@@ -752,26 +752,13 @@ theorem infRight_le_supLeft_iff {x : IGame} :
 
 theorem leftGame_le_of_eq_empty {x : IGame} (hx : xᴸ = ∅) :
     leftGame (.mk x) ≤ leftSurreal 0 := by
-  apply supLeft_of_eq_empty at hx
-  obtain h | h := (hx ▸ bot_le (a := infRight x)).eq_or_lt
-  · rw [leftGame_eq_supLeft_of_le h.ge, hx]
-    exact bot_le
-  · rw [← simplestBtwn_supLeft_infRight h, leftGame_toGame]
-    obtain hx' | hx' := le_or_gt (infRight x) (rightSurreal 0)
-    · rw [(leftSurreal_covBy_rightSurreal 0).le_iff_lt_left]
-      apply hx'.trans_lt'
-      rw [leftSurreal_lt_iff]
-      exact (fits_simplestBtwn h).2
-    · rw [simplestBtwn_eq_zero]
-      constructor
-      · simp [hx]
-      · rw [← leftSurreal_lt_iff]
-        exact (leftSurreal_lt_rightSurreal 0).trans hx'
+  obtain ⟨o, ho⟩ := equiv_neg_ordinal_of_left_eq_empty hx
+  simp [Game.mk_eq ho]
 
 theorem le_rightGame_of_eq_empty {x : IGame} (hx : xᴿ = ∅) :
     rightSurreal 0 ≤ rightGame (.mk x) := by
-  revert hx
-  simpa using leftGame_le_of_eq_empty (x := -x)
+  obtain ⟨o, ho⟩ := equiv_ordinal_of_right_eq_empty hx
+  simp [Game.mk_eq ho]
 
 /-! ### Some explicit calculations with cuts -/
 
