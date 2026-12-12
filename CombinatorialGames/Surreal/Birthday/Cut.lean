@@ -197,7 +197,7 @@ theorem birthday_leftSurreal (x : Surreal) : (leftSurreal x).birthday = x.birthd
 
 @[simp]
 theorem birthday_rightSurreal (x : Surreal) : (rightSurreal x).birthday = x.birthday + 1 := by
-  simpa [← neg_rightSurreal] using birthday_leftSurreal (-x)
+  simpa using birthday_leftSurreal (-x)
 
 theorem birthday_of_numeric (x : Cut) [hx : x.Numeric] : x.birthday = x.toSurreal.birthday + 1 := by
   cases hx <;> simp
