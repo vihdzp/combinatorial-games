@@ -5,10 +5,14 @@ Authors: Violeta Hernández Palacios
 -/
 module
 
-public import CombinatorialGames.Surreal.Cut.Basic
+public import CombinatorialGames.Game.Canonical
+public import CombinatorialGames.Surreal.Cut.Birthday
 public import CombinatorialGames.Surreal.Real
 
+import CombinatorialGames.Mathlib.WithTop
+import CombinatorialGames.Surreal.Birthday.Dyadic
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Order.ConditionallyCompleteLattice.Finset
 
 /-!
 # Least infinite cut
@@ -17,9 +21,18 @@ We define the cut `∞` as the smallest cut which is larger than all natural num
 basic API.
 -/
 
+theorem NatOrdinal.withTop_lt_omega0 {x : WithTop NatOrdinal} :
+    x < of .omega0 ↔ ∃ n : ℕ, x = n := by
+  cases x with
+  | top => simp
+  | coe x => simpa using NatOrdinal.lt_omega0
+
 public section
+
 namespace Surreal
 namespace Cut
+
+/-! ### Basic results -/
 
 /-- The cut `∞` is the least cut larger than all natural numbers. -/
 noncomputable def infty : Cut :=
@@ -318,9 +331,63 @@ theorem infty_lt_rightSurreal_omega0 : ∞ < rightSurreal (NatOrdinal.of .omega0
   infty_lt_leftSurreal_omega0.trans (leftSurreal_lt_rightSurreal _)
 
 @[simp]
+theorem bot_lt_infty : ⊥ < ∞ := by
+  trans leftSurreal 0 <;> simp
+
+@[simp]
 theorem infty_lt_top : ∞ < ⊤ :=
-  infty_lt_leftSurreal_omega0.trans (leftSurreal_ne_top _).lt_top
+  infty_lt_leftSurreal_omega0.trans (leftSurreal_lt_top _)
+
+/-! ### Birthday -/
+
+open Ordinal
+
+theorem mem_left_infty_of_birthday_lt {a : Surreal} (ha : a.birthday < NatOrdinal.of ω) :
+    a ∈ ∞.left := by
+  obtain ⟨q, rfl⟩ := birthday_lt_omega0_iff.1 ha
+  exact ratCast_mem_left_infty _
+
+theorem lt_infty_of_birthday_lt {x : Cut}
+    (hx : x.birthday < NatOrdinal.of ω) (hx' : x ≠ ⊤) : x < ∞ := by
+  obtain ⟨s, rfl | rfl, hs⟩ := birthday_eq_sSup_birthday x <;> rw [← hs] at hx
+  · obtain rfl | ⟨x, hxs⟩ := s.eq_empty_or_nonempty
+    · simp at hx'
+    · apply (sInf_le (Set.mem_image_of_mem _ hxs)).trans_lt
+      rw [leftSurreal_lt_iff]
+      apply mem_left_infty_of_birthday_lt
+      grw [← Order.add_one_le_iff, ← WithTop.coe_le_coe, ← hx]
+      exact le_sSup <| Set.mem_image_of_mem _ hxs
+  · obtain ⟨n, hn⟩ := NatOrdinal.withTop_lt_omega0.1 hx
+    apply (rightSurreal_natCast_lt_infty n).trans_le'
+    simp only [sSup_le_iff, Set.mem_image, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂,
+      OrderEmbedding.le_iff_le]
+    intro a ha
+    grw [le_toSurreal_birthday a, NatOrdinal.toSurreal_le_natCast, ← WithTop.coe_le_coe,
+      Order.le_add_one a.birthday, WithTop.coe_natCast, ← hn]
+    exact le_sSup (Set.mem_image_of_mem _ ha)
+
+@[simp]
+theorem birthday_infty : ∞.birthday = NatOrdinal.of ω := by
+  apply le_antisymm
+  · grw [← iSup_rightSurreal_natCast, birthday_iSup_rightSurreal_le]
+    simp
+  · by_contra! h
+    exact (lt_infty_of_birthday_lt h infty_lt_top.ne).false
+
+theorem rightGame_lt_infty_of_leftGame {x : Game} (hx : leftGame x < ∞) :
+    rightGame x < ∞ := by
+  obtain ⟨n, hn⟩ := lt_infty_iff_exists_le_leftSurreal_intCast.1 hx
+  apply (rightSurreal_intCast_lt_infty (n + 1)).trans'
+  rw [lt_rightSurreal_iff, right_rightGame, Set.mem_ofPred_eq]
+  rw [le_leftSurreal_iff, right_leftGame, Set.mem_ofPred_eq] at hn
+  grw [hn]
+  simpa using (zero_lt_one' Game).not_ge
+
+theorem neg_infty_lt_leftGame_lt_infty_of_rightGame {x : Game} (hx : -∞ < rightGame x) :
+    -∞ < leftGame x := by
+  rw [Cut.neg_lt] at hx ⊢
+  revert hx
+  simpa using rightGame_lt_infty_of_leftGame (x := -x)
 
 end Cut
 end Surreal
-end
