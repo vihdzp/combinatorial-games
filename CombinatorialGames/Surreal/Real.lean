@@ -45,7 +45,7 @@ namespace Real
 /-- The canonical map from `ℝ` to `IGame`, sending a real number to its Dedekind cut of dyadic
 rationals. -/
 @[coe, match_pattern] def toIGame (x : ℝ) : IGame.{u} :=
-  !{(↑) '' {q : Dyadic | q.toRat < x} | (↑) '' {q : Dyadic | x < q.toRat}}
+  !{(↑) '' {q : Dyadic | q < x} | (↑) '' {q : Dyadic | x < q}}
 
 instance : Coe ℝ IGame := ⟨toIGame⟩
 
