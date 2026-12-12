@@ -10,6 +10,7 @@ public import CombinatorialGames.NatOrdinal.Basic
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.Data.Fintype.Order
 public import Mathlib.Order.CompleteLattice.PiLex
+public import Mathlib.SetTheory.Ordinal.Univ
 
 import Mathlib.Order.ConditionallyCompleteLattice.WithTop
 
@@ -24,9 +25,11 @@ This file defines the type `SignExpansion` and constructs its basic instances. W
 to the development of surreal numbers.
 -/
 
-universe u
+universe u v
 
 @[expose] public section
+
+open Ordinal
 
 /-! ### For Mathlib -/
 
@@ -140,6 +143,8 @@ theorem apply_eq_zero_of_le {x : SignExpansion} {o o' : NatOrdinal}
     (hoo' : o ≤ o') (ho : x o = 0) : x o' = 0 :=
   isUpperSet_preimage_singleton_zero x hoo' ho
 
+/-! ### Length function -/
+
 /-- The length of a sign expansion is the smallest ordinal at which it equals zero,
 or `⊤` is no such ordinal exists. -/
 @[no_expose]
@@ -162,6 +167,10 @@ theorem apply_ne_zero {x : SignExpansion} {o : NatOrdinal} : x o ≠ 0 ↔ o < x
 
 theorem length_eq_top {x : SignExpansion} : x.length = ⊤ ↔ ∀ o, x o ≠ 0 := by
   simpa [apply_eq_zero] using WithTop.eq_top_iff_forall_gt
+
+theorem preimage_compl_zero (x : SignExpansion) : x ⁻¹' {0}ᶜ = {y : NatOrdinal | y < x.length} := by
+  ext
+  simp [apply_eq_zero]
 
 /-! ### Basic sign expansions -/
 
