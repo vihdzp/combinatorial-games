@@ -305,3 +305,4 @@ theorem not_numeric_infty : ¬∞.Numeric :=
 
 end Cut
 end Surreal
+
