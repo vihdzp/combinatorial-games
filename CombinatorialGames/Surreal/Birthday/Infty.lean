@@ -5,6 +5,7 @@ Authors: Violeta Hernández Palacios
 -/
 module
 
+public import CombinatorialGames.Game.Canonical
 public import CombinatorialGames.Surreal.Birthday.Dyadic
 public import CombinatorialGames.Surreal.Cut.Birthday
 public import CombinatorialGames.Surreal.Cut.Infty
@@ -62,6 +63,15 @@ theorem birthday_infty : ∞.birthday = NatOrdinal.of ω := by
     simp
   · by_contra! h
     exact (lt_infty_of_birthday_lt h infty_lt_top.ne).false
+
+open IGame in
+private theorem _root_.IGame.IsUndominated.infty_aux {x : IGame} (hx : x.IsUndominated) :
+    leftGame (.mk x) < ∞ ∧ -∞ < rightGame (.mk x) := by
+  constructor
+  · obtain hy | ⟨y, hy⟩ := xᴸ.eq_empty_or_nonempty
+    · sorry
+    sorry
+  · sorry
 
 end Cut
 end Surreal
