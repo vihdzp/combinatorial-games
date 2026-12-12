@@ -430,38 +430,62 @@ theorem leftGame_ne_bot (x : Game) : leftGame x ≠ ⊥ := by
   rw [left_bot, Set.ne_empty_iff_nonempty, left_leftGame]
   refine ⟨-(x.birthday + 1), fun h ↦ ?_⟩
   simpa [zero_lt_one.not_ge] using (Game.neg_toGame_birthday_le x).trans h
+@[simp]
+theorem bot_lt_leftGame (x : Game) : ⊥ < leftGame x :=
+  (leftGame_ne_bot x).bot_lt
 
 @[simp]
 theorem leftGame_ne_top (x : Game) : leftGame x ≠ ⊤ := by
   apply_fun right
   rw [right_top, Set.ne_empty_iff_nonempty, right_leftGame]
   exact ⟨x.birthday, Game.le_toGame_birthday x⟩
+@[simp]
+theorem leftGame_lt_top (x : Game) : leftGame x < ⊤ :=
+  (leftGame_ne_top x).lt_top
 
 @[simp]
 theorem rightGame_ne_bot (x : Game) : rightGame x ≠ ⊥ := by
   rw [ne_eq, ← neg_inj, ← leftGame_neg, neg_bot]
   exact leftGame_ne_top _
+@[simp]
+theorem bot_lt_rightGame (x : Game) : ⊥ < rightGame x :=
+  (rightGame_ne_bot x).bot_lt
 
 @[simp]
 theorem rightGame_ne_top (x : Game) : rightGame x ≠ ⊤ := by
   rw [ne_eq, ← neg_inj, ← leftGame_neg, neg_top]
   exact leftGame_ne_bot _
+@[simp]
+theorem rightGame_lt_top (x : Game) : rightGame x < ⊤ :=
+  (rightGame_ne_top x).lt_top
 
 @[simp]
 theorem leftSurreal_ne_bot (x : Surreal) : leftSurreal x ≠ ⊥ := by
   simpa using leftGame_ne_bot x.toGame
+@[simp]
+theorem bot_lt_leftSurreal (x : Surreal) : ⊥ < leftSurreal x :=
+  (leftSurreal_ne_bot x).bot_lt
 
 @[simp]
 theorem leftSurreal_ne_top (x : Surreal) : leftSurreal x ≠ ⊤ := by
   simpa using leftGame_ne_top x.toGame
+@[simp]
+theorem leftSurreal_lt_top (x : Surreal) : leftSurreal x < ⊤ :=
+  (leftSurreal_ne_top x).lt_top
 
 @[simp]
 theorem rightSurreal_ne_bot (x : Surreal) : rightSurreal x ≠ ⊥ := by
   simpa using rightGame_ne_bot x.toGame
+@[simp]
+theorem bot_lt_rightSurreal (x : Surreal) : ⊥ < rightSurreal x :=
+  (rightSurreal_ne_bot x).bot_lt
 
 @[simp]
 theorem rightSurreal_ne_top (x : Surreal) : rightSurreal x ≠ ⊤ := by
   simpa using rightGame_ne_top x.toGame
+@[simp]
+theorem rightSurreal_lt_top (x : Surreal) : rightSurreal x < ⊤ :=
+  (rightSurreal_ne_top x).lt_top
 
 theorem sInf_leftSurreal_right (x : Cut) : sInf (leftSurreal '' x.right) = x := by
   ext y
@@ -591,6 +615,19 @@ If `infRight x ≤ supLeft x` then `leftGame x = supLeft x` and `rightGame x = i
 def supLeft (x : IGame) : Cut :=
   ⨆ i ∈ xᴸ, rightGame (.mk i)
 
+theorem supLeft_le_iff {x : IGame} {y : Cut} :
+    supLeft x ≤ y ↔ ∀ z ∈ xᴸ, rightGame (.mk z) ≤ y := by
+  simp [supLeft]
+
+theorem lt_supLeft_iff {x : IGame} {y : Cut} :
+    y < supLeft x ↔ ∃ z ∈ xᴸ, y < rightGame (.mk z) := by
+  simpa using supLeft_le_iff.not
+
+theorem le_supLeft_of_mem {x y : IGame} (hy : y ∈ xᴸ) :
+    rightGame (.mk y) ≤ supLeft x := by
+  -- TODO: why do we need `apply`?
+  apply le_iSup₂ y hy
+
 theorem left_supLeft (x : IGame) :
     (supLeft x).left = ⋃ i ∈ xᴸ, {y | y.toGame ≤ .mk i} := by
   simp [supLeft]
@@ -612,6 +649,18 @@ If `infRight x ≤ supLeft x` then `leftGame x = supLeft x` and `rightGame x = i
 `x` is equivalent to the simplest surreal between `supLeft x` and `infRight x`. -/
 def infRight (x : IGame) : Cut :=
   ⨅ i ∈ xᴿ, leftGame (.mk i)
+
+theorem le_infRight_iff {x : IGame} {y : Cut} :
+    y ≤ infRight x ↔ ∀ z ∈ xᴿ, y ≤ leftGame (.mk z) := by
+  simp [infRight]
+
+theorem infRight_lt_iff {x : IGame} {y : Cut} :
+    infRight x < y ↔ ∃ z ∈ xᴿ, leftGame (.mk z) < y := by
+  simpa using le_infRight_iff.not
+
+theorem infRight_le_of_mem {x y : IGame} (hy : y ∈ xᴿ) :
+    infRight x ≤ leftGame (.mk y) :=
+  iInf₂_le _ hy
 
 theorem left_infRight (x : IGame) :
     (infRight x).left = ⋂ i ∈ xᴿ, {y | y.toGame ⧏ .mk i} := by
