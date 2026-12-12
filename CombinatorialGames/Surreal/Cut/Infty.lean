@@ -27,9 +27,6 @@ noncomputable def infty : Cut :=
 
 @[inherit_doc] scoped notation "∞" => infty
 
-private theorem leftSurreal_natCast_le_infty (n : ℕ) : leftSurreal n ≤ ∞ :=
-  le_iSup (fun n : ℕ ↦ leftSurreal n) n
-
 @[simp] theorem rightSurreal_natCast_lt_infty (n : ℕ) : rightSurreal n < ∞ := by
   apply lt_of_lt_of_le (b := leftSurreal (n + 1 :))
   · simp
