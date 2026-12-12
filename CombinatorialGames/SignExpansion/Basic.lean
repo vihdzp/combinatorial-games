@@ -10,6 +10,7 @@ public import CombinatorialGames.NatOrdinal.Basic
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.Data.Fintype.Order
 public import Mathlib.Order.CompleteLattice.PiLex
+public import Mathlib.SetTheory.Ordinal.Univ
 
 import Mathlib.Order.ConditionallyCompleteLattice.WithTop
 
@@ -163,6 +164,35 @@ theorem apply_ne_zero {x : SignExpansion} {o : NatOrdinal} : x o ≠ 0 ↔ o < x
 theorem length_eq_top {x : SignExpansion} : x.length = ⊤ ↔ ∀ o, x o ≠ 0 := by
   simpa [apply_eq_zero] using WithTop.eq_top_iff_forall_gt
 
+/-- The support of a sign expansion is the set of indexes with non-zero entries. -/
+def support (x : SignExpansion) : Set NatOrdinal :=
+  x ⁻¹' {0}ᶜ
+
+@[simp]
+theorem mem_support_iff {x : SignExpansion} {o : NatOrdinal} : o ∈ x.support ↔ x o ≠ 0 :=
+  .rfl
+
+theorem notMem_support_iff {x : SignExpansion} {o : NatOrdinal} : o ∉ x.support ↔ x o = 0 :=
+  mem_support_iff.not_left
+
+theorem isLowerSet_support (x : SignExpansion) : IsLowerSet x.support := by
+  simpa [support] using x.isUpperSet_preimage_singleton_zero
+
+theorem setOfPred_lt_length (x : SignExpansion) : {y : NatOrdinal | y < x.length} = x.support := by
+  ext o
+  simp [apply_eq_zero]
+
+theorem support_subset_of_length_le {x y : SignExpansion} (h : x.length ≤ y.length) :
+    x.support ⊆ y.support := by
+  grind [setOfPred_lt_length]
+
+theorem support_ext {x y : SignExpansion} (h : x.support = y.support)
+    (H : ∀ o ∈ x.support, x o = y o) : x = y := by
+  ext o
+  by_cases ho : o ∈ x.support
+  · exact H o ho
+  · rwa [notMem_support_iff.1 ho, eq_comm, ← notMem_support_iff, ← h]
+
 /-! ### Basic sign expansions -/
 
 /-- The constant sign expansion `sss...` -/
@@ -183,6 +213,13 @@ theorem zero_apply (o : NatOrdinal) : (0 : SignExpansion) o = 0 := rfl
 theorem length_zero : length 0 = 0 := by
   apply csInf_eq_bot_of_bot_mem; simp
 
+@[simp]
+theorem support_zero : support 0 = ∅ := by
+  ext; simp
+
+instance : IsEmpty (support 0) := by
+  simp
+
 instance : Bot SignExpansion where
   bot := const (-1)
 
@@ -193,6 +230,10 @@ theorem bot_apply (o : NatOrdinal) : (⊥ : SignExpansion) o = -1 := rfl
 theorem length_bot : length ⊥ = ⊤ := by
   simp [length]
 
+@[simp]
+theorem support_bot : support ⊥ = .univ := by
+  ext; simp
+
 instance : Top SignExpansion where
   top := const 1
 
@@ -202,6 +243,10 @@ theorem top_apply (o : NatOrdinal) : (⊤ : SignExpansion) o = 1 := rfl
 @[simp]
 theorem length_top : length ⊤ = ⊤ := by
   simp [length]
+
+@[simp]
+theorem support_top : support ⊤ = .univ := by
+  ext; simp
 
 /-- We say a sign expansion is "small" when it has length < ⊤. Equivalently, it contains at least
 one (and thus infinitely many) zeros. -/
@@ -242,6 +287,7 @@ instance : Neg SignExpansion where
 @[simp] theorem coe_neg (x : SignExpansion) : ⇑(-x : SignExpansion) = -⇑x := rfl
 theorem neg_apply (x : SignExpansion) (o : NatOrdinal) : (-x) o = -x o := rfl
 @[simp] theorem neg_mk (f h) : -mk f h = mk (-f) (by simpa) := rfl
+@[simp] theorem support_neg (x : SignExpansion) : (-x).support = x.support := by ext; simp
 
 @[simp] theorem neg_zero : -(0 : SignExpansion) = 0 := rfl
 @[simp] theorem neg_bot : -(⊥ : SignExpansion) = ⊤ := rfl
@@ -278,15 +324,19 @@ theorem coe_trunc (x : SignExpansion) (o : WithTop NatOrdinal) :
     ⇑(x ↾ o) = fun i : NatOrdinal ↦ if i < o then x i else 0 :=
   rfl
 
-@[simp]
-theorem neg_trunc (x : SignExpansion) (o : WithTop NatOrdinal) : -x ↾ o = (-x) ↾ o := by
-  aesop
-
 theorem trunc_apply_of_coe_lt {x : SignExpansion} {o₁ : WithTop NatOrdinal}
     {o₂ : NatOrdinal} (h : o₂ < o₁) : (x ↾ o₁) o₂ = x o₂ := ite_eq_left h
 
 theorem trunc_apply_of_le_coe {x : SignExpansion} {o₁ : WithTop NatOrdinal}
     {o₂ : NatOrdinal} (h : o₁ ≤ o₂) : (x ↾ o₁) o₂ = 0 := ite_eq_right h.not_gt
+
+@[simp]
+theorem neg_trunc (x : SignExpansion) (o : WithTop NatOrdinal) : -x ↾ o = (-x) ↾ o := by
+  aesop
+
+theorem support_trunc (x : SignExpansion) (o : WithTop NatOrdinal) :
+    (x ↾ o).support = {y ∈ x.support | y < o} := by
+  aesop
 
 @[simp]
 theorem length_trunc (x : SignExpansion) (o : WithTop NatOrdinal) :
@@ -865,6 +915,10 @@ theorem coe_toSignExpansion (o : NatOrdinal) :
   unfold toSignExpansion
   aesop
 
+@[simp]
+theorem support_toSignExpansion (o : NatOrdinal) : support o = .Iio o := by
+  aesop
+
 @[simp] theorem top_trunc (o : NatOrdinal) : ⊤ ↾ o = o := rfl
 @[simp] theorem bot_trunc (o : NatOrdinal) : ⊥ ↾ o = -o := by aesop
 
@@ -875,7 +929,7 @@ theorem length_toSignExpansion (o : NatOrdinal) : length o = o := by
 theorem toSignExpansion_apply_of_lt (h : o₂ < o₁) : toSignExpansion o₁ o₂ = 1 := by
   aesop
 
-theorem toSignExpansion_apply_of_le (h : o₁ ≤ o₂) : toSignExpansion o₁ o₂ = 0 := by
+theorem toSignExpansion_apply_of_ge (h : o₁ ≤ o₂) : toSignExpansion o₁ o₂ = 0 := by
   aesop
 
 end NatOrdinal
