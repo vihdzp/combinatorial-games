@@ -307,15 +307,15 @@ theorem sub_one_mem_right_infty_iff {a : Surreal} :
 theorem not_numeric_infty : ¬∞.Numeric :=
   fun h ↦ by simpa using @Numeric.vadd_eq_self ∞ h 1
 
-<<<<<<< HEAD
 theorem infty_lt_leftSurreal_omega0 : ∞ < leftSurreal (NatOrdinal.of .omega0) := by
-  apply lt_of_le_of_ne
-  · apply le_of_forall_lt
-    intro x hx
-    obtain ⟨n, hn⟩ := exists_lt_leftSurreal_of_lt_infty hx
-    apply hn.trans
-    simp
-  · exact fun hx ↦ not_numeric_infty <| hx ▸ Numeric.leftSurreal _
+  refine lt_of_le_of_ne (le_of_forall_lt fun x hx ↦ ?_)
+    fun hx ↦ not_numeric_infty <| hx ▸ Numeric.leftSurreal _
+  obtain ⟨n, hn⟩ := exists_lt_leftSurreal_of_lt_infty hx
+  apply hn.trans
+  simp
+
+theorem infty_lt_rightSurreal_omega0 : ∞ < rightSurreal (NatOrdinal.of .omega0) :=
+  infty_lt_leftSurreal_omega0.trans (leftSurreal_lt_rightSurreal _)
 
 @[simp]
 theorem infty_lt_top : ∞ < ⊤ :=
@@ -324,7 +324,3 @@ theorem infty_lt_top : ∞ < ⊤ :=
 end Cut
 end Surreal
 end
-=======
-end Cut
-end Surreal
->>>>>>> master
