@@ -6,7 +6,8 @@ Authors: Violeta Hernández Palacios
 module
 
 public import CombinatorialGames.NatOrdinal.Pow
-import Mathlib.Order.GameAdd
+
+import Mathlib.Data.Set.Monotone
 
 /-!
 # Maximal order types of embeddings
@@ -40,10 +41,6 @@ section Preorder
 variable {α β : Type*}
 
 variable [Preorder α] [Preorder β]
-
-theorem Monotone.rangeFactorization {f : α → β} (hf : Monotone f) :
-    Monotone (rangeFactorization f) :=
-  fun _ _ h ↦ hf h
 
 theorem Equiv.emptySum_monotone [IsEmpty α] : Monotone (Equiv.emptySum α β) := by
   simp [Monotone]
