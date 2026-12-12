@@ -230,5 +230,8 @@ theorem sub_natCast_mem_left_infty_iff {x : Surreal} {n : ℕ} :
 @[simp] theorem natCast_vadd_infty (n : ℕ) : (n : Surreal) +ᵥ ∞ = ∞ := by ext; simp
 @[simp] theorem one_vadd_infty : (1 : Surreal) +ᵥ ∞ = ∞ := by simpa using natCast_vadd_infty 1
 
+theorem not_numeric_infty : ¬∞.Numeric :=
+  fun h ↦ by simpa using @Numeric.vadd_eq_self ∞ h 1
+
 end Cut
 end Surreal

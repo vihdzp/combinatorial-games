@@ -908,6 +908,26 @@ protected theorem infRight {x : IGame} [Short x] (hx : xᴿ.Nonempty) : (infRigh
   short
   infer_instance
 
+theorem vadd_strictMono (x : Cut) [hx : x.Numeric] : StrictMono (fun a : Surreal ↦ a +ᵥ x) := by
+  intro a b h
+  cases hx <;> simpa
+
+@[simp]
+theorem vadd_le_vadd {x : Cut} [x.Numeric] {a b : Surreal} : a +ᵥ x ≤ b +ᵥ x ↔ a ≤ b :=
+  (vadd_strictMono x).le_iff_le
+
+@[simp]
+theorem vadd_lt_vadd {x : Cut} [x.Numeric] {a b : Surreal} : a +ᵥ x < b +ᵥ x ↔ a < b :=
+  (vadd_strictMono x).lt_iff_lt
+
+@[simp]
+theorem vadd_inj {x : Cut} [x.Numeric] {a b : Surreal} : a +ᵥ x = b +ᵥ x ↔ a = b :=
+  (vadd_strictMono x).injective.eq_iff
+
+@[simp]
+theorem vadd_eq_self {x : Cut} [x.Numeric] {a : Surreal} : a +ᵥ x = x ↔ a = 0 := by
+  simpa using vadd_inj (b := 0)
+
 end Numeric
 
 /-- Returns the surreal defining the cut. -/
