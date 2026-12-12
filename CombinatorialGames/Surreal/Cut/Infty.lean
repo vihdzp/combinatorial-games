@@ -269,11 +269,36 @@ theorem sub_natCast_mem_right_infty_iff {x : Surreal} {n : ℕ} :
     x - n ∈ ∞.right ↔ x ∈ ∞.right := by
   simpa using sub_intCast_mem_right_infty_iff (n := n)
 
+@[simp]
+theorem add_one_mem_left_infty_iff {x : Surreal} :
+    x + 1 ∈ ∞.left ↔ x ∈ ∞.left := by
+  simpa using add_natCast_mem_left_infty_iff (n := 1)
+@[simp]
+theorem one_add_mem_left_infty_iff {x : Surreal} :
+    1 + x ∈ ∞.left ↔ x ∈ ∞.left := by
+  simpa using natCast_add_mem_left_infty_iff (n := 1)
+@[simp]
+theorem sub_one_mem_left_infty_iff {x : Surreal} :
+    x - 1 ∈ ∞.left ↔ x ∈ ∞.left := by
+  simpa using sub_natCast_mem_left_infty_iff (n := 1)
+@[simp]
+theorem add_one_mem_right_infty_iff {x : Surreal} :
+    x + 1 ∈ ∞.right ↔ x ∈ ∞.right := by
+  simpa using add_natCast_mem_right_infty_iff (n := 1)
+@[simp]
+theorem one_add_mem_right_infty_iff {x : Surreal} :
+    1 + x ∈ ∞.right ↔ x ∈ ∞.right := by
+  simpa using natCast_add_mem_right_infty_iff (n := 1)
+@[simp]
+theorem sub_one_mem_right_infty_iff {x : Surreal} :
+    x - 1 ∈ ∞.right ↔ x ∈ ∞.right := by
+  simpa using sub_natCast_mem_right_infty_iff (n := 1)
+
 @[simp] theorem realCast_vadd_infty (r : ℝ) : (r : Surreal) +ᵥ ∞ = ∞ := by ext; simp
 @[simp] theorem ratCast_vadd_infty (q : ℚ) : (q : Surreal) +ᵥ ∞ = ∞ := by ext; simp
 @[simp] theorem intCast_vadd_infty (n : ℤ) : (n : Surreal) +ᵥ ∞ = ∞ := by ext; simp
 @[simp] theorem natCast_vadd_infty (n : ℕ) : (n : Surreal) +ᵥ ∞ = ∞ := by ext; simp
-@[simp] theorem one_vadd_infty : (1 : Surreal) +ᵥ ∞ = ∞ := by simpa using natCast_vadd_infty 1
+@[simp] theorem one_vadd_infty : (1 : Surreal) +ᵥ ∞ = ∞ := by ext; simp
 
 theorem not_numeric_infty : ¬∞.Numeric :=
   fun h ↦ by simpa using @Numeric.vadd_eq_self ∞ h 1
