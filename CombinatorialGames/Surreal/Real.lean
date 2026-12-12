@@ -22,10 +22,6 @@ import Mathlib.Topology.MetricSpace.Bounded
 We define the function `Real.toIGame`, casting a real number to its Dedekind cut, and prove that
 it's an order embedding. We then define the `Game` and `Surreal` versions of this map, and prove
 that they are ring and field homomorphisms respectively.
-
-## TODO
-
-Prove that every real number has birthday at most `ω`.
 -/
 
 universe u
@@ -49,7 +45,7 @@ namespace Real
 /-- The canonical map from `ℝ` to `IGame`, sending a real number to its Dedekind cut of dyadic
 rationals. -/
 @[coe, match_pattern] def toIGame (x : ℝ) : IGame.{u} :=
-  !{(↑) '' {q : Dyadic | q.toRat < x} | (↑) '' {q : Dyadic | x < q.toRat}}
+  !{(↑) '' {q : Dyadic | q < x} | (↑) '' {q : Dyadic | x < q}}
 
 instance : Coe ℝ IGame := ⟨toIGame⟩
 
@@ -92,6 +88,10 @@ theorem mem_moves_left_toIGame_of_lt {q : Dyadic} {x : ℝ} (h : q.toRat < x) :
 theorem mem_moves_right_toIGame_of_lt {q : Dyadic} {x : ℝ} (h : x < q.toRat) :
     (q : IGame) ∈ xᴿ := by
   simpa
+
+theorem moves_subset_range_toIGame {x : ℝ} {p : Player} :
+    moves p x ⊆ .range Dyadic.toIGame := by
+  cases p <;> simp
 
 /-- `Real.toIGame` as an `OrderEmbedding`. -/
 @[simps!]

@@ -28,13 +28,12 @@ This file contains auxiliary theorems for dyadic numbers, which should get upstr
 
 theorem Nat.pow_log_eq_self_iff {b n : ℕ} (hb : b ≠ 0) :
     b ^ Nat.log b n = n ↔ n ∈ Set.range (b ^ ·) := by
-  constructor
-  · aesop
-  · rintro ⟨n, rfl⟩
-    rw [← Nat.one_le_iff_ne_zero, le_iff_eq_or_lt] at hb
-    obtain rfl | hb := hb
-    · simp
-    · rw [Nat.log_pow hb]
+  refine ⟨fun hx ↦ ⟨_, hx⟩, ?_⟩
+  rintro ⟨n, rfl⟩
+  rw [← Nat.one_le_iff_ne_zero, le_iff_eq_or_lt] at hb
+  obtain rfl | hb := hb
+  · simp
+  · rw [Nat.log_pow hb]
 
 theorem pos_of_mem_powers {n : ℕ} (h : n ∈ Submonoid.powers 2) : 0 < n := by
   obtain ⟨n, rfl⟩ := h
@@ -130,8 +129,6 @@ theorem den_ne_one_of_den_lt {x y : Dyadic} (h : x.den < y.den) : y.den ≠ 1 :=
 @[simp] theorem toRat_eq_intCast {x : Dyadic} {y : ℤ} : x.toRat = y ↔ x = y := by norm_cast
 @[simp] theorem intCast_eq_toRat {x : ℤ} {y : Dyadic} : x = y.toRat ↔ x = y := by norm_cast
 
-instance : Inhabited Dyadic := ⟨0⟩
-
 @[simp] theorem num_zero : (0 : Dyadic).num = 0 := rfl
 @[simp] theorem den_zero : (0 : Dyadic).den = 1 := rfl
 
@@ -157,14 +154,8 @@ attribute [norm_cast] toRat_one
 @[simp] theorem num_neg (x : Dyadic) : (-x).num = -x.num := congrArg Rat.num (toRat_neg x)
 @[simp] theorem den_neg (x : Dyadic) : (-x).den = x.den := (congrArg Rat.den (toRat_neg x) :)
 
-instance : SMul Nat Dyadic where
-  smul x y := x * y
-
 @[norm_cast] theorem toRat_nsmul (x : ℕ) (y : Dyadic) : (x • y).toRat = x • y.toRat :=
   (toRat_mul x y).trans (by simp)
-
-instance : SMul Int Dyadic where
-  smul x y := x * y
 
 @[norm_cast] theorem toRat_zsmul (x : ℤ) (y : Dyadic) : (x • y).toRat = x • y.toRat :=
   (toRat_mul x y).trans (by simp)
@@ -211,6 +202,20 @@ theorem mkRat_le_mkRat {m n : ℤ} {k : ℕ} (h : k ∈ Submonoid.powers 2) :
 theorem mkRat_add_mkRat_self {m n : ℤ} {k : ℕ} (h : k ∈ Submonoid.powers 2) :
     Dyadic.mkRat m h + Dyadic.mkRat n h = .mkRat (m + n) h := by
   ext; simp [Rat.mkRat_eq_div, add_div]
+
+theorem mem_range_toRat {x : ℚ} : x ∈ Set.range toRat ↔ x.den ∈ Submonoid.powers 2 := by
+  constructor
+  · rintro ⟨x, rfl⟩
+    exact den_mem_powers x
+  · refine fun hx ↦ ⟨Dyadic.mkRat x.num hx, ?_⟩
+    simp
+
+-- #47269
+instance : DecidablePred (· ∈ Set.range toRat) :=
+  fun x ↦ decidable_of_iff (2 ^ Nat.log 2 x.den = x.den) <| by
+    dsimp
+    rw [mem_range_toRat, Submonoid.mem_powers_iff, Nat.pow_log_eq_self_iff two_ne_zero,
+      Set.mem_range]
 
 -- #46066
 instance : DenselyOrdered Dyadic where

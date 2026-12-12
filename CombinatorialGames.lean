@@ -53,6 +53,7 @@ public import CombinatorialGames.Surreal.Basic
 public import CombinatorialGames.Surreal.Birthday.Basic
 public import CombinatorialGames.Surreal.Birthday.Cut
 public import CombinatorialGames.Surreal.Birthday.Dyadic
+public import CombinatorialGames.Surreal.Birthday.Real
 public import CombinatorialGames.Surreal.Cut.Basic
 public import CombinatorialGames.Surreal.Cut.Infty
 public import CombinatorialGames.Surreal.Division

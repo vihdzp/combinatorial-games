@@ -35,10 +35,6 @@ public section
 section Ordinal
 open Ordinal
 
-@[simp]
-theorem Game.birthday_ratCast (x : ℚ) : Game.birthday x = Surreal.birthday x := by
-  rw [← Surreal.toGame_ratCast, Surreal.birthday_toGame]
-
 theorem Surreal.birthday_dyadic_lt_omega0 (x : Dyadic) : Surreal.birthday x < .of ω := by
   rw [← Surreal.mk_dyadic]
   exact (Surreal.birthday_mk_le _).trans_lt (IGame.Short.birthday_lt_omega0 _)
@@ -52,43 +48,49 @@ theorem Surreal.birthday_lt_omega0_iff {x : Surreal} :
   · rintro ⟨q, rfl⟩
     exact Surreal.birthday_dyadic_lt_omega0 q
 
+@[simp]
+theorem Game.birthday_ratCast (x : ℚ) : Game.birthday x = Surreal.birthday x := by
+  rw [← Surreal.toGame_ratCast, Surreal.birthday_toGame]
+
 end Ordinal
 
 /-! ### Explicit birthday of dyadic numbers -/
 
+namespace Dyadic
+
 /-- The birthday of a dyadic number can be computed explicitly. -/
 @[expose]
-def Dyadic.birthday (x : Dyadic) : Nat :=
+def birthday (x : Dyadic) : Nat :=
   if h : x.den = 1 then x.num.natAbs else
   (x.precision.get (isSome_precision_eq_true_of_den_ne_one h)).toNat + x.num.natAbs / x.den + 1
 
 @[simp]
-theorem Dyadic.birthday_intCast (n : Int) : Dyadic.birthday n = n.natAbs := by
-  unfold Dyadic.birthday
+theorem birthday_intCast (n : Int) : Dyadic.birthday n = n.natAbs := by
+  unfold birthday
   rw [dite_eq_left (Dyadic.den_intCast n), Dyadic.num_intCast]
 
 @[simp]
-theorem Dyadic.birthday_natCast (n : Nat) : Dyadic.birthday n = n := by
+theorem birthday_natCast (n : Nat) : Dyadic.birthday n = n := by
   rw [← Int.cast_natCast, Dyadic.birthday_intCast, Int.natAbs_natCast]
 
-theorem Dyadic.birthday_of_den_eq_one {x : Dyadic} (hx : x.den = 1) :
+theorem birthday_of_den_eq_one {x : Dyadic} (hx : x.den = 1) :
     x.birthday = x.num.natAbs :=
   (congrArg birthday (intCast_num_eq_self_of_den_eq_one hx)).symm.trans
     (birthday_intCast x.num)
 
-theorem Dyadic.birthday_of_den_ne_one {x : Dyadic} (hx : x.den ≠ 1) :
+theorem birthday_of_den_ne_one {x : Dyadic} (hx : x.den ≠ 1) :
     x.birthday =
       (x.precision.get (isSome_precision_eq_true_of_den_ne_one hx)).toNat +
         x.num.natAbs / x.den + 1 :=
   dite_eq_right hx
 
-example : Dyadic.birthday ((13 : Dyadic) >>> 2) = 6 := rfl -- birthday 3.25 = 6
-example : Dyadic.birthday ((1 : Dyadic) >>> 1) = 2 := rfl  -- birthday 1/2 = 2
-example : Dyadic.birthday 7 = 7 := rfl                     -- birthday 7 = 7
-example : Dyadic.birthday ((-5 : Dyadic) >>> 1) = 4 := rfl -- birthday -2.5 = 4
-example : Dyadic.birthday ((1 : Dyadic) <<< 4) = 16 := rfl -- birthday 16 = 16
+example : birthday ((13 : Dyadic) >>> 2) = 6 := rfl -- birthday 3.25 = 6
+example : birthday ((1 : Dyadic) >>> 1) = 2 := rfl  -- birthday 1/2 = 2
+example : birthday 7 = 7 := rfl                     -- birthday 7 = 7
+example : birthday ((-5 : Dyadic) >>> 1) = 4 := rfl -- birthday -2.5 = 4
+example : birthday ((1 : Dyadic) <<< 4) = 16 := rfl -- birthday 16 = 16
 
-theorem Dyadic.natAbs_num_div_den_lower_eq_natAbs_num_div_den {x : Dyadic}
+theorem natAbs_num_div_den_lower_eq_natAbs_num_div_den {x : Dyadic}
     (hxl : x.lower.den ≠ 1) : x.lower.num.natAbs / x.lower.den = x.num.natAbs / x.den := by
   have hcd : x.num / x.den = x.toRat := x.toRat.num_div_den
   have hd : x.den ≠ 1 := by
@@ -125,7 +127,7 @@ theorem Dyadic.natAbs_num_div_den_lower_eq_natAbs_num_div_den {x : Dyadic}
     rw [he, Int.cast_mul, Int.cast_natCast, mul_div_cancel_left₀ _ (by positivity)] at hcd
     rw [Dyadic.den, ← hcd, Rat.den_intCast]
 
-theorem Dyadic.natAbs_num_div_den_upper_eq_natAbs_num_div_den {x : Dyadic}
+theorem natAbs_num_div_den_upper_eq_natAbs_num_div_den {x : Dyadic}
     (hxl : x.upper.den ≠ 1) : x.upper.num.natAbs / x.upper.den = x.num.natAbs / x.den := by
   rw [← den_neg] at hxl
   rw [← Int.natAbs_neg x.upper.num, ← Int.natAbs_neg x.num, ← den_neg x.upper, ← den_neg x,
@@ -133,7 +135,7 @@ theorem Dyadic.natAbs_num_div_den_upper_eq_natAbs_num_div_den {x : Dyadic}
   rw [← lower_neg] at hxl ⊢
   exact Dyadic.natAbs_num_div_den_lower_eq_natAbs_num_div_den hxl
 
-theorem Dyadic.max_birthday_lower_birthday_upper_add_one_of_den_ne_one {x : Dyadic}
+theorem max_birthday_lower_birthday_upper_add_one_of_den_ne_one {x : Dyadic}
     (hx : x.den ≠ 1) : max x.lower.birthday x.upper.birthday + 1 = x.birthday := by
   have hcd : x.num / x.den = x.toRat := x.toRat.num_div_den
   have hnd := x.max_den_lower_upper hx
@@ -205,6 +207,8 @@ theorem Dyadic.max_birthday_lower_birthday_upper_add_one_of_den_ne_one {x : Dyad
       Dyadic.natAbs_num_div_den_upper_eq_natAbs_num_div_den hr,
       Nat.add_max_add_right, Nat.add_max_add_right, Option.get_eq_getD, Option.get_eq_getD]
 
+end Dyadic
+
 @[simp]
 theorem IGame.birthday_dyadic (x : Dyadic) : IGame.birthday x = x.birthday := by
   induction hd : x.den using Nat.strongRec generalizing x with | ind d ih
@@ -217,8 +221,9 @@ theorem IGame.birthday_dyadic (x : Dyadic) : IGame.birthday x = x.birthday := by
       ← Nat.cast_add_one, ← Nat.cast_add_one, ← Nat.cast_max, Nat.cast_inj, Nat.add_max_add_right,
       Dyadic.max_birthday_lower_birthday_upper_add_one_of_den_ne_one hd]
 
--- `Dyadic.toIGame` is canonical, so it minimizes the birthday in its equivalence class.
-proof_wanted Surreal.birthday_dyadic (x : Dyadic) :
-    Surreal.birthday x = x.birthday
+@[simp]
+theorem Surreal.birthday_dyadic (x : Dyadic) : Surreal.birthday x = x.birthday := by
+  rw [← Surreal.mk_dyadic, (Dyadic.isUnreversed_toIGame _).surrealBirthday_eq,
+    IGame.birthday_dyadic]
 
 end
