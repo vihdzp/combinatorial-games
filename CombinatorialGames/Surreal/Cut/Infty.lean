@@ -36,20 +36,6 @@ theorem leftSurreal_natCast_lt_infty (n : ℕ) : leftSurreal n < ∞ :=
 @[simp] theorem natCast_mem_left_infty (n : ℕ) : (n : Surreal) ∈ ∞.left := by
   simpa using leftSurreal_natCast_lt_infty n
 
-@[simp] theorem rightSurreal_zero_lt_infty : rightSurreal 0 < ∞ := by
-  simpa using rightSurreal_natCast_lt_infty 0
-theorem leftSurreal_zero_lt_infty : leftSurreal 0 < ∞ := by
-  simpa using natCast_mem_left_infty 0
-@[simp] theorem zero_mem_left_infty : 0 ∈ ∞.left := by
-  simpa using natCast_mem_left_infty 0
-
-@[simp] theorem rightSurreal_one_lt_infty : rightSurreal 1 < ∞ := by
-  simpa using rightSurreal_natCast_lt_infty 1
-theorem leftSurreal_one_lt_infty : leftSurreal 1 < ∞ := by
-  simpa using natCast_mem_left_infty 1
-@[simp high] theorem one_mem_left_infty : 1 ∈ ∞.left := by
-  simpa using natCast_mem_left_infty 1
-
 @[simp] theorem rightSurreal_realCast_lt_infty (r : ℝ) : rightSurreal r < ∞ := by
   obtain ⟨m, hm⟩ := exists_nat_ge r
   grw [hm, Real.toSurreal_natCast, rightSurreal_natCast_lt_infty]
@@ -71,6 +57,20 @@ theorem leftSurreal_intCast_lt_infty (n : ℤ) : leftSurreal n < ∞ := by
   simpa using ratCast_mem_left_infty n
 @[simp] theorem intCast_mem_left_infty (n : ℤ) : (n : Surreal) ∈ ∞.left := by
   simpa using ratCast_mem_left_infty n
+
+@[simp] theorem rightSurreal_one_lt_infty : rightSurreal 1 < ∞ := by
+  simpa using rightSurreal_natCast_lt_infty 1
+theorem leftSurreal_one_lt_infty : leftSurreal 1 < ∞ := by
+  simpa using natCast_mem_left_infty 1
+@[simp high] theorem one_mem_left_infty : 1 ∈ ∞.left := by
+  simpa using natCast_mem_left_infty 1
+
+@[simp] theorem rightSurreal_zero_lt_infty : rightSurreal 0 < ∞ := by
+  simpa using rightSurreal_natCast_lt_infty 0
+theorem leftSurreal_zero_lt_infty : leftSurreal 0 < ∞ := by
+  simpa using natCast_mem_left_infty 0
+@[simp] theorem zero_mem_left_infty : 0 ∈ ∞.left := by
+  simpa using natCast_mem_left_infty 0
 
 theorem exists_lt_rightSurreal_of_lt_infty {x : Cut} (hx : x < ∞) :
     ∃ n : ℕ, x < rightSurreal n := by
