@@ -909,8 +909,8 @@ attribute [simp, instance] Numeric.leftSurreal Numeric.rightSurreal
 
 protected instance neg (x : Cut) [hx : x.Numeric] : (-x).Numeric := by
   cases hx with
-  | leftSurreal => rw [← rightSurreal_neg]; exact Numeric.rightSurreal _
-  | rightSurreal => rw [← leftSurreal_neg]; exact Numeric.leftSurreal _
+  | leftSurreal => rw [← rightSurreal_neg]; exact .rightSurreal _
+  | rightSurreal => rw [← leftSurreal_neg]; exact .leftSurreal _
 
 @[simp]
 theorem neg_iff {x : Cut} : (-x).Numeric ↔ x.Numeric :=
