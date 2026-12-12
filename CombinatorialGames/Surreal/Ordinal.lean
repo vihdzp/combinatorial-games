@@ -73,5 +73,24 @@ def toSurrealRingHom : NatOrdinal →+*o Surreal where
 theorem toSurreal_natCast : ∀ n : ℕ, toSurreal n = n :=
   map_natCast' toSurrealRingHom toSurreal_one
 
+@[simp, norm_cast]
+theorem natCast_eq_toSurreal {n : ℕ} {a : NatOrdinal} : n = toSurreal a ↔ n = a := by
+  simpa using toSurreal.injective.eq_iff (a := n)
+@[simp, norm_cast]
+theorem natCast_le_toSurreal {n : ℕ} {a : NatOrdinal} : n ≤ toSurreal a ↔ n ≤ a := by
+  simpa using toSurreal.le_iff_le (a := n)
+@[simp, norm_cast]
+theorem natCast_lt_toSurreal {n : ℕ} {a : NatOrdinal} : n < toSurreal a ↔ n < a := by
+  simpa using toSurreal.lt_iff_lt (a := n)
+@[simp, norm_cast]
+theorem toSurreal_eq_natCast {n : ℕ} {a : NatOrdinal} : toSurreal a = n ↔ a = n := by
+  simpa using toSurreal.injective.eq_iff (b := n)
+@[simp, norm_cast]
+theorem toSurreal_le_natCast {n : ℕ} {a : NatOrdinal} : toSurreal a ≤ n ↔ a ≤ n := by
+  simpa using toSurreal.le_iff_le (b := n)
+@[simp, norm_cast]
+theorem toSurreal_lt_natCast {n : ℕ} {a : NatOrdinal} : toSurreal a < n ↔ a < n := by
+  simpa using toSurreal.lt_iff_lt (b := n)
+
 end NatOrdinal
 end

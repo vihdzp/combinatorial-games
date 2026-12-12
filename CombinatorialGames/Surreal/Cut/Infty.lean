@@ -72,6 +72,10 @@ theorem leftSurreal_zero_lt_infty : leftSurreal 0 < ∞ := by
 @[simp] theorem zero_mem_left_infty : 0 ∈ ∞.left := by
   simpa using natCast_mem_left_infty 0
 
+theorem iSup_leftSurreal_natCast : ⨆ n : ℕ, leftSurreal n = ∞ := (rfl)
+theorem iSup_rightSurreal_natCast : ⨆ n : ℕ, rightSurreal n = ∞ := by
+  refine le_antisymm ?_ (iSup_mono ?_) <;> simp
+
 theorem exists_lt_rightSurreal_of_lt_infty {x : Cut} (hx : x < ∞) :
     ∃ n : ℕ, x < rightSurreal n := by
   rw [infty, lt_iSup_iff] at hx
@@ -302,6 +306,19 @@ theorem sub_one_mem_right_infty_iff {a : Surreal} :
 
 theorem not_numeric_infty : ¬∞.Numeric :=
   fun h ↦ by simpa using @Numeric.vadd_eq_self ∞ h 1
+
+theorem infty_lt_leftSurreal_omega0 : ∞ < leftSurreal (NatOrdinal.of .omega0) := by
+  apply lt_of_le_of_ne
+  · apply le_of_forall_lt
+    intro x hx
+    obtain ⟨n, hn⟩ := exists_lt_leftSurreal_of_lt_infty hx
+    apply hn.trans
+    simp
+  · exact fun hx ↦ not_numeric_infty <| hx ▸ Numeric.leftSurreal _
+
+@[simp]
+theorem infty_lt_top : ∞ < ⊤ :=
+  infty_lt_leftSurreal_omega0.trans (leftSurreal_ne_top _).lt_top
 
 end Cut
 end Surreal
