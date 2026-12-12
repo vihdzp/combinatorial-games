@@ -161,10 +161,10 @@ theorem lt_infty_iff_exists_lt_rightSurreal_natCast {x : Cut} :
     x < ∞ ↔ ∃ n : ℕ, x < rightSurreal n :=
   ⟨exists_lt_rightSurreal_of_lt_infty, fun ⟨n, hn⟩ ↦ hn.trans <| by simp⟩
 
-private theorem add_realCast_mem_left_infty {a : Surreal} {r : ℝ} (hx : a ∈ ∞.left) :
+private theorem add_realCast_mem_left_infty {a : Surreal} {r : ℝ} (ha : a ∈ ∞.left) :
     a + r ∈ ∞.left := by
-  rw [← leftSurreal_lt_iff, lt_infty_iff_exists_le_leftSurreal_realCast] at hx ⊢
-  obtain ⟨m, hm⟩ := hx
+  rw [← leftSurreal_lt_iff, lt_infty_iff_exists_le_leftSurreal_realCast] at ha ⊢
+  obtain ⟨m, hm⟩ := ha
   refine ⟨m + r, ?_⟩
   simpa using hm
 
