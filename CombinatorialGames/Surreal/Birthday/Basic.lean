@@ -5,6 +5,7 @@ Authors: Aaron Liu
 -/
 module
 
+public import CombinatorialGames.Game.Canonical
 public import CombinatorialGames.Surreal.Ordinal
 
 import Mathlib.Algebra.Order.Group.OrderIso
@@ -298,3 +299,71 @@ instance small_setOfPred_birthday_lt (o : NatOrdinal.{u}) : Small.{u} {x | birth
   simp +contextual [le_of_lt]
 
 end Surreal
+
+/-! ### Canonical forms -/
+
+namespace IGame
+open Surreal
+
+theorem exists_le_left_of_le_gameBirthday {x y : IGame} [Numeric x]
+    (h : x < y) (hxy : Surreal.birthday (mk x) ≤ Game.birthday (.mk y)) : ∃ z ∈ yᴸ, x ≤ z := by
+  contrapose! hxy
+  exact Fits.gameBirthday_lt ⟨hxy, fun z hz hzx ↦ lf_right hz (hzx.trans h.le)⟩ h.not_antisymmRel
+
+theorem exists_right_le_of_le_gameBirthday {x y : IGame} [Numeric x]
+    (h : y < x) (hxy : Surreal.birthday (mk x) ≤ Game.birthday (.mk y)) : ∃ z ∈ yᴿ, z ≤ x := by
+  contrapose! hxy
+  exact Fits.gameBirthday_lt ⟨fun z hz hxz ↦ left_lf hz (h.le.trans hxz), hxy⟩
+    h.not_antisymmRel_symm
+
+theorem exists_le_left_of_le_surrealBirthday {x y : IGame} [Numeric x] [Numeric y]
+    (h : x < y) (hxy : Surreal.birthday (mk x) ≤ Surreal.birthday (mk y)) : ∃ z ∈ yᴸ, x ≤ z := by
+  contrapose! hxy
+  exact Fits.surrealBirthday_lt ⟨hxy, fun z hz hzx ↦ lf_right hz (hzx.trans h.le)⟩ h.not_antisymmRel
+
+theorem exists_right_le_of_le_surrealBirthday {x y : IGame} [Numeric x] [Numeric y]
+    (h : y < x) (hxy : Surreal.birthday (mk x) ≤ Surreal.birthday (mk y)) : ∃ z ∈ yᴿ, z ≤ x := by
+  contrapose! hxy
+  exact Fits.surrealBirthday_lt ⟨fun z hz hxz ↦ left_lf hz (h.le.trans hxz), hxy⟩
+    h.not_antisymmRel_symm
+
+theorem IsUnreversed.birthday_le {x y : IGame} [Numeric x] [Numeric y]
+    (h : x ≈ y) (hx : IsUnreversed x) : x.birthday ≤ y.birthday := by
+  by_contra! hyx
+  rw [lt_birthday_iff] at hyx
+  obtain ⟨p, z, hz, hyz⟩ := hyx
+  have hz' := hx.of_mem_moves hz
+  cases p with
+  | left =>
+    have hzx := Numeric.left_lt hz
+    grw [h] at hzx
+    numeric
+    have ⟨w, hw, hwy⟩ := exists_right_le_of_le_surrealBirthday hzx ?_
+    · apply hx.lf_of_mem_moves_left_of_mem_moves_right hz hw
+      grw [hwy, h]
+    · grw [birthday_mk_le, hyz]
+      obtain ⟨w, hw, hwz, hwz'⟩ := birthday_eq_iGameBirthday (mk z)
+      rw [← hwz']
+      exact IGame.IsUnreversed.birthday_le (mk_eq_mk.1 hwz).symm hz'
+  | right =>
+    have hzx := Numeric.lt_right hz
+    grw [h] at hzx
+    numeric
+    have ⟨w, hw, hwy⟩ := exists_le_left_of_le_surrealBirthday hzx ?_
+    · apply hx.lf_of_mem_moves_right_of_mem_moves_left hz hw
+      grw [← hwy, h]
+    · grw [birthday_mk_le, hyz]
+      obtain ⟨w, hw, hwz, hwz'⟩ := birthday_eq_iGameBirthday (mk z)
+      rw [← hwz']
+      exact IGame.IsUnreversed.birthday_le (mk_eq_mk.1 hwz).symm hz'
+termination_by x
+decreasing_by igame_wf
+
+theorem IsUnreversed.surrealBirthday_eq {x : IGame} [Numeric x] (hx : IsUnreversed x) :
+    Surreal.birthday (.mk x) = x.birthday := by
+  obtain ⟨y, _, hy, hy'⟩ := Surreal.birthday_eq_iGameBirthday (.mk x)
+  apply (birthday_mk_le x).antisymm
+  rw [← hy']
+  exact IsUnreversed.birthday_le (mk_eq_mk.1 hy.symm) hx
+
+end IGame
