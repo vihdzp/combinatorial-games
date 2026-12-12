@@ -51,7 +51,7 @@ public import CombinatorialGames.SignExpansion.Simplicity
 public import CombinatorialGames.SignExpansion.Surreal
 public import CombinatorialGames.Surreal.Basic
 public import CombinatorialGames.Surreal.Birthday.Basic
-public import CombinatorialGames.Surreal.Birthday.Cut
+public import CombinatorialGames.Surreal.Cut.Birthday
 public import CombinatorialGames.Surreal.Birthday.Dyadic
 public import CombinatorialGames.Surreal.Cut.Basic
 public import CombinatorialGames.Surreal.Cut.Infty
