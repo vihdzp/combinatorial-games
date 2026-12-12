@@ -603,6 +603,9 @@ theorem supLeft_mem_of_short {x : IGame} [Short x] (hx : xᴸ.Nonempty) :
     ∃ y ∈ xᴸ, rightGame (.mk y) = supLeft x :=
   Set.Nonempty.ciSup_mem_image _ hx (Short.finite_moves _ x)
 
+theorem supLeft_of_eq_empty {x : IGame} (hx : xᴸ = ∅) : supLeft x = ⊥ := by
+  simp [supLeft, hx]
+
 /-- The infimum $R'(x)$ of all left cuts of right options of `x`.
 
 If `infRight x ≤ supLeft x` then `leftGame x = supLeft x` and `rightGame x = infRight x`; otherwise,
@@ -622,6 +625,9 @@ theorem infRight_mem_of_short {x : IGame} [Short x] (hx : xᴿ.Nonempty) :
     ∃ y ∈ xᴿ, leftGame (.mk y) = infRight x :=
   -- TODO: missing Mathlib lemma
   Set.Nonempty.ciSup_mem_image (α := Cutᵒᵈ) _ hx (Short.finite_moves _ x)
+
+theorem infRight_of_eq_empty {x : IGame} (hx : xᴿ = ∅) : infRight x = ⊤ := by
+  simp [infRight, hx]
 
 @[simp]
 theorem infRight_neg (x : IGame) : infRight (-x) = -supLeft x := by
@@ -706,6 +712,9 @@ theorem simplestBtwn_leftSurreal_rightSurreal (x : Surreal) :
     simplestBtwn (leftSurreal_lt_rightSurreal x) = x := by
   convert simplestBtwn_leftGame_rightGame (x := x.toGame) _ <;> simp
 
+theorem simplestBtwn_eq_zero {x y : Cut} (h : Fits 0 x y) : simplestBtwn h.lt = 0 := by
+  simpa using birthday_simplestBtwn_le_of_fits h
+
 /-- If `x` is a game with `supLeft x < infRight x`, then the simplest number between those two cuts
 is equal to `x`. -/
 theorem simplestBtwn_supLeft_infRight {x : IGame} (h : supLeft x < infRight x) :
@@ -740,6 +749,16 @@ theorem supLeft_lt_infRight_iff {x : IGame} :
 theorem infRight_le_supLeft_iff {x : IGame} :
     infRight x ≤ supLeft x ↔ .mk x ∉ range Surreal.toGame := by
   simpa using supLeft_lt_infRight_iff.not
+
+theorem leftGame_le_of_eq_empty {x : IGame} (hx : xᴸ = ∅) :
+    leftGame (.mk x) ≤ leftSurreal 0 := by
+  obtain ⟨o, ho⟩ := equiv_neg_ordinal_of_left_eq_empty hx
+  simp [Game.mk_eq ho]
+
+theorem le_rightGame_of_eq_empty {x : IGame} (hx : xᴿ = ∅) :
+    rightSurreal 0 ≤ rightGame (.mk x) := by
+  obtain ⟨o, ho⟩ := equiv_ordinal_of_right_eq_empty hx
+  simp [Game.mk_eq ho]
 
 /-! ### Some explicit calculations with cuts -/
 
