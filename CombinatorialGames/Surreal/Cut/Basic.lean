@@ -330,11 +330,11 @@ theorem neg_rightGame_image (s : Set Game) : -rightGame '' s = leftGame '' (-s) 
   rw [← image_neg_of_apply_neg_eq_neg]
   simp
 
-@[simp] theorem neg_leftSurreal (x : Surreal) : -leftSurreal x = rightSurreal (-x) := by
-  ext; simp [le_neg]
-
-@[simp] theorem neg_rightSurreal (x : Surreal) : -rightSurreal x = leftSurreal (-x) := by
+@[simp] theorem leftSurreal_neg (x : Surreal) : leftSurreal (-x) = -rightSurreal x := by
   ext; simp [lt_neg]
+
+@[simp] theorem rightSurreal_neg (x : Surreal) : rightSurreal (-x) = -leftSurreal x := by
+  ext; simp [le_neg]
 
 @[simp]
 theorem neg_leftSurreal_image (s : Set Surreal) : -leftSurreal '' s = rightSurreal '' (-s) := by
@@ -345,6 +345,14 @@ theorem neg_leftSurreal_image (s : Set Surreal) : -leftSurreal '' s = rightSurre
 theorem neg_rightSurreal_image (s : Set Surreal) : -rightSurreal '' s = leftSurreal '' (-s) := by
   rw [← image_neg_of_apply_neg_eq_neg]
   simp
+
+@[simp]
+theorem neg_leftSurreal_zero : -leftSurreal 0 = rightSurreal 0 := by
+  rw [← rightSurreal_neg, neg_zero]
+
+@[simp]
+theorem neg_rightSurreal_zero : -rightSurreal 0 = leftSurreal 0 := by
+  rw [← leftSurreal_neg, neg_zero]
 
 @[simp]
 theorem le_leftSurreal_iff {x : Cut} {y : Surreal} : x ≤ leftSurreal y ↔ y ∈ x.right := by
@@ -363,11 +371,11 @@ theorem leftSurreal_lt_iff {x : Surreal} {y : Cut} : leftSurreal x < y ↔ x ∈
 
 @[simp]
 theorem rightSurreal_le_iff {x : Surreal} {y : Cut} : rightSurreal x ≤ y ↔ x ∈ y.left := by
-  simpa [← neg_rightSurreal] using @le_leftSurreal_iff (-y) (-x)
+  simpa using @le_leftSurreal_iff (-y) (-x)
 
 @[simp]
 theorem lt_rightSurreal_iff {x : Cut} {y : Surreal} : x < rightSurreal y ↔ y ∈ x.right := by
-  simpa [← neg_rightSurreal] using @leftSurreal_lt_iff (-y) (-x)
+  simpa using @leftSurreal_lt_iff (-y) (-x)
 
 theorem leftSurreal_lt_rightSurreal (x : Surreal) : leftSurreal x < rightSurreal x := by
   simp
@@ -499,11 +507,11 @@ theorem rightSurreal_mem_of_sInf_eq {s : Set Cut.{u}} {x : Surreal} [Small.{u} s
 
 theorem rightSurreal_mem_of_sSup_eq {s : Set Cut} {x : Surreal} :
     sSup s = rightSurreal x → rightSurreal x ∈ s := by
-  simpa [← neg_sSup, ← neg_rightSurreal] using @leftSurreal_mem_of_sInf_eq (-s) (-x)
+  simpa [← neg_sSup] using @leftSurreal_mem_of_sInf_eq (-s) (-x)
 
 theorem leftSurreal_mem_of_sSup_eq {s : Set Cut.{u}} {x : Surreal} [Small.{u} s] :
     sSup s = leftSurreal x → leftSurreal x ∈ s := by
-  simpa [← neg_sSup, ← neg_leftSurreal] using @rightSurreal_mem_of_sInf_eq (-s) (-x)
+  simpa [← neg_sSup] using @rightSurreal_mem_of_sInf_eq (-s) (-x)
 
 /-! ### Group action by translation -/
 
@@ -818,7 +826,9 @@ namespace Numeric
 attribute [simp, instance] Numeric.leftSurreal Numeric.rightSurreal
 
 instance (x : Cut) [hx : x.Numeric] : (-x).Numeric := by
-  cases hx <;> simp
+  cases hx with
+  | leftSurreal => rw [← rightSurreal_neg]; exact .rightSurreal _
+  | rightSurreal => rw [← leftSurreal_neg]; exact .leftSurreal _
 
 instance (x : Surreal) (y : Cut) [hy : y.Numeric] : (x +ᵥ y).Numeric := by
   cases hy <;> simp
@@ -952,7 +962,9 @@ theorem mem_right_of_toSurreal_lt (x : Cut) [hx : x.Numeric] {y : Surreal} (h : 
 
 @[simp]
 theorem toSurreal_neg (x : Cut) [hx : x.Numeric] : (-x).toSurreal = -x.toSurreal := by
-  cases hx <;> simp
+  cases hx with
+  | leftSurreal => simp [← rightSurreal_neg]
+  | rightSurreal => simp [← leftSurreal_neg]
 
 end Cut
 end Surreal
