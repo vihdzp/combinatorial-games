@@ -469,16 +469,12 @@ theorem bot_lt_leftSurreal (x : Surreal) : ⊥ < leftSurreal x :=
 @[simp]
 theorem leftSurreal_ne_top (x : Surreal) : leftSurreal x ≠ ⊤ := by
   simpa using leftGame_ne_top x.toGame
-@[simp]
-theorem leftSurreal_lt_top (x : Surreal) : leftSurreal x < ⊤ :=
-  (leftSurreal_ne_top x).lt_top
+theorem leftSurreal_lt_top (x : Surreal) : leftSurreal x < ⊤ := by simp
 
 @[simp]
 theorem rightSurreal_ne_bot (x : Surreal) : rightSurreal x ≠ ⊥ := by
   simpa using rightGame_ne_bot x.toGame
-@[simp]
-theorem bot_lt_rightSurreal (x : Surreal) : ⊥ < rightSurreal x :=
-  (rightSurreal_ne_bot x).bot_lt
+theorem bot_lt_rightSurreal (x : Surreal) : ⊥ < rightSurreal x := by simp
 
 @[simp]
 theorem rightSurreal_ne_top (x : Surreal) : rightSurreal x ≠ ⊤ := by
