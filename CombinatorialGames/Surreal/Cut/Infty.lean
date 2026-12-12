@@ -5,7 +5,10 @@ Authors: Violeta Hernández Palacios
 -/
 module
 
+<<<<<<< HEAD
 public import CombinatorialGames.Game.Canonical
+=======
+>>>>>>> infty2
 public import CombinatorialGames.Surreal.Cut.Birthday
 public import CombinatorialGames.Surreal.Real
 
