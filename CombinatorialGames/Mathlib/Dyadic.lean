@@ -28,13 +28,12 @@ This file contains auxiliary theorems for dyadic numbers, which should get upstr
 
 theorem Nat.pow_log_eq_self_iff {b n : ℕ} (hb : b ≠ 0) :
     b ^ Nat.log b n = n ↔ n ∈ Set.range (b ^ ·) := by
-  constructor
-  · aesop
-  · rintro ⟨n, rfl⟩
-    rw [← Nat.one_le_iff_ne_zero, le_iff_eq_or_lt] at hb
-    obtain rfl | hb := hb
-    · simp
-    · rw [Nat.log_pow hb]
+  refine ⟨fun hx ↦ ⟨_, hx⟩, ?_⟩
+  rintro ⟨n, rfl⟩
+  rw [← Nat.one_le_iff_ne_zero, le_iff_eq_or_lt] at hb
+  obtain rfl | hb := hb
+  · simp
+  · rw [Nat.log_pow hb]
 
 theorem pos_of_mem_powers {n : ℕ} (h : n ∈ Submonoid.powers 2) : 0 < n := by
   obtain ⟨n, rfl⟩ := h
@@ -211,6 +210,7 @@ theorem mem_range_toRat {x : ℚ} : x ∈ Set.range toRat ↔ x.den ∈ Submonoi
   · refine fun hx ↦ ⟨Dyadic.mkRat x.num hx, ?_⟩
     simp
 
+-- #47269
 instance : DecidablePred (· ∈ Set.range toRat) :=
   fun x ↦ decidable_of_iff (2 ^ Nat.log 2 x.den = x.den) <| by
     dsimp

@@ -65,22 +65,18 @@ theorem moves_left_toIGame (x : ℝ) : xᴸ = (↑) '' {q : Dyadic | q.toRat < x
 theorem moves_right_toIGame (x : ℝ) : xᴿ = (↑) '' {q : Dyadic | x < q.toRat} :=
   moves_right_ofSets ..
 
-@[simp]
 theorem forall_mem_moves_left_toIGame {P : IGame → Prop} {x : ℝ} :
     (∀ y ∈ xᴸ, P y) ↔ ∀ q : Dyadic, q.toRat < x → P q := by
   aesop
 
-@[simp]
 theorem exists_mem_moves_left_toIGame {P : IGame → Prop} {x : ℝ} :
     (∃ y ∈ xᴸ, P y) ↔ ∃ q : Dyadic, q.toRat < x ∧ P q := by
   aesop
 
-@[simp]
 theorem forall_mem_moves_right_toIGame {P : IGame → Prop} {x : ℝ} :
     (∀ y ∈ xᴿ, P y) ↔ ∀ q : Dyadic, x < q.toRat → P q := by
   aesop
 
-@[simp]
 theorem exists_mem_moves_right_toIGame {P : IGame → Prop} {x : ℝ} :
     (∃ y ∈ xᴿ, P y) ↔ ∃ q : Dyadic, x < q.toRat ∧ P q := by
   aesop

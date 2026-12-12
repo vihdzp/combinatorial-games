@@ -48,6 +48,10 @@ theorem Surreal.birthday_lt_omega0_iff {x : Surreal} :
   · rintro ⟨q, rfl⟩
     exact Surreal.birthday_dyadic_lt_omega0 q
 
+@[simp]
+theorem Game.birthday_ratCast (x : ℚ) : Game.birthday x = Surreal.birthday x := by
+  rw [← Surreal.toGame_ratCast, Surreal.birthday_toGame]
+
 end Ordinal
 
 /-! ### Explicit birthday of dyadic numbers -/
@@ -216,11 +220,6 @@ theorem IGame.birthday_dyadic (x : Dyadic) : IGame.birthday x = x.birthday := by
     rw [ih _ (x.den_lower_lt hd) _ rfl, ih _ (x.den_upper_lt hd) _ rfl,
       ← Nat.cast_add_one, ← Nat.cast_add_one, ← Nat.cast_max, Nat.cast_inj, Nat.add_max_add_right,
       Dyadic.max_birthday_lower_birthday_upper_add_one_of_den_ne_one hd]
-
-@[simp]
-theorem Game.birthday_dyadic (x : Dyadic) : Game.birthday x = x.birthday := by
-  rw [← Game.mk_dyadic, (Dyadic.isUnreversed_toIGame _).gameBirthday_eq,
-    IGame.birthday_dyadic]
 
 @[simp]
 theorem Surreal.birthday_dyadic (x : Dyadic) : Surreal.birthday x = x.birthday := by

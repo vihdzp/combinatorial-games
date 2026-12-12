@@ -54,10 +54,6 @@ theorem Surreal.birthday_ratCast_of_not_dyadic {x : ℚ} (hx : x ∉ Set.range D
   rw [Set.mem_range] at hx ⊢
   exact_mod_cast hx
 
-@[simp]
-theorem Game.birthday_ratCast (x : ℚ) : Game.birthday x = Surreal.birthday x := by
-  rw [← Surreal.toGame_ratCast, Surreal.birthday_toGame]
-
 example : Surreal.birthday (1 / 3) = .of ω := by
   rw [show (1 / 3 : Surreal) = (3⁻¹ : ℚ) by simp]
   apply Surreal.birthday_ratCast_of_not_dyadic
