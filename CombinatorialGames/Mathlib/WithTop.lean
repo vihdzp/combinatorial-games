@@ -37,6 +37,38 @@ theorem small_image_iff {α β} {f : α → β} {s : Set α} (hf : InjOn f s) :
     Small.{u} (f '' s) ↔ Small.{u} s :=
   ⟨fun _ ↦ small_of_image hf, fun _ ↦ small_image ..⟩
 
+namespace WithTop
+variable {α : Type*}
+
+theorem not_isMax_coe {x : α} [Preorder α] : ¬ IsMax (x : WithTop α) :=
+  fun hx ↦ hx.not_lt (WithTop.coe_lt_top x)
+
+@[simp]
+theorem some_add_one_le_iff {x : α} {y : WithTop α}
+    [Add α] [One α] [PartialOrder α] [SuccAddOrder α] [NoMaxOrder α] :
+    (x : WithTop α) + 1 ≤ y ↔ x < y := by
+  classical
+  exact Order.add_one_le_iff_of_not_isMax not_isMax_coe
+
+@[simp]
+theorem natCast_add_one_le_iff {n : ℕ} {y : WithTop α}
+    [AddMonoidWithOne α] [PartialOrder α] [SuccAddOrder α] [NoMaxOrder α] :
+    (n : WithTop α) + 1 ≤ y ↔ n < y :=
+  WithTop.some_add_one_le_iff
+
+variable [AddMonoidWithOne α] {n : ℕ} {x : α}
+
+@[simp] theorem some_eq_natCast_iff : n = (x : WithTop α) ↔ n = x := by norm_cast
+@[simp] theorem natCast_eq_some_iff : (x : WithTop α) = n ↔ x = n := by norm_cast
+
+@[simp] theorem some_le_natCast_iff [LE α] : n ≤ (x : WithTop α) ↔ n ≤ x := by norm_cast
+@[simp] theorem natCast_le_some_iff [LE α] : (x : WithTop α) ≤ n ↔ x ≤ n := by norm_cast
+
+@[simp] theorem some_lt_natCast_iff [LT α] : n < (x : WithTop α) ↔ n < x := by norm_cast
+@[simp] theorem natCast_lt_some_iff [LT α] : (x : WithTop α) < n ↔ x < n := by norm_cast
+
+end WithTop
+
 -- TODO: PR these into Mathlib as lemmas on `Ordinal`.
 
 namespace NatOrdinal

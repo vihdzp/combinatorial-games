@@ -53,7 +53,7 @@ theorem Order.add_one_ne_zero {α : Type*} [Add α] [Zero α] [One α] [PartialO
   rw [← succ_eq_add_one, ← bot_eq_zero]
   exact succ_ne_bot x
 
-theorem Order.le_add_one {α : Type*} [Preorder α] [Add α] [One α] [SuccAddOrder α]
+public theorem Order.le_add_one {α : Type*} [Preorder α] [Add α] [One α] [SuccAddOrder α]
     (x : α) : x ≤ x + 1 :=
   succ_eq_add_one x ▸ le_succ x
 
@@ -304,7 +304,7 @@ private theorem birthday_game_le (x : IGame) :
   obtain h | h := lt_or_ge (supLeft x) (infRight x)
   · rw [← simplestBtwn_supLeft_infRight h, leftGame_toGame, rightGame_toGame]
     constructor <;>
-      simpa using add_le_add_left ((birthday_simplestBtwn_le h).trans (max_le H₁ H₂)) _
+      simpa using add_le_add_left ((birthday_simplestBtwn_le h).trans (max_le H₁ H₂)) 1
   · rw [leftGame_eq_supLeft_of_le h, rightGame_eq_infRight_of_le h]
     refine ⟨H₁.trans ?_, H₂.trans ?_⟩ <;>
       exact (WithTop.coe_lt_coe.2 <| Order.lt_add_one_iff.2 le_rfl).le

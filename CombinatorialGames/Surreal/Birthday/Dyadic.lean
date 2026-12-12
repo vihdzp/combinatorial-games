@@ -8,7 +8,7 @@ module
 public import CombinatorialGames.Surreal.Birthday.Basic
 public import CombinatorialGames.Surreal.Dyadic
 
-import CombinatorialGames.Surreal.Birthday.Cut
+import CombinatorialGames.Surreal.Cut.Birthday
 import Mathlib.Analysis.Normed.Group.Basic
 
 /-!
