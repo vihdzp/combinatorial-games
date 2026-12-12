@@ -6,11 +6,11 @@ Authors: Violeta Hernández Palacios
 module
 
 public import CombinatorialGames.Game.Canonical
-public import CombinatorialGames.Surreal.Birthday.Dyadic
 public import CombinatorialGames.Surreal.Cut.Birthday
 public import CombinatorialGames.Surreal.Real
 
 import CombinatorialGames.Mathlib.WithTop
+import CombinatorialGames.Surreal.Birthday.Dyadic
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Order.ConditionallyCompleteLattice.Finset
 
@@ -442,28 +442,32 @@ namespace IsUndominated
 variable {x : IGame} (hx : x.IsUndominated)
 include hx
 
+private theorem supLeft_lt_infty' {y : IGame} (hy : y ∈ xᴸ) (hy' : leftGame (.mk y) < ∞) :
+    supLeft x < ∞ := by
+  obtain ⟨n, hyn⟩ := lt_infty_iff_exists_le_leftSurreal_intCast.1 hy'
+  apply (leftSurreal_intCast_lt_infty (n + 1)).trans_le'
+  rw [supLeft_le_iff]
+  intro z hz
+  by_contra! hnz
+  rw [le_leftSurreal_iff, right_leftGame, Set.mem_ofPred_eq] at hyn
+  rw [leftSurreal_lt_iff, left_rightGame, Set.mem_ofPred_eq] at hnz
+  apply hx.not_lt_of_mem_moves_left hy hz
+  grw [← Game.mk_lt_mk, hyn, ← hnz]
+  simp
+
 theorem leftGame_lt_infty : leftGame (.mk x) < ∞ := by
   induction x using moveRecOn with | ind x IH
   obtain hy | ⟨y, hy⟩ := xᴸ.eq_empty_or_nonempty
   · exact (leftGame_le_of_eq_empty hy).trans_lt (leftSurreal_zero_lt_infty)
-  · obtain ⟨n, hyn⟩ := lt_infty_iff_exists_le_leftSurreal_intCast.1 (IH _ _ hy (hx.of_mem_moves hy))
-    have ⟨a, ha⟩ : ∃ m : ℤ, supLeft x ≤ leftSurreal m := by
-      use n + 1
-      rw [supLeft_le_iff]
-      intro z hz
-      by_contra! hnz
-      rw [le_leftSurreal_iff, right_leftGame, Set.mem_ofPred_eq] at hyn
-      rw [leftSurreal_lt_iff, left_rightGame, Set.mem_ofPred_eq] at hnz
-      apply hx.not_lt_of_mem_moves_left hy hz
-      grw [← Game.mk_lt_mk, hyn, ← hnz]
-      simp
+  · obtain ⟨n, hn⟩ := lt_infty_iff_exists_le_leftSurreal_intCast.1 <|
+      supLeft_lt_infty' hx hy (IH _ _ hy (hx.of_mem_moves hy))
     obtain H | H := le_or_gt (infRight x) (supLeft x)
     · rw [leftGame_eq_supLeft_of_le H]
-      exact ha.trans_lt (leftSurreal_intCast_lt_infty a)
+      exact hn.trans_lt (leftSurreal_intCast_lt_infty n)
     · rw [← simplestBtwn_supLeft_infRight H, leftGame_toGame]
-      obtain ha' | ha' := lt_or_ge (leftSurreal a) (infRight x)
+      obtain ha' | ha' := lt_or_ge (leftSurreal n) (infRight x)
       · refine lt_infty_of_birthday_lt ?_ (leftSurreal_ne_top _)
-        grw [birthday_leftSurreal, birthday_simplestBtwn_le_of_fits (z := a)]
+        grw [birthday_leftSurreal, birthday_simplestBtwn_le_of_fits (z := n)]
         · rw [Surreal.birthday_intCast, ← WithTop.coe_add_one, WithTop.coe_lt_coe,
             ← Nat.cast_add_one]
           exact NatOrdinal.natCast_lt_omega0 _
@@ -484,24 +488,20 @@ theorem neg_infty_lt_rightGame : -∞ < rightGame (.mk x) := by
 theorem supLeft_lt_infty : supLeft x < ∞ := by
   obtain hx | ⟨y, hy⟩ := xᴸ.eq_empty_or_nonempty
   · simp [supLeft_of_eq_empty hx]
-  · rw [supLeft, (Short.finite_moves _ x).ciSup_lt_iff ⟨y, by simpa⟩]
-    intro z hz
-    short
-    exact rightGame_lt_infty z
+  · exact supLeft_lt_infty' hx hy (leftGame_lt_infty (hx.of_mem_moves hy))
 
-theorem infRight_lt_infty (hx : xᴿ.Nonempty) : infRight x < ∞ := by
-  obtain ⟨y, hy⟩ := hx
+theorem infRight_lt_infty (hx' : xᴿ.Nonempty) : infRight x < ∞ := by
+  obtain ⟨y, hy⟩ := hx'
   exact (infRight_le_of_mem hy).trans_lt (leftGame_lt_infty (hx.of_mem_moves hy))
 
-theorem neg_infty_lt_supLeft (hx : xᴸ.Nonempty) : -∞ < supLeft x := by
-  revert hx
+theorem neg_infty_lt_supLeft (hx' : xᴸ.Nonempty) : -∞ < supLeft x := by
+  revert hx hx'
   simpa [Cut.neg_lt] using infRight_lt_infty (x := -x)
 
 theorem neg_infty_lt_infRight : -∞ < infRight x := by
+  revert hx
   simpa [Cut.neg_lt] using supLeft_lt_infty (x := -x)
 
 end IsUndominated
-end IGame
-
 end IGame
 end
