@@ -23,7 +23,7 @@ open Ordinal
 namespace Surreal
 namespace Cut
 
-theorem mem_left_infty_of_birthday_lt {x : Surreal}
+theorem mem_left_infty_of_birthday_lt {a : Surreal} (ha : a.birthday < NatOrdinal.of ω) 
 
 theorem lt_infty_of_birthday_lt {x : Cut}
     (hx : x.birthday < NatOrdinal.of ω) (hx' : x ≠ ⊤) : x < ∞ := by
