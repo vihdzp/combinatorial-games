@@ -22,10 +22,6 @@ import Mathlib.Topology.MetricSpace.Bounded
 We define the function `Real.toIGame`, casting a real number to its Dedekind cut, and prove that
 it's an order embedding. We then define the `Game` and `Surreal` versions of this map, and prove
 that they are ring and field homomorphisms respectively.
-
-## TODO
-
-Prove that every real number has birthday at most `ω`.
 -/
 
 universe u

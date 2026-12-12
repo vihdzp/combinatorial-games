@@ -217,8 +217,14 @@ theorem IGame.birthday_dyadic (x : Dyadic) : IGame.birthday x = x.birthday := by
       ← Nat.cast_add_one, ← Nat.cast_add_one, ← Nat.cast_max, Nat.cast_inj, Nat.add_max_add_right,
       Dyadic.max_birthday_lower_birthday_upper_add_one_of_den_ne_one hd]
 
--- `Dyadic.toIGame` is canonical, so it minimizes the birthday in its equivalence class.
-proof_wanted Surreal.birthday_dyadic (x : Dyadic) :
-    Surreal.birthday x = x.birthday
+@[simp]
+theorem Game.birthday_dyadic (x : Dyadic) : Game.birthday x = x.birthday := by
+  rw [← Game.mk_dyadic, (Dyadic.isUnreversed_toIGame _).gameBirthday_eq,
+    IGame.birthday_dyadic]
+
+@[simp]
+theorem Surreal.birthday_dyadic (x : Dyadic) : Surreal.birthday x = x.birthday := by
+  rw [← Surreal.mk_dyadic, (Dyadic.isUnreversed_toIGame _).surrealBirthday_eq,
+    IGame.birthday_dyadic]
 
 end
