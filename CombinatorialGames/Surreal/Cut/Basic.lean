@@ -347,6 +347,14 @@ theorem neg_rightSurreal_image (s : Set Surreal) : -rightSurreal '' s = leftSurr
   simp
 
 @[simp]
+theorem neg_leftSurreal_zero : -leftSurreal 0 = rightSurreal 0 := by
+  rw [← rightSurreal_neg, neg_zero]
+
+@[simp]
+theorem neg_rightSurreal_zero : -rightSurreal 0 = leftSurreal 0 := by
+  rw [← leftSurreal_neg, neg_zero]
+
+@[simp]
 theorem le_leftSurreal_iff {x : Cut} {y : Surreal} : x ≤ leftSurreal y ↔ y ∈ x.right := by
   rw [← left_subset_left_iff, left_leftSurreal, ← notMem_left_iff]
   constructor
