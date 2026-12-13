@@ -23,4 +23,5 @@ Our development of combinatorial game theory is based largely on Conway (2001), 
 
 * Conway, J. H. - On numbers and games (2001)
 * Dierk Schleicher and Michael Stoll - [An Introduction to Conway's Games and Numbers](https://arxiv.org/abs/math/0410026) (2005)
+* Harry Gonshor - An Introduction to the Theory of Surreal Numbers (1986)
 * Siegel, A. N. - Combinatorial game theory (2013)
