@@ -8,7 +8,7 @@ module
 public import CombinatorialGames.SignExpansion.Basic
 public import CombinatorialGames.Surreal.Birthday.Basic
 
-import CombinatorialGames.Surreal.Cut
+import CombinatorialGames.Surreal.Cut.Basic
 
 /-!
 # Sign expansions
