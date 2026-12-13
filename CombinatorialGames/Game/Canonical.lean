@@ -620,6 +620,45 @@ def unreverse (x : IGame) : IGame :=
 termination_by x
 decreasing_by igame_wf
 
+theorem mem_moves_unreverse_of_reverseSet_eq_empty {x : IGame} {p : Player} {z : IGame}
+    (hx : z ∈ x.moves p) (hz : reverseSet x p (unreverse z) = ∅) :
+    unreverse z ∈ (unreverse x).moves p := by
+  rw [unreverse.eq_def x, moves_ofSets]
+  apply Set.mem_iUnion_of_mem ⟨z, hx⟩
+  rw [unreverse1_of_reverseSet_eq_empty hz]
+  simp
+
+mutual
+
+theorem exists_subposition_of_subposition_unreverse {x : IGame} {z : IGame}
+    (hz : Subposition z (unreverse x)) : ∃ w, Subposition w x ∧ unreverse w = z := by
+  have ih (w : IGame) (hw : Subposition w x) := @exists_wsubposition_of_wsubposition_unreverse w
+  rw [subposition_iff_exists] at hz
+  obtain ⟨p, w, hw, hzw⟩ := hz
+  rw [unreverse, moves_ofSets, Set.mem_iUnion] at hw
+  obtain ⟨y, hw⟩ := hw
+  obtain ⟨w, hwy, rfl⟩ := ih y.val (.of_mem_moves y.prop) (wsubposition_of_mem_unreverse1 hw)
+  apply ih w (hwy.trans_subposition (.of_mem_moves y.prop)) at hzw
+  obtain ⟨z, hzw, rfl⟩ := hzw
+  exact ⟨z, (hzw.trans hwy).trans_subposition (.of_mem_moves y.prop), rfl⟩
+termination_by (x, 0)
+
+theorem exists_wsubposition_of_wsubposition_unreverse {x : IGame} {z : IGame}
+    (hz : WSubposition z (unreverse x)) : ∃ w, WSubposition w x ∧ unreverse w = z := by
+  have ih := @exists_subposition_of_subposition_unreverse x z
+  rw [wsubposition_iff_eq_or_subposition] at hz
+  rcases hz with rfl | hz
+  · exact ⟨x, .rfl, rfl⟩
+  · obtain ⟨w, hwx, hwz⟩ := ih hz
+    exact ⟨w, hwx.wsubposition, hwz⟩
+termination_by (x, 1)
+
+end
+
+theorem exists_subposition_of_mem_moves_unreverse {x : IGame} {p : Player} {z : IGame}
+    (hz : z ∈ (unreverse x).moves p) : ∃ w, Subposition w x ∧ unreverse w = z :=
+  exists_subposition_of_subposition_unreverse (.of_mem_moves hz)
+
 theorem unreverse_equiv (x : IGame) : unreverse x ≈ x := by
   induction x using moveRecOn with | ind x ih
   unfold unreverse
