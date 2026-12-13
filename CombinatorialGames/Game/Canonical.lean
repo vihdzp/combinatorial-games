@@ -743,6 +743,13 @@ structure IsCanonical (x : IGame) : Prop where
 
 namespace IsCanonical
 
+protected theorem neg {x : IGame} (hx : IsCanonical x) : IsCanonical (-x) :=
+  ⟨hx.isUndominated.neg, hx.isUnreversed.neg⟩
+
+@[simp]
+theorem neg_iff {x : IGame} : IsCanonical (-x) ↔ IsCanonical x :=
+  ⟨by simpa using IsCanonical.neg (x := -x), .neg⟩
+
 @[simp] protected theorem zero : IsCanonical 0 := ⟨by simp, by simp⟩
 @[simp] protected theorem one : IsCanonical 1 := ⟨by simp, by simp⟩
 @[simp] protected theorem half : IsCanonical ½ := ⟨by simp, by simp⟩
