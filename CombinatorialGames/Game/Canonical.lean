@@ -370,6 +370,32 @@ theorem lf_of_mem_moves_right_of_mem_moves_left {x y z : IGame} (h : IsUnreverse
     (hy : y ∈ xᴿ) (hz : z ∈ yᴸ) : z ⧏ x :=
   lf_of_mem_moves_of_mem_moves h hy hz
 
+theorem exists_le_of_equiv {x y a : IGame} {p : Player} (h : x ≈ y) (hx : IsUnreversed x)
+    (ha : a ∈ x.moves p) : ∃ b ∈ y.moves p, p.LE a b := by
+  cases p with
+  | left =>
+    have ha' := left_lf ha
+    grw [h] at ha'
+    apply (lf_iff_exists_le.1 ha').resolve_right
+    grw [← h]
+    push Not
+    exact fun b ↦ hx.lf_of_mem_moves_left_of_mem_moves_right ha
+  | right =>
+    have ha' := lf_right ha
+    grw [h] at ha'
+    apply (lf_iff_exists_le.1 ha').resolve_left
+    grw [← h]
+    push Not
+    exact fun b ↦ hx.lf_of_mem_moves_right_of_mem_moves_left ha
+
+theorem exists_left_le_of_equiv {x y a : IGame} (h : x ≈ y) (hx : IsUnreversed x) (ha : a ∈ xᴸ) :
+    ∃ b ∈ yᴸ, a ≤ b :=
+  exists_le_of_equiv h hx ha
+
+theorem exists_right_le_of_equiv {x y a : IGame} (h : x ≈ y) (hx : IsUnreversed x) (ha : a ∈ xᴿ) :
+    ∃ b ∈ yᴿ, b ≤ a :=
+  exists_le_of_equiv h hx ha
+
 protected theorem neg {x : IGame} (hx : IsUnreversed x) : IsUnreversed (-x) := by
   induction x using IGame.moveRecOn with | ind x ih
   rw [isUnreversed_def]
@@ -562,7 +588,7 @@ private theorem lf_of_mem_reverseSet_of_mem_unreverse1
     rw [hc]
     cases p with
     | left => exact fun h => left_lf hg' (hg.2.trans h)
-    | right => exact fun h => lf_right hg' (h.trans hg.2)
+    | right => exact fun h => lf_right hg' (hg.2.trans h)
   · rw [unreverse1_of_nonempty_reverseSet hx] at hc
     simp_rw [Set.mem_iUnion] at hc
     obtain ⟨g'', hg'', g''', hg''', hc⟩ := hc
@@ -743,6 +769,10 @@ structure IsCanonical (x : IGame) : Prop where
 
 namespace IsCanonical
 
+theorem of_mem_moves {x y : IGame} {p : Player} (hy : y ∈ x.moves p) (h : IsCanonical x) :
+    IsCanonical y :=
+  ⟨h.isUndominated.of_mem_moves hy, h.isUnreversed.of_mem_moves hy⟩
+
 protected theorem neg {x : IGame} (hx : IsCanonical x) : IsCanonical (-x) :=
   ⟨hx.isUndominated.neg, hx.isUnreversed.neg⟩
 
@@ -758,6 +788,32 @@ theorem neg_iff {x : IGame} : IsCanonical (-x) ↔ IsCanonical x :=
 @[simp] protected theorem star : IsCanonical ⋆ := ⟨by simp, by simp⟩
 @[simp] protected theorem up : IsCanonical ↑ := ⟨by simp, by simp⟩
 @[simp] protected theorem down : IsCanonical ↓ := ⟨by simp, by simp⟩
+
+theorem exists_equiv_of_mem_moves {x y a : IGame} {p : Player} (h : x ≈ y)
+    (hx : IsCanonical x) (hy : IsUnreversed y) (ha : a ∈ x.moves p) : ∃ b ∈ y.moves p, a ≈ b := by
+  obtain ⟨b, hb, hab⟩ := hx.isUnreversed.exists_le_of_equiv h ha
+  obtain ⟨a', ha', hba'⟩ := hy.exists_le_of_equiv h.symm hb
+  have haa' := (hab.trans hba').lt_or_equiv.resolve_left <|
+    hx.isUndominated.not_lt_of_mem_moves ha ha'
+  rw [← Player.le_congr_right haa'] at hba'
+  exact ⟨b, hb, hab.equiv_of_ge hba'⟩
+
+/--
+Every equivalence class has at most one canonical representative.
+
+For short games, there is always exactly one canonical representative. For long games, there may be
+zero. For instance, `ω` is not equivalent to an undominated game, and as such has no canonical form.
+-/
+protected theorem congr {x y : IGame} (h : x ≈ y) (hx : IsCanonical x) (hy : IsCanonical y) :
+    x = y := by
+  ext p a
+  refine ⟨fun ha ↦ ?_, fun ha ↦ ?_⟩
+  · obtain ⟨b, hb, hab⟩ := exists_equiv_of_mem_moves h hx hy.isUnreversed ha
+    rwa [(hx.of_mem_moves ha).congr hab (hy.of_mem_moves hb)]
+  · obtain ⟨b, hb, hab⟩ := exists_equiv_of_mem_moves h.symm hy hx.isUnreversed ha
+    rwa [← (hx.of_mem_moves hb).congr hab.symm (hy.of_mem_moves ha)]
+termination_by x
+decreasing_by igame_wf
 
 end IsCanonical
 
