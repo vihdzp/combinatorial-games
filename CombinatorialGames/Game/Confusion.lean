@@ -7,7 +7,7 @@ module
 
 public import CombinatorialGames.Surreal.Cut.Basic
 
-set_option doc.verso true
+set_option doc.verso.suggestions true
 
 /-!
 # Confusion intervals of games

@@ -16,9 +16,6 @@ import Mathlib.SetTheory.Ordinal.Arithmetic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring.RingNF
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
 # Nimber multiplication and division
 

@@ -13,9 +13,6 @@ import CombinatorialGames.Tactic.OrdinalAlias
 import CombinatorialGames.Tactic.Register
 import Mathlib.Data.Nat.Bitwise
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
 # Nimbers
 

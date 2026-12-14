@@ -10,9 +10,6 @@ public import CombinatorialGames.Surreal.Basic
 import Mathlib.Logic.Hydra
 import Mathlib.Tactic.Abel
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
 # Surreal multiplication
 

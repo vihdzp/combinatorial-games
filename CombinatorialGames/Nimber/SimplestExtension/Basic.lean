@@ -13,9 +13,6 @@ import Mathlib.Algebra.CharP.Two
 import Mathlib.Algebra.Order.Monoid.Canonical.Basic
 import Mathlib.SetTheory.Ordinal.Principal
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
 # Simplest extension theorems
 

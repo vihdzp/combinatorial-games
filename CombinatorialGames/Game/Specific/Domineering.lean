@@ -15,7 +15,7 @@ import Mathlib.Algebra.Order.Sub.Unbundled.Basic
 import Mathlib.Algebra.Ring.Basic
 import Mathlib.Algebra.Ring.Int.Defs
 
-set_option doc.verso true
+set_option doc.verso.suggestions true
 
 /-!
 # Domineering as a combinatorial game.

@@ -13,7 +13,7 @@ import Mathlib.FieldTheory.SplittingField.Construction
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 import Mathlib.Tactic.Simproc.Factors
 
-set_option doc.verso true
+set_option doc.verso.suggestions true
 
 /-!
 # Quartic nimber extensions

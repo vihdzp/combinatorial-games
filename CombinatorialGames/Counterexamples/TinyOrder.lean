@@ -10,7 +10,7 @@ public import CombinatorialGames.Game.Special
 import CombinatorialGames.Game.Specific.Nim
 import CombinatorialGames.Tactic.GameCmp
 
-set_option doc.verso true
+set_option doc.verso.suggestions true
 
 /-!
 # Order properties of {name (full := IGame.tiny)}`tiny`
