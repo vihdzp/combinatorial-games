@@ -5,7 +5,7 @@ Authors: Violeta Hernández Palacios
 -/
 module
 
-public import CombinatorialGames.Surreal.Cut
+public import CombinatorialGames.Surreal.Cut.Basic
 public import CombinatorialGames.Surreal.Dyadic
 
 import CombinatorialGames.Surreal.Birthday.Cut
