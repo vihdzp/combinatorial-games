@@ -8,7 +8,7 @@ module
 public import CombinatorialGames.Game.Impartial.Grundy
 public import CombinatorialGames.Nimber.Field
 
-set_option doc.verso true
+set_option doc.verso.suggestions true
 
 /-!
 # Multiplication of impartial games

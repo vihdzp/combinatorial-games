@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Basic.Sign.Defs
 
-set_option doc.verso true
+set_option doc.verso.suggestions true
 
 /-!
 # Mathlib PR #45724

@@ -8,7 +8,7 @@ module
 public import CombinatorialGames.Game.IGame
 public import CombinatorialGames.Game.Loopy.Basic
 
-set_option doc.verso true
+set_option doc.verso.suggestions true
 
 /-!
 # Well-founded games to loopy games

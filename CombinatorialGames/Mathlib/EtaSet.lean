@@ -27,7 +27,7 @@ Every linear order is vacuously `IsEta 0`, and the `IsEta 1` predicate is equiva
 For `1 < c ≤ ℵ₀`, the predicate `IsEta c` is equivalent to `DenselyOrdered`. Examples of `IsEta c`
 orders for uncountable `c` include the surreals and the hyperreals.
 
-In the literature, an η_o ordered set would be a `IsEta ℵ_o` order, but this definition is more
+In the literature, an `η_ o` ordered set would be a `IsEta ℵ_o` order, but this definition is more
 general.
 -/
 

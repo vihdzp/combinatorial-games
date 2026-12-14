@@ -9,7 +9,7 @@ public import Mathlib.Logic.Small.Defs
 
 import Mathlib.Logic.Small.Set
 
-set_option doc.verso true
+set_option doc.verso.suggestions true
 
 /-!
 # Tree with small sets of branches is small

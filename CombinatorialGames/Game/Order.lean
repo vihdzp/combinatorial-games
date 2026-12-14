@@ -7,7 +7,7 @@ module
 
 public import CombinatorialGames.Game.Birthday
 
-set_option doc.verso true
+set_option doc.verso.suggestions true
 
 /-!
 # Games are densely ordered

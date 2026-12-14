@@ -12,7 +12,7 @@ import CombinatorialGames.Surreal.Birthday.Cut
 import CombinatorialGames.Surreal.Birthday.Dyadic
 import Mathlib.Analysis.Normed.Group.Basic
 
-set_option doc.verso true
+set_option doc.verso.suggestions true
 
 /-!
 # Left and right stops
