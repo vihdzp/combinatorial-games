@@ -63,19 +63,6 @@ theorem mul_add_lt {a b c d : Ordinal} (h₁ : c < a) (h₂ : b < d) : a * b + c
   · apply mul_le_mul_right
     rwa [Order.succ_le_iff]
 
--- TODO: come up with a better name, probably rename `log_eq_zero` while we're at it.
-theorem log_eq_zero' {b x : Ordinal} (hb : b ≤ 1) : log b x = 0 := by
-  cases Order.le_one_iff.1 hb <;> simp_all
-
-theorem log_eq_zero_iff {b x : Ordinal} : log b x = 0 ↔ b ≤ 1 ∨ x < b := by
-  constructor
-  · by_contra!
-    apply (le_log_of_opow_le (c := 1) this.2.1 (by simpa using this.2.2)).not_gt
-    simpa using this.1
-  · rintro (hb | hb)
-    · exact log_eq_zero' hb
-    · exact log_eq_zero hb
-
 end Ordinal
 
 namespace Nimber
