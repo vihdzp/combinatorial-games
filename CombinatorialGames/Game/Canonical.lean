@@ -798,7 +798,12 @@ theorem exists_equiv_of_mem_moves {x y a : IGame} {p : Player} (h : x ≈ y)
   rw [← Player.le_congr_right haa'] at hba'
   exact ⟨b, hb, hab.equiv_of_ge hba'⟩
 
-/-- Every equivalence class has at most one canonical representative. -/
+/--
+Every equivalence class has at most one canonical representative.
+
+For short games, there is always exactly one canonical representative. For long games, there may be
+zero. For instance, `ω` is not equivalent to an undominated game, and as such has no canonical form.
+-/
 protected theorem congr {x y : IGame} (h : x ≈ y) (hx : IsCanonical x) (hy : IsCanonical y) :
     x = y := by
   ext p a
