@@ -12,7 +12,7 @@ set_option doc.verso.suggestions true
 /-!
 # Games are densely ordered
 
-We provide instances of {name}{name}`DenselyOrdered` for {name}`IGame` and {name}`Game`.
+We provide instances of {name}`DenselyOrdered` for {name}`IGame` and {name}`Game`.
 -/
 
 universe u

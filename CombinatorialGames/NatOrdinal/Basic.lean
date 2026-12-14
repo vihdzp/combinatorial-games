@@ -21,16 +21,16 @@ and `b' < b`. The natural multiplication `a * b` is likewise recursively defined
 ordinal such that `a * b + a' * b'` is greater than `a' * b + a * b'` for any `a' < a` and
 `b' < b`.
 
-These operations give the ordinals a `CommSemiring` + `IsStrictOrderedRing` structure. To make the
-best use of it, we define them on a type alias `NatOrdinal`.
+These operations give the ordinals a {name}`CommSemiring` + {name}`IsStrictOrderedRing` structure.
+To make the best use of it, we define them on a type alias `NatOrdinal`.
 
 An equivalent characterization explains the relevance of these operations to game theory: they are
 the restrictions of surreal addition and multiplication to the ordinals.
 
 ## Implementation notes
 
-To reduce API duplication, we opt not to implement operations on `NatOrdinal` on {name}`Ordinal`. The
-order isomorphisms `NatOrdinal.of` and `NatOrdinal.val` allow us to cast between them whenever
+To reduce API duplication, we opt not to implement operations on `NatOrdinal` on {name}`Ordinal`.
+The order isomorphisms `NatOrdinal.of` and `NatOrdinal.val` allow us to cast between them whenever
 needed.
 
 For similar reasons, most results about ordinals and games are written using `NatOrdinal` rather

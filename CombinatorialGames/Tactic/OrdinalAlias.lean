@@ -10,10 +10,10 @@ public import Mathlib.SetTheory.Ordinal.Family
 /-!
 # Declare type aliases of {name}`Ordinal`
 
-This repository contains two type aliases of {name}`Ordinal`, each preserving the order structure but with
-distinct arithmetic defined on it, namely `NatOrdinal` and `Nimber`. We define a `ordinal_alias!`
-macro which contains all the boilerplate required to set up these types. This also ensures that the
-API between both stays consistent.
+This repository contains two type aliases of {name}`Ordinal`, each preserving the order structure
+but with distinct arithmetic defined on it, namely `NatOrdinal` and `Nimber`. We define a
+`ordinal_alias!` macro which contains all the boilerplate required to set up these types. This also
+ensures that the API between both stays consistent.
 -/
 
 -- We don't make aliases of these, since the preferred spelling of `of (Nat.cast n)` is not the same
