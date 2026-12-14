@@ -361,6 +361,15 @@ macro "igame_wf" config:Lean.Parser.Tactic.optConfig : tactic =>
     [Prod.Lex.left, Prod.Lex.right, PSigma.Lex.left, PSigma.Lex.right,
     Subposition.of_mem_moves, Subposition.trans, Subtype.prop] )
 
+theorem forall_wsubposition {P : IGame → Prop} {x y : IGame} (hx : P x) (hy : WSubposition y x)
+    (H : ∀ x p, P x → ∀ y ∈ moves p x, P y) : P y := by
+  rw [wsubposition_iff_eq_or_subposition, subposition_iff_exists] at hy
+  obtain rfl | ⟨p, z, hz, hxz⟩ := hy
+  · exact hx
+  · exact forall_wsubposition (H _ _ hx _ hz) hxz H
+termination_by x
+decreasing_by igame_wf
+
 /-! ### Basic games -/
 
 /-- The game `0 = !{∅ | ∅}`. -/
@@ -670,7 +679,7 @@ theorem neg_equiv_neg_iff {x y : IGame} : -x ≈ -y ↔ x ≈ y := by
 theorem neg_equiv {x y : IGame} : -x ≈ y ↔ x ≈ -y := by
   simpa using @neg_equiv_neg_iff x (-y)
 
-alias ⟨_, neg_congr⟩ := neg_equiv_neg_iff
+@[gcongr] alias ⟨_, neg_congr⟩ := neg_equiv_neg_iff
 
 @[simp]
 theorem neg_fuzzy_neg_iff {x y : IGame} : -x ‖ -y ↔ x ‖ y := by

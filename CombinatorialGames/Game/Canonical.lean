@@ -31,6 +31,10 @@ after Left moves to `y`, Right can revert all their progress by moving to `z`, s
 well do this. Reversible moves for Right are defined analogously.
 -/
 
+open Pointwise in
+theorem Set.neg_iUnion {ι α} [Neg α] (f : ι → Set α) : -⋃ i, f i = ⋃ i, -f i :=
+  preimage_iUnion
+
 public noncomputable section
 
 universe u
@@ -57,22 +61,13 @@ theorem of_mem_moves {x y : IGame} {p : Player} (hy : y ∈ x.moves p) (h : IsUn
   rw [isUndominated_def] at h
   exact (h p y hy).1
 
-theorem subposition {x y : IGame} (hy : Subposition y x) (h : IsUndominated x) :
-    IsUndominated y := by
-  induction x using IGame.moveRecOn with | ind x ih
-  rw [subposition_iff_exists] at hy
-  obtain ⟨p, z, hz, hy⟩ := hy
-  rw [wsubposition_iff_eq_or_subposition] at hy
-  obtain rfl | hy := hy
-  · exact .of_mem_moves hz h
-  · exact ih p z hz hy (.of_mem_moves hz h)
-
 theorem wsubposition {x y : IGame} (hy : WSubposition y x) (h : IsUndominated x) :
-    IsUndominated y := by
-  rw [wsubposition_iff_eq_or_subposition] at hy
-  obtain rfl | hy := hy
-  · exact h
-  · exact h.subposition hy
+    IsUndominated y :=
+  forall_wsubposition h hy fun _ _ hx _ ↦ hx.of_mem_moves
+
+theorem subposition {x y : IGame} (hy : Subposition y x) (h : IsUndominated x) :
+    IsUndominated y :=
+  h.wsubposition hy.wsubposition
 
 theorem not_lt_of_mem_moves {x y z : IGame} {p : Player} (h : IsUndominated x)
     (hy : y ∈ x.moves p) (hz : z ∈ x.moves p) : ¬p.LT y z := by
@@ -340,22 +335,13 @@ theorem of_mem_moves {x y : IGame} {p : Player} (hy : y ∈ x.moves p) (h : IsUn
   rw [isUnreversed_def] at h
   exact (h p y hy).1
 
-theorem subposition {x y : IGame} (hy : Subposition y x) (h : IsUnreversed x) :
-    IsUnreversed y := by
-  induction x using IGame.moveRecOn with | ind x ih
-  rw [subposition_iff_exists] at hy
-  obtain ⟨p, z, hz, hy⟩ := hy
-  rw [wsubposition_iff_eq_or_subposition] at hy
-  obtain rfl | hy := hy
-  · exact .of_mem_moves hz h
-  · exact ih p z hz hy (.of_mem_moves hz h)
-
 theorem wsubposition {x y : IGame} (hy : WSubposition y x) (h : IsUnreversed x) :
-    IsUnreversed y := by
-  rw [wsubposition_iff_eq_or_subposition] at hy
-  obtain rfl | hy := hy
-  · exact h
-  · exact h.subposition hy
+    IsUnreversed y :=
+  forall_wsubposition h hy fun _ _ hx _ ↦ hx.of_mem_moves
+
+theorem subposition {x y : IGame} (hy : Subposition y x) (h : IsUnreversed x) :
+    IsUnreversed y :=
+  h.wsubposition hy.wsubposition
 
 theorem lf_of_mem_moves_of_mem_moves {x y z : IGame} {p : Player} (h : IsUnreversed x)
     (hy : y ∈ x.moves p) (hz : z ∈ y.moves (-p)) : ¬p.LE z x := by
@@ -369,6 +355,32 @@ theorem lf_of_mem_moves_left_of_mem_moves_right {x y z : IGame} (h : IsUnreverse
 theorem lf_of_mem_moves_right_of_mem_moves_left {x y z : IGame} (h : IsUnreversed x)
     (hy : y ∈ xᴿ) (hz : z ∈ yᴸ) : z ⧏ x :=
   lf_of_mem_moves_of_mem_moves h hy hz
+
+theorem exists_le_of_equiv {x y a : IGame} {p : Player} (h : x ≈ y) (hx : IsUnreversed x)
+    (ha : a ∈ x.moves p) : ∃ b ∈ y.moves p, p.LE a b := by
+  cases p with
+  | left =>
+    have ha' := left_lf ha
+    grw [h] at ha'
+    apply (lf_iff_exists_le.1 ha').resolve_right
+    grw [← h]
+    push Not
+    exact fun b ↦ hx.lf_of_mem_moves_left_of_mem_moves_right ha
+  | right =>
+    have ha' := lf_right ha
+    grw [h] at ha'
+    apply (lf_iff_exists_le.1 ha').resolve_left
+    grw [← h]
+    push Not
+    exact fun b ↦ hx.lf_of_mem_moves_right_of_mem_moves_left ha
+
+theorem exists_left_le_of_equiv {x y a : IGame} (h : x ≈ y) (hx : IsUnreversed x) (ha : a ∈ xᴸ) :
+    ∃ b ∈ yᴸ, a ≤ b :=
+  exists_le_of_equiv h hx ha
+
+theorem exists_right_le_of_equiv {x y a : IGame} (h : x ≈ y) (hx : IsUnreversed x) (ha : a ∈ xᴿ) :
+    ∃ b ∈ yᴿ, b ≤ a :=
+  exists_le_of_equiv h hx ha
 
 protected theorem neg {x : IGame} (hx : IsUnreversed x) : IsUnreversed (-x) := by
   induction x using IGame.moveRecOn with | ind x ih
@@ -562,7 +574,7 @@ private theorem lf_of_mem_reverseSet_of_mem_unreverse1
     rw [hc]
     cases p with
     | left => exact fun h => left_lf hg' (hg.2.trans h)
-    | right => exact fun h => lf_right hg' (h.trans hg.2)
+    | right => exact fun h => lf_right hg' (hg.2.trans h)
   · rw [unreverse1_of_nonempty_reverseSet hx] at hc
     simp_rw [Set.mem_iUnion] at hc
     obtain ⟨g'', hg'', g''', hg''', hc⟩ := hc
@@ -633,6 +645,20 @@ def unreverse (x : IGame) : IGame :=
 termination_by x
 decreasing_by igame_wf
 
+@[simp]
+theorem unreverse_neg (x : IGame) : unreverse (-x) = -unreverse x := by
+  rw [unreverse, unreverse, neg_ofSets']
+  simp_rw [Set.neg_iUnion, neg_unreverse1, neg_neg]
+  congr! 2 with p
+  ext y
+  simp_rw [Set.mem_iUnion, Subtype.exists, moves_neg, Set.mem_neg, exists_prop, Set.exists_neg_mem]
+  apply exists_congr
+  simp_rw [and_congr_right_iff]
+  intro z hz
+  rw [unreverse_neg]
+termination_by x
+decreasing_by igame_wf
+
 theorem mem_moves_unreverse_of_reverseSet_eq_empty {x : IGame} {p : Player} {z : IGame}
     (hx : z ∈ x.moves p) (hz : reverseSet x p (unreverse z) = ∅) :
     unreverse z ∈ (unreverse x).moves p := by
@@ -695,6 +721,10 @@ theorem birthday_unreverse_le (x : IGame) : birthday (unreverse x) ≤ birthday 
   exact ((birthday_le_of_wsubposition (wsubposition_of_mem_unreverse1 hg)).trans
     (ih p z.val z.prop)).trans_lt (birthday_lt_of_mem_moves z.prop)
 
+instance {x : IGame} [hx : Short x] : Short (unreverse x) := by
+  rw [short_iff_birthday_finite] at hx ⊢
+  exact (birthday_unreverse_le x).trans_lt hx
+
 theorem reverseSet_of_mem_moves_unreverse {x : IGame} {p : Player} {z : IGame}
     (hz : z ∈ (unreverse x).moves p) : reverseSet x p z = ∅ := by
   unfold unreverse at hz
@@ -728,6 +758,55 @@ theorem isUnreversed_iff_unreverse_eq {x : IGame} : IsUnreversed x ↔ unreverse
   rw [← hx]
   exact .unreverse x
 
+protected instance WeaklyImpartial.unreverse (x : IGame) [WeaklyImpartial x] :
+    WeaklyImpartial (unreverse x) := by
+  refine .mk ?_ fun p y hy ↦ ?_
+  · grw [unreverse_equiv, NegSelfEquiv.neg_equiv]
+  · rw [IGame.unreverse, moves_ofSets, Set.mem_iUnion] at hy
+    obtain ⟨⟨z, hz⟩, hz'⟩ := hy
+    rw [← (isUnreversed_of_mem_unreverse1 (.unreverse _) hz').unreverse_eq]
+    weakly_impartial
+    have := WeaklyImpartial.unreverse z
+    have hyz := wsubposition_of_mem_unreverse1 hz'
+    weakly_impartial
+    exact WeaklyImpartial.unreverse y
+termination_by x.birthday
+decreasing_by
+  · exact birthday_lt_of_mem_moves hz
+  · grw [birthday_le_of_wsubposition hyz, birthday_unreverse_le]
+    exact birthday_lt_of_mem_moves hz
+
+protected instance Impartial.unreverse (x : IGame) [Impartial x] :
+    Impartial (unreverse x) := by
+  refine .mk ?_ fun p y hy ↦ ?_
+  · conv_lhs => rw [← neg_eq x, unreverse_neg, neg_neg]
+  · rw [IGame.unreverse, moves_ofSets, Set.mem_iUnion] at hy
+    obtain ⟨⟨z, hz⟩, hz'⟩ := hy
+    rw [← (isUnreversed_of_mem_unreverse1 (.unreverse _) hz').unreverse_eq]
+    impartial
+    have := Impartial.unreverse z
+    have hyz := wsubposition_of_mem_unreverse1 hz'
+    have := Impartial.wsubposition hyz
+    exact Impartial.unreverse y
+termination_by x.birthday
+decreasing_by
+  · exact birthday_lt_of_mem_moves hz
+  · grw [birthday_le_of_wsubposition hyz, birthday_unreverse_le]
+    exact birthday_lt_of_mem_moves hz
+
+theorem IsUnreversed.undominate {x : IGame} [Short x] (hx : IsUnreversed x) :
+    IsUnreversed (undominate x) := by
+  rw [isUnreversed_def]
+  simp_rw [forall_mem_moves_undominate]
+  intro p y hy hy'
+  short
+  refine ⟨.undominate (hx.of_mem_moves hy), fun z hz hz' ↦ ?_⟩
+  short
+  rw [Player.le_congr (undominate_equiv z) (undominate_equiv x)]
+  exact hx.lf_of_mem_moves_of_mem_moves hy hz
+termination_by x
+decreasing_by igame_wf
+
 /-! ### Canonical games -/
 
 /-- A game is said to be in canonical form when it is both `IsUndominated` and `IsUnreversed`. Every
@@ -742,6 +821,18 @@ structure IsCanonical (x : IGame) : Prop where
   isUnreversed : IsUnreversed x
 
 namespace IsCanonical
+
+theorem of_mem_moves {x y : IGame} {p : Player} (hy : y ∈ x.moves p) (h : IsCanonical x) :
+    IsCanonical y :=
+  ⟨h.isUndominated.of_mem_moves hy, h.isUnreversed.of_mem_moves hy⟩
+
+theorem wsubposition {x y : IGame} (hy : WSubposition y x) (h : IsCanonical x) :
+    IsCanonical y :=
+  forall_wsubposition h hy fun _ _ hx _ ↦ hx.of_mem_moves
+
+theorem subposition {x y : IGame} (hy : Subposition y x) (h : IsCanonical x) :
+    IsCanonical y :=
+  h.wsubposition hy.wsubposition
 
 protected theorem neg {x : IGame} (hx : IsCanonical x) : IsCanonical (-x) :=
   ⟨hx.isUndominated.neg, hx.isUnreversed.neg⟩
@@ -759,7 +850,68 @@ theorem neg_iff {x : IGame} : IsCanonical (-x) ↔ IsCanonical x :=
 @[simp] protected theorem up : IsCanonical ↑ := ⟨by simp, by simp⟩
 @[simp] protected theorem down : IsCanonical ↓ := ⟨by simp, by simp⟩
 
+theorem exists_equiv_of_mem_moves {x y a : IGame} {p : Player} (h : x ≈ y)
+    (hx : IsCanonical x) (hy : IsUnreversed y) (ha : a ∈ x.moves p) : ∃ b ∈ y.moves p, a ≈ b := by
+  obtain ⟨b, hb, hab⟩ := hx.isUnreversed.exists_le_of_equiv h ha
+  obtain ⟨a', ha', hba'⟩ := hy.exists_le_of_equiv h.symm hb
+  have haa' := (hab.trans hba').lt_or_equiv.resolve_left <|
+    hx.isUndominated.not_lt_of_mem_moves ha ha'
+  rw [← Player.le_congr_right haa'] at hba'
+  exact ⟨b, hb, hab.equiv_of_ge hba'⟩
+
+private theorem birthday_le' {x y : IGame} (h : x ≈ y) (hx : IsCanonical x) (hy : IsUnreversed y) :
+    x.birthday ≤ y.birthday := by
+  rw [birthday_le_iff]
+  intro p a hax
+  obtain ⟨b, hby, hab⟩ := exists_equiv_of_mem_moves h hx hy hax
+  grw [birthday_le' hab (hx.of_mem_moves hax) (hy.of_mem_moves hby)]
+  exact birthday_lt_of_mem_moves hby
+termination_by x
+decreasing_by igame_wf
+
+/-- Canonical games minimize the birthday in their equivalence class. -/
+theorem birthday_le {x y : IGame} (h : x ≈ y) (hx : IsCanonical x) : x.birthday ≤ y.birthday := by
+  grw [← birthday_unreverse_le y]
+  refine birthday_le' ?_ hx (.unreverse y)
+  grw [h, unreverse_equiv]
+
+@[simp]
+theorem gameBirthday_eq {x : IGame} (hx : IsCanonical x) : Game.birthday (.mk x) = x.birthday := by
+  apply (Game.birthday_mk_le x).antisymm
+  obtain ⟨y, hy, hy'⟩ := Game.birthday_eq_iGameBirthday (.mk x)
+  rw [← hy']
+  exact hx.birthday_le (Game.mk_eq_mk.1 hy).symm
+
+/--
+Every equivalence class has at most one canonical representative.
+
+For short games, there is always exactly one canonical representative. For long games, there may be
+zero. For instance, `ω` is not equivalent to an undominated game, and as such has no canonical form.
+-/
+protected theorem congr {x y : IGame} (h : x ≈ y) (hx : IsCanonical x) (hy : IsCanonical y) :
+    x = y := by
+  ext p a
+  refine ⟨fun ha ↦ ?_, fun ha ↦ ?_⟩
+  · obtain ⟨b, hb, hab⟩ := exists_equiv_of_mem_moves h hx hy.isUnreversed ha
+    rwa [(hx.of_mem_moves ha).congr hab (hy.of_mem_moves hb)]
+  · obtain ⟨b, hb, hab⟩ := exists_equiv_of_mem_moves h.symm hy hx.isUnreversed ha
+    rwa [← (hx.of_mem_moves hb).congr hab.symm (hy.of_mem_moves ha)]
+termination_by x
+decreasing_by igame_wf
+
 end IsCanonical
+
+/-- An explicit canonical form for a short game. -/
+theorem Short.isCanonical_undominate_unreverse (x : IGame) [Short x] :
+    IsCanonical (undominate (unreverse x)) where
+  isUndominated := .undominate _
+  isUnreversed := .undominate (.unreverse _)
+
+/-- An explicit canonical form for a weakly impartial game. -/
+theorem WeaklyImpartial.isCanonical_unreverse (x : IGame) [WeaklyImpartial x] :
+    IsCanonical (unreverse x) where
+  isUndominated := WeaklyImpartial.isUndominated _
+  isUnreversed := .unreverse _
 
 end IGame
 end

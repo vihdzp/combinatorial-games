@@ -400,7 +400,6 @@ theorem birthday_intCast (n : ℤ) : birthday n = n.natAbs := by
 theorem birthday_one : birthday 1 = 1 := by
   simpa using birthday_natCast 1
 
-@[simp]
 theorem birthday_star : birthday (Game.mk ⋆) = 1 := by
   apply le_antisymm
   · simpa using birthday_mk_le ⋆

@@ -5,6 +5,7 @@ Authors: Aaron Liu
 -/
 module
 
+public import CombinatorialGames.Game.Canonical
 public import CombinatorialGames.Surreal.Ordinal
 
 import Mathlib.Algebra.Order.Group.OrderIso
@@ -47,6 +48,13 @@ theorem birthday_toGame_le (x : Surreal) : x.toGame.birthday ≤ x.birthday := b
   obtain ⟨c, _, rfl, h⟩ := birthday_eq_iGameBirthday x
   rw [← h, toGame_mk]
   exact Game.birthday_mk_le c
+
+@[simp]
+theorem _root_.IGame.surrealBirthday_eq {x : IGame} [Numeric x] (hx : IsCanonical x) :
+    Surreal.birthday (.mk x) = x.birthday := by
+  apply (birthday_mk_le x).antisymm
+  grw [← hx.gameBirthday_eq, ← birthday_toGame_le]
+  rfl
 
 @[simp]
 theorem birthday_zero : birthday 0 = 0 := by
