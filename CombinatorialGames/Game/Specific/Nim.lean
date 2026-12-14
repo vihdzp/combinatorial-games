@@ -44,7 +44,7 @@ end GameGraph
 
 namespace IGame
 
-/-! ### Nim game -/
+/-! ## Nim game -/
 
 /-- The definition of single-heap nim, which can be viewed as a pile of stones where each player can
 take a positive number of stones from it on their turn. -/

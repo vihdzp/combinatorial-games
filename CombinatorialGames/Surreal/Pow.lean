@@ -29,7 +29,7 @@ Among other things, we prove that every non-zero surreal number is commensurate 
 - The order in `ArchimedeanClass` is defined so that the equivalence class of `0` is the **largest**
   equivalence class, rather than the smallest.
 
-## Todo
+## TODO
 
 - Define the normal form of a surreal number.
 -/
@@ -52,7 +52,7 @@ theorem mk_le_mk_iff_dyadic {x y : Surreal} :
 
 end ArchimedeanClass
 
-/-! ### ω-map on `IGame` -/
+/-! ## ω-map on `IGame` -/
 
 noncomputable section
 namespace IGame
@@ -469,7 +469,7 @@ termination_by x
 
 end IGame
 
-/-! ### ω-pow on `Surreal` -/
+/-! ## ω-pow on `Surreal` -/
 
 namespace Surreal
 open IGame
@@ -549,7 +549,7 @@ theorem mul_wpow_lt_mul_wpow_of_neg {r : ℝ} (s : ℝ) (hr : r < 0) (h : y < x)
     r * ω^ x < s * ω^ y := by
   cases x; cases y; exact Numeric.mul_wpow_lt_mul_wpow_of_neg s hr h
 
-/-! ### Archimedean classes -/
+/-! ## Archimedean classes -/
 
 open ArchimedeanClass
 
@@ -720,7 +720,7 @@ theorem exists_wpow_veq (h : x ≠ 0) : ∃ y, ω^ y =ᵥ x := by
   · obtain ⟨⟨y, _⟩, hy⟩ := exists_mk_wpow_eq h
     exact ⟨_, hy⟩
 
-/-! ### ω-logarithm -/
+/-! ## ω-logarithm -/
 
 /-- The ω-logarithm of a positive surreal `x` is the unique surreal `y` such that `x` is
 commensurate with `ω^ y`.

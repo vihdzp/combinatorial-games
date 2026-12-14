@@ -62,7 +62,7 @@ end
 
 open Lean
 
-/-! ### Auxiliary defs -/
+/-! ## Auxiliary defs -/
 
 /-- `Alias.of` -/
 meta def mkOf (Alias : TSyntax `ident) : TSyntax `ident :=
@@ -72,7 +72,7 @@ meta def mkOf (Alias : TSyntax `ident) : TSyntax `ident :=
 meta def mkVal (Alias : TSyntax `ident) : TSyntax `ident :=
   .mk <| mkIdent (Alias.getId ++ `val)
 
-/-! ### Macros -/
+/-! ## Macros -/
 
 set_option linter.style.whitespace false in
 /-- Declare a type alias of either `Ordinal` or `Nat`, preserving the order structure. -/

@@ -94,7 +94,7 @@ open Set Pointwise
 -- Computations can be performed through the `game_cmp` tactic.
 public noncomputable section
 
-/-! ### Game moves -/
+/-! ## Game moves -/
 
 /-- Well-founded games up to identity.
 
@@ -361,7 +361,7 @@ macro "igame_wf" config:Lean.Parser.Tactic.optConfig : tactic =>
     [Prod.Lex.left, Prod.Lex.right, PSigma.Lex.left, PSigma.Lex.right,
     Subposition.of_mem_moves, Subposition.trans, Subtype.prop] )
 
-/-! ### Basic games -/
+/-! ## Basic games -/
 
 /-- The game `0 = !{∅ | ∅}`. -/
 instance : Zero IGame := ⟨!{fun _ ↦ ∅}⟩
@@ -380,7 +380,7 @@ theorem one_def : (1 : IGame) = !{{0} | ∅} := rfl
 @[simp, game_cmp] theorem moves_left_one : 1ᴸ = {0} := moves_left_ofSets ..
 @[simp, game_cmp] theorem moves_right_one : 1ᴿ = ∅ := moves_right_ofSets ..
 
-/-! ### Order relations -/
+/-! ## Order relations -/
 
 /-- The less or equal relation on games.
 
@@ -569,7 +569,7 @@ protected theorem zero_lt_one : (0 : IGame) < 1 := by
 instance : ZeroLEOneClass IGame where
   zero_le_one := IGame.zero_lt_one.le
 
-/-! ### Negation -/
+/-! ## Negation -/
 
 private def neg' (x : IGame) : IGame :=
   !{range fun y : xᴿ ↦ neg' y | range fun y : xᴸ ↦ neg' y}
@@ -694,7 +694,7 @@ theorem neg_fuzzy {x y : IGame} : -x ‖ y ↔ x ‖ -y := by
 @[simp] theorem zero_fuzzy_neg {x : IGame} : 0 ‖ -x ↔ 0 ‖ x := by
   simpa using @IGame.neg_fuzzy_neg_iff 0 x
 
-/-! ### Addition and subtraction -/
+/-! ## Addition and subtraction -/
 
 private def add' (x y : IGame) : IGame :=
   !{(range fun z : xᴸ ↦ add' z y) ∪ (range fun z : yᴸ ↦ add' x z) |
@@ -1080,7 +1080,7 @@ theorem eq_intCast_of_mem_moves_right_intCast {n : ℤ} {x : IGame} (hx : x ∈ 
   use n + 1
   simp [eq_add_one_of_mem_moves_right_intCast hx]
 
-/-! ### Multiplication -/
+/-! ## Multiplication -/
 
 -- TODO: upstream
 attribute [aesop apply unsafe 50%] Prod.Lex.left Prod.Lex.right
@@ -1234,7 +1234,7 @@ theorem mulOption_zero_right (x y a : IGame) : mulOption x y a 0 = a * y := by
 /-! Distributivity and associativity only hold up to equivalence; we prove this in
 `CombinatorialGames.Game.Basic`. -/
 
-/-! ### Division -/
+/-! ## Division -/
 
 /-- An auxiliary inductive type to enumerate the options of `IGame.inv`. -/
 private inductive InvTy (lr : Player → Type u) : Player → Type u

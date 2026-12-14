@@ -48,7 +48,7 @@ variable {c : GameGraph.{v} α} {p : Player}
 
 variable [Hl : ∀ a, Small.{u} (c.moves left a)] [Hr : ∀ a, Small.{u} (c.moves right a)]
 
-/-! ### Loopy games -/
+/-! ## Loopy games -/
 
 variable (c) in
 /-- Turns a state of a `GameGraph` into an `LGame`. -/
@@ -76,7 +76,7 @@ theorem mem_moves_toLGame_of_mem {a b : α} (hab : b ∈ c.moves p a) :
 theorem neg_toLGame (h : c.moves left = c.moves right) (a : α) : -c.toLGame a = c.toLGame a := by
   simp_rw [toLGame, LGame.neg_corec_apply]; congr; ext p; cases p <;> simp [h]
 
-/-! ### Well-founded games -/
+/-! ## Well-founded games -/
 
 /-- A game graph is well-founded if from every position
 there is no infinite sequence of (not necessarily alternating) left and right moves. -/

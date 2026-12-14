@@ -28,7 +28,7 @@ universe u
 
 @[expose] public section
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 attribute [grind =] Pi.toLex_apply
 
@@ -91,7 +91,7 @@ theorem Pi.Lex.le_neg_iff {α : Type*} [LinearOrder α] {x y : Lex (α → SignT
     x ≤ -y ↔ y ≤ -x := by
   simpa using Pi.Lex.neg_le_neg_iff (x := -x)
 
-/-! ### Sign expansions -/
+/-! ## Sign expansions -/
 
 noncomputable section
 
@@ -163,7 +163,7 @@ theorem apply_ne_zero {x : SignExpansion} {o : NatOrdinal} : x o ≠ 0 ↔ o < x
 theorem length_eq_top {x : SignExpansion} : x.length = ⊤ ↔ ∀ o, x o ≠ 0 := by
   simpa [apply_eq_zero] using WithTop.eq_top_iff_forall_gt
 
-/-! ### Basic sign expansions -/
+/-! ## Basic sign expansions -/
 
 /-- The constant sign expansion `sss...` -/
 def const (s : SignType) : SignExpansion where
@@ -328,7 +328,7 @@ theorem trunc_zero_right (x : SignExpansion) : x ↾ 0 = 0 := by
 theorem trunc_top_right {x : SignExpansion} : x ↾ ⊤ = x := by
   simp
 
-/-! ### Order structure -/
+/-! ## Order structure -/
 
 -- This has deliberately not been upstreamed to Mathlib.
 instance : CompleteLinearOrder SignType := Fintype.toCompleteLinearOrder _
@@ -396,7 +396,7 @@ theorem lt_trunc_iff {x : SignExpansion} {o : NatOrdinal} : x < x ↾ o ↔ x o 
 theorem trunc_lt_iff {x : SignExpansion} {o : NatOrdinal} : x ↾ o < x ↔ x o = 1 := by
   rw [← cmp_eq_gt_iff, cmp_trunc, SignType.orderingEquiv_eq_gt_iff]
 
-/-! #### Floor function -/
+/-! ### Floor function -/
 
 open Classical in
 /-- The floor function on a function `NatOrdinal → SignType` "rounds" it downwards to the nearest
@@ -541,7 +541,7 @@ def gciFloor : GaloisCoinsertion (toLex ∘ (⇑·) : SignExpansion → _) (floo
   choice x h := (floor (ofLex x)).copy (ofLex x) (toLex_inj.1 (h.antisymm (gc_coe_floor.l_u_le x)))
   choice_eq x h := copy_eq ..
 
-/-! #### Ceiling function -/
+/-! ### Ceiling function -/
 
 /-- The ceiling function on a function `NatOrdinal → SignType` "rounds" it upwards to the nearest
 valid `SignExpansion`. -/
@@ -608,7 +608,7 @@ theorem floor_lt_ceil_of_not_isUpperSet {f : NatOrdinal → SignType} (h : ¬ Is
     floor f < ceil f :=
   (floor_lt_of_not_isUpperSet h).trans_le (le_ceil f)
 
-/-! #### Complete linear order instance -/
+/-! ### Complete linear order instance -/
 
 instance : CompleteLattice SignExpansion :=
   fast_instance%
@@ -651,7 +651,7 @@ theorem sSup_apply (s : Set SignExpansion) (i : NatOrdinal) :
   apply congrArg sSup
   aesop
 
-/-! #### Successor function -/
+/-! ### Successor function -/
 
 private def succFun (x : SignExpansion) [x.Small] (o : NatOrdinal) : SignType :=
   let o' := Small.length x
@@ -758,7 +758,7 @@ theorem covBy_succ (x : SignExpansion) [x.Small] : x ⋖ succ x := by
     rw [apply_eq_zero_of_le hji.le (by simpa using (hi₁ _ hji).symm), eq_comm, apply_eq_zero]
     exact le_of_lt (by simpa using hji)
 
-/-! #### Predecessor function -/
+/-! ### Predecessor function -/
 
 /-- The predecessor of a small sign expansion is the unique sign expansion which is
 covered by it. -/
@@ -843,7 +843,7 @@ theorem pred_neg (x : SignExpansion) [x.Small] : pred (-x) = -succ x := by
 
 end SignExpansion
 
-/-! ### Cast from ordinals -/
+/-! ## Cast from ordinals -/
 
 namespace NatOrdinal
 open SignExpansion

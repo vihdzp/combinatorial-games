@@ -23,7 +23,7 @@ notational machinery to be used within game theory.
 
 universe u
 
-/-! ### Players -/
+/-! ## Players -/
 
 /-- Either the Left or Right player. -/
 @[aesop safe cases, grind cases]
@@ -198,7 +198,7 @@ end LE
 
 end Player
 
-/-! ### Outcomes -/
+/-! ## Outcomes -/
 
 /-- The three possible outcomes of a game.
 
@@ -240,7 +240,7 @@ end Outcome
 
 open Player
 
-/-! ### OfSets -/
+/-! ## OfSets -/
 
 /--
 Type class for the `ofSets` operation.

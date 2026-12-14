@@ -10,10 +10,12 @@ public import CombinatorialGames.Game.Special
 import CombinatorialGames.Game.Specific.Nim
 import CombinatorialGames.Tactic.GameCmp
 
-/-!
-# Order properties of tiny
+set_option doc.verso true
 
-We show that `tiny` does not have certain order properties.
+/-!
+# Order properties of {name (full := IGame.tiny)}`tiny`
+
+We show that {name}`IGame.tiny` does not have certain order properties.
 -/
 
 public section

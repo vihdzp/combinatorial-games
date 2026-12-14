@@ -8,12 +8,15 @@ module
 public import CombinatorialGames.Game.Impartial.Grundy
 public import CombinatorialGames.Nimber.Field
 
+set_option doc.verso true
+
 /-!
 # Multiplication of impartial games
 
-We prove here that the product of impartial games is impartial, and that its Grundy value equals the
-product of the Grundy values of its factors. This implies that game multiplication is algebraically
-well-behaved on impartial games, i.e. it respects equivalence, and there are no zero divisors.
+We prove here that the product of weakly impartial games is weakly impartial, and that its Grundy
+value equals the product of the Grundy values of its factors. This implies that game multiplication
+is algebraically well-behaved on impartial games, i.e. it respects equivalence, and there are no
+zero divisors.
 -/
 
 open Nimber

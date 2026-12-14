@@ -32,7 +32,7 @@ universe u
 
 @[expose] public noncomputable section
 
-/-! ### Simplicity theorem -/
+/-! ## Simplicity theorem -/
 
 namespace IGame
 
@@ -135,7 +135,7 @@ theorem equiv_one_of_fits {x : IGame} (hx : Fits 1 x) (h : ¬ x ≈ 0) : x ≈ 1
 
 end IGame
 
-/-! ### Surreal numbers -/
+/-! ## Surreal numbers -/
 
 open IGame
 
@@ -419,7 +419,7 @@ end Surreal
 
 section NumberAvoid
 
-/-! ### Number avoidance -/
+/-! ## Number avoidance -/
 
 namespace IGame
 

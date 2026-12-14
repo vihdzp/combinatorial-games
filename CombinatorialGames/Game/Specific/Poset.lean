@@ -37,7 +37,7 @@ open Set
 
 namespace GameGraph.Poset
 
-/-! ### Poset relation -/
+/-! ## Poset relation -/
 
 /-- A valid move in the poset game is to change set `t` to set `s`, whenever `s = t \ Ici a` for
 some `a ∈ t`.
@@ -87,7 +87,7 @@ instance wellFounded_rel [WellQuasiOrderedLE α] : @WellFounded (Set α) (· ≺
   rw [(hg m).2, mem_sdiff] at this
   exact this.2 h'
 
-/-! ### Poset game -/
+/-! ## Poset game -/
 
 -- TODO: add stuff on `LGame`
 

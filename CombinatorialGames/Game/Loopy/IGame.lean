@@ -8,11 +8,13 @@ module
 public import CombinatorialGames.Game.IGame
 public import CombinatorialGames.Game.Loopy.Basic
 
+set_option doc.verso true
+
 /-!
 # Well-founded games to loopy games
 
-We define the embedding `IGame ↪ LGame`, and prove that it behaves in the expected ways with
-arithmetic.
+We define the canonical embedding {lean}`IGame ↪ LGame`, and prove that it behaves in the expected
+ways with arithmetic.
 -/
 
 open Set

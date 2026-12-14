@@ -37,7 +37,7 @@ universe u
 
 namespace IGame
 
-/-! ### Undominating games -/
+/-! ## Undominating games -/
 
 /-- A hereditarily undominated game is one where no move is dominated, and such that every
 subposition satisfies this same property. -/
@@ -320,7 +320,7 @@ theorem isUndominated_iff_undominate_eq {x : IGame} : IsUndominated x ↔ x.undo
   rw [← hx]
   exact .undominate x
 
-/-! ### Unreversing games -/
+/-! ## Unreversing games -/
 
 /-- A hereditarily unreversed game is one where no move is reversible, and such that every
 subposition satisfies this same property. -/
@@ -728,7 +728,7 @@ theorem isUnreversed_iff_unreverse_eq {x : IGame} : IsUnreversed x ↔ unreverse
   rw [← hx]
   exact .unreverse x
 
-/-! ### Canonical games -/
+/-! ## Canonical games -/
 
 /-- A game is said to be in canonical form when it is both `IsUndominated` and `IsUnreversed`. Every
 game is equivalent to at most one canonical game. Particularly, all short games have a canonical
