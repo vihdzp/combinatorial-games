@@ -197,7 +197,7 @@ theorem leftOrdContinuous_groupClosure : LeftOrdContinuous groupClosure := by
   have hbdd := groupClosure_monotone.map_bddAbove hs.bddAbove
   have Hs := IsGroup.sSup (by simp) (by simpa) hbdd
   refine ⟨groupClosure_monotone.mem_upperBounds_image hs.1, fun y hy ↦ (csSup_le' hy).trans' ?_⟩
-  rw [Hs.groupClosure_le_iff, ← hs.csSup_eq hs₀]
+  rw [Hs.groupClosure_le_iff, ← hs.sSup_eq]
   exact csSup_le' fun z hz ↦ (le_groupClosure _).trans <| le_csSup hbdd (mem_image_of_mem _ hz)
 
 @[simp]
@@ -233,7 +233,7 @@ theorem groupClosure_of_not_isGroup {x : Nimber} (h : ¬ IsGroup x) (hx₀ : x �
 theorem isClub_ofPred_isGroup : IsClub (ofPred IsGroup) where
   isCofinal a := ⟨_, .groupClosure _, le_groupClosure a⟩
   dirSupClosed s hs hs₀ _ a ha := by
-    rw [← ha.csSup_eq hs₀]
+    rw [← ha.sSup_eq]
     exact IsGroup.sSup hs hs₀ ha.bddAbove
 
 private theorem exists_isGroup_le {x : Nimber} (hx : x ≠ 0) : ∃ y, IsGroup y ∧ y ≤ x :=
@@ -406,7 +406,7 @@ theorem leftOrdContinuous_ringClosure : LeftOrdContinuous ringClosure := by
   have hbdd := ringClosure_monotone.map_bddAbove hs.bddAbove
   have Hs := IsRing.sSup (by simp) (by simpa) hbdd
   refine ⟨ringClosure_monotone.mem_upperBounds_image hs.1, fun y hy ↦ (csSup_le' hy).trans' ?_⟩
-  rw [Hs.ringClosure_le_iff, ← hs.csSup_eq hs₀]
+  rw [Hs.ringClosure_le_iff, ← hs.sSup_eq]
   exact csSup_le' fun z hz ↦ (le_ringClosure _).trans <| le_csSup hbdd (mem_image_of_mem _ hz)
 
 @[simp]
@@ -440,7 +440,7 @@ theorem ringClosure_groupClosure (x : Nimber) : ringClosure (groupClosure x) = r
 theorem isClub_ofPred_isRing : IsClub (ofPred IsRing) where
   isCofinal a := ⟨_, .ringClosure _, le_ringClosure a⟩
   dirSupClosed s hs hs₀ _ a ha := by
-    rw [← ha.csSup_eq hs₀]
+    rw [← ha.sSup_eq]
     exact IsRing.sSup hs hs₀ ha.bddAbove
 
 private theorem exists_isRing_le {x : Nimber} (hx : 1 < x) : ∃ y, IsRing y ∧ y ≤ x :=
@@ -600,7 +600,7 @@ theorem leftOrdContinuous_fieldClosure : LeftOrdContinuous fieldClosure := by
   have hbdd := fieldClosure_monotone.map_bddAbove hs.bddAbove
   have Hs := IsField.sSup (by simp) (by simpa) hbdd
   refine ⟨fieldClosure_monotone.mem_upperBounds_image hs.1, fun y hy ↦ (csSup_le' hy).trans' ?_⟩
-  rw [Hs.fieldClosure_le_iff, ← hs.csSup_eq hs₀]
+  rw [Hs.fieldClosure_le_iff, ← hs.sSup_eq]
   exact csSup_le' fun z hz ↦ (le_fieldClosure _).trans <| le_csSup hbdd (mem_image_of_mem _ hz)
 
 @[simp]
@@ -646,7 +646,7 @@ theorem fieldClosure_groupClosure (x : Nimber) :
 theorem isClub_ofPred_isField : IsClub (ofPred IsField) where
   isCofinal a := ⟨_, .fieldClosure _, le_fieldClosure a⟩
   dirSupClosed s hs hs₀ _ a ha := by
-    rw [← ha.csSup_eq hs₀]
+    rw [← ha.sSup_eq]
     exact IsField.sSup hs hs₀ ha.bddAbove
 
 private theorem exists_isField_le {x : Nimber} (hx : 1 < x) : ∃ y, IsField y ∧ y ≤ x :=

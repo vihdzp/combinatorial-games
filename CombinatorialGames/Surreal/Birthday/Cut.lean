@@ -5,7 +5,7 @@ Authors: Violeta Hernández Palacios, Aaron Liu
 -/
 module
 
-public import CombinatorialGames.Surreal.Cut
+public import CombinatorialGames.Surreal.Cut.Basic
 public import Mathlib.Order.ConditionallyCompleteLattice.WithTop
 
 import CombinatorialGames.Mathlib.WithTop

@@ -104,11 +104,11 @@ def toIGameEmbedding : ℝ ↪o IGame :=
     · apply Numeric.left_lt
       simpa [toIGame]
 
-@[simp, norm_cast]
+@[simp, norm_cast, gcongr]
 theorem toIGame_le_iff {x y : ℝ} : (x : IGame) ≤ y ↔ x ≤ y :=
   toIGameEmbedding.le_iff_le
 
-@[simp, norm_cast]
+@[simp, norm_cast, gcongr]
 theorem toIGame_lt_iff {x y : ℝ} : (x : IGame) < y ↔ x < y :=
   toIGameEmbedding.lt_iff_lt
 
@@ -295,11 +295,11 @@ theorem toGame_def (x : ℝ) :
 def toGameEmbedding : ℝ ↪o Game :=
   .ofStrictMono toGame fun _ _ h ↦ toIGameEmbedding.strictMono h
 
-@[simp, norm_cast]
+@[simp, norm_cast, gcongr]
 theorem toGame_le_iff {x y : ℝ} : (x : Game) ≤ y ↔ x ≤ y :=
   toGameEmbedding.le_iff_le
 
-@[simp, norm_cast]
+@[simp, norm_cast, gcongr]
 theorem toGame_lt_iff {x y : ℝ} : (x : Game) < y ↔ x < y :=
   toGameEmbedding.lt_iff_lt
 
@@ -368,11 +368,11 @@ theorem toSurreal_def (x : ℝ) : toSurreal x =
 def toSurrealEmbedding : ℝ ↪o Surreal :=
   .ofStrictMono toSurreal fun _ _ h ↦ toIGameEmbedding.strictMono h
 
-@[simp, norm_cast]
+@[simp, norm_cast, gcongr]
 theorem toSurreal_le_iff {x y : ℝ} : (x : Surreal) ≤ y ↔ x ≤ y :=
   toSurrealEmbedding.le_iff_le
 
-@[simp, norm_cast]
+@[simp, norm_cast, gcongr]
 theorem toSurreal_lt_iff {x y : ℝ} : (x : Surreal) < y ↔ x < y :=
   toSurrealEmbedding.lt_iff_lt
 
