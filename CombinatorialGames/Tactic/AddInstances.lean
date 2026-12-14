@@ -11,12 +11,13 @@ public meta import Lean.Meta.Tactic.Assert
 /-!
 # Eagerly add instances
 
-Many definitions in game theory are hereditary. For instance, all options of a `Numeric` game are
-`Numeric`, all options of an `Impartial` game are `Impartial`, etc.
+Many definitions in game theory are hereditary. For instance, all options of a numeric game are
+numeric, all options of an impartial game are impartial, etc.
 
-The definition `addInstances` provides a tactic which will eagerly apply all passed functions to all
-of the hypotheses, creating new ones in the process. The intended usage of this is to, for instance,
-apply `Numeric.of_mem_moves` to all hypotheses, and thus build all possible `Numeric` instances.
+The definition {lit}`addInstances` provides a tactic which will eagerly apply all passed functions
+to all of the hypotheses, creating new ones in the process. The intended usage of this is to, for
+instance, apply `Numeric.of_mem_moves` to all hypotheses, and thus build all possible {lit}`Numeric`
+instances.
 -/
 
 open Lean Meta Elab Tactic
@@ -35,7 +36,7 @@ meta def instances (constants : Array Name) (goal : MVarId) : MetaM (Option MVar
         }
     return goal
 
-/-- A tactic that eagerly adds instances by applying the functions in `constants` to every
+/-- A tactic that eagerly adds instances by applying the functions in {name}`constants` to every
 hypothesis. -/
 public meta def addInstances (constants : Array Name) : TacticM Unit :=
   liftMetaTactic1 (instances constants)

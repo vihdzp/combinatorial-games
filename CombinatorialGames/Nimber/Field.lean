@@ -19,14 +19,15 @@ import Mathlib.Tactic.Ring.RingNF
 /-!
 # Nimber multiplication and division
 
-The nim product `a * b` is recursively defined as the least nimber not equal to any
-`a' * b + a * b' + a' * b'` for `a' < a` and `b' < b`. When endowed with this operation, the nimbers
-form a field.
+The nim product {lit}`a * b` is recursively defined as the least nimber not equal to any
+{lit}`a' * b + a * b' + a' * b'` for {lit}`a' < a` and {lit}`b' < b`. When endowed with this
+operation, the nimbers form a field.
 
 It's possible to show the existence of the nimber inverse implicitly via the simplest extension
-theorem. Instead, we employ the explicit formula given in [On Numbers And Games][conway2001]
+theorem. Instead, we employ the explicit formula given in {cite "conway2001"}[On Numbers And Games]
 (p. 56), which uses mutual induction and mimics the definition for the surreal inverse. This
-definition `invAux` "accidentally" gives the inverse of `0` as `1`, which the real inverse corrects.
+definition {lit}`invAux` "accidentally" gives the inverse of 0 as 1, which the real inverse
+corrects.
 -/
 
 universe u v
@@ -37,7 +38,7 @@ public noncomputable section
 
 namespace Nimber
 
-/-! ### Nimber multiplication -/
+/-! ## Nimber multiplication -/
 
 variable {a b c : Nimber.{u}}
 
@@ -58,8 +59,12 @@ private def mul (a b : Nimber.{u}) : Nimber.{u} :=
     Nimber.mul a' b + Nimber.mul a b' + Nimber.mul a' b' = x}ᶜ
 termination_by (a, b)
 
-/-- Nimber multiplication is recursively defined so that `a * b` is the smallest nimber not equal to
-`a' * b + a * b' + a' * b'` for `a' < a` and `b' < b`. -/
+/--
+{given -show}`a'` {given -show}`b'`
+
+Nimber multiplication is recursively defined so that {lean}`a * b` is the smallest nimber not
+equal to {lean}`a' * b + a * b' + a' * b'` for {lean}`a' < a` and {lean}`b' < b`.
+-/
 @[no_expose]
 instance : Mul Nimber :=
   ⟨Nimber.mul⟩
@@ -78,7 +83,7 @@ theorem mul_def' (a b : Nimber) :
   simp_rw [mem_eq_mem, mem_image, mem_prod, mem_Iio, Prod.exists]
   tauto
 
-/-- The set in the definition of `Nimber.mul` is nonempty. -/
+/-- The set in the definition of {name}`Nimber.mul` is nonempty. -/
 private theorem mul_nonempty (a b : Nimber.{u}) :
     ((fun x ↦ x.1 * b + a * x.2 + x.1 * x.2) '' Iio a ×ˢ Iio b)ᶜ.Nonempty :=
   nonempty_of_not_bddAbove <| not_bddAbove_compl_of_small _
@@ -309,21 +314,23 @@ theorem two_pow_three : (∗2) ^ 3 = 1 := by
 theorem three_pow_three : (∗3) ^ 3 = 1 := by
   simp [pow_succ]
 
-/-! ### Nimber division -/
+/-! ## Nimber division -/
 
 mutual
 
-/-- The nimber inverse `a⁻¹` is mutually recursively defined as the smallest nimber not in the set
-`s = invSet a`, which itself is defined as the smallest set with `0 ∈ s` and
-`(1 + (a + a') * b) / a' ∈ s` for `0 < a' < a` and `b ∈ s`.
+/--
+The nimber inverse {lit}`a⁻¹` is mutually recursively defined as the smallest nimber not in the set
+{lit}`s = invSet a`, which itself is defined as the smallest set with {lit}`0 ∈ s` and
+{lit}`(1 + (a + a') * b) / a' ∈ s` for {lit}`0 < a' < a` and {lit}`b ∈ s`.
 
-This preliminary definition "accidentally" satisfies `invAux 0 = 1`, which the real inverse
-corrects. The lemma `inv_eq_invAux` can be used to transfer between the two. -/
+This preliminary definition "accidentally" satisfies {lean}`invAux 0 = 1`, which the real inverse
+corrects. The lemma `Nimber.inv_eq_invAux` can be used to transfer between the two.
+-/
 private def invAux (a : Nimber) : Nimber :=
   sInf (invSet a)ᶜ
 termination_by (a, 1)
 
-/-- The set in the definition of `invAux a`. -/
+/-- The set in the definition of {lean}`invAux a`. -/
 private def invSet (a : Nimber) : Set Nimber :=
   ⋂₀ {s | 0 ∈ s ∧ ∀ a' < a, a' ≠ 0 → ∀ b ∈ s, invAux a' * (1 + (a + a') * b) ∈ s}
 termination_by (a, 0)
@@ -334,13 +341,13 @@ private theorem zero_mem_invSet (a : Nimber) : 0 ∈ invSet a := by
   rw [invSet]
   exact mem_sInter.2 fun _ hs ↦ hs.1
 
-/-- "cons" is our operation `(1 + (a + a') * b) / a'` in the definition of the inverse. -/
+/-- "cons" is our operation {lit}`(1 + (a + a') * b) / a'` in the definition of the inverse. -/
 private theorem cons_mem_invSet {a' : Nimber} (ha₀ : a' ≠ 0) (ha : a' < a) (hb : b ∈ invSet a) :
     invAux a' * (1 + (a + a') * b) ∈ invSet a := by
   rw [invSet] at hb ⊢
   exact mem_sInter.2 fun _ hs ↦ hs.2 _ ha ha₀ _ (mem_sInter.1 hb _ hs)
 
-/-- A recursion principle for `invSet`. -/
+/-- A recursion principle for {name}`invSet`. -/
 @[elab_as_elim]
 private theorem invSet_recOn {p : Nimber → Prop} (a : Nimber) (h0 : p 0)
     (hi : ∀ a' < a, a' ≠ 0 → ∀ b, p b → p (invAux a' * (1 + (a + a') * b))) (x : Nimber)
@@ -349,7 +356,7 @@ private theorem invSet_recOn {p : Nimber → Prop} (a : Nimber) (h0 : p 0)
   rw [invSet]
   exact sInter_subset_of_mem ⟨h0, hi⟩
 
-/-- An enumeration of elements in `invSet` by a type in the same universe. -/
+/-- An enumeration of elements in {name}`invSet` by a type in the same universe. -/
 private def List.toNimber {a : Nimber} : List a.val.ToType → Nimber
   | [] => 0
   | x :: l => invAux (∗x) * (1 + (a + ∗x) * toNimber l)
@@ -362,7 +369,7 @@ private instance (a : Nimber.{u}) : Small.{u} (invSet a) := by
   rw [List.toNimber]
   simp
 
-/-- The complement of `invSet a` is nonempty. -/
+/-- The complement of {lean}`invSet a` is nonempty. -/
 private theorem invSet_nonempty (a : Nimber) : (invSet a)ᶜ.Nonempty :=
   nonempty_of_not_bddAbove (not_bddAbove_compl_of_small _)
 
@@ -379,8 +386,8 @@ private theorem invAux_notMem_invSet (a : Nimber) : invAux a ∉ invSet a := by
   rw [invAux]
   exact csInf_mem (invSet_nonempty a)
 
-/-- We set up a simultaneous induction to prove that `invAux a` is the inverse of `a`, and no
-element in its defining set `invSet a` is. -/
+/-- We set up a simultaneous induction to prove that {lean}`invAux a` is the inverse of {name}`a`,
+and no element in its defining set {lean}`invSet a` is. -/
 private theorem mul_inv_cancel_aux (a : Nimber) :
     (∀ b ∈ invSet a, a * b ≠ 1) ∧ (a ≠ 0 → a * invAux a = 1) := by
   have H₁ : ∀ b ∈ invSet a, a * b ≠ 1 := by

@@ -30,7 +30,7 @@ universe u
 
 namespace IGame
 
-/-! ### Star -/
+/-! ## Star -/
 
 /-- The game `⋆ = {0 | 0}`, which is fuzzy with zero. -/
 def star : IGame :=
@@ -59,7 +59,7 @@ protected instance Impartial.star : Impartial ⋆ := by rw [impartial_def]; simp
 @[simp] protected instance Short.star : Short ⋆ := by rw [short_def]; simp
 @[simp] theorem not_numeric_star : ¬Numeric ⋆ := by rw [numeric_def]; simp
 
-/-! ### Half -/
+/-! ## Half -/
 
 /-- The game `½ = {0 | 1}`, which we prove satisfies `½ + ½ = 1`. -/
 def half : IGame :=
@@ -78,7 +78,7 @@ theorem half_add_half_equiv_one : ½ + ½ ≈ 1 := by game_cmp
 @[simp] protected instance Numeric.half : Numeric ½ := by rw [numeric_def]; simp
 protected instance Short.half : Short ½ := by rw [short_def]; simp
 
-/-! ### Up and down -/
+/-! ## Up and down -/
 
 /-- The game `↑ = {0 | ⋆}`. -/
 def up : IGame :=
@@ -132,7 +132,7 @@ theorem ofSets_down_zero : !{{↓} | {0}} ≈ ↓ + ↓ + ⋆ := by game_cmp
 protected instance Dicotic.down : Dicotic ↓ := by rw [dicotic_def]; simp
 protected instance Short.down : Short ↓ := by rw [short_def]; simp
 
-/-! ### Tiny and miny -/
+/-! ## Tiny and miny -/
 
 /-- A tiny game `⧾x` is defined as `{0 | {0 | -x}}`, and is amongst the smallest of the
 infinitesimals. -/
@@ -239,7 +239,7 @@ theorem miny_monotone : Monotone miny := by
 theorem miny_congr {x y : IGame} (hxy : x ≈ y) : ⧿x ≈ ⧿y :=
   ⟨miny_monotone hxy.le, miny_monotone hxy.ge⟩
 
-/-! ### Switches -/
+/-! ## Switches -/
 
 /-- A **switch** `±x` is defined as `{x | -x}`. Note that if `x ⧏ 0`, then this game is equivalent
 to 0. -/

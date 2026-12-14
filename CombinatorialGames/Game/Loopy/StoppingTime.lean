@@ -44,7 +44,7 @@ increased by this map must be smaller than `stoppingTime`.
 
 universe u v
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 theorem Monotone.iInf' {α β : Type*} {ι : Sort*} [Preorder α] [CompleteLattice β] {f : ι → α → β}
     (hf : ∀ (i : ι), Monotone (f i)) : Monotone (fun x => ⨅ i, f i x) :=

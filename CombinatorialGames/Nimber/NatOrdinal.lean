@@ -37,7 +37,7 @@ private theorem Ordinal.isPrincipal_mul_opow_omega0 {x : Ordinal} (hx : 1 < x) :
 
 namespace Nimber
 
-/-! ### Addition -/
+/-! ## Addition -/
 
 /-- A version of `add_le_nadd` stated in terms of `Ordinal`. -/
 theorem add_le_nadd' (a b : Ordinal) : (∗a + ∗b).val ≤ (NatOrdinal.of a + NatOrdinal.of b).val := by
@@ -54,7 +54,7 @@ termination_by (a, b)
 theorem add_le_nadd (a b : Nimber) : a + b ≤ ∗(NatOrdinal.of a.val + NatOrdinal.of b.val).val :=
   add_le_nadd' ..
 
-/-! ### Multiplication -/
+/-! ## Multiplication -/
 
 private theorem exists_of_natCast_mul_eq (m n : ℕ) : ∃ k : ℕ, ∗m * ∗n = ∗k := by
   simp_rw [← val_eq_iff, ← lt_omega0]

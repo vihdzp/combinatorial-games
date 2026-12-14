@@ -17,20 +17,20 @@ import Mathlib.Data.Nat.Bitwise
 # Nimbers
 
 The goal of this file is to define the nimbers, constructed as ordinals endowed with new
-arithmetical operations. The nim sum `a + b` is recursively defined as the least ordinal not equal
-to any `a' + b` or `a + b'` for `a' < a` and `b' < b`. There is also a nim product, defined in the
-`CombinatorialGames.Nimber.Field` file.
+arithmetical operations. The nim sum {lit}`a + b` is recursively defined as the least ordinal not
+equal to any {lit}`a' + b` or {lit}`a + b'` for {lit}`a' < a` and {lit}`b' < b`. There is also a nim
+product, defined in the `CombinatorialGames.Nimber.Field` file.
 
 Nim arithmetic arises within the context of impartial games. By the Sprague-Grundy theorem, each
-impartial game is equivalent to some game of nim. If `x ≈ nim o₁` and `y ≈ nim o₂`, then
-`x + y ≈ nim (o₁ + o₂)` and `x * y ≈ nim (o₁ * o₂)`, where the ordinals are summed or multiplied
-together as nimbers.
+impartial game is equivalent to some game of nim. If {lit}`x ≈ nim o₁` and {lit}`y ≈ nim o₂`, then
+{lit}`x + y ≈ nim (o₁ + o₂)` and {lit}`x * y ≈ nim (o₁ * o₂)`, where the ordinals are summed or
+multiplied together as nimbers.
 
 ## Notation
 
-Following [On Numbers And Games][conway2001] (p. 121), we define notation `∗o` for the cast from
-`Ordinal` to `Nimber`. Note that for general `n : ℕ`, `∗n` is **not** the same as `↑n`. For
-instance, `∗2 ≠ 0`, whereas `↑2 = ↑1 + ↑1 = 0`.
+Following {cite "conway2001"}[On Numbers And Games] (p. 121), we define notation `∗o` for the cast
+from {name}`Ordinal` to {lit}`Nimber`. Note that for general {lit}`n : ℕ`, `∗n` is *not* the same as
+{lit}`↑n`. For instance, `∗2 ≠ 0`, whereas `↑2 = ↑1 + ↑1 = 0`.
 
 ## Implementation notes
 
@@ -38,8 +38,8 @@ The nimbers inherit the order from the ordinals - this makes working with minimu
 much more convenient. However, the fact that nimbers are of characteristic 2 prevents the order from
 interacting with the arithmetic in any nice way.
 
-To reduce API duplication, we opt not to implement operations on `Nimber` on `Ordinal`. The order
-isomorphisms `Nimber.of` and `Nimber.val` allow us to cast between them whenever needed.
+To reduce API duplication, we opt not to implement operations on {lit}`Nimber` on {name}`Ordinal`.
+The order isomorphisms `Nimber.of` and `Nimber.val` allow us to cast between them whenever needed.
 -/
 
 universe u v
@@ -48,10 +48,10 @@ open Function Order
 
 public noncomputable section
 
-/-! ### Basic casts between `Ordinal` and `Nimber` -/
-
 ordinal_alias!
   /-- A type synonym for ordinals with nimber addition and multiplication. -/ Nimber
+
+/-! ## Basic casts between {name}`Ordinal` and {name}`Nimber` -/
 
 namespace Nimber
 
@@ -82,7 +82,7 @@ theorem le_four_iff {x : Nimber} : x ≤ ∗4 ↔ x = 0 ∨ x = 1 ∨ x = ∗2 �
 
 theorem not_small_nimber : ¬ Small.{u} Nimber.{u} := not_small_ordinal
 
-/-! ### Nimber addition -/
+/-! ## Nimber addition -/
 
 variable {a b c : Nimber.{u}}
 
@@ -91,8 +91,12 @@ private def add (a b : Nimber.{u}) : Nimber.{u} :=
   sInf {x | (∃ a', ∃ (_ : a' < a), add a' b = x) ∨ ∃ b', ∃ (_ : b' < b), add a b' = x}ᶜ
 termination_by (a, b)
 
-/-- Nimber addition is recursively defined so that `a + b` is the smallest nimber not equal to
-`a' + b` or `a + b'` for `a' < a` and `b' < b`. -/
+/--
+{given -show}`a'` {given -show}`b'`
+
+Nimber addition is recursively defined so that {lean}`a + b` is the smallest nimber not equal to
+{lean}`a' + b` or {lean}`a + b'` for {lean}`a' < a` and {lean}`b' < b`.
+-/
 @[no_expose]
 instance : Add Nimber :=
   ⟨Nimber.add⟩
@@ -104,7 +108,7 @@ theorem add_def (a b : Nimber) :
   simp_rw [exists_prop]
   rfl
 
-/-- The set in the definition of `add` is nonempty. -/
+/-- The set in the definition of {name}`add` is nonempty. -/
 private theorem add_nonempty (a b : Nimber.{u}) :
     {x | (∃ a' < a, a' + b = x) ∨ ∃ b' < b, a + b' = x}ᶜ.Nonempty :=
   nonempty_of_not_bddAbove <| not_bddAbove_compl_of_small

@@ -18,17 +18,18 @@ import Mathlib.Order.Interval.Set.Infinite
 /-!
 # Eta sets
 
-If `α` is a type with a `LinearOrder`, and `c` is some `Cardinal` in the same universe, then
-`IsEta c α` states that for any two subsets `X Y : Set α` of cardinality less than `c`, if every
-element of `X` is less than every element of `Y`, then there is some `(z : α)` greater than all
-elements of `X` and less than all elements of `Y`.
+If {lit}`α` is a type with a {name}`LinearOrder`, and {lit}`c` is some {name}`Cardinal` in the same
+universe, then {lit}`IsEta c α` states that for any two subsets {lit}`X Y : Set α` of cardinality
+less than {lit}`c`, if every element of {lit}`X` is less than every element of {lit}`Y`, then there
+is some {lit}`z : α` greater than all elements of {lit}`X` and less than all elements of {lit}`Y`.
 
-Every linear order is vacuously `IsEta 0`, and the `IsEta 1` predicate is equivalent to `Nonempty`.
-For `1 < c ≤ ℵ₀`, the predicate `IsEta c` is equivalent to `DenselyOrdered`. Examples of `IsEta c`
-orders for uncountable `c` include the surreals and the hyperreals.
+Every linear order is vacuously {lit}`IsEta 0`, and the {lit}`IsEta 1` predicate is equivalent to
+{name}`Nonempty`. For {lit}`1 < c ≤ ℵ₀`, the predicate {lit}`IsEta c` is equivalent to
+{name}`DenselyOrdered`. Examples of {lit}`IsEta c` orders for uncountable {lit}`c` include the
+surreals and the hyperreals.
 
-In the literature, an η_o ordered set would be a `IsEta ℵ_o` order, but this definition is more
-general.
+In the literature, an {lit}`η_ o` ordered set would be a {lit}`IsEta (ℵ_ o)` order, but this
+definition is more general.
 -/
 
 public section
@@ -39,10 +40,11 @@ open Cardinal
 universe u v
 
 /--
-If `α` is a type with a `LinearOrder`, and `c` is some `Cardinal` in the same universe, then
-`IsEta c α` states that for any two subsets `X Y : Set α` of cardinality less than `c`, if every
-element of `X` is less than every element of `Y`, then there is some `(z : α)` greater than all
-elements of `X` and less than all elements of `Y`.
+If {name}`α` is a type with a {name}`LinearOrder`, and {name}`c` is some {name}`Cardinal` in the
+same universe, then {lean}`IsEta c α` states that for any two subsets {lit}`X Y : Set α` of
+cardinality less than {lean}`c`, if every
+element of {lit}`X` is less than every element of {lit}`Y`, then there is some {lit}`z : α` greater
+than all elements of {lit}`X` and less than all elements of {lit}`Y`.
 -/
 @[expose]
 def IsEta (c : Cardinal.{u}) (α : Type u) [LinearOrder α] : Prop :=
@@ -55,7 +57,7 @@ open Order OrderType
 
 variable {α β γ : Type u} [LinearOrder α] [LinearOrder β] [LinearOrder γ] {c c' : Cardinal.{u}}
 
-/-- `IsEta` is unchanged under the order dual. -/
+/-- {name}`IsEta` is unchanged under the order dual. -/
 theorem dual_iff : IsEta c α ↔ IsEta c αᵒᵈ := by
   refine ⟨?_, ?_⟩ <;>
   exact fun hη _ _ hs ht hst ↦
@@ -98,7 +100,7 @@ private theorem of_isEta_iso (e : α ≃o β) : IsEta c α → IsEta c β := fun
   simpa +contextual [mk_image_eq e.symm.injective, e.symm_apply_lt, e.lt_symm_apply, *] using
     @H (e.symm '' s) (e.symm '' t)
 
-/-- Order-isomorphic linear orders satisfy `IsEta` for the same cardinal. -/
+/-- Order-isomorphic linear orders satisfy {name}`IsEta` for the same cardinal. -/
 protected theorem congr (e : α ≃o β) : IsEta c α ↔ IsEta c β :=
   ⟨of_isEta_iso e, of_isEta_iso e.symm⟩
 
@@ -116,11 +118,11 @@ section BackAndForth
 
 variable {r : α → α → Prop}
 
-/-- The image under `g` of the `r`-predecessors of `a` lying below `a`. -/
+/-- The image under {name}`g` of the {name}`r`-predecessors of {name}`a` lying below {name}`a`. -/
 private def lo (a : α) (g : ∀ y, r y a → β) : Set β :=
   Set.range fun x : {x : α // r x a ∧ x < a} ↦ g x x.prop.1
 
-/-- The image under `g` of the `r`-predecessors of `a` lying above `a`. -/
+/-- The image under {name}`g` of the {name}`r`-predecessors of {name}`a` lying above {name}`a`. -/
 private def hi (a : α) (g : ∀ y, r y a → β) : Set β :=
   Set.range fun x : {x : α // r x a ∧ a < x} ↦ g x x.prop.1
 
@@ -247,16 +249,16 @@ private theorem surjective_f (hα : IsEta #α α) (hords : (#β).ord = Ordinal.t
 end BackAndForth
 
 end IsEta
-
 open IsEta OrderType
-/-- If `β` is an `η_c` set, any linear order of cardinal `c` embeds into it. -/
+
+/-- If {name}`β` is an {lit}`η_c` set, any linear order of cardinal {lit}`c` embeds into it. -/
 public theorem OrderType.type_le_type_of_isEta {α β : Type u} [LinearOrder α] [LinearOrder β]
     (h : IsEta #α β) : type α ≤ type β := by
   obtain ⟨r, hr, hord⟩ := Cardinal.exists_ord_eq α
   obtain ⟨s, hs, -⟩ := Cardinal.exists_ord_eq β
   exact type_le_type_iff.2 ⟨.ofStrictMono _ (strictMono_f (h := h) (hord := hord) (s := s))⟩
 
-/-- Any two `η_c` ordered sets of cardinal `c` are order-isomorphic. -/
+/-- Any two {lit}`η_c` ordered sets of cardinal {lit}`c` are order-isomorphic. -/
 public theorem OrderType.type_eq_type_of_isEta {α β : Type u} [LinearOrder α] [LinearOrder β]
     (hα : IsEta #α α) (hβ : IsEta #β β) (heq : #α = #β) : type α = type β := by
   obtain ⟨r, hr, hord⟩ := Cardinal.exists_ord_eq α

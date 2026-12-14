@@ -15,15 +15,15 @@ import Mathlib.Tactic.DeriveFintype -- shake: keep
 /-!
 # Type of players
 
-This file implements the two-element type of players (`Left`, `Right`), alongside other basic
-notational machinery to be used within game theory.
+This file implements the two-element type of players ({lit}`left`, {lit}`right`), alongside other
+basic notational machinery to be used within game theory.
 -/
 
 @[expose] public section
 
 universe u
 
-/-! ### Players -/
+/-! ## Players -/
 
 /-- Either the Left or Right player. -/
 @[aesop safe cases, grind cases]
@@ -39,7 +39,7 @@ namespace Player
 theorem left_ne_right : left ≠ right := Player.noConfusion
 theorem right_ne_left : right ≠ left := Player.noConfusion
 
-/-- Specify a function `Player → α` from its two outputs. -/
+/-- Specify a function {lean}`Player → α` from its two outputs. -/
 @[simp]
 abbrev cases {α : Sort*} (l r : α) : Player → α
   | left => l
@@ -100,7 +100,7 @@ instance : InvolutiveNeg Player where
 theorem compl_singleton (p : Player) : ({p} : Set Player)ᶜ = {-p} := by grind
 
 /--
-The multiplication of `Player`s is used to state the lemmas about the multiplication of
+The multiplication of {name}`Player`s is used to state the lemmas about the multiplication of
 combinatorial games, such as `IGame.mulOption_mem_moves_mul`.
 -/
 instance : Mul Player where mul
@@ -132,7 +132,7 @@ instance : CommGroup Player where
 section LE
 variable {α : Type*}
 
-/-- A predicate for `x ≤ y` or `y ≤ x`, according to the player. -/
+/-- A predicate for {lean}`x ≤ y` or {lean}`y ≤ x`, according to the player. -/
 protected abbrev LE [LE α] (p : Player) (x y : α) : Prop := p.cases (x ≤ y) (y ≤ x)
 
 theorem left_le [LE α] {x y : α} : left.LE x y ↔ x ≤ y := .rfl
@@ -161,7 +161,7 @@ theorem le_congr [Preorder α] {p : Player} {x₁ x₂ y₁ y₂ : α}
 theorem neg_le_iff_swap [LE α] {p : Player} {x y : α} : (-p).LE x y ↔ p.LE y x := by
   cases p <;> rfl
 
-/-- A predicate for `x < y` or `y < x`, according to the player. -/
+/-- A predicate for {lean}`x < y` or {lean}`y < x`, according to the player. -/
 protected abbrev LT [LT α] (p : Player) (x y : α) : Prop := p.cases (x < y) (y < x)
 
 theorem left_lt [LT α] {x y : α} : left.LT x y ↔ x < y := .rfl
@@ -198,11 +198,11 @@ end LE
 
 end Player
 
-/-! ### Outcomes -/
+/-! ## Outcomes -/
 
 /-- The three possible outcomes of a game.
 
-We register a linear order, with `⊤ = win` and `⊥ = loss`. -/
+We register a linear order, with {lit}`⊤ = win` and {lit}`⊥ = loss`. -/
 inductive Outcome : Type
   /-- A given player loses in perfect play. -/
   | loss
@@ -214,7 +214,7 @@ deriving DecidableEq, Fintype, Inhabited
 
 namespace Outcome
 
-/-- An auxiliary definition for the `LinearOrder` instance on `Outcome`. -/
+/-- An auxiliary definition for the {lean}`LinearOrder` instance on {lean}`Outcome`. -/
 private def toNat : Outcome → ℕ
   | loss => 0
   | draw => 1
@@ -240,11 +240,11 @@ end Outcome
 
 open Player
 
-/-! ### OfSets -/
+/-! ## OfSets -/
 
 /--
-Type class for the `ofSets` operation.
-Used to implement the `!{st}` and `!{s | t}` syntax.
+Type class for the {name (full := OfSets.ofSets)}`ofSets` operation.
+Used to implement the {lit}`!{st}` and {lit}`!{s | t}` syntax.
 -/
 class OfSets (α : Type (u + 1)) (Valid : outParam ((Player → Set α) → Prop)) where
   /-- Construct a combinatorial game from its left and right sets. -/
@@ -257,7 +257,7 @@ macro "!{" st:term "}'" h:term:max : term => `(OfSets.ofSets $st $h)
 @[inherit_doc OfSets.ofSets]
 macro "!{" s:term " | " t:term "}'" h:term:max : term => `(!{Player.cases $s $t}'$h)
 
-/-- A tactic which attempts to automatically solve goals which appear on `OfSets`. -/
+/-- A tactic which attempts to automatically solve goals which appear on {name}`OfSets`. -/
 macro "of_sets_tactic" : tactic =>
   `(tactic| first
     | done
@@ -280,7 +280,10 @@ recommended_spelling "ofSets" for "!{st}" in [ofSets, «term!{_}»]
 recommended_spelling "ofSets" for "!{s | t}" in [ofSets, «term!{_|_}»]
 
 open Lean PrettyPrinter Delaborator SubExpr in
-/-- Delaborates `ofSets (Player.cases s t)` to `!{s | t}` and `ofSets st` to `!{st}`. -/
+/--
+Delaborates {lit}`ofSets (Player.cases s t) _` to {lit}`!{s | t}` and {lit}`ofSets st _` to
+{lit}`!{st}`.
+-/
 @[app_delab OfSets.ofSets]
 meta def delabOfSets : Delab := do
   let e ← getExpr

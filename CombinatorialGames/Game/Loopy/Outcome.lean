@@ -183,9 +183,9 @@ theorem StopperFor.not_isDraw (h : StopperFor p x) : ¬ IsDraw p x :=
 theorem Stopper.not_isDraw (p : Player) (h : Stopper x) : ¬ IsDraw p x :=
   (h p).not_isDraw
 
-/-! ### Outcome calculations -/
+/-! ## Outcome calculations -/
 
-/-! #### dud -/
+/-! ### dud -/
 
 theorem isStrategy_dud (p : Player) : IsStrategy p {dud} := by
   simp [IsStrategy]
@@ -202,7 +202,7 @@ theorem isDraw_dud (p : Player) : IsDraw p dud := by
 theorem outcomeFor_dud (p : Player) : outcomeFor p dud = .draw := by
   simp
 
-/-! #### on -/
+/-! ### on -/
 
 @[simp]
 theorem isLoss_right_on : IsLoss right on := by
@@ -222,7 +222,7 @@ theorem outcomeFor_left_on : outcomeFor left on = .win := by
 theorem outcomeFor_right_on : outcomeFor right on = .loss := by
   simp
 
-/-! #### off -/
+/-! ### off -/
 
 @[simp]
 theorem isLoss_left_off : IsLoss left off := by
@@ -242,7 +242,7 @@ theorem outcomeFor_left_off : outcomeFor left off = .loss := by
 theorem outcomeFor_right_off : outcomeFor right off = .win := by
   simp
 
-/-! #### tis and tisn -/
+/-! ### tis and tisn -/
 
 theorem isStrategy_tis (p : Player) : IsStrategy p {tis} := by
   cases p <;> simp [IsStrategy]
@@ -293,7 +293,7 @@ theorem outcomeFor_right_tisn : outcomeFor right tisn = .draw := by
 
 end LGame
 
-/-! ### Outcomes of well-founded games -/
+/-! ## Outcomes of well-founded games -/
 
 namespace IGame
 variable {x : IGame}

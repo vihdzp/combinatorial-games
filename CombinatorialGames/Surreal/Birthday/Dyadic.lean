@@ -30,7 +30,7 @@ theorem Nat.div_lt_div_iff_exists {a b c : ℕ} : a / c < b / c ↔ ∃ d, a < d
 
 public section
 
-/-! ### Surreals to dyadics -/
+/-! ## Surreals to dyadics -/
 
 section Ordinal
 open Ordinal
@@ -54,7 +54,7 @@ theorem Surreal.birthday_lt_omega0_iff {x : Surreal} :
 
 end Ordinal
 
-/-! ### Explicit birthday of dyadic numbers -/
+/-! ## Explicit birthday of dyadic numbers -/
 
 /-- The birthday of a dyadic number can be computed explicitly. -/
 @[expose]

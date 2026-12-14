@@ -31,7 +31,7 @@ public noncomputable section
 namespace IGame
 open WeaklyImpartial
 
-/-! ### Grundy value -/
+/-! ## Grundy value -/
 
 /-- The left or right Grundy value of a game is recursively defined as the minimum excluded value
 (the infimum of the complement) of the left or right Grundy values of its left or right options.

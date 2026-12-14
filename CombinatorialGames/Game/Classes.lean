@@ -52,7 +52,7 @@ universe u
 
 namespace IGame
 
-/-! ### Dicotic games -/
+/-! ## Dicotic games -/
 
 /-- A game `x` is dicotic if both players can move from every nonempty subposition of `x`. -/
 @[mk_iff dicotic_def']
@@ -142,7 +142,7 @@ protected instance zsmul (n : ℤ) (x : IGame) [Dicotic x] : Dicotic (n • x) :
 
 end Dicotic
 
-/-! ### Self-negative games -/
+/-! ## Self-negative games -/
 
 /-- An auxiliary typeclass for games which are equivalent to their own negative. This allows us to
 generalize results about impartial games. -/
@@ -245,7 +245,7 @@ theorem fuzzy_iff_add_fuzzy_zero' : x ‖ y ↔ x + y ‖ 0 := by
 
 end NegSelfEquiv
 
-/-! ### "Weakly" impartial games -/
+/-! ## "Weakly" impartial games -/
 
 /-- A weakly impartial game is one that's equivalent to its negative, such that each left and right
 move is also weakly impartial.
@@ -376,7 +376,7 @@ theorem fuzzy_zero_of_forall_exists {x y : IGame} [WeaklyImpartial x]
 
 end WeaklyImpartial
 
-/-! ### Impartial games -/
+/-! ## Impartial games -/
 
 /--
 An impartial game is one that's equal to its negative, such that each left and right move is also
@@ -517,7 +517,7 @@ decreasing_by igame_wf
 
 end Impartial
 
-/-! ### Numeric games -/
+/-! ## Numeric games -/
 
 /-- A game `!{s | t}` is numeric if everything in `s` is less than everything in `t`, and all the
 elements of these sets are also numeric.
@@ -684,7 +684,7 @@ protected instance intCast : ∀ n : ℤ, Numeric n
 
 end Numeric
 
-/-! ### Short games -/
+/-! ## Short games -/
 
 /-- A short game is one with finitely many subpositions. That is, the left and right sets are
 finite, and all of the games in them are short as well. -/

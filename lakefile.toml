@@ -9,6 +9,7 @@ pp.unicode.fun = true
 autoImplicit = false
 relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
+doc.verso = true
 
 [[lean_lib]]
 name = "CombinatorialGames"

@@ -22,7 +22,7 @@ the standard definition of natural operations as "polynomial operations on the C
 - `ofAddMonoidAlgebra_def`: an explicit characterization of the map `ℕ[NatOrdinal] → NatOrdinal`.
 -/
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 namespace Ordinal
 

@@ -47,7 +47,7 @@ macro "game_cmp" : tactic =>
 
 register_hint 200 game_cmp
 
-/-! ### Extra tagged lemmas -/
+/-! ## Extra tagged lemmas -/
 
 public section
 

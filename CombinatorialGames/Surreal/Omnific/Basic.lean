@@ -33,7 +33,7 @@ open IGame Set
 -- This lets `aesop` automatically close goals about `round`.
 attribute [local simp] add_assoc sub_lt_iff_lt_add
 
-/-! ### Rounding operation -/
+/-! ## Rounding operation -/
 
 /-- We define `x.round r = {x - r | x + r}` whenever `0 < r`. For `r ≤ 0`, we set the junk value
 `x.round r = x`.
@@ -142,7 +142,7 @@ theorem round_mul_of_eq {x y r : Surreal} (h : 0 ≤ r) (hx : x.round r = x) (hy
     union_singleton, image_insert_eq, image_singleton, range_singleton, range_insert]
   congr <;> dsimp <;> rw [hx, hy] <;> grind
 
-/-! ### Omnific integers -/
+/-! ## Omnific integers -/
 
 /-- An omnific integer is one such that `x = {x - 1 | x + 1}`. These are an analog of the integers
 to the surreals. -/

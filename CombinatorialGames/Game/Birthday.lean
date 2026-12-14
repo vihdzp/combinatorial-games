@@ -30,7 +30,7 @@ universe u
 
 open NatOrdinal Order Set
 
-/-! ### Stuff for Mathlib -/
+/-! ## Stuff for Mathlib -/
 
 theorem ciSup_eq_bot {α : Type*} {ι : Sort*} [ConditionallyCompleteLinearOrderBot α] {f : ι → α}
     (hf : BddAbove (range f)) : ⨆ i, f i = ⊥ ↔ ∀ i, f i = ⊥ := by
@@ -39,7 +39,7 @@ theorem ciSup_eq_bot {α : Type*} {ι : Sort*} [ConditionallyCompleteLinearOrder
 instance {α : Type*} [ConditionallyCompleteLinearOrderBot α] : OrderSupSet α where
   isLUB_sSup_of_isLUB _ _ ha := isLUB_csSup' ha.bddAbove
 
-/-! ### `IGame` birthday -/
+/-! ## `IGame` birthday -/
 
 public noncomputable section
 
@@ -241,7 +241,7 @@ instance small_setOfPred_birthday_lt (o : NatOrdinal.{u}) : Small.{u} {x | birth
 instance small_setOfPred_birthday_le (o : NatOrdinal.{u}) : Small.{u} {x | birthday x ≤ o} := by
   simpa using small_setOfPred_birthday_lt (o + 1)
 
-/-! #### Short games -/
+/-! ### Short games -/
 
 /-- The finset of all games with birthday ≤ n. -/
 noncomputable def birthdayFinset : ℕ → Finset IGame.{u}
@@ -327,7 +327,7 @@ theorem birthday_eq_one {x : IGame} : x.birthday = 1 ↔ x = 1 ∨ x = -1 ∨ x 
 
 end IGame
 
-/-! ### `Game` birthday -/
+/-! ## `Game` birthday -/
 
 namespace Game
 

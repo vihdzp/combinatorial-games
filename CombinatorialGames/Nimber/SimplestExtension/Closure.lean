@@ -26,7 +26,7 @@ universe u
 
 public section
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 section
 variable {R : Type*}
@@ -107,7 +107,7 @@ open Set
 instance : IsRegularCardinalOrder Nimber :=
   inferInstanceAs (IsRegularCardinalOrder Ordinal)
 
-/-! ### Groups -/
+/-! ## Groups -/
 
 section AddSubgroup
 open AddSubgroup
@@ -311,7 +311,7 @@ theorem enumGroup_natCast (n : ℕ) : enumGroup n = ∗(2 ^ n) := by
 
 end AddSubgroup
 
-/-! ### Rings -/
+/-! ## Rings -/
 
 section Subring
 open Subring
@@ -510,7 +510,7 @@ theorem enumRing_zero : enumRing 0 = ∗2 := by
 
 end Subring
 
-/-! ### Fields -/
+/-! ## Fields -/
 
 section Subfield
 open Subfield
