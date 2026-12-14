@@ -20,7 +20,7 @@ always prefer moving to `z` than to `y`, so we can completely ignore `y`. Domina
 are defined analogously.
 
 We define `undominate x` by hereditarily removing all dominated positions, and prove
-`undominate x ≈ x` for any **short** game. See `undominate_equiv`.
+`undominate x ≈ x` for any *short* game. See `undominate_equiv`.
 
 Note that the short hypothesis is indispensible, since e.g. `undominate ω = 0`.
 
