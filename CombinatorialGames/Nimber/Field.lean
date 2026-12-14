@@ -16,6 +16,9 @@ import Mathlib.SetTheory.Ordinal.Arithmetic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring.RingNF
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # Nimber multiplication and division
 
@@ -24,7 +27,7 @@ The nim product `a * b` is recursively defined as the least nimber not equal to 
 form a field.
 
 It's possible to show the existence of the nimber inverse implicitly via the simplest extension
-theorem. Instead, we employ the explicit formula given in [On Numbers And Games][conway2001]
+theorem. Instead, we employ the explicit formula given in {cite "conway2001"}[On Numbers And Games]
 (p. 56), which uses mutual induction and mimics the definition for the surreal inverse. This
 definition `invAux` "accidentally" gives the inverse of `0` as `1`, which the real inverse corrects.
 -/

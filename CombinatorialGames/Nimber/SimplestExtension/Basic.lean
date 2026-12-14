@@ -13,6 +13,9 @@ import Mathlib.Algebra.CharP.Two
 import Mathlib.Algebra.Order.Monoid.Canonical.Basic
 import Mathlib.SetTheory.Ordinal.Principal
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # Simplest extension theorems
 
@@ -31,7 +34,11 @@ The simplest extension theorem states:
 This file proves the first 3/4 parts of the theorem. The last part will be proven in
 `CombinatorialGames.Nimber.SimplestExtension.Algebraic`.
 
-The proof follows Aaron Siegel's Combinatorial Games, pp. 440-444.
+The proof follows {cite "siegel2013"}[Siegel], pp. 440-444.
+
+## References
+
+* {cite "siegel2013"}[Aaron N. Siegel, _Combinatorial game theory_]
 -/
 
 open Order Ordinal Set

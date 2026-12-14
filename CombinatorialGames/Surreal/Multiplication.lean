@@ -10,12 +10,16 @@ public import CombinatorialGames.Surreal.Basic
 import Mathlib.Logic.Hydra
 import Mathlib.Tactic.Abel
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # Surreal multiplication
 
 In this file, we show that multiplication of surreal numbers is well-defined, and thus the surreal
-numbers form a linear ordered commutative ring. This is Theorem 8 in [Conway2001], or Theorem 3.8 in
-[SchleicherStoll].
+numbers form a linear ordered commutative ring. This is Theorem 8 in
+{cite "conway2001"}[On Numbers and Games], or Theorem 3.8 in
+{cite "schleicher2006"}[An introduction to Conway's games and numbers].
 
 An inductive argument proves the following three main theorems:
 
@@ -27,9 +31,9 @@ P1 allows us to define multiplication as an operation on numeric pregames, P2 sa
 well-defined as an operation on the quotient by `IGame.Equiv`, namely the surreal numbers, and P3 is
 an axiom that needs to be satisfied for the surreals to be a `OrderedRing`.
 
-We follow the proof in [SchleicherStoll], except that we use the well-foundedness of the hydra
-relation `CutExpand` on `Multiset IGame` instead of the argument based on a depth function in the
-paper. As in said argument, P3 is proven by proxy of an auxiliary P4, which states that for
+We follow the proof from Schleicher and Stoll, except that we use the well-foundedness of the
+Dershowitz-Manna relation on `Multiset IGame` instead of the argument based on a depth function in
+the paper. As in said argument, P3 is proven by proxy of an auxiliary P4, which states that for
 `x₁ < x₂` and `y`, then `x₁ * y + x₂ * a < x₁ * a + x₂ * y` when `a ∈ yᴸ`, and
 `x₁ * b + x₂ * y < x₁ * y + x₂ * b` when `b ∈ yᴿ`.
 
@@ -48,6 +52,12 @@ goes for the other parts of the proof.
 
 Note also that we express all inequalities in terms of `Game` instead of `IGame`; this allows us to
 make use of `abel` and all of the theorems on `OrderedAddCommGroup`.
+
+## References
+
+* {cite "conway2001"}[John H. Conway, _On Numbers and Games_]
+* {cite "schleicher2006"}[Dierk Schleicher and Michael Stoll,
+  _An introduction to Conway's games and numbers_]
 -/
 
 universe u
@@ -153,11 +163,13 @@ lemma Args.numeric_P24 {x₁ x₂ y} :
     (Args.P24 x₁ x₂ y).Numeric ↔ x₁.Numeric ∧ x₂.Numeric ∧ y.Numeric := by
   simp [Args.Numeric, Args.toMultiset]
 
-/-- The well-founded relation specifying when a list of game arguments is considered simpler than
+/--
+The well-founded relation specifying when a list of game arguments is considered simpler than
 another: `ArgsRel a₁ a₂` is true if `a₁`, considered as a multiset, can be obtained from `a₂` by
 repeatedly removing a game from `a₂` and adding back one or two options of the game.
 
-See also `WellFounded.CutExpand`. -/
+See also `WellFounded.CutExpand`.
+-/
 def ArgsRel := InvImage (TransGen <| CutExpand fun x y => ∃ p, x ∈ y.moves p) Args.toMultiset
 
 instance wellFounded_argsRel : WellFounded ArgsRel :=
@@ -170,10 +182,12 @@ lemma ArgsRel.numeric_closed {a' a} : ArgsRel a' a → a.Numeric → a'.Numeric 
     ⟨fun _ h => (h.elim fun _ => Subposition.of_mem_moves).irrefl⟩ _ fun h h' ↦
       h'.subposition (h.elim fun _ => Subposition.of_mem_moves)
 
-/-- The statement that we will show by induction for all `Numeric` args, using the well-founded
-relation `ArgsRel`.
+/--
+The statement that we will show by induction for all `Numeric` args, using the well-founded relation
+`ArgsRel`.
 
-The inductive hypothesis in the proof will be `∀ a', ArgsRel a' a → P124 a`. -/
+The inductive hypothesis in the proof will be `∀ a', ArgsRel a' a → P124 a`.
+-/
 def P124 : Args → Prop
   | (Args.P1 x y) => Numeric (x * y)
   | (Args.P24 x₁ x₂ y) => P24 x₁ x₂ y

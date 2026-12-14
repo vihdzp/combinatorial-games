@@ -13,6 +13,9 @@ import CombinatorialGames.Tactic.OrdinalAlias
 import CombinatorialGames.Tactic.Register
 import Mathlib.Data.Nat.Bitwise
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # Nimbers
 
@@ -28,8 +31,8 @@ together as nimbers.
 
 ## Notation
 
-Following [On Numbers And Games][conway2001] (p. 121), we define notation `∗o` for the cast from
-`Ordinal` to `Nimber`. Note that for general `n : ℕ`, `∗n` is **not** the same as `↑n`. For
+Following {cite "conway2001"}[On Numbers And Games] (p. 121), we define notation `∗o` for the cast
+from `Ordinal` to `Nimber`. Note that for general `n : ℕ`, `∗n` is **not** the same as `↑n`. For
 instance, `∗2 ≠ 0`, whereas `↑2 = ↑1 + ↑1 = 0`.
 
 ## Implementation notes
