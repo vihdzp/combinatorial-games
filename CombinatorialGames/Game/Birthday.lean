@@ -45,8 +45,10 @@ public noncomputable section
 
 namespace IGame
 
-/-- The birthday of an {name}`IGame` is inductively defined as the least strict upper bound of the
-birthdays of its options. It may be thought as the "step" in which a certain game is constructed. -/
+/--
+The birthday of an {name}`IGame` is inductively defined as the least strict upper bound of the
+birthdays of its options. It may be thought as the "step" in which a certain game is constructed.
+-/
 def birthday (x : IGame.{u}) : NatOrdinal.{u} :=
   ⨆ p, ⨆ y : x.moves p, birthday y + 1
 termination_by x
@@ -330,7 +332,7 @@ end IGame
 
 namespace Game
 
-/-- The birthday of a game is defined as the least birthday among all pre-games that define it. -/
+/-- The birthday of a game is defined as the least birthday among all game forms that define it. -/
 noncomputable def birthday (x : Game.{u}) : NatOrdinal.{u} :=
   sInf (IGame.birthday '' (mk ⁻¹' {x}))
 
