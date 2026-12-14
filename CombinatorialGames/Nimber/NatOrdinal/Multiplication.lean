@@ -76,7 +76,7 @@ private theorem mul_natCast_le_nmul (x : Ordinal) (n : ℕ) :
     apply mul_natCast_le_nmul
 termination_by x
 
-/-- A version of `mul_le_nmul` stated in terms of `Ordinal`. -/
+/-- A version of `mul_le_nmul` stated in terms of {name}`Ordinal`. -/
 theorem mul_le_nmul' (a b : Ordinal) : (∗a * ∗b).val ≤ (NatOrdinal.of a * NatOrdinal.of b).val := by
   -- `a = 0` or `b = 0` are trivial.
   obtain rfl | ha₀ := eq_or_ne a 0; · simp

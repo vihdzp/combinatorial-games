@@ -32,7 +32,7 @@ universe u
 
 @[expose] public noncomputable section
 
-/-! ### Simplicity theorem -/
+/-! ## Simplicity theorem -/
 
 namespace IGame
 
@@ -77,25 +77,25 @@ theorem Fits.congr {x y z : IGame} (h : x ≈ y) (hx : x.Fits z) : y.Fits z := b
 theorem fits_congr {x y z : IGame} (h : x ≈ y) : x.Fits z ↔ y.Fits z :=
   ⟨.congr h, .congr h.symm⟩
 
-/-- A variant of the **simplicity theorem** with hypotheses that are easier to show. -/
-theorem Fits.equiv_of_forall_moves {x y : IGame} (hx : x.Fits y)
+/-- A variant of the *simplicity theorem* with hypotheses that are easier to show. -/
+theorem Fits.equiv_of_forall_mem_moves {x y : IGame} (hx : x.Fits y)
     (hl : ∀ z ∈ xᴸ, ∃ w ∈ yᴸ, z ≤ w) (hr : ∀ z ∈ xᴿ, ∃ w ∈ yᴿ, w ≤ z) : x ≈ y :=
-  ⟨le_of_forall_moves_right_lf hx.2 hl, le_of_forall_moves_left_lf hx.1 hr⟩
+  ⟨le_of_forall_mem_moves_right_lf hx.2 hl, le_of_forall_mem_moves_left_lf hx.1 hr⟩
 
-/-- A variant of the **simplicity theorem** which replaces one of the games by another whose moves
+/-- A variant of the *simplicity theorem* which replaces one of the games by another whose moves
 are easier to enumerate. -/
-theorem Fits.equiv_of_forall_moves_of_equiv {x y : IGame} (a : IGame) (h : x ≈ a) (hx : x.Fits y)
-    (hl : ∀ z ∈ aᴸ, ∃ w ∈ yᴸ, z ≤ w) (hr : ∀ z ∈ aᴿ, ∃ w ∈ yᴿ, w ≤ z) : x ≈ y :=
-  h.trans <| Fits.equiv_of_forall_moves (hx.congr h) hl hr
+theorem Fits.equiv_of_forall_mem_moves_of_equiv {x y : IGame} (a : IGame) (h : x ≈ a)
+    (hx : x.Fits y) (hl : ∀ z ∈ aᴸ, ∃ w ∈ yᴸ, z ≤ w) (hr : ∀ z ∈ aᴿ, ∃ w ∈ yᴿ, w ≤ z) : x ≈ y :=
+  h.trans <| Fits.equiv_of_forall_mem_moves (hx.congr h) hl hr
 
-/-- A variant of the **simplicity theorem**: if a numeric game `x` fits within a game `y`, but none
+/-- A variant of the *simplicity theorem*: if a numeric game `x` fits within a game `y`, but none
 of its options do, then `x ≈ y`.
 
-Note that under most circumstances, `Fits.equiv_of_forall_moves` is easier to use. -/
+Note that under most circumstances, `Fits.equiv_of_forall_mem_moves` is easier to use. -/
 theorem Fits.equiv_of_forall_not_fits {x y : IGame} [Numeric x] (hx : x.Fits y)
     (h : ∀ p, ∀ z ∈ x.moves p, ¬ z.Fits y) : x ≈ y := by
   simp_rw [not_fits_iff] at h
-  apply hx.equiv_of_forall_moves
+  apply hx.equiv_of_forall_mem_moves
   · refine fun z hz ↦ (h _ z hz).resolve_right ?_
     rintro ⟨w, hw, hwz⟩
     exact hx.2 w hw <| hwz.trans (Numeric.left_lt hz).le
@@ -103,7 +103,7 @@ theorem Fits.equiv_of_forall_not_fits {x y : IGame} [Numeric x] (hx : x.Fits y)
     rintro ⟨w, hw, hwz⟩
     exact hx.1 w hw <| (Numeric.lt_right hz).le.trans hwz
 
-/-- A variant of the **simplicity theorem**: if `x` is the numeric game with the least birthday that
+/-- A variant of the *simplicity theorem*: if `x` is the numeric game with the least birthday that
 fits within `y`, then `x ≈ y`. -/
 theorem Fits.equiv_of_forall_birthday_le {x y : IGame} [Numeric x] (hx : x.Fits y)
     (H : ∀ z, Numeric z → z.Fits y → x.birthday ≤ z.birthday) : x ≈ y :=
@@ -135,7 +135,7 @@ theorem equiv_one_of_fits {x : IGame} (hx : Fits 1 x) (h : ¬ x ≈ 0) : x ≈ 1
 
 end IGame
 
-/-! ### Surreal numbers -/
+/-! ## Surreal numbers -/
 
 open IGame
 
@@ -146,7 +146,7 @@ def Surreal : Type (u + 1) :=
 
 namespace Surreal
 
-/-- The quotient map from the subtype of numeric `IGame`s into `Game`. -/
+/-- The quotient map from the subtype of numeric {name}`IGame`s into {name}`Game`. -/
 def mk (x : IGame) [h : Numeric x] : Surreal := Quotient.mk _ ⟨x, h⟩
 theorem mk_eq_mk {x y : IGame} [Numeric x] [Numeric y] : mk x = mk y ↔ x ≈ y := Quotient.eq
 
@@ -246,7 +246,7 @@ instance : NeZero (1 : Surreal) where
 instance : Nontrivial Surreal :=
   ⟨_, _, zero_ne_one⟩
 
-/-- Casts a `Surreal` number into a `Game`. -/
+/-- Casts a {name}`Surreal` number into a {name}`Game`. -/
 def toGame : Surreal ↪o Game where
   toFun := Quotient.lift (fun x ↦ .mk x) fun _ _ ↦ Game.mk_eq
   inj' x y := by
@@ -275,6 +275,8 @@ def toGameAddHom : Surreal →+o Game where
   map_add' := by rintro ⟨_⟩ ⟨_⟩; rfl
   monotone' := toGame.monotone
 
+@[simp] theorem coe_toGameAddHom : ⇑toGameAddHom = ⇑toGame := rfl
+
 @[simp]
 theorem toGame_add (x y : Surreal) : toGame (x + y) = toGame x + toGame y :=
   toGameAddHom.map_add x y
@@ -290,12 +292,10 @@ theorem toGame_sub (x y : Surreal) : toGame (x - y) = toGame x - toGame y :=
 @[simp] theorem toGame_natCast (n : ℕ) : toGame n = n := map_natCast' toGameAddHom rfl n
 @[simp] theorem toGame_intCast (n : ℤ) : toGame n = n := map_intCast' toGameAddHom rfl n
 
-/-- Construct a `Surreal` from its left and right sets, and a proof that all elements from the left
-set are less than all the elements of the right set.
-
-Note that although this function is well-defined, this function isn't injective, nor do equivalence
-classes in Surreal have a canonical representative. (Note however that every short numeric game has
-a unique "canonical" form!) -/
+/--
+Construct a {name}`Surreal` from its left and right sets, and a proof that all elements from the
+left set are less than all the elements of the right set.
+-/
 instance : OfSets Surreal.{u} (fun st ↦ ∀ x ∈ st left, ∀ y ∈ st right, x < y) where
   ofSets st H _ _ := @mk !{fun p ↦ out '' st p} (.mk (by aesop) (by simp))
 
@@ -414,4 +414,38 @@ protected theorem _root_.IGame.Numeric.exists_between
   refine ⟨z.out, inferInstance, ?_, ?_⟩ <;> simpa [← Surreal.mk_lt_mk]
 
 end Surreal
+
+section NumberAvoid
+
+/-! ## Number avoidance -/
+
+namespace IGame
+
+/-- The weak *number avoidance theorem*: if `x` is numeric and `y` is not equivalent to a number,
+then the winning move in `x ⧏ y` is in `y`. -/
+theorem Numeric.exists_le_left_of_lf_of_notMem {x y : IGame} [x.Numeric]
+    (h : x ⧏ y) (hy : .mk y ∉ Set.range Surreal.toGame) : ∃ z ∈ yᴸ, x ≤ z := by
+  induction x using IGame.moveRecOn generalizing ‹x.Numeric› with | ind x ih
+  rw [lf_iff_exists_le] at h
+  rcases h with h | ⟨z, hzx, hzy⟩
+  · exact h
+  numeric
+  obtain ⟨w, hwy, hzw⟩ := ih .right z hzx fun hyz => hy ⟨.mk z, Game.mk_eq_mk.2 ⟨hzy, hyz⟩⟩
+  exact ⟨w, hwy, (Numeric.lt_right hzx).le.trans hzw⟩
+
+/-- The weak *number avoidance theorem*: if `y` is numeric and `x` is not equivalent to a number,
+then the winning move in `x ⧏ y` is in `x`. -/
+theorem Numeric.exists_right_le_of_lf_of_notMem {x y : IGame} [y.Numeric]
+    (h : x ⧏ y) (hx : .mk x ∉ Set.range Surreal.toGame) : ∃ z ∈ xᴿ, z ≤ y := by
+  rw [← IGame.neg_le_neg_iff] at h
+  suffices hnx : Game.mk (-x) ∉ Set.range Surreal.toGame by
+    simpa using Numeric.exists_le_left_of_lf_of_notMem h hnx
+  intro ⟨z, hz⟩
+  apply hx
+  rw [← neg_neg x, Game.mk_neg, ← hz, ← Surreal.toGame_neg]
+  exact Set.mem_range_self (-z)
+
+end IGame
+end NumberAvoid
+
 end

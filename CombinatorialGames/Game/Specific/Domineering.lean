@@ -15,6 +15,8 @@ import Mathlib.Algebra.Order.Sub.Unbundled.Basic
 import Mathlib.Algebra.Ring.Basic
 import Mathlib.Algebra.Ring.Int.Defs
 
+set_option doc.verso.suggestions true
+
 /-!
 # Domineering as a combinatorial game.
 
@@ -28,9 +30,10 @@ Most importantly, we need a general statement that allows us to discard irreleva
 Specifically to domineering, we need the fact that
 disjoint parts of the chessboard give sums of games.
 
-## Todo
+## TODO
 
-Refactor this file to adhere to the design notes specified in `CombinatorialGames.Game.Graph`.
+Refactor this file to adhere to the design notes specified in
+{module}`CombinatorialGames.Game.Graph`.
 -/
 
 @[expose] public section
@@ -39,7 +42,7 @@ namespace IGame
 
 open Function
 
-/-- A Domineering board is an arbitrary finite subset of `ℤ × ℤ`. -/
+/-- A Domineering board is an arbitrary finite subset of {lean}`ℤ × ℤ`. -/
 def Domineering := Finset (ℤ × ℤ) deriving DecidableEq
 
 /-- Cast a finset to a domineering position. -/
@@ -101,11 +104,21 @@ theorem moveRight_subset (b : Domineering) (m : ℤ × ℤ) :
 
 -- TODO: these should be functions `Domineering → Finset Domineering` rather than relations.
 
-/-- Left can move from `b` to `a` when there exists some `m ∈ left b` with `a = b.moveLeft m`. -/
+/--
+{given -show}`m`
+
+Left can move from {name}`b` to {name}`a` when there exists some {lean}`m ∈ left b` with
+{lean}`a = b.moveLeft m`.
+-/
 def relLeft (a b : Domineering) : Prop :=
   ∃ m ∈ left b, a = b.moveLeft m
 
-/-- Right can move from `b` to `a` when there exists some `m ∈ right b` with `a = b.moveRight m`. -/
+/--
+{given -show}`m`
+
+Right can move from {name}`b` to {name}`a` when there exists some {lean}`m ∈ right b` with
+{lean}`a = b.moveLeft m`.
+-/
 def relRight (a b : Domineering) : Prop :=
   ∃ m ∈ right b, a = b.moveRight m
 

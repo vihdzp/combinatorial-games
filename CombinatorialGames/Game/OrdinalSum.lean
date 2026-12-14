@@ -43,11 +43,11 @@ theorem moves_ordinalSum (p : Player) (x y : IGame) :
   rw [ordinalSum]
   ext; simp
 
-theorem forall_moves_ordinalSum {q : IGame → Prop} {p : Player} {x y : IGame} :
+theorem forall_mem_moves_ordinalSum {q : IGame → Prop} {p : Player} {x y : IGame} :
     (∀ z ∈ (x ∶ y).moves p, q z) ↔ (∀ z ∈ x.moves p, q z) ∧ (∀ z ∈ y.moves p, q (x ∶ z)) := by
   rw [moves_ordinalSum, forall_mem_union, forall_mem_image]
 
-theorem exists_moves_ordinalSum {q : IGame → Prop} {p : Player} {x y : IGame} :
+theorem exists_mem_moves_ordinalSum {q : IGame → Prop} {p : Player} {x y : IGame} :
     (∃ z ∈ (x ∶ y).moves p, q z) ↔ (∃ z ∈ x.moves p, q z) ∨ (∃ z ∈ y.moves p, q (x ∶ z)) := by
   rw [moves_ordinalSum, exists_mem_union, exists_mem_image]
 
@@ -104,10 +104,9 @@ theorem natOrdinal_ordinalSum_natOrdinal (a b : NatOrdinal) :
 
 @[simp]
 theorem ordinalSum_le_ordinalSum_iff_left {x y z : IGame} : x ∶ y ≤ x ∶ z ↔ y ≤ z := by
-  -- mathlib PR #45285
   induction y, z using Sym2.GameAdd.recursion wellFounded_subposition with | ind y z ih
   rw [Sym2.eq_swap] at ih
-  rw [le_iff_forall_lf, le_iff_forall_lf, forall_moves_ordinalSum, forall_moves_ordinalSum,
+  rw [le_iff_forall_lf, le_iff_forall_lf, forall_mem_moves_ordinalSum, forall_mem_moves_ordinalSum,
     and_and_and_comm,
     forall₂_congr fun c hc => (ih z c (.snd (.of_mem_moves hc))).not,
     forall₂_congr fun c hc => (ih c y (.fst (.of_mem_moves hc))).not]
@@ -153,11 +152,11 @@ theorem ordinalSum_right_congr (x : IGame) {y z : IGame} (h : y ≈ z) : x ∶ y
 
 mutual
 
-/-- Part of **Norton's Lemma**: if `z` does not have a game equivalent to `x` as a subposition,
+/-- Part of *Norton's Lemma*: if `z` does not have a game equivalent to `x` as a subposition,
 then `x ∶ y ≤ z` exactly when `x ≤ z`. -/
 theorem ordinalSum_le_iff_of_forall_wsubposition {x y z : IGame}
     (h : ∀ c, WSubposition c z → ¬x ≈ c) : x ∶ y ≤ z ↔ x ≤ z := by
-  rw [le_iff_forall_lf, le_iff_forall_lf, forall_moves_ordinalSum,
+  rw [le_iff_forall_lf, le_iff_forall_lf, forall_mem_moves_ordinalSum,
     forall₂_congr fun c hc => (le_ordinalSum_iff_of_forall_wsubposition h).not,
     forall₂_congr fun c hc => (le_ordinalSum_iff_of_forall_wsubposition
       fun u hu => h u (hu.trans (.of_mem_moves hc))).not,
@@ -169,11 +168,11 @@ theorem ordinalSum_le_iff_of_forall_wsubposition {x y z : IGame}
 termination_by (y, z)
 decreasing_by igame_wf
 
-/-- Part of **Norton's Lemma**: if `z` does not have a game equivalent to `x` as a subposition,
+/-- Part of *Norton's Lemma*: if `z` does not have a game equivalent to `x` as a subposition,
 then `z ≤ x ∶ y` exactly when `z ≤ x`. -/
 theorem le_ordinalSum_iff_of_forall_wsubposition {x y z : IGame}
     (h : ∀ c, WSubposition c z → ¬x ≈ c) : z ≤ x ∶ y ↔ z ≤ x := by
-  rw [le_iff_forall_lf, le_iff_forall_lf, forall_moves_ordinalSum,
+  rw [le_iff_forall_lf, le_iff_forall_lf, forall_mem_moves_ordinalSum,
     forall₂_congr fun c hc => (ordinalSum_le_iff_of_forall_wsubposition h).not,
     forall₂_congr fun c hc => (ordinalSum_le_iff_of_forall_wsubposition
       fun u hu => h u (hu.trans (.of_mem_moves hc))).not,
@@ -187,19 +186,19 @@ decreasing_by igame_wf
 
 end
 
-/-- Part of **Norton's Lemma**: if `z` does not have a game equivalent to `x` as a subposition,
+/-- Part of *Norton's Lemma*: if `z` does not have a game equivalent to `x` as a subposition,
 then `x ∶ y ⧏ z` exactly when `x ⧏ z`. -/
 theorem ordinalSum_lf_iff_of_forall_wsubposition {x y z : IGame}
     (h : ∀ c, WSubposition c z → ¬x ≈ c) : x ∶ y ⧏ z ↔ x ⧏ z :=
   (le_ordinalSum_iff_of_forall_wsubposition h).not
 
-/-- Part of **Norton's Lemma**: if `z` does not have a game equivalent to `x` as a subposition,
+/-- Part of *Norton's Lemma*: if `z` does not have a game equivalent to `x` as a subposition,
 then `z ⧏ x ∶ y` exactly when `z ⧏ x`. -/
 theorem lf_ordinalSum_iff_of_forall_wsubposition {x y z : IGame}
     (h : ∀ c, WSubposition c z → ¬x ≈ c) : z ⧏ x ∶ y ↔ z ⧏ x :=
   (ordinalSum_le_iff_of_forall_wsubposition h).not
 
-/-- Part of **Norton's Lemma**: if `z` does not have a game equivalent to `x` as a subposition,
+/-- Part of *Norton's Lemma*: if `z` does not have a game equivalent to `x` as a subposition,
 then `x ∶ y < z` exactly when `x < z`. -/
 theorem ordinalSum_lt_iff_of_forall_wsubposition {x y z : IGame}
     (h : ∀ c, WSubposition c z → ¬x ≈ c) : x ∶ y < z ↔ x < z := by
@@ -207,7 +206,7 @@ theorem ordinalSum_lt_iff_of_forall_wsubposition {x y z : IGame}
     ordinalSum_le_iff_of_forall_wsubposition h,
     ordinalSum_lf_iff_of_forall_wsubposition h]
 
-/-- Part of **Norton's Lemma**: if `z` does not have a game equivalent to `x` as a subposition,
+/-- Part of *Norton's Lemma*: if `z` does not have a game equivalent to `x` as a subposition,
 then `z < x ∶ y` exactly when `z < x`. -/
 theorem lt_ordinalSum_iff_of_forall_wsubposition {x y z : IGame}
     (h : ∀ c, WSubposition c z → ¬x ≈ c) : z < x ∶ y ↔ z < x := by
@@ -215,13 +214,13 @@ theorem lt_ordinalSum_iff_of_forall_wsubposition {x y z : IGame}
     le_ordinalSum_iff_of_forall_wsubposition h,
     lf_ordinalSum_iff_of_forall_wsubposition h]
 
-/-- Part of **Norton's Lemma**: if `z` does not have a game equivalent to `x` as a subposition,
+/-- Part of *Norton's Lemma*: if `z` does not have a game equivalent to `x` as a subposition,
 then `x ∶ y ‖ z` exactly when `x ‖ z`. -/
 theorem ordinalSum_fuzzy_iff_of_forall_wsubposition {x y z : IGame}
     (h : ∀ c, WSubposition c z → ¬x ≈ c) : x ∶ y ‖ z ↔ x ‖ z :=
   (lf_ordinalSum_iff_of_forall_wsubposition h).and (ordinalSum_lf_iff_of_forall_wsubposition h)
 
-/-- Part of **Norton's Lemma**: if `z` does not have a game equivalent to `x` as a subposition,
+/-- Part of *Norton's Lemma*: if `z` does not have a game equivalent to `x` as a subposition,
 then `z ‖ x ∶ y` exactly when `z ‖ x`. -/
 theorem fuzzy_ordinalSum_iff_of_forall_wsubposition {x y z : IGame}
     (h : ∀ c, WSubposition c z → ¬x ≈ c) : z ‖ x ∶ y ↔ z ‖ x :=

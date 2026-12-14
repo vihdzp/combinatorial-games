@@ -16,13 +16,14 @@ import Mathlib.Tactic.Abel
 /-!
 # Combinatorial games
 
-In this file we construct the quotient of games `IGame` under equivalence, and prove that it forms
-an `OrderedAddCommGroup`. We take advantage of this structure to prove two particularly tedious
-theorems on `IGame`, namely `IGame.mul_add_equiv` and `IGame.mul_assoc_equiv`.
+In this file we construct the quotient of games {name}`IGame` under equivalence, and prove that it
+forms an ordered commutative group ({name}`AddCommGroup` + {name}`IsOrderedAddMonoid`). We take
+advantage of this structure to prove two particularly tedious theorems on {name}`IGame`, namely
+`IGame.mul_add_equiv` and `IGame.mul_assoc_equiv`.
 
 It might be tempting to write `mk (x * y)` as `mk x * mk y`, but the latter is not well-defined, as
 there exist `x₁ ≈ x₂` and `y₁ ≈ y₂` with `x₁ * y₁ ≉ x₂ * y₂`. See
-`CombinatorialGames.Counterexamples.Multiplication` for a proof.
+{module -checked}`CombinatorialGames.Counterexamples.Multiplication` for a proof.
 -/
 
 universe u
@@ -31,22 +32,24 @@ universe u
 
 open IGame Set Pointwise
 
-/-- Games up to equivalence.
+/--
+Games up to equivalence.
 
-If `x` and `y` are combinatorial games (`IGame`), we say that `x ≈ y` when both `x ≤ y` and `y ≤ x`.
-Broadly, this means neither player has a preference in playing either game, as a component of a
-larger game. This is the standard meaning of `x = y` in the literature, though it is not a strict
-equality, e.g. `{0, 1 | 0}` and `{1 | 0}` are equivalent, but not identical as the former has an
-extra move for Left.
+If `x` and `y` are combinatorial games ({name}`IGame`), we say that `x ≈ y` when both `x ≤ y` and
+`y ≤ x`. Broadly, this means neither player has a preference in playing either game, as a component
+of a larger game. This is the standard meaning of `x = y` in the literature, though it is not a
+strict equality, as e.g. `{0, 1 | 0}` and `{1 | 0}` are equivalent, but not identical as the former
+has an extra move for Left.
 
-In particular, note that a `Game` has no well-defined notion of left and right options. This means
-you should prefer `IGame` when analyzing specific games. -/
+In particular, note that a {name}`Game` has no well-defined notion of left and right options. This
+means you should prefer {name}`IGame` when analyzing specific games.
+-/
 def Game : Type (u + 1) :=
   Antisymmetrization IGame (· ≤ ·)
 
 namespace Game
 
-/-- The quotient map from `IGame` into `Game`. -/
+/-- The quotient map from {name}`IGame` into {name}`Game`. -/
 def mk (x : IGame) : Game := Quotient.mk _ x
 theorem mk_eq_mk {x y : IGame} : mk x = mk y ↔ x ≈ y := Quotient.eq
 
@@ -63,10 +66,10 @@ theorem ind {motive : Game → Prop} (mk : ∀ y, motive (mk y)) (x : Game) : mo
 theorem mk_out_equiv (x : IGame) : (mk x).out ≈ x := Quotient.mk_out (s := AntisymmRel.setoid ..) x
 theorem equiv_mk_out (x : IGame) : x ≈ (mk x).out := (mk_out_equiv x).symm
 
-/-- Construct a `Game` from its left and right sets.
+/-- Construct a {name}`Game` from its left and right sets.
 
 Note that although this function is well-defined, this function isn't injective, nor do equivalence
-classes in `Game` have a canonical representative. -/
+classes in {name}`Game` have a canonical representative. -/
 instance : OfSets Game.{u} fun _ ↦ True where
   ofSets st _ := mk !{fun p ↦ out '' (st p)}
 
@@ -368,8 +371,8 @@ theorem zero_le_intCast {n : ℤ} : 0 ≤ (n : IGame) ↔ 0 ≤ n := by
 theorem intCast_le_zero {n : ℤ} : (n : IGame) ≤ 0 ↔ n ≤ 0 := by
   simpa using intCast_le (n := 0)
 
-namespace Impartial
-variable (x y : IGame) [hx : Impartial x] [hy : Impartial y]
+namespace NegSelfEquiv
+variable (x y : IGame) [hx : NegSelfEquiv x] [hy : NegSelfEquiv y]
 
 @[simp]
 theorem neg_mk : -Game.mk x = Game.mk x :=
@@ -383,35 +386,6 @@ theorem sub_mk (x : Game) : x - Game.mk y = x + Game.mk y := by
 theorem mk_add_self : Game.mk x + Game.mk x = 0 := by
   rw [add_eq_zero_iff_neg_eq, neg_mk]
 
--- TODO: move these four lemmas earlier:
-
-theorem add_self_equiv (x : IGame) [Impartial x] : x + x ≈ 0 :=
-  Game.mk_eq_mk.1 (mk_add_self x)
-
-variable {x y}
-
-omit hx in
-/-- This lemma doesn't require `x` to be impartial. -/
-theorem equiv_iff_add_equiv_zero : x ≈ y ↔ x + y ≈ 0 := by
-  rw [← add_equiv_add_iff_right (a := y), (add_self_equiv y).antisymmRel_congr_right]
-
-omit hy in
-/-- This lemma doesn't require `y` to be impartial. -/
-theorem equiv_iff_add_equiv_zero' : x ≈ y ↔ x + y ≈ 0 := by
-  rw [← add_equiv_add_iff_left (a := x), (add_self_equiv x).antisymmRel_congr_left,
-    antisymmRel_comm]
-
-omit hx in
-/-- This lemma doesn't require `x` to be impartial. -/
-theorem fuzzy_iff_add_fuzzy_zero : x ‖ y ↔ x + y ‖ 0 := by
-  rw [← add_fuzzy_add_iff_right (a := y), (add_self_equiv y).incompRel_congr_right]
-
-omit hy in
-/-- This lemma doesn't require `y` to be impartial. -/
-theorem fuzzy_iff_add_fuzzy_zero' : x ‖ y ↔ x + y ‖ 0 := by
-  rw [← add_fuzzy_add_iff_left (a := x), (add_self_equiv x).incompRel_congr_left,
-    incompRel_comm]
-
-end Impartial
+end NegSelfEquiv
 end IGame
 end

@@ -23,7 +23,7 @@ universe u v
 
 open Cardinal Order Ordinal Set
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 theorem InitialSeg.le_of_strictMono {α β : Type*} [LinearOrder α] [LinearOrder β] [WellFoundedLT α]
     (f : α ≤i β) {g : α → β} (hg : StrictMono g) (x : α) : f x ≤ g x := by
@@ -67,7 +67,7 @@ theorem Ordinal.one_le_lift_iff {x : Ordinal.{u}} : 1 ≤ Ordinal.lift.{v} x ↔
 
 namespace Nimber
 
-/-! ### ω is a field -/
+/-! ## ω is a field -/
 
 theorem IsAlgClosed.omega0_le {x : Nimber} (hx : IsAlgClosed x) : ∗ω ≤ x := by
   contrapose! hx
@@ -132,7 +132,7 @@ theorem of_omega0_opow_add {x y : Ordinal} (hy : y < ω ^ x) : ∗(ω ^ x + y) =
 theorem of_omega0_opow_mul_natCast (x : Ordinal) (n : ℕ) : ∗(ω ^ x * n) = ∗ω ^ x * ∗n := by
   simpa using of_omega0_opow_mul_natCast_add (opow_pos x omega0_pos) n
 
-/-! ### Cardinality of closures -/
+/-! ## Cardinality of closures -/
 
 theorem card_fieldClosure {x : Nimber} (hx : ∗ω ≤ x) : (fieldClosure x).val.card = x.val.card := by
   have h1x : 1 < x := (of.lt_iff_lt.2 one_lt_omega0).trans_le hx

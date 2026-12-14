@@ -7,10 +7,12 @@ module
 
 public import CombinatorialGames.Game.Birthday
 
+set_option doc.verso.suggestions true
+
 /-!
 # Games are densely ordered
 
-We provide instances of `DenselyOrdered` for `IGame` and `Game`.
+We provide instances of {name}`DenselyOrdered` for {name}`IGame` and {name}`Game`.
 -/
 
 universe u

@@ -57,7 +57,7 @@ end ForMathlib
 
 namespace Nimber
 
-/-! ### Lemmas relating rings to `leastNoRoots` -/
+/-! ## Lemmas relating rings to `leastNoRoots` -/
 
 -- TODO: We're missing `IsRing.root_lt` which would avoid the duplication.
 private theorem IsField.eval_eq_of_lt {n : ℕ} {x : Nimber} (h : IsField x)
@@ -163,7 +163,7 @@ theorem IsRing.pow_eq {n : ℕ} {x : Nimber} (h : IsRing x)
 
 proof_wanted leastNoRoots_omega0 : leastNoRoots (∗ω) = .some (X ^ 3 + C (∗2))
 
-/-! ### Algebraically closed fields -/
+/-! ## Algebraically closed fields -/
 
 /-- A nimber `x` is algebraically closed when `IsRing x`, and every non-constant polynomial in the
 nimbers with coefficients less than `x` has a root that's less than `x`.
@@ -305,7 +305,7 @@ private theorem IsField.isRoot_leastNoRoots {x : Nimber} (h : IsField x) (ht) :
       · exact not_isRoot_leastNoRoots_of_lt _ (f i).prop
       · simp
 
-/-- The fourth **simplest extension theorem**: if `x` is a ring that isn't algebraically closed,
+/-- The fourth *simplest extension theorem*: if `x` is a ring that isn't algebraically closed,
 then `x` is the root of some polynomial with coefficients `< x`. -/
 theorem IsRing.isRoot_leastNoRoots {x : Nimber} (h : IsRing x) (ht) :
     (x.leastNoRoots.untop ht).IsRoot x := by
@@ -500,7 +500,7 @@ theorem IsField.sq_le_fieldClosure_succ {x : Nimber} (h : IsField x) :
   · rw [h.fieldClosure_succ_eq_pow_natDegree_leastNoRoots ht, of.le_iff_le]
     exact pow_le_pow_right₀ h₁.le (h.one_lt_natDegree_leastNoRoots ht)
 
-/-! ### Nimbers are algebraically closed -/
+/-! ## Nimbers are algebraically closed -/
 
 open Pointwise
 
@@ -645,7 +645,7 @@ theorem leftOrdContinuous_algClosure : LeftOrdContinuous algClosure := by
   have hbdd := algClosure_monotone.map_bddAbove hs.bddAbove
   have Hs := IsAlgClosed.sSup (by simp) (by simpa) hbdd
   refine ⟨algClosure_monotone.mem_upperBounds_image hs.1, fun y hy ↦ (csSup_le' hy).trans' ?_⟩
-  rw [Hs.algClosure_le_iff, ← hs.csSup_eq hs₀]
+  rw [Hs.algClosure_le_iff, ← hs.sSup_eq]
   exact csSup_le' fun z hz ↦ (le_algClosure _).trans <| le_csSup hbdd (mem_image_of_mem _ hz)
 
 @[simp]
@@ -688,7 +688,7 @@ instance : _root_.IsAlgClosed Nimber := by
 theorem isClub_ofPred_isAlgClosed : IsClub (ofPred IsAlgClosed) where
   isCofinal a := ⟨_, .algClosure _, le_algClosure a⟩
   dirSupClosed s hs hs₀ _ a ha := by
-    rw [← ha.csSup_eq hs₀]
+    rw [← ha.sSup_eq]
     exact IsAlgClosed.sSup hs hs₀ ha.bddAbove
 
 theorem exists_isAlgClosed_between {x : Nimber} (hx : algClosure 0 ≤ x) :
@@ -755,7 +755,7 @@ theorem enumAlgClosed_add_one (x : Ordinal) :
 corollary. -/
 proof_wanted algClosure_zero : algClosure 0 = ∗(ω ^ ω ^ ω)
 
-/-! ### Square roots -/
+/-! ## Square roots -/
 
 /-- The square root of a nimber `x` is the unique value with `(√x)^2 = x`. -/
 def sqrt : Nimber ≃+* Nimber :=

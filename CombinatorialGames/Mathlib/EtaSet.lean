@@ -18,17 +18,17 @@ import Mathlib.Order.Interval.Set.Infinite
 /-!
 # Eta sets
 
-If `α` is a type with a `LinearOrder`, and `c` is some `Cardinal` in the same universe, then
-`IsEta c α` states that for any two subsets `X Y : Set α` of cardinality less than `c`, if every
-element of `X` is less than every element of `Y`, then there is some `(z : α)` greater than all
+If `α` is a type with a {name}`LinearOrder`, and `c` is some {name}`Cardinal` in the same universe,
+then `IsEta c α` states that for any two subsets `X Y : Set α` of cardinality less than `c`, if
+every element of `X` is less than every element of `Y`, then there is some `z : α` greater than all
 elements of `X` and less than all elements of `Y`.
 
-Every linear order is vacuously `IsEta 0`, and the `IsEta 1` predicate is equivalent to `Nonempty`.
-For `1 < c ≤ ℵ₀`, the predicate `IsEta c` is equivalent to `DenselyOrdered`. Examples of `IsEta c`
-orders for uncountable `c` include the surreals and the hyperreals.
+Every linear order is vacuously `IsEta 0`, and the `IsEta 1` predicate is equivalent to
+{name}`Nonempty`. For `1 < c ≤ ℵ₀`, the predicate `IsEta c` is equivalent to {name}`DenselyOrdered`.
+ Examples of `IsEta c` orders for uncountable `c` include the surreals and the hyperreals.
 
-In the literature, an η_o ordered set would be a `IsEta ℵ_o` order, but this definition is more
-general.
+In the literature, an `η_ o` ordered set would be a `IsEta (ℵ_ o)` order, but this definition is
+more general.
 -/
 
 public section
@@ -39,9 +39,9 @@ open Cardinal
 universe u v
 
 /--
-If `α` is a type with a `LinearOrder`, and `c` is some `Cardinal` in the same universe, then
-`IsEta c α` states that for any two subsets `X Y : Set α` of cardinality less than `c`, if every
-element of `X` is less than every element of `Y`, then there is some `(z : α)` greater than all
+If `α` is a type with a {name}`LinearOrder`, and `c` is some {name}`Cardinal` in the same universe,
+then `IsEta c α` states that for any two subsets `X Y : Set α` of cardinality less than `c`, if
+every element of `X` is less than every element of `Y`, then there is some `z : α` greater than all
 elements of `X` and less than all elements of `Y`.
 -/
 @[expose]
@@ -55,7 +55,7 @@ open Order OrderType
 
 variable {α β γ : Type u} [LinearOrder α] [LinearOrder β] [LinearOrder γ] {c c' : Cardinal.{u}}
 
-/-- `IsEta` is unchanged under the order dual. -/
+/-- {name}`IsEta` is unchanged under the order dual. -/
 theorem dual_iff : IsEta c α ↔ IsEta c αᵒᵈ := by
   refine ⟨?_, ?_⟩ <;>
   exact fun hη _ _ hs ht hst ↦
@@ -107,7 +107,7 @@ theorem orderType_eq (h : type α = type β) : IsEta c α = IsEta c β :=
 
 protected theorem aleph0 [Nonempty α] [DenselyOrdered α] [NoMaxOrder α] [NoMinOrder α] :
     IsEta aleph0 α := fun s t hs ht hB ↦ by
-  rw [Cardinal.lt_aleph0_iff_finite] at *
+  rw [Cardinal.mk_lt_aleph0_iff] at *
   exact Set.Finite.exists_between' hs ht hB
 
 theorem Rat.isEta_aleph0 : IsEta aleph0 ℚ := .aleph0
@@ -249,14 +249,14 @@ end BackAndForth
 end IsEta
 
 open IsEta OrderType
-/-- If `β` is an `η_c` set, any linear order of cardinal `c` embeds into it. -/
+/-- If `β` is an `η_ c` set, any linear order of cardinal `c` embeds into it. -/
 public theorem OrderType.type_le_type_of_isEta {α β : Type u} [LinearOrder α] [LinearOrder β]
     (h : IsEta #α β) : type α ≤ type β := by
   obtain ⟨r, hr, hord⟩ := Cardinal.exists_ord_eq α
   obtain ⟨s, hs, -⟩ := Cardinal.exists_ord_eq β
   exact type_le_type_iff.2 ⟨.ofStrictMono _ (strictMono_f (h := h) (hord := hord) (s := s))⟩
 
-/-- Any two `η_c` ordered sets of cardinal `c` are order-isomorphic. -/
+/-- Any two `η_ c` ordered sets of cardinal `c` are order-isomorphic. -/
 public theorem OrderType.type_eq_type_of_isEta {α β : Type u} [LinearOrder α] [LinearOrder β]
     (hα : IsEta #α α) (hβ : IsEta #β β) (heq : #α = #β) : type α = type β := by
   obtain ⟨r, hr, hord⟩ := Cardinal.exists_ord_eq α

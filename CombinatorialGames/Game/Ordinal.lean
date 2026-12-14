@@ -15,18 +15,19 @@ import Mathlib.Data.Set.Finite.Lattice
 /-!
 # Ordinals as games
 
-We define the canonical map `NatOrdinal → IGame`, where every ordinal is mapped to the game whose
-left set consists of all previous ordinals. We make use of the type alias `NatOrdinal` rather than
-`Ordinal`, as this map also preserves addition, and in the case of surreals, multiplication. The map
-to surreals is defined in `CombinatorialGames.Surreal.Ordinal`.
+We define the canonical map {lean}`NatOrdinal → IGame`, where every ordinal is mapped to the game
+whose left set consists of all previous ordinals. We make use of the type alias {name}`NatOrdinal`
+rather than {name}`Ordinal`, as this map also preserves addition, and in the case of surreals,
+multiplication. The map to surreals is defined in
+{module -checked}`CombinatorialGames.Surreal.Ordinal`.
 
-We also prove some properties about `NatCast`, which is related to the previous construction by
-`toIGame (↑n) ≈ ↑n`.
+We also prove some properties about {name}`NatCast`, which is related to the previous construction
+by `toIGame (↑n) ≈ ↑n`.
 
 # Main declarations
 
-- `NatOrdinal.toIGame`: The canonical map between `NatOrdinal` and `IGame`.
-- `NatOrdinal.toGame`: The canonical map between `NatOrdinal` and `Game`.
+- `NatOrdinal.toIGame`: The canonical map between {name}`NatOrdinal` and {name}`IGame`.
+- `NatOrdinal.toGame`: The canonical map between {name}`NatOrdinal` and {name}`Game`.
 -/
 
 universe u
@@ -35,7 +36,7 @@ open Set IGame
 
 @[expose] public noncomputable section
 
-/-! ### Lemmas to upstream -/
+/-! ## Lemmas to upstream -/
 
 @[simp]
 theorem OrderEmbedding.antisymmRel_iff_antisymmRel {α β : Type*} [Preorder α] [Preorder β]
@@ -48,9 +49,9 @@ theorem OrderEmbedding.antisymmRel_iff_eq {α β : Type*} [Preorder α] [Partial
 
 namespace NatOrdinal
 
-/-! ### `NatOrdinal` to `IGame` -/
+/-! ## `NatOrdinal` to {name}`IGame` -/
 
-/-- We make this private until we can build the `OrderEmbedding`. -/
+/-- We make this private until we can build the {name}`OrderEmbedding`. -/
 private def toIGame' (o : NatOrdinal.{u}) : IGame.{u} :=
   !{.range fun (⟨x, _⟩ : Iio o) ↦ toIGame' x | ∅}
 termination_by o
@@ -73,7 +74,7 @@ private theorem toIGame'_strictMono : StrictMono toIGame' := by
     exact ⟨a, h, rfl⟩
 termination_by a => a
 
-/-- The canonical map from `NatOrdinal` to `IGame`, sending `o` to `{Iio o | ∅}`. -/
+/-- The canonical map from {name}`NatOrdinal` to {name}`IGame`, sending `o` to `{Iio o | ∅}`. -/
 @[no_expose]
 def toIGame : NatOrdinal.{u} ↪o IGame.{u} :=
   .ofStrictMono NatOrdinal.toIGame' toIGame'_strictMono
@@ -96,7 +97,7 @@ theorem forall_mem_moves_left_toIGame {P : IGame → Prop} {o : NatOrdinal} :
     (∀ x ∈ (toIGame o)ᴸ, P x) ↔ ∀ a < o, P (toIGame a) := by
   simp
 
-theorem exists_moves_left_toIGame {P : IGame → Prop} {o : NatOrdinal} :
+theorem exists_mem_moves_left_toIGame {P : IGame → Prop} {o : NatOrdinal} :
     (∃ x ∈ (toIGame o)ᴸ, P x) ↔ ∃ a < o, P (toIGame a) := by
   simp
 
@@ -106,7 +107,7 @@ theorem forall_mem_moves_left_toIGame_natCast {P : IGame → Prop} {n : ℕ} :
   simp
 
 @[game_cmp]
-theorem exists_moves_left_toIGame_natCast {P : IGame → Prop} {n : ℕ} :
+theorem exists_mem_moves_left_toIGame_natCast {P : IGame → Prop} {n : ℕ} :
     (∃ x ∈ (toIGame n)ᴸ, P x) ↔ (∃ m < n, P (toIGame m)) := by
   simp
 
@@ -116,9 +117,9 @@ theorem forall_mem_moves_left_toIGame_ofNat {P : IGame → Prop} {n : ℕ} [n.At
   forall_mem_moves_left_toIGame_natCast
 
 @[game_cmp]
-theorem exists_moves_left_toIGame_ofNat {P : IGame → Prop} {n : ℕ} [n.AtLeastTwo] :
+theorem exists_mem_moves_left_toIGame_ofNat {P : IGame → Prop} {n : ℕ} [n.AtLeastTwo] :
     (∃ x ∈ (toIGame ofNat(n))ᴸ, P x) ↔ ∃ m < n, P (toIGame m) :=
-  exists_moves_left_toIGame_natCast
+  exists_mem_moves_left_toIGame_natCast
 
 theorem mem_moves_left_toIGame_of_lt {a b : NatOrdinal} (h : a < b) :
     a.toIGame ∈ b.toIGameᴸ := by
@@ -135,7 +136,7 @@ theorem not_toIGame_fuzzy (a b : NatOrdinal) : ¬ toIGame a ‖ toIGame b := by
 theorem toIGame_nonneg (a : NatOrdinal) : 0 ≤ a.toIGame := by
   simpa using toIGame.monotone zero_le
 
-/-! ### `NatOrdinal` to `Game` -/
+/-! ## `NatOrdinal` to {name}`Game` -/
 
 /-- Converts an ordinal into the corresponding game. -/
 noncomputable def toGame : NatOrdinal.{u} ↪o Game.{u} :=
@@ -201,7 +202,7 @@ termination_by (a, b)
 theorem toGame_mul (a b : NatOrdinal) : (a * b).toGame = .mk (a.toIGame * b.toIGame) :=
   Game.mk_eq (toIGame_mul a b)
 
-/-- `NatOrdinal.toGame` as an `OrderAddMonoidHom`. -/
+/-- {name}`NatOrdinal.toGame` as an {name}`OrderAddMonoidHom`. -/
 @[simps]
 def toGameAddHom : NatOrdinal →+o Game where
   toFun := toGame
@@ -209,7 +210,7 @@ def toGameAddHom : NatOrdinal →+o Game where
   map_add' := toGame_add
   monotone' := toGame.monotone
 
-/-! ### `NatCast` properties -/
+/-! ## {name}`NatCast` properties -/
 
 @[simp]
 theorem toGame_natCast : ∀ n : ℕ, toGame n = n :=
