@@ -313,7 +313,7 @@ theorem subposition_iff_wsubposition_not_wsubposition {x y : IGame} :
 theorem WSubposition.of_mem_moves {p : Player} {x y : IGame} (hxy : x ∈ y.moves p) :
     WSubposition x y := (Subposition.of_mem_moves hxy).wsubposition
 
-/-- **Conway recursion**: build data for a game by recursively building it on its
+/-- *Conway recursion*: build data for a game by recursively building it on its
 left and right sets. You rarely need to use this explicitly, as the termination checker will handle
 things for you.
 
@@ -329,7 +329,7 @@ theorem moveRecOn_eq {motive : IGame → Sort*} (x)
     moveRecOn x ind = ind x (fun _ y _ ↦ moveRecOn y ind) :=
   wellFounded_subposition.fix_eq ..
 
-/-- **Conway recursion**: build data for a game by recursively building it on its
+/-- *Conway recursion*: build data for a game by recursively building it on its
 left and right sets. You rarely need to use this explicitly, as the termination checker will handle
 things for you.
 

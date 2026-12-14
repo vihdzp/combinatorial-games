@@ -77,18 +77,18 @@ theorem Fits.congr {x y z : IGame} (h : x ≈ y) (hx : x.Fits z) : y.Fits z := b
 theorem fits_congr {x y z : IGame} (h : x ≈ y) : x.Fits z ↔ y.Fits z :=
   ⟨.congr h, .congr h.symm⟩
 
-/-- A variant of the **simplicity theorem** with hypotheses that are easier to show. -/
+/-- A variant of the *simplicity theorem* with hypotheses that are easier to show. -/
 theorem Fits.equiv_of_forall_mem_moves {x y : IGame} (hx : x.Fits y)
     (hl : ∀ z ∈ xᴸ, ∃ w ∈ yᴸ, z ≤ w) (hr : ∀ z ∈ xᴿ, ∃ w ∈ yᴿ, w ≤ z) : x ≈ y :=
   ⟨le_of_forall_mem_moves_right_lf hx.2 hl, le_of_forall_mem_moves_left_lf hx.1 hr⟩
 
-/-- A variant of the **simplicity theorem** which replaces one of the games by another whose moves
+/-- A variant of the *simplicity theorem* which replaces one of the games by another whose moves
 are easier to enumerate. -/
 theorem Fits.equiv_of_forall_mem_moves_of_equiv {x y : IGame} (a : IGame) (h : x ≈ a)
     (hx : x.Fits y) (hl : ∀ z ∈ aᴸ, ∃ w ∈ yᴸ, z ≤ w) (hr : ∀ z ∈ aᴿ, ∃ w ∈ yᴿ, w ≤ z) : x ≈ y :=
   h.trans <| Fits.equiv_of_forall_mem_moves (hx.congr h) hl hr
 
-/-- A variant of the **simplicity theorem**: if a numeric game `x` fits within a game `y`, but none
+/-- A variant of the *simplicity theorem*: if a numeric game `x` fits within a game `y`, but none
 of its options do, then `x ≈ y`.
 
 Note that under most circumstances, `Fits.equiv_of_forall_mem_moves` is easier to use. -/
@@ -103,7 +103,7 @@ theorem Fits.equiv_of_forall_not_fits {x y : IGame} [Numeric x] (hx : x.Fits y)
     rintro ⟨w, hw, hwz⟩
     exact hx.1 w hw <| (Numeric.lt_right hz).le.trans hwz
 
-/-- A variant of the **simplicity theorem**: if `x` is the numeric game with the least birthday that
+/-- A variant of the *simplicity theorem*: if `x` is the numeric game with the least birthday that
 fits within `y`, then `x ≈ y`. -/
 theorem Fits.equiv_of_forall_birthday_le {x y : IGame} [Numeric x] (hx : x.Fits y)
     (H : ∀ z, Numeric z → z.Fits y → x.birthday ≤ z.birthday) : x ≈ y :=
@@ -423,7 +423,7 @@ section NumberAvoid
 
 namespace IGame
 
-/-- The weak **number avoidance theorem**: if `x` is numeric and `y` is not equivalent to a number,
+/-- The weak *number avoidance theorem*: if `x` is numeric and `y` is not equivalent to a number,
 then the winning move in `x ⧏ y` is in `y`. -/
 theorem Numeric.exists_le_left_of_lf_of_notMem {x y : IGame} [x.Numeric]
     (h : x ⧏ y) (hy : .mk y ∉ Set.range Surreal.toGame) : ∃ z ∈ yᴸ, x ≤ z := by
@@ -435,7 +435,7 @@ theorem Numeric.exists_le_left_of_lf_of_notMem {x y : IGame} [x.Numeric]
   obtain ⟨w, hwy, hzw⟩ := ih .right z hzx fun hyz => hy ⟨.mk z, Game.mk_eq_mk.2 ⟨hzy, hyz⟩⟩
   exact ⟨w, hwy, (Numeric.lt_right hzx).le.trans hzw⟩
 
-/-- The weak **number avoidance theorem**: if `y` is numeric and `x` is not equivalent to a number,
+/-- The weak *number avoidance theorem*: if `y` is numeric and `x` is not equivalent to a number,
 then the winning move in `x ⧏ y` is in `x`. -/
 theorem Numeric.exists_right_le_of_lf_of_notMem {x y : IGame} [y.Numeric]
     (h : x ⧏ y) (hx : .mk x ∉ Set.range Surreal.toGame) : ∃ z ∈ xᴿ, z ≤ y := by

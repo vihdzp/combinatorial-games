@@ -363,7 +363,7 @@ theorem fuzzy_zero {x : IGame} [WeaklyImpartial x] (p : Player) :
     x ‖ 0 ↔ ∃ y ∈ x.moves p, y ≈ 0 := by
   rw [fuzzy_iff_exists_equiv p]; simp
 
-/-- A **strategy stealing** argument. If there's a move in `x`, such that any immediate move could
+/-- A *strategy stealing* argument. If there's a move in `x`, such that any immediate move could
 have also been reached in the first turn, then `x` is won by the first player. -/
 theorem fuzzy_zero_of_forall_exists {x y : IGame} [WeaklyImpartial x]
     {p : Player} (hy : y ∈ x.moves p) (H : ∀ z ∈ y.moves p, ∃ w ∈ x.moves p, z ≈ w) : x ‖ 0 := by

@@ -144,7 +144,7 @@ theorem IsGroup.le_add_self (h : IsGroup x) (hy : y < x) : x ≤ x + y := by
   by_contra!
   simpa using h.add_lt this hy
 
-/-- The first **simplest extension theorem**: if `x ≠ 0` is not a group, then `x` can be written as
+/-- The first *simplest extension theorem*: if `x ≠ 0` is not a group, then `x` can be written as
 `y + z` for some `y, z < x`. -/
 theorem exists_add_of_not_isGroup (h : ¬IsGroup x) (ne : x ≠ 0) : ∃ y < x, ∃ z < x, y + z = x := by
   simp_rw [isGroup_iff, and_iff_left ne, not_forall, not_lt] at h
@@ -401,7 +401,7 @@ theorem IsGroup.mul_le_of_forall_lt (h : IsGroup x) {y z : Nimber}
   mul_le_of_forall_ne fun a ha b hb hx ↦
     hx.not_lt (h.add_lt (h.add_lt (hrz a ha) (hyl b hb)) (hrl a ha b hb))
 
-/-- The second **simplest extension theorem**: if `x ≠ 1` is a group but not a ring, then `x` can be
+/-- The second *simplest extension theorem*: if `x ≠ 1` is a group but not a ring, then `x` can be
 written as `y * z` for some `y, z < x`. -/
 theorem IsGroup.exists_mul_of_not_isRing (h' : IsGroup x) (h : ¬IsRing x) (ne : x ≠ 1) :
     ∃ y < x, ∃ z < x, y * z = x := by
@@ -601,7 +601,7 @@ theorem IsRing.inv_le_of_not_isField (h' : IsRing x) (h : ¬ IsField x)
   obtain rfl | hy := hy.eq_or_lt; · simp
   exact (h'.inv_lt_of_not_isField h hy).le
 
-/-- The third **simplest extension theorem**: if `x` is a ring but not a field, then `x` can be
+/-- The third *simplest extension theorem*: if `x` is a ring but not a field, then `x` can be
 written as `y⁻¹` for some `y < x`. In simpler wording, `x⁻¹ < x`. -/
 theorem IsRing.inv_lt_self_of_not_isField (h' : IsRing x) (h : ¬ IsField x) : x⁻¹ < x :=
   (inv_lt_of_not_isField_aux h' h).1
