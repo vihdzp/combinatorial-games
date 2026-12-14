@@ -588,7 +588,7 @@ private theorem lf_of_mem_reverseSet_of_mem_unreverse1
     rw [hc]
     cases p with
     | left => exact fun h => left_lf hg' (hg.2.trans h)
-    | right => exact fun h => lf_right hg' (h.trans hg.2)
+    | right => exact fun h => lf_right hg' (hg.2.trans h)
   · rw [unreverse1_of_nonempty_reverseSet hx] at hc
     simp_rw [Set.mem_iUnion] at hc
     obtain ⟨g'', hg'', g''', hg''', hc⟩ := hc
