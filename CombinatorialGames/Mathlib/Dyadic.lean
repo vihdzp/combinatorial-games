@@ -16,6 +16,8 @@ import Mathlib.Data.EReal.Operations
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.MetricSpace.Bounded
 
+set_option doc.verso true
+
 /-!
 # Dyadic numbers
 
@@ -24,7 +26,7 @@ This file contains auxiliary theorems for dyadic numbers, which should get upstr
 
 @[expose] public section
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 theorem Nat.pow_log_eq_self_iff {b n : ℕ} (hb : b ≠ 0) :
     b ^ Nat.log b n = n ↔ n ∈ Set.range (b ^ ·) := by
@@ -176,7 +178,7 @@ def half : Dyadic := (1 : Dyadic) >>> 1
 @[simp] theorem num_half : half.num = 1 := rfl
 @[simp] theorem num_den : half.den = 2 := rfl
 
-/-- Constructor for the fraction `m / n`. -/
+/-- Constructor for the fraction {lit}`m / n`. -/
 protected def mkRat (m : ℤ) {n : ℕ} (h : n ∈ Submonoid.powers 2) : Dyadic :=
   ofIntWithPrec m (Submonoid.log ⟨n, h⟩)
 
@@ -286,7 +288,7 @@ theorem den_add_le_den_right {x y : Dyadic} (h : x.den ≤ y.den) : (x + y).den 
   rw [den, Dyadic.toRat_mkRat]
   exact den_mkRat_le _ y.den_ne_zero
 
-/-- Coercion as a `RingHom`. -/
+/-- Coercion as a {name}`RingHom`. -/
 @[simps]
 def toRatRingHom : Dyadic →+* ℚ where
   toFun := Dyadic.toRat

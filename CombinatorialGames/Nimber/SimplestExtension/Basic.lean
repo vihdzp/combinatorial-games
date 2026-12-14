@@ -38,7 +38,7 @@ open Order Ordinal Set
 
 @[expose] public section
 
-/-! ### Order lemmas -/
+/-! ## Order lemmas -/
 
 theorem Maximal.isGreatest {α : Type*} [LinearOrder α] {P : α → Prop} {x : α} (h : Maximal P x) :
     IsGreatest {y | P y} x := by
@@ -46,7 +46,7 @@ theorem Maximal.isGreatest {α : Type*} [LinearOrder α] {P : α → Prop} {x : 
   by_contra! hx
   exact (h.le_of_ge hy hx.le).not_gt hx
 
-/-! #### Ordinal lemmas -/
+/-! ### Ordinal lemmas -/
 
 namespace Ordinal
 
@@ -74,7 +74,7 @@ end Ordinal
 namespace Nimber
 variable {x y z w : Nimber}
 
-/-! ### Groups -/
+/-! ## Groups -/
 
 /-- A nonzero nimber `x` is a group when `Iio x` is closed under addition. -/
 @[mk_iff]
@@ -318,7 +318,7 @@ theorem IsGroup.pow (h : IsGroup x) (n : ℕ) : IsGroup (∗x.val ^ n) :=
 theorem IsGroup.pow' {x : Ordinal} (h : IsGroup (∗x)) (n : ℕ) : IsGroup (∗x ^ n) :=
   h.pow n
 
-/-! ### Rings -/
+/-! ## Rings -/
 
 /-- A nimber `x` is a ring when `1 < x` and `Iio x` is closed under addition and multiplication. -/
 @[mk_iff]
@@ -471,7 +471,7 @@ theorem IsRing.mul_eq_of_lt (hx : IsRing x) (hy : IsGroup y)
 -- TODO: characterize nim arithmetic on the naturals.
 proof_wanted IsRing.two_two_pow (n : ℕ) : IsRing (∗(2 ^ 2 ^ n))
 
-/-! ### Fields -/
+/-! ## Fields -/
 
 /-- A nimber `x` is a field when `1 < x` and `Iio x` is closed under
 addition, multiplication, and division.

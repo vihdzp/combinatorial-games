@@ -50,7 +50,7 @@ theorem lt_div_self_iff {α : Type*} {x y : α} [CommGroup α] [PartialOrder α]
 
 namespace Dyadic
 
-/-! ### Upper and lower dyadic fractions -/
+/-! ## Upper and lower dyadic fractions -/
 
 /-- For a dyadic number `m / n`, returns `(m - 1) / n`. -/
 def lower (x : Dyadic) : Dyadic :=
@@ -206,7 +206,7 @@ theorem max_den_lower_upper {x : Dyadic} (hx : x.den ≠ 1) :
     rintro ⟨⟨l4, rfl⟩, ⟨u4, rfl⟩⟩
     lia
 
-/-! ### Dyadic numbers to games -/
+/-! ## Dyadic numbers to games -/
 
 /-- Converts a dyadic rational into an `IGame`. This map is defined so that:
 
@@ -490,9 +490,9 @@ theorem _root_.Surreal.mk_dyadic (x : Dyadic) : Surreal.mk x = x := by
 theorem toIGame_mul_equiv (x y : Dyadic) : ((x * y : Dyadic) : IGame) ≈ x * y := by
   simp [← Surreal.mk_eq_mk]
 
-/-! ### Simp lemmas -/
+/-! ## Simp lemmas -/
 
-/-! #### ℚ -/
+/-! ### ℚ -/
 
 @[simp, norm_cast]
 theorem toIGame_lt_ratCast {x : Dyadic} {y : ℚ} : (x : IGame) < y ↔ x < y := by
@@ -515,7 +515,7 @@ theorem toIGame_equiv_ratCast {x : Dyadic} {y : ℚ} : (x : IGame) ≈ y ↔ x =
 theorem ratCast_equiv_toIGame {x : ℚ} {y : Dyadic} : (x : IGame) ≈ y ↔ x = y := by
   simp [AntisymmRel, le_antisymm_iff]
 
-/-! #### ℤ -/
+/-! ### ℤ -/
 
 @[simp, norm_cast]
 theorem toIGame_lt_intCast {x : Dyadic} {y : ℤ} : (x : IGame) < y ↔ x < y := by
@@ -545,7 +545,7 @@ theorem toIGame_eq_intCast {x : Dyadic} {y : ℤ} : (x : IGame) = y ↔ x = y :=
 theorem intCast_eq_toIGame {x : ℤ} {y : Dyadic} : (x : IGame) = y ↔ x = y := by
   simp [eq_comm]
 
-/-! #### ℕ -/
+/-! ### ℕ -/
 
 @[simp, norm_cast]
 theorem toIGame_lt_natCast {x : Dyadic} {y : ℕ} : (x : IGame) < y ↔ x < y :=
@@ -575,7 +575,7 @@ theorem toIGame_eq_natCast {x : Dyadic} {y : ℕ} : (x : IGame) = y ↔ x = y :=
 theorem natCast_eq_toIGame {x : ℕ} {y : Dyadic} : (x : IGame) = y ↔ x = y :=
   intCast_eq_toIGame (x := x)
 
-/-! #### 0 -/
+/-! ### 0 -/
 
 @[simp, norm_cast]
 theorem toIGame_lt_zero {x : Dyadic} : (x : IGame) < 0 ↔ x < 0 :=
@@ -605,7 +605,7 @@ theorem toIGame_eq_zero {x : Dyadic} : (x : IGame) = 0 ↔ x = 0 :=
 theorem zero_eq_toIGame {x : Dyadic} : 0 = (x : IGame) ↔ 0 = x :=
   natCast_eq_toIGame (x := 0)
 
-/-! #### 1 -/
+/-! ### 1 -/
 
 @[simp, norm_cast]
 theorem toIGame_lt_one {x : Dyadic} : (x : IGame) < 1 ↔ x < 1 := by
@@ -637,7 +637,7 @@ theorem one_eq_toIGame {x : Dyadic} : 1 = (x : IGame) ↔ 1 = x := by
 
 end Dyadic
 
-/-! ### Dyadic games as numbers -/
+/-! ## Dyadic games as numbers -/
 
 namespace IGame
 

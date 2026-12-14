@@ -7,15 +7,17 @@ module
 
 public import Mathlib.Basic.Sign.Defs
 
+set_option doc.verso true
+
 /-!
-#45724
+# Mathlib PR #45724
 -/
 
 public section
 
 namespace SignType
 
-/-- The function `cmp x 0`, as an `Equiv`. -/
+/-- The function {lean}`(cmp · 0)`, as an {name}`Equiv`. -/
 @[expose]
 def orderingEquiv : SignType ≃ Ordering where
   toFun

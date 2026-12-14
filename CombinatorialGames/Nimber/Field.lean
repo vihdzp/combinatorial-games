@@ -37,7 +37,7 @@ public noncomputable section
 
 namespace Nimber
 
-/-! ### Nimber multiplication -/
+/-! ## Nimber multiplication -/
 
 variable {a b c : Nimber.{u}}
 
@@ -309,7 +309,7 @@ theorem two_pow_three : (∗2) ^ 3 = 1 := by
 theorem three_pow_three : (∗3) ^ 3 = 1 := by
   simp [pow_succ]
 
-/-! ### Nimber division -/
+/-! ## Nimber division -/
 
 mutual
 

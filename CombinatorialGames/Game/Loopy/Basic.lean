@@ -50,7 +50,7 @@ variable {α : Type v} {β : Type w}
 
 open Pointwise
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 -- This is problematic as an instance.
 theorem small_succ' (α : Type u) [Small.{v} α] : Small.{v + 1} α :=
@@ -71,7 +71,7 @@ theorem QPF.Cofix.unique {F : Type u → Type u} [QPF F] {α : Type u}
 
 public noncomputable section
 
-/-! ### Game moves -/
+/-! ## Game moves -/
 
 /-- The type of loopy games.
 
@@ -340,7 +340,7 @@ theorem moves_right_ofSets (l r : Set LGame) [Small.{u} l] [Small.{u} r] :
     !{l | r}ᴿ = r :=
   moves_ofSets ..
 
-/-! ### Basic games -/
+/-! ## Basic games -/
 
 /-- The game `0 = !{∅ | ∅}`. -/
 instance : Zero LGame := ⟨!{fun _ ↦ ∅}⟩
@@ -413,7 +413,7 @@ theorem tis_eq : tis = !{{tisn} | ∅} := by ext p; cases p <;> simp
 @[simp] theorem moves_right_tisn : tisnᴿ = {tis} := by simp [tis, tisn]
 theorem tisn_eq : tisn = !{∅ | {tis}} := by ext p; cases p <;> simp
 
-/-! ### Negation -/
+/-! ## Negation -/
 
 /-- The negative of a game is defined by `-!{s | t} = !{-t | -s}`. -/
 @[no_expose]
@@ -473,7 +473,7 @@ theorem neg_tis : -tis = tisn := by
 theorem neg_tisn : -tisn = tis := by
   rw [← neg_tis, neg_neg]
 
-/-! ### Addition -/
+/-! ## Addition -/
 
 /-- The sum of `x = !{s₁ | t₁}` and `y = !{s₂ | t₂}` is `!{s₁ + y, x + s₂ | t₁ + y, x + t₂}`. -/
 @[no_expose]
@@ -625,7 +625,7 @@ theorem off_sub_off : off - off = dud := by
 theorem sub_dud (x : LGame) : x - dud = dud := by
   simp [sub_eq_add_neg]
 
-/-! ### Multiplication -/
+/-! ## Multiplication -/
 
 /-- Given two game graphs drawn on types `α` and `β`, the graph for the product can be drawn on the
 type `Multiset (Player × α × β)`. Each term corresponds to a sum `Σ ±aᵢ * bᵢ`, where `aᵢ` and `bᵢ`
@@ -1014,7 +1014,7 @@ instance : HasDistribNeg LGame where
   neg_mul := private neg_mul'
   mul_neg _ _ := by rw [mul_comm, neg_mul', mul_comm]
 
-/-! ### Stoppers -/
+/-! ## Stoppers -/
 
 /-- A game is a stopper for player `p` when an alternating sequence of moves starting with said
 player always terminates. -/

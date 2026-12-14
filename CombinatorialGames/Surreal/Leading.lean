@@ -28,7 +28,7 @@ namespace Surreal
 
 open ArchimedeanClass
 
-/-! ### Leading coefficient -/
+/-! ## Leading coefficient -/
 
 /-- The leading coefficient of a surreal's Hahn series. -/
 def leadingCoeff (x : Surreal) : ℝ :=
@@ -168,7 +168,7 @@ theorem leadingCoeff_sub_eq_right {x y : Surreal} : y <ᵥ x →
     leadingCoeff (y - x) = -leadingCoeff x := by
   simpa [sub_eq_add_neg] using @leadingCoeff_add_eq_right (-x) y
 
-/-! ### Leading term -/
+/-! ## Leading term -/
 
 /-- The leading term of a surreal's Hahn series. -/
 def leadingTerm (x : Surreal) : Surreal :=

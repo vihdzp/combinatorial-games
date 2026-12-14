@@ -48,7 +48,7 @@ open Function Order
 
 public noncomputable section
 
-/-! ### Basic casts between `Ordinal` and `Nimber` -/
+/-! ## Basic casts between `Ordinal` and `Nimber` -/
 
 ordinal_alias!
   /-- A type synonym for ordinals with nimber addition and multiplication. -/ Nimber
@@ -82,7 +82,7 @@ theorem le_four_iff {x : Nimber} : x ≤ ∗4 ↔ x = 0 ∨ x = 1 ∨ x = ∗2 �
 
 theorem not_small_nimber : ¬ Small.{u} Nimber.{u} := not_small_ordinal
 
-/-! ### Nimber addition -/
+/-! ## Nimber addition -/
 
 variable {a b c : Nimber.{u}}
 

@@ -12,6 +12,8 @@ import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Data.Rat.Cast.CharZero
 import CombinatorialGames.Game.Impartial.Grundy
 
+set_option doc.verso true
+
 /-!
 # Small games all around
 
