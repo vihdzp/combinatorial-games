@@ -393,14 +393,13 @@ theorem isUndominated_toIGame (x : Dyadic) : IsUndominated x := by
   · rw [toIGame_of_den_eq_one h]
     exact .intCast _
   · rw [isUndominated_def]
-    rintro (_ | _) y hy
-    · obtain ⟨y, hy⟩ := eq_lower_of_mem_moves_left_toIGame hy
-      refine ⟨isUndominated_toIGame _, fun y hy' ↦ ?_⟩
-      rw [subsingleton_moves_toIGame hy hy']
-      simp
-    · obtain ⟨y, hy⟩ := eq_upper_of_mem_moves_right_toIGame hy
-      refine ⟨isUndominated_toIGame _, fun y hy' ↦ ?_⟩
-      rw [subsingleton_moves_toIGame hy hy']
+    refine fun p y hy => ⟨?_, fun y' hy' => ?_⟩
+    · cases p
+      · rw [eq_lower_of_mem_moves_left_toIGame hy]
+        exact isUndominated_toIGame _
+      · rw [eq_upper_of_mem_moves_right_toIGame hy]
+        exact isUndominated_toIGame _
+    · rw [subsingleton_moves_toIGame hy hy']
       simp
 termination_by x.den
 decreasing_by dyadic_wf

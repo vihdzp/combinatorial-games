@@ -183,6 +183,10 @@ protected abbrev LT [LT α] (p : Player) (x y : α) : Prop := p.cases (x < y) (y
 theorem left_lt [LT α] {x y : α} : left.LT x y ↔ x < y := .rfl
 theorem right_lt [LT α] {x y : α} : right.LT x y ↔ y < x := .rfl
 
+@[simp]
+protected theorem lt_irrefl [Preorder α] (p : Player) (x : α) : ¬p.LT x x := by
+  cases p <;> exact lt_irrefl x
+
 @[gcongr]
 theorem lt_congr_left [Preorder α] {p : Player} {x₁ x₂ y : α} (h : AntisymmRel (· ≤ ·) x₁ x₂) :
     p.LT x₁ y ↔ p.LT x₂ y := by

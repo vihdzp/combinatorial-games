@@ -107,7 +107,7 @@ theorem orderType_eq (h : type α = type β) : IsEta c α = IsEta c β :=
 
 protected theorem aleph0 [Nonempty α] [DenselyOrdered α] [NoMaxOrder α] [NoMinOrder α] :
     IsEta aleph0 α := fun s t hs ht hB ↦ by
-  rw [Cardinal.lt_aleph0_iff_finite] at *
+  rw [Cardinal.mk_lt_aleph0_iff] at *
   exact Set.Finite.exists_between' hs ht hB
 
 theorem Rat.isEta_aleph0 : IsEta aleph0 ℚ := .aleph0

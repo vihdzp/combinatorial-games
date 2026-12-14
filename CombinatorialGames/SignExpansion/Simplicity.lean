@@ -23,41 +23,6 @@ define two separate `PartialOrder` instances on the same type, we instead create
 `Simpllicity`, and declare the simplicity ordering on that.
 -/
 
--- #46150
-namespace WithTop
-variable {α : Type*}
-
-@[to_dual]
-theorem nonempty_preimage_some_iff {s : Set (WithTop α)} :
-    (((↑) ⁻¹' s : Set α)).Nonempty ↔ ¬ s ⊆ {⊤} := by
-  rw [Set.nonempty_preimage_iff, isCompl_range_coe.eq_compl, Set.inter_compl_nonempty_iff]
-
-variable [Preorder α]
-
-@[to_dual]
-theorem isGLB_sInf_of_preimage' [InfSet α] {s : Set (WithTop α)}
-    (hs : ¬ s ⊆ {⊤} → IsGLB ((↑) ⁻¹' s : Set α) (sInf ((↑) ⁻¹' s))) (hs' : BddBelow s) :
-    IsGLB s (sInf s) := by
-  by_cases h : s ⊆ {⊤}
-  · rw [sInf_eq_top_iff.2 (.inl h)]
-    exact isGLB_top_iff.2 h
-  rw [sInf_eq h hs', isGLB_coe_iff]
-  exact ⟨h, hs h⟩
-
-@[to_dual]
-public theorem isLUB_sSup_of_preimage' [SupSet α] {s : Set (WithTop α)}
-    (hs : ⊤ ∉ s → BddAbove ((↑) ⁻¹' s : Set α) →
-      IsLUB ((↑) ⁻¹' s : Set α) (sSup ((↑) ⁻¹' s))) :
-    IsLUB s (sSup s) := by
-  by_cases h : ⊤ ∈ s ∨ ¬BddAbove ((↑) ⁻¹' s : Set α)
-  · rw [sSup_eq_top_iff.2 h]
-    exact isLUB_top_iff.2 h
-  push Not at h
-  rw [sSup_eq h.1 h.2, isLUB_coe_iff]
-  exact ⟨h.1, hs h.1 h.2⟩
-
-end WithTop
-
 @[expose] public noncomputable section
 
 open SignExpansion
@@ -216,7 +181,7 @@ theorem sInf_pair (x y : Simplicity) : sInf {x, y} = x ⊓ y := (rfl)
 
 instance instCompleteSemilatticeInfWithTop : CompleteSemilatticeInf (WithTop Simplicity) where
   isGLB_sInf s := by
-    refine WithTop.isGLB_sInf_of_preimage' (fun hs ↦ isGLB_sInf_of_nonempty ?_)
+    refine WithTop.isGLB_sInf_of_preimage (fun hs ↦ isGLB_sInf_of_nonempty ?_)
       (OrderBot.bddBelow _)
     rwa [WithTop.nonempty_preimage_some_iff]
 
@@ -322,7 +287,7 @@ instance : CompletePartialOrder Simplicity where
 
 open Classical in
 instance instCompleteSemilatticeSupWithTop : CompleteSemilatticeSup (WithTop Simplicity) where
-  isLUB_sSup _ := WithTop.isLUB_sSup_of_preimage' fun _ ↦ isLUB_sSup_of_bddAbove
+  isLUB_sSup _ := WithTop.isLUB_sSup_of_preimage fun _ ↦ isLUB_sSup_of_bddAbove
 
 instance : CompleteLattice (WithTop Simplicity) where
   __ := WithTop.instBoundedOrder
