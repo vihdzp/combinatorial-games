@@ -214,7 +214,7 @@ deriving DecidableEq, Fintype, Inhabited
 
 namespace Outcome
 
-/-- An auxiliary definition for the `LinearOrder` instance on `Outcome`. -/
+/-- An auxiliary definition for the {name}`LinearOrder` instance on {name}`Outcome`. -/
 private def toNat : Outcome → ℕ
   | loss => 0
   | draw => 1

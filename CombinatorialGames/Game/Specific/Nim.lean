@@ -21,7 +21,7 @@ This is an impartial game; in fact, in a strong sense, it's the simplest imparti
 Sprague-Grundy theorem, any other impartial game is equivalent to some game of nim. As such, many
 results on Nim are proven in `Game.Impartial.Grundy`.
 
-We define `nim` in terms of a `Nimber` rather than an `Ordinal`, as this makes the results
+We define `nim` in terms of a `Nimber` rather than an {name}`Ordinal`, as this makes the results
 `nim (a + b) ≈ nim a + nim b` and `nim (a * b) ≈ nim a * nim b` much easier to state.
 -/
 
