@@ -42,7 +42,7 @@ universe u
 
 @[expose] public section
 
-/-! ## Game Functor -/
+/-! ## Game functor -/
 
 /-- The functor from a type into the subtype of small pairs of sets in that type.
 
