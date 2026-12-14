@@ -208,7 +208,7 @@ theorem max_den_lower_upper {x : Dyadic} (hx : x.den ≠ 1) :
 
 /-! ## Dyadic numbers to games -/
 
-/-- Converts a dyadic rational into an `IGame`. This map is defined so that:
+/-- Converts a dyadic rational into an {name}`IGame`. This map is defined so that:
 
 * If `x : ℤ`, then `toIGame x = ↑x`.
 * Otherwise, if `x = m / n` with `n` even, then `toIGame x = !{(m - 1) / n | (m + 1) / n}`. Note

@@ -52,7 +52,7 @@ theorem mk_le_mk_iff_dyadic {x y : Surreal} :
 
 end ArchimedeanClass
 
-/-! ## ω-map on `IGame` -/
+/-! ## ω-map on {name}`IGame` -/
 
 noncomputable section
 namespace IGame
@@ -469,7 +469,7 @@ termination_by x
 
 end IGame
 
-/-! ## ω-pow on `Surreal` -/
+/-! ## ω-pow on {name}`Surreal` -/
 
 namespace Surreal
 open IGame
@@ -557,7 +557,7 @@ open ArchimedeanClass
 theorem mk_realCast {r : ℝ} (hr : r ≠ 0) : ArchimedeanClass.mk (r : Surreal) = 0 :=
   mk_map_of_archimedean' Real.toSurrealRingHom hr
 
-/-- We define a `ValuativeRel` instance on `Surreal` which is compatible with
+/-- We define a `ValuativeRel` instance on {name}`Surreal` which is compatible with
 `ArchimedeanClass.addValuation`. In particular, you can write `x =ᵥ y` to mean that `x` is
 commensurate with `y`. -/
 instance : ValuativeRel Surreal :=

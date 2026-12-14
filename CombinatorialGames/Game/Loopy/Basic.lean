@@ -73,13 +73,15 @@ public noncomputable section
 
 /-! ## Game moves -/
 
-/-- The type of loopy games.
+/--
+The type of loopy games.
 
 Most games studied within game theory are terminating, which means that the `Subposition` relation
-is well-founded. A loopy game relaxes this constraint. Thus, `LGame` contains all normal `IGame`s,
-but it also contains games such as `on = {on | }`, `off = { | off}`, and `dud = {dud | dud}`.
+is well-founded. A loopy game relaxes this constraint. Thus, `IGame` embeds into `LGame`, but
+`LGame` also contains games such as `on = {on | }`, `off = { | off}`, and `dud = {dud | dud}`.
 
-See the module docstring for guidance on how to make use of this type. -/
+See the module docstring for guidance on how to make use of this type.
+-/
 def LGame := QPF.Cofix GameFunctor
 
 namespace LGame

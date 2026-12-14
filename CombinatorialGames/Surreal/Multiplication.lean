@@ -14,24 +14,24 @@ import Mathlib.Tactic.Abel
 # Surreal multiplication
 
 In this file, we show that multiplication of surreal numbers is well-defined, and thus the surreal
-numbers form a linear ordered commutative ring. This is Theorem 8 in
+numbers form a linearly ordered commutative ring. This is Theorem 8 in
 {cite "conway2001"}[On Numbers and Games], or Theorem 3.8 in
 {cite "schleicher2006"}[An introduction to Conway's games and numbers].
 
 An inductive argument proves the following three main theorems:
 
 * P1: being numeric is closed under multiplication,
-* P2: multiplying a numeric pregame by equivalent numeric pregames results in equivalent pregames,
-* P3: the product of two positive numeric pregames is positive (`mul_pos`).
+* P2: multiplying a numeric game by equivalent numeric games results in equivalent games,
+* P3: the product of two positive numeric games is positive (`mul_pos`).
 
 P1 allows us to define multiplication as an operation on numeric pregames, P2 says that this is
-well-defined as an operation on the quotient by `IGame.Equiv`, namely the surreal numbers, and P3 is
-an axiom that needs to be satisfied for the surreals to be a `OrderedRing`.
+well-defined as an operation on the quotient by {name}`AntisymmRel`, namely the surreal numbers, and
+P3 is an axiom that needs to be satisfied for the surreals to be an ordered ring.
 
 We follow the proof from Schleicher and Stoll, except that we use the well-foundedness of the
-Dershowitz-Manna relation on `Multiset IGame` instead of the argument based on a depth function in
-the paper. As in said argument, P3 is proven by proxy of an auxiliary P4, which states that for
-`x₁ < x₂` and `y`, then `x₁ * y + x₂ * a < x₁ * a + x₂ * y` when `a ∈ yᴸ`, and
+Dershowitz-Manna relation on {lean}`Multiset IGame` instead of the argument based on a depth
+function in the paper. As in said argument, P3 is proven by proxy of an auxiliary P4, which states
+that for `x₁ < x₂` and `y`, then `x₁ * y + x₂ * a < x₁ * a + x₂ * y` when `a ∈ yᴸ`, and
 `x₁ * b + x₂ * y < x₁ * y + x₂ * b` when `b ∈ yᴿ`.
 
 ## Reducing casework
@@ -47,8 +47,8 @@ hypotheses are invariant under the appropriate sign changes. In the P1 example, 
 that one case (`mulOption_lt_of_lt`) is enough to conclude the others (`mulOption_lt`), and the same
 goes for the other parts of the proof.
 
-Note also that we express all inequalities in terms of `Game` instead of `IGame`; this allows us to
-make use of `abel` and all of the theorems on `OrderedAddCommGroup`.
+Note also that we express all inequalities in terms of {name}`Game` instead of {name}`IGame`; this 7
+allows us to make use of {tactic}`abel` and all of the theorems on ordered commutative groups.
 
 ## References
 

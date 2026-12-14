@@ -16,13 +16,13 @@ import Mathlib.Data.Set.Lattice.Bounded
 We define when a loopy game is a win, a draw, or a loss with each player going first
 (under the normal play convention).
 
-In particular, this proves the correctness of the characterization of the order in `IGame`. See the
-theorems:
+In particular, this proves the correctness of the characterization of the order in {name}`IGame`.
+See the theorems:
 
-- `isWin_left_iff_zero_lf`: Left wins `x` iff `0 ⧏ x`.
-- `isLoss_left_iff_le_zero`: Left loses `x` iff `x ≤ 0`.
-- `isWin_right_iff_lf_zero`: Right wins `x` iff `x ⧏ 0`.
-- `isLoss_right_iff_zero_le`: Right loses `x` iff `0 ≤ x`.
+- `IGame.isWin_left_iff_zero_lf`: Left wins `x` iff `0 ⧏ x`.
+- `IGame.isLoss_left_iff_le_zero`: Left loses `x` iff `x ≤ 0`.
+- `IGame.isWin_right_iff_lf_zero`: Right wins `x` iff `x ⧏ 0`.
+- `IGame.isLoss_right_iff_zero_le`: Right loses `x` iff `0 ≤ x`.
 -/
 
 public section
@@ -56,13 +56,15 @@ theorem not_isWin_iff_forall : ¬ IsWin p x ↔ ∀ y ∈ x.moves p, ¬ IsLoss (
 theorem not_isLoss_iff_exists : ¬ IsLoss p x ↔ ∃ y ∈ x.moves p, ¬ IsWin (-p) y := by
   simp [isLoss_iff_forall]
 
-/-- A surviving strategy for player `p`, going second.
+/--
+A surviving strategy for player `p`, going second.
 
 This is a set of states, such that for every move the opposite player makes, `p` can bring it back
 to the set.
 
 You can think of this as a nonconstructive version of the more common definition of a strategy,
-which gives an explicit answer for every reachable state. -/
+which gives an explicit answer for every reachable state.
+-/
 def IsStrategy (p : Player) (s : Set LGame) : Prop :=
   ∀ y ∈ s, ∀ z ∈ y.moves (-p), ∃ r ∈ z.moves p, r ∈ s
 
@@ -135,7 +137,12 @@ theorem IsLoss.neg (h : IsLoss p x) : IsLoss (-p) (-x) := by
   rw [← neg_neg p] at h
   exact isLoss_neg.2 h
 
-/-- `IsDraw p x` means that `p` draws `x` going first. -/
+/--
+`IsDraw p x` means that `p` neither wins nor loses `x` going first.
+
+Draws are impossible in well-founded games, but can ocurr in loopy games. For instance,
+{name}`LGame.dud` is always a draw (no matter how you play!)
+-/
 def IsDraw (p : Player) (x : LGame) : Prop := ¬ IsWin p x ∧ ¬ IsLoss p x
 
 @[simp] theorem IsDraw.not_isWin (h : IsDraw p x) : ¬ IsWin p x := h.1

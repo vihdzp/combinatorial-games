@@ -740,7 +740,7 @@ theorem oeval_eq_zero_iff {x : Nimber} {p : Nimber[X]} (hx : x ≠ 0) : oeval x 
   rw [← val_ne_zero] at hx
   exact fun hp ↦ ((pow_pos hx.pos _).trans_le <| opow_natDegree_le_oeval x hp).ne'
 
-/-- A version of `eq_oeval_of_lt_pow` stated in terms of `Ordinal`. -/
+/-- A version of `eq_oeval_of_lt_pow` stated in terms of {name}`Ordinal`. -/
 theorem eq_oeval_of_lt_pow' {x y : Ordinal} {n : ℕ} (hx₀ : x ≠ 0) (h : y < x ^ n) :
     ∃ p : Nimber[X], p.degree < n ∧ (∀ k, val (p.coeff k) < x) ∧ val (oeval (∗x) p) = y := by
   induction n generalizing y with

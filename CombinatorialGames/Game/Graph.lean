@@ -22,7 +22,7 @@ Mathematically, `GameGraph.toLGame` is nothing but the corecursor on loopy games
 
 ## Design notes
 
-When working with any "specific" game (nim, domineering, etc.) you can use  `GameGraph` to set up
+When working with any "specific" game (nim, domineering, etc.) you can use `GameGraph` to set up
 the basic theorems and definitions, but the intent is that you're not working with `GameGraph`
 directly most of the time.
 -/
@@ -111,7 +111,7 @@ theorem moveRecOn_eq {motive : α → Sort*} (x)
   rfl
 
 variable (c) in
-/-- Turns a state of a `GameGraph` into an `IGame`. -/
+/-- Turns a position in a {name}`GameGraph` into an {name}`IGame`. -/
 def toIGame (a : α) : IGame.{u} :=
   c.moveRecOn a fun x IH ↦ !{fun p ↦ .range fun b : c.moves p x ↦ IH p b b.prop}
 

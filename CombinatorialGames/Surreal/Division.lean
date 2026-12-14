@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring.RingNF
 
 In this file, we prove that if `x` is a positive numeric game, then `x⁻¹` (defined in
 `Mathlib.SetTheory.Game.IGame`) is a number and is a multiplicative inverse for `x`. We use that
-to define the field structure on `Surreal`.
+to define the field structure on {name}`Surreal`.
 
 This is Theorem 1.10 in ONAG, and we follow the broad strokes of the proof. We prove
 by simultaneous induction that if `x` is positive and numeric, then (ii) `x⁻¹` is numeric, and (iv)

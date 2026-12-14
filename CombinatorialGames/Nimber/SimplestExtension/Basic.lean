@@ -155,7 +155,7 @@ theorem exists_add_of_not_isGroup (h : ¬IsGroup x) (ne : x ≠ 0) : ∃ y < x, 
   · exact H.not_lt (y := ⟨⟨a, ha.trans hy⟩, _⟩) hax.ge (Prod.lt_of_lt_of_le ha le_rfl)
   · exact H.not_lt (y := ⟨_, ⟨a, ha.trans hz⟩⟩) hax.ge (Prod.lt_of_le_of_lt le_rfl ha)
 
-/-- A version of `IsGroup.mul_add_eq_of_lt` stated in terms of `Ordinal`. -/
+/-- A version of `IsGroup.mul_add_eq_of_lt` stated in terms of {name}`Ordinal`. -/
 theorem IsGroup.mul_add_eq_of_lt' {x y : Ordinal} (h : IsGroup (∗x)) (hy : y < x) (z : Ordinal) :
     ∗(x * z + y) = ∗(x * z) + ∗y := by
   apply le_antisymm
@@ -188,7 +188,7 @@ theorem IsGroup.mul_add_eq_of_lt (h : IsGroup x) (hy : y < x) (z : Ordinal) :
 theorem IsGroup.add_eq_of_lt (h : IsGroup x) (hy : y < x) : ∗(x.val + y.val) = x + y := by
   simpa using h.mul_add_eq_of_lt hy 1
 
-/-- A version of `IsGroup.add_eq_of_lt` stated in terms of `Ordinal`. -/
+/-- A version of `IsGroup.add_eq_of_lt` stated in terms of {name}`Ordinal`. -/
 theorem IsGroup.add_eq_of_lt' {x y : Ordinal} (h : IsGroup (∗x)) (hy : y < x) :
     x + y = val (∗x + ∗y) :=
   h.add_eq_of_lt hy
@@ -277,7 +277,7 @@ theorem isGroup_iff_mem_range_two_opow : IsGroup x ↔ x ∈ range fun y : Ordin
     exact ⟨_, hx⟩
   · exact mod_opow_log_lt_self _ hx'
 
-/-- A version of `isGroup_iff_zero_or_mem_range_two_opow` stated in terms of `Ordinal`. -/
+/-- A version of `isGroup_iff_zero_or_mem_range_two_opow` stated in terms of {name}`Ordinal`. -/
 theorem isGroup_iff_zero_or_mem_range_two_opow' {x : Ordinal} :
     IsGroup (∗x) ↔ x ∈ range (2 ^ · : Ordinal → _) :=
   isGroup_iff_mem_range_two_opow
@@ -287,7 +287,7 @@ theorem IsGroup.opow (h : IsGroup x) (a : Ordinal) : IsGroup (∗x.val ^ a) := b
   obtain ⟨b, hb, rfl⟩ := h
   simp [← opow_mul]
 
-/-- A version of `IsGroup.opow` stated in terms of `Ordinal`. -/
+/-- A version of `IsGroup.opow` stated in terms of {name}`Ordinal`. -/
 theorem IsGroup.opow' {x : Ordinal} (h : IsGroup (∗x)) (a : Ordinal) : IsGroup (∗x ^ a) :=
   h.opow a
 
@@ -297,7 +297,7 @@ theorem IsGroup.omul (hx : IsGroup x) (hy : IsGroup y) : IsGroup (∗(x.val * y.
   obtain ⟨c, hc, rfl⟩ := hy
   simp [← opow_add]
 
-/-- A version of `IsGroup.omul` stated in terms of `Ordinal`. -/
+/-- A version of `IsGroup.omul` stated in terms of {name}`Ordinal`. -/
 theorem IsGroup.omul' {x y : Ordinal} (hx : IsGroup (∗x)) (hy : IsGroup (∗y)) :
     IsGroup (∗(x * y)) :=
   hx.omul hy
@@ -305,7 +305,7 @@ theorem IsGroup.omul' {x y : Ordinal} (hx : IsGroup (∗x)) (hy : IsGroup (∗y)
 theorem IsGroup.pow (h : IsGroup x) (n : ℕ) : IsGroup (∗x.val ^ n) :=
   mod_cast h.opow n
 
-/-- A version of `IsGroup.pow` stated in terms of `Ordinal`. -/
+/-- A version of `IsGroup.pow` stated in terms of {name}`Ordinal`. -/
 theorem IsGroup.pow' {x : Ordinal} (h : IsGroup (∗x)) (n : ℕ) : IsGroup (∗x ^ n) :=
   h.pow n
 
@@ -415,7 +415,7 @@ theorem IsGroup.exists_mul_of_not_isRing (h' : IsGroup x) (h : ¬IsRing x) (ne :
   · exact fun r hr l hl => iha r hr l (hr.trans ha) (hl.trans hb)
 
 -- TODO: `IsGroup (∗x)` is implied from `H'` with `b = ∗2`.
-/-- A version of `IsGroup.mul_eq_of_lt` stated in terms of `Ordinal`. -/
+/-- A version of `IsGroup.mul_eq_of_lt` stated in terms of {name}`Ordinal`. -/
 theorem IsGroup.mul_eq_of_lt' {x y z w : Ordinal}
     (hx : IsGroup (∗x)) (hy : IsGroup (∗y)) (hz : IsGroup (∗z)) (hwy : w < y)
     (H : ∀ a < y, (∗a)⁻¹ < ∗z) (H' : ∀ ⦃a b⦄, a < x → b < z → ∗a * ∗b < ∗x) :
@@ -450,7 +450,7 @@ theorem IsGroup.mul_eq_of_lt (hx : IsGroup x) (hy : IsGroup y) (hz : IsGroup z) 
     (H : ∀ a < y, a⁻¹ < z) (H' : ∀ ⦃a b⦄, a < x → b < z → a * b < x) : ∗(x.val * w.val) = x * w :=
   hx.mul_eq_of_lt' hy hz hwy H H'
 
-/-- A version of `IsRing.mul_eq_of_lt` stated in terms of `Ordinal`. -/
+/-- A version of `IsRing.mul_eq_of_lt` stated in terms of {name}`Ordinal`. -/
 theorem IsRing.mul_eq_of_lt' {x y z : Ordinal} (hx : IsRing (∗x)) (hy : IsGroup (∗y))
     (hzy : z < y) (H : ∀ z < y, (∗z)⁻¹ < ∗x) : x * z = val (∗x * ∗z) :=
   hx.toIsGroup.mul_eq_of_lt' hy hx.toIsGroup hzy H hx.mul_lt
@@ -537,7 +537,7 @@ theorem IsField.mul_eq_of_lt (hx : IsRing x) (hy : IsField y) (hyx : y ≤ x) (h
     ∗(x.val * z.val) = x * z :=
   hx.mul_eq_of_lt hy.toIsGroup hzy fun _ hw ↦ (hy.inv_lt hw).trans_le hyx
 
-/-- A version of `IsField.mul_eq_of_lt` stated in terms of `Ordinal`. -/
+/-- A version of `IsField.mul_eq_of_lt` stated in terms of {name}`Ordinal`. -/
 theorem IsField.mul_eq_of_lt' {x y z : Ordinal} (hx : IsRing (∗x)) (hy : IsField (∗y))
     (hyx : y ≤ x) (hzy : z < y) : x * z = val (∗x * ∗z) :=
   hy.mul_eq_of_lt hx hyx hzy
@@ -606,7 +606,7 @@ written as `y⁻¹` for some `y < x`. In simpler wording, `x⁻¹ < x`. -/
 theorem IsRing.inv_lt_self_of_not_isField (h' : IsRing x) (h : ¬ IsField x) : x⁻¹ < x :=
   (inv_lt_of_not_isField_aux h' h).1
 
-/-- A version of `IsField.opow_mul_eq_of_lt` stated in terms of `Ordinal`. -/
+/-- A version of `IsField.opow_mul_eq_of_lt` stated in terms of {name}`Ordinal`. -/
 theorem IsField.opow_mul_eq_of_lt' {x z : Ordinal}
     (hx : IsField (∗x)) (y : Ordinal) (hz : z < x) : x ^ y * z = val (∗(x ^ y) * ∗z) := by
   have hx' := hx.opow' y
@@ -635,7 +635,7 @@ theorem IsField.opow_mul_eq_of_lt (hx : IsField x) (y : Ordinal) (hz : z < x) :
     ∗(val x ^ y * val z) = ∗(val x ^ y) * z :=
   hx.opow_mul_eq_of_lt' y hz
 
-/-- A version of `IsField.pow_mul_eq_of_lt` stated in terms of `Ordinal`. -/
+/-- A version of `IsField.pow_mul_eq_of_lt` stated in terms of {name}`Ordinal`. -/
 theorem IsField.pow_mul_eq_of_lt' {x z : Ordinal}
     (hx : IsField (∗x)) (n : ℕ) (hz : z < x) : x ^ n * z = val (∗(x ^ n) * ∗z) :=
   mod_cast hx.opow_mul_eq_of_lt' n hz

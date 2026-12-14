@@ -21,20 +21,20 @@ and `b' < b`. The natural multiplication `a * b` is likewise recursively defined
 ordinal such that `a * b + a' * b'` is greater than `a' * b + a * b'` for any `a' < a` and
 `b' < b`.
 
-These operations give the ordinals a `CommSemiring` + `IsStrictOrderedRing` structure. To make the
-best use of it, we define them on a type alias `NatOrdinal`.
+These operations give the ordinals a {name}`CommSemiring` + {name}`IsStrictOrderedRing` structure.
+To make the best use of it, we define them on a type alias `NatOrdinal`.
 
 An equivalent characterization explains the relevance of these operations to game theory: they are
 the restrictions of surreal addition and multiplication to the ordinals.
 
 ## Implementation notes
 
-To reduce API duplication, we opt not to implement operations on `NatOrdinal` on `Ordinal`. The
-order isomorphisms `NatOrdinal.of` and `NatOrdinal.val` allow us to cast between them whenever
+To reduce API duplication, we opt not to implement operations on `NatOrdinal` on {name}`Ordinal`.
+The order isomorphisms `NatOrdinal.of` and `NatOrdinal.val` allow us to cast between them whenever
 needed.
 
 For similar reasons, most results about ordinals and games are written using `NatOrdinal` rather
-than `Ordinal` (except when `Nimber` would make more sense).
+than {name}`Ordinal` (except when `Nimber` would make more sense).
 -/
 
 universe u v
@@ -43,7 +43,7 @@ open Order Set
 
 public noncomputable section
 
-/-! ## Basic casts between `Ordinal` and `NatOrdinal` -/
+/-! ## Basic casts between {name}`Ordinal` and `NatOrdinal` -/
 
 ordinal_alias!
   /-- A type synonym for ordinals with natural addition and multiplication. -/ NatOrdinal
@@ -215,7 +215,7 @@ theorem of_add_natCast (a : Ordinal) (n : ℕ) : of (a + n) = of a + n := by
 theorem val_add_natCast (a : NatOrdinal) (n : ℕ) : val (a + n) = val a + n :=
   (of_add_natCast _ n).symm
 
-/-- A version of `oadd_le_add` stated in terms of `Ordinal`. -/
+/-- A version of `oadd_le_add` stated in terms of {name}`Ordinal`. -/
 theorem oadd_le_add' (a b : Ordinal) : a + b ≤ val (of a + of b) := by
   induction b using Ordinal.limitRecOn with
   | zero => simp
@@ -413,7 +413,7 @@ instance : CommSemiring NatOrdinal where
 instance : IsStrictOrderedRing NatOrdinal where
 instance : LinearOrderedCommMonoidWithZero NatOrdinal where
 
-/-- A version of `omul_le_mul` stated in terms of `Ordinal`. -/
+/-- A version of `omul_le_mul` stated in terms of {name}`Ordinal`. -/
 theorem omul_le_mul' (a b : Ordinal) : a * b ≤ val (of a * of b) := by
   induction b using Ordinal.limitRecOn with
   | zero => simp

@@ -29,8 +29,8 @@ together as nimbers.
 ## Notation
 
 Following {cite "conway2001"}[On Numbers And Games] (p. 121), we define notation `∗o` for the cast
-from `Ordinal` to `Nimber`. Note that for general `n : ℕ`, `∗n` is **not** the same as `↑n`. For
-instance, `∗2 ≠ 0`, whereas `↑2 = ↑1 + ↑1 = 0`.
+from {name}`Ordinal` to `Nimber`. Note that for general `n : ℕ`, `∗n` is *not* the same as `↑n`.
+For instance, `∗2 ≠ 0`, whereas `↑2 = ↑1 + ↑1 = 0`.
 
 ## Implementation notes
 
@@ -38,8 +38,8 @@ The nimbers inherit the order from the ordinals - this makes working with minimu
 much more convenient. However, the fact that nimbers are of characteristic 2 prevents the order from
 interacting with the arithmetic in any nice way.
 
-To reduce API duplication, we opt not to implement operations on `Nimber` on `Ordinal`. The order
-isomorphisms `Nimber.of` and `Nimber.val` allow us to cast between them whenever needed.
+To reduce API duplication, we opt not to implement operations on `Nimber` on {name}`Ordinal`. The
+order isomorphisms `Nimber.of` and `Nimber.val` allow us to cast between them whenever needed.
 -/
 
 universe u v
@@ -48,7 +48,7 @@ open Function Order
 
 public noncomputable section
 
-/-! ## Basic casts between `Ordinal` and `Nimber` -/
+/-! ## Basic casts between {name}`Ordinal` and `Nimber` -/
 
 ordinal_alias!
   /-- A type synonym for ordinals with nimber addition and multiplication. -/ Nimber
