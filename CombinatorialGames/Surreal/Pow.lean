@@ -26,7 +26,7 @@ Among other things, we prove that every non-zero surreal number is commensurate 
 
 - The definition of `ArchimedeanClass` involves absolute values, such that e.g.
   `-ω` is commensurate to `ω`.
-- The order in `ArchimedeanClass` is defined so that the equivalence class of `0` is the **largest**
+- The order in `ArchimedeanClass` is defined so that the equivalence class of `0` is the *largest*
   equivalence class, rather than the smallest.
 
 ## TODO

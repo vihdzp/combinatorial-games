@@ -305,7 +305,7 @@ private theorem IsField.isRoot_leastNoRoots {x : Nimber} (h : IsField x) (ht) :
       · exact not_isRoot_leastNoRoots_of_lt _ (f i).prop
       · simp
 
-/-- The fourth **simplest extension theorem**: if `x` is a ring that isn't algebraically closed,
+/-- The fourth *simplest extension theorem*: if `x` is a ring that isn't algebraically closed,
 then `x` is the root of some polynomial with coefficients `< x`. -/
 theorem IsRing.isRoot_leastNoRoots {x : Nimber} (h : IsRing x) (ht) :
     (x.leastNoRoots.untop ht).IsRoot x := by

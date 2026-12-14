@@ -95,7 +95,7 @@ theorem WellFounded.of_subrelation (r : α → α → Prop) [WellFounded r]
 variable [c.WellFounded]
 
 variable (c) in
-/-- **Conway recursion**: build data for a game by recursively building it on its
+/-- *Conway recursion*: build data for a game by recursively building it on its
 left and right sets. -/
 @[elab_as_elim]
 def moveRecOn {motive : α → Sort*} (x)
