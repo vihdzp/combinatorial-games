@@ -35,7 +35,7 @@ open Set IGame
 
 @[expose] public noncomputable section
 
-/-! ### Lemmas to upstream -/
+/-! ## Lemmas to upstream -/
 
 @[simp]
 theorem OrderEmbedding.antisymmRel_iff_antisymmRel {α β : Type*} [Preorder α] [Preorder β]
@@ -48,7 +48,7 @@ theorem OrderEmbedding.antisymmRel_iff_eq {α β : Type*} [Preorder α] [Partial
 
 namespace NatOrdinal
 
-/-! ### `NatOrdinal` to `IGame` -/
+/-! ## `NatOrdinal` to `IGame` -/
 
 /-- We make this private until we can build the `OrderEmbedding`. -/
 private def toIGame' (o : NatOrdinal.{u}) : IGame.{u} :=
@@ -96,7 +96,7 @@ theorem forall_mem_moves_left_toIGame {P : IGame → Prop} {o : NatOrdinal} :
     (∀ x ∈ (toIGame o)ᴸ, P x) ↔ ∀ a < o, P (toIGame a) := by
   simp
 
-theorem exists_moves_left_toIGame {P : IGame → Prop} {o : NatOrdinal} :
+theorem exists_mem_moves_left_toIGame {P : IGame → Prop} {o : NatOrdinal} :
     (∃ x ∈ (toIGame o)ᴸ, P x) ↔ ∃ a < o, P (toIGame a) := by
   simp
 
@@ -106,7 +106,7 @@ theorem forall_mem_moves_left_toIGame_natCast {P : IGame → Prop} {n : ℕ} :
   simp
 
 @[game_cmp]
-theorem exists_moves_left_toIGame_natCast {P : IGame → Prop} {n : ℕ} :
+theorem exists_mem_moves_left_toIGame_natCast {P : IGame → Prop} {n : ℕ} :
     (∃ x ∈ (toIGame n)ᴸ, P x) ↔ (∃ m < n, P (toIGame m)) := by
   simp
 
@@ -116,9 +116,9 @@ theorem forall_mem_moves_left_toIGame_ofNat {P : IGame → Prop} {n : ℕ} [n.At
   forall_mem_moves_left_toIGame_natCast
 
 @[game_cmp]
-theorem exists_moves_left_toIGame_ofNat {P : IGame → Prop} {n : ℕ} [n.AtLeastTwo] :
+theorem exists_mem_moves_left_toIGame_ofNat {P : IGame → Prop} {n : ℕ} [n.AtLeastTwo] :
     (∃ x ∈ (toIGame ofNat(n))ᴸ, P x) ↔ ∃ m < n, P (toIGame m) :=
-  exists_moves_left_toIGame_natCast
+  exists_mem_moves_left_toIGame_natCast
 
 theorem mem_moves_left_toIGame_of_lt {a b : NatOrdinal} (h : a < b) :
     a.toIGame ∈ b.toIGameᴸ := by
@@ -135,7 +135,7 @@ theorem not_toIGame_fuzzy (a b : NatOrdinal) : ¬ toIGame a ‖ toIGame b := by
 theorem toIGame_nonneg (a : NatOrdinal) : 0 ≤ a.toIGame := by
   simpa using toIGame.monotone zero_le
 
-/-! ### `NatOrdinal` to `Game` -/
+/-! ## `NatOrdinal` to `Game` -/
 
 /-- Converts an ordinal into the corresponding game. -/
 noncomputable def toGame : NatOrdinal.{u} ↪o Game.{u} :=
@@ -209,7 +209,7 @@ def toGameAddHom : NatOrdinal →+o Game where
   map_add' := toGame_add
   monotone' := toGame.monotone
 
-/-! ### `NatCast` properties -/
+/-! ## `NatCast` properties -/
 
 @[simp]
 theorem toGame_natCast : ∀ n : ℕ, toGame n = n :=

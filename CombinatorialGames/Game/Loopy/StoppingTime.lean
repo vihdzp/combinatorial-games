@@ -39,12 +39,11 @@ given by `stoppingTime_induction` and `stoppingTime_coinduction`.
 decreased by this map must be bigger than `stoppingTime`, and
 `stoppingTime_coinduction` says that any other `val : Player → LGame → WithTop NatOrdinal`
 increased by this map must be smaller than `stoppingTime`.
-
 -/
 
 universe u v
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 theorem Monotone.iInf' {α β : Type*} {ι : Sort*} [Preorder α] [CompleteLattice β] {f : ι → α → β}
     (hf : ∀ (i : ι), Monotone (f i)) : Monotone (fun x => ⨅ i, f i x) :=

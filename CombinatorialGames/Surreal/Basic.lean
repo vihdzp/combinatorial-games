@@ -32,7 +32,7 @@ universe u
 
 @[expose] public noncomputable section
 
-/-! ### Simplicity theorem -/
+/-! ## Simplicity theorem -/
 
 namespace IGame
 
@@ -78,24 +78,24 @@ theorem fits_congr {x y z : IGame} (h : x ≈ y) : x.Fits z ↔ y.Fits z :=
   ⟨.congr h, .congr h.symm⟩
 
 /-- A variant of the **simplicity theorem** with hypotheses that are easier to show. -/
-theorem Fits.equiv_of_forall_moves {x y : IGame} (hx : x.Fits y)
+theorem Fits.equiv_of_forall_mem_moves {x y : IGame} (hx : x.Fits y)
     (hl : ∀ z ∈ xᴸ, ∃ w ∈ yᴸ, z ≤ w) (hr : ∀ z ∈ xᴿ, ∃ w ∈ yᴿ, w ≤ z) : x ≈ y :=
-  ⟨le_of_forall_moves_right_lf hx.2 hl, le_of_forall_moves_left_lf hx.1 hr⟩
+  ⟨le_of_forall_mem_moves_right_lf hx.2 hl, le_of_forall_mem_moves_left_lf hx.1 hr⟩
 
 /-- A variant of the **simplicity theorem** which replaces one of the games by another whose moves
 are easier to enumerate. -/
-theorem Fits.equiv_of_forall_moves_of_equiv {x y : IGame} (a : IGame) (h : x ≈ a) (hx : x.Fits y)
-    (hl : ∀ z ∈ aᴸ, ∃ w ∈ yᴸ, z ≤ w) (hr : ∀ z ∈ aᴿ, ∃ w ∈ yᴿ, w ≤ z) : x ≈ y :=
-  h.trans <| Fits.equiv_of_forall_moves (hx.congr h) hl hr
+theorem Fits.equiv_of_forall_mem_moves_of_equiv {x y : IGame} (a : IGame) (h : x ≈ a)
+    (hx : x.Fits y) (hl : ∀ z ∈ aᴸ, ∃ w ∈ yᴸ, z ≤ w) (hr : ∀ z ∈ aᴿ, ∃ w ∈ yᴿ, w ≤ z) : x ≈ y :=
+  h.trans <| Fits.equiv_of_forall_mem_moves (hx.congr h) hl hr
 
 /-- A variant of the **simplicity theorem**: if a numeric game `x` fits within a game `y`, but none
 of its options do, then `x ≈ y`.
 
-Note that under most circumstances, `Fits.equiv_of_forall_moves` is easier to use. -/
+Note that under most circumstances, `Fits.equiv_of_forall_mem_moves` is easier to use. -/
 theorem Fits.equiv_of_forall_not_fits {x y : IGame} [Numeric x] (hx : x.Fits y)
     (h : ∀ p, ∀ z ∈ x.moves p, ¬ z.Fits y) : x ≈ y := by
   simp_rw [not_fits_iff] at h
-  apply hx.equiv_of_forall_moves
+  apply hx.equiv_of_forall_mem_moves
   · refine fun z hz ↦ (h _ z hz).resolve_right ?_
     rintro ⟨w, hw, hwz⟩
     exact hx.2 w hw <| hwz.trans (Numeric.left_lt hz).le
@@ -135,7 +135,7 @@ theorem equiv_one_of_fits {x : IGame} (hx : Fits 1 x) (h : ¬ x ≈ 0) : x ≈ 1
 
 end IGame
 
-/-! ### Surreal numbers -/
+/-! ## Surreal numbers -/
 
 open IGame
 
@@ -274,6 +274,8 @@ def toGameAddHom : Surreal →+o Game where
   map_zero' := rfl
   map_add' := by rintro ⟨_⟩ ⟨_⟩; rfl
   monotone' := toGame.monotone
+
+@[simp] theorem coe_toGameAddHom : ⇑toGameAddHom = ⇑toGame := rfl
 
 @[simp]
 theorem toGame_add (x y : Surreal) : toGame (x + y) = toGame x + toGame y :=
@@ -414,4 +416,38 @@ protected theorem _root_.IGame.Numeric.exists_between
   refine ⟨z.out, inferInstance, ?_, ?_⟩ <;> simpa [← Surreal.mk_lt_mk]
 
 end Surreal
+
+section NumberAvoid
+
+/-! ## Number avoidance -/
+
+namespace IGame
+
+/-- The weak **number avoidance theorem**: if `x` is numeric and `y` is not equivalent to a number,
+then the winning move in `x ⧏ y` is in `y`. -/
+theorem Numeric.exists_le_left_of_lf_of_notMem {x y : IGame} [x.Numeric]
+    (h : x ⧏ y) (hy : .mk y ∉ Set.range Surreal.toGame) : ∃ z ∈ yᴸ, x ≤ z := by
+  induction x using IGame.moveRecOn generalizing ‹x.Numeric› with | ind x ih
+  rw [lf_iff_exists_le] at h
+  rcases h with h | ⟨z, hzx, hzy⟩
+  · exact h
+  numeric
+  obtain ⟨w, hwy, hzw⟩ := ih .right z hzx fun hyz => hy ⟨.mk z, Game.mk_eq_mk.2 ⟨hzy, hyz⟩⟩
+  exact ⟨w, hwy, (Numeric.lt_right hzx).le.trans hzw⟩
+
+/-- The weak **number avoidance theorem**: if `y` is numeric and `x` is not equivalent to a number,
+then the winning move in `x ⧏ y` is in `x`. -/
+theorem Numeric.exists_right_le_of_lf_of_notMem {x y : IGame} [y.Numeric]
+    (h : x ⧏ y) (hx : .mk x ∉ Set.range Surreal.toGame) : ∃ z ∈ xᴿ, z ≤ y := by
+  rw [← IGame.neg_le_neg_iff] at h
+  suffices hnx : Game.mk (-x) ∉ Set.range Surreal.toGame by
+    simpa using Numeric.exists_le_left_of_lf_of_notMem h hnx
+  intro ⟨z, hz⟩
+  apply hx
+  rw [← neg_neg x, Game.mk_neg, ← hz, ← Surreal.toGame_neg]
+  exact Set.mem_range_self (-z)
+
+end IGame
+end NumberAvoid
+
 end

@@ -27,7 +27,7 @@ Every linear order is vacuously `IsEta 0`, and the `IsEta 1` predicate is equiva
 For `1 < c ≤ ℵ₀`, the predicate `IsEta c` is equivalent to `DenselyOrdered`. Examples of `IsEta c`
 orders for uncountable `c` include the surreals and the hyperreals.
 
-In the literature, an η_o ordered set would be a `IsEta ℵ_o` order, but this definition is more
+In the literature, an `η_ o` ordered set would be a `IsEta ℵ_o` order, but this definition is more
 general.
 -/
 
@@ -107,7 +107,7 @@ theorem orderType_eq (h : type α = type β) : IsEta c α = IsEta c β :=
 
 protected theorem aleph0 [Nonempty α] [DenselyOrdered α] [NoMaxOrder α] [NoMinOrder α] :
     IsEta aleph0 α := fun s t hs ht hB ↦ by
-  rw [Cardinal.lt_aleph0_iff_finite] at *
+  rw [Cardinal.mk_lt_aleph0_iff] at *
   exact Set.Finite.exists_between' hs ht hB
 
 theorem Rat.isEta_aleph0 : IsEta aleph0 ℚ := .aleph0

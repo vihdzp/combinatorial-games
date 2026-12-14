@@ -5,7 +5,7 @@ Authors: Violeta Hernández Palacios, Aaron Liu
 -/
 module
 
-public import CombinatorialGames.Surreal.Cut
+public import CombinatorialGames.Surreal.Cut.Basic
 public import Mathlib.Order.ConditionallyCompleteLattice.WithTop
 
 import CombinatorialGames.Mathlib.WithTop
@@ -61,7 +61,7 @@ public noncomputable section
 
 namespace Surreal.Cut
 
-/-! ### Birthday of cuts -/
+/-! ## Birthday of cuts -/
 
 /-- The birthday of a cut `x` is defined as the infimum of `⨆ a ∈ s, a.birthday + 1` over all
 sets `s` of surreals where either the infimum of the left cuts or the supremum of right cuts of `s`
@@ -447,7 +447,7 @@ theorem birthday_vadd_le (x : Surreal) (y : Cut) : (x +ᵥ y).birthday ≤ x.bir
     grw [birthday_add_le, WithTop.coe_add, add_assoc]
     apply add_le_add_right <| le_sSup (mem_image_of_mem _ hy)
 
-/-! ### Small cuts -/
+/-! ## Small cuts -/
 
 /-- We say that a cut is small when it's either
 the infimum of left cuts or the supremum of right cuts from a `Small` set of surreals. -/

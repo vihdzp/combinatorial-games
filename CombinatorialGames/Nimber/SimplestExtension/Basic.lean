@@ -31,14 +31,18 @@ The simplest extension theorem states:
 This file proves the first 3/4 parts of the theorem. The last part will be proven in
 `CombinatorialGames.Nimber.SimplestExtension.Algebraic`.
 
-The proof follows Aaron Siegel's Combinatorial Games, pp. 440-444.
+The proof follows {cite "siegel2013"}[Siegel], pp. 440-444.
+
+## References
+
+* {cite "siegel2013"}[Aaron N. Siegel, _Combinatorial game theory_]
 -/
 
 open Order Ordinal Set
 
 @[expose] public section
 
-/-! ### Order lemmas -/
+/-! ## Order lemmas -/
 
 theorem Maximal.isGreatest {α : Type*} [LinearOrder α] {P : α → Prop} {x : α} (h : Maximal P x) :
     IsGreatest {y | P y} x := by
@@ -46,7 +50,7 @@ theorem Maximal.isGreatest {α : Type*} [LinearOrder α] {P : α → Prop} {x : 
   by_contra! hx
   exact (h.le_of_ge hy hx.le).not_gt hx
 
-/-! #### Ordinal lemmas -/
+/-! ### Ordinal lemmas -/
 
 namespace Ordinal
 
@@ -56,25 +60,12 @@ theorem mul_add_lt {a b c d : Ordinal} (h₁ : c < a) (h₂ : b < d) : a * b + c
   · apply mul_le_mul_right
     rwa [Order.succ_le_iff]
 
--- TODO: come up with a better name, probably rename `log_eq_zero` while we're at it.
-theorem log_eq_zero' {b x : Ordinal} (hb : b ≤ 1) : log b x = 0 := by
-  cases Order.le_one_iff.1 hb <;> simp_all
-
-theorem log_eq_zero_iff {b x : Ordinal} : log b x = 0 ↔ b ≤ 1 ∨ x < b := by
-  constructor
-  · by_contra!
-    apply (le_log_of_opow_le (c := 1) this.2.1 (by simpa using this.2.2)).not_gt
-    simpa using this.1
-  · rintro (hb | hb)
-    · exact log_eq_zero' hb
-    · exact log_eq_zero hb
-
 end Ordinal
 
 namespace Nimber
 variable {x y z w : Nimber}
 
-/-! ### Groups -/
+/-! ## Groups -/
 
 /-- A nonzero nimber `x` is a group when `Iio x` is closed under addition. -/
 @[mk_iff]
@@ -318,7 +309,7 @@ theorem IsGroup.pow (h : IsGroup x) (n : ℕ) : IsGroup (∗x.val ^ n) :=
 theorem IsGroup.pow' {x : Ordinal} (h : IsGroup (∗x)) (n : ℕ) : IsGroup (∗x ^ n) :=
   h.pow n
 
-/-! ### Rings -/
+/-! ## Rings -/
 
 /-- A nimber `x` is a ring when `1 < x` and `Iio x` is closed under addition and multiplication. -/
 @[mk_iff]
@@ -471,7 +462,7 @@ theorem IsRing.mul_eq_of_lt (hx : IsRing x) (hy : IsGroup y)
 -- TODO: characterize nim arithmetic on the naturals.
 proof_wanted IsRing.two_two_pow (n : ℕ) : IsRing (∗(2 ^ 2 ^ n))
 
-/-! ### Fields -/
+/-! ## Fields -/
 
 /-- A nimber `x` is a field when `1 < x` and `Iio x` is closed under
 addition, multiplication, and division.

@@ -80,6 +80,13 @@ public theorem Relation.transGen_iff_exists {α : Type*} {r : α → α → Prop
   rw [transGen_iff]
   simp [and_or_left, exists_or, and_comm]
 
+open Pointwise in
+@[simp]
+theorem subsingleton_neg {α : Type*} [InvolutiveNeg α] {s : Set α} :
+    (-s).Subsingleton ↔ s.Subsingleton := by
+  rw [← Set.image_neg_eq_neg, Set.subsingleton_image_iff]
+  simp
+
 universe u
 
 open Set Pointwise
@@ -87,7 +94,7 @@ open Set Pointwise
 -- Computations can be performed through the `game_cmp` tactic.
 public noncomputable section
 
-/-! ### Game moves -/
+/-! ## Game moves -/
 
 /-- Well-founded games up to identity.
 
@@ -354,7 +361,7 @@ macro "igame_wf" config:Lean.Parser.Tactic.optConfig : tactic =>
     [Prod.Lex.left, Prod.Lex.right, PSigma.Lex.left, PSigma.Lex.right,
     Subposition.of_mem_moves, Subposition.trans, Subtype.prop] )
 
-/-! ### Basic games -/
+/-! ## Basic games -/
 
 /-- The game `0 = !{∅ | ∅}`. -/
 instance : Zero IGame := ⟨!{fun _ ↦ ∅}⟩
@@ -373,7 +380,7 @@ theorem one_def : (1 : IGame) = !{{0} | ∅} := rfl
 @[simp, game_cmp] theorem moves_left_one : 1ᴸ = {0} := moves_left_ofSets ..
 @[simp, game_cmp] theorem moves_right_one : 1ᴿ = ∅ := moves_right_ofSets ..
 
-/-! ### Order relations -/
+/-! ## Order relations -/
 
 /-- The less or equal relation on games.
 
@@ -475,13 +482,13 @@ theorem left_lf {x y : IGame} (h : y ∈ xᴸ) : y ⧏ x :=
 theorem lf_right {x y : IGame} (h : y ∈ xᴿ) : x ⧏ y :=
   lf_of_right_le le_rfl h
 
-theorem le_of_forall_moves_right_lf {x y : IGame}
+theorem le_of_forall_mem_moves_right_lf {x y : IGame}
     (hx : ∀ z ∈ yᴿ, x ⧏ z) (hl : ∀ z ∈ xᴸ, ∃ w ∈ yᴸ, z ≤ w) : x ≤ y := by
   refine le_iff_forall_lf.2 ⟨fun z hz ↦ ?_, hx⟩
   obtain ⟨w, hw, hw'⟩ := hl z hz
   exact mt hw'.trans' (left_lf hw)
 
-theorem le_of_forall_moves_left_lf {x y : IGame}
+theorem le_of_forall_mem_moves_left_lf {x y : IGame}
     (hx : ∀ z ∈ yᴸ, z ⧏ x) (hr : ∀ z ∈ xᴿ, ∃ w ∈ yᴿ, w ≤ z) : y ≤ x := by
   refine le_iff_forall_lf.2 ⟨hx, fun z hz ↦ ?_⟩
   obtain ⟨w, hw, hw'⟩ := hr z hz
@@ -562,10 +569,10 @@ protected theorem zero_lt_one : (0 : IGame) < 1 := by
 instance : ZeroLEOneClass IGame where
   zero_le_one := IGame.zero_lt_one.le
 
-/-! ### Negation -/
+/-! ## Negation -/
 
 private def neg' (x : IGame) : IGame :=
-  !{range fun y : xᴿ ↦ neg' y | range fun y : xᴸ ↦ neg' y}
+  !{fun p ↦ range fun y : x.moves (-p) ↦ neg' y}
 termination_by x
 decreasing_by igame_wf
 
@@ -574,27 +581,29 @@ decreasing_by igame_wf
 instance : Neg IGame where
   neg := neg'
 
-private theorem neg_ofSets'' (s t : Set IGame) [Small s] [Small t] :
-    -!{s | t} = !{Neg.neg '' t | Neg.neg '' s} := by
+private theorem neg_ofSets'' (st : Player → Set IGame) [∀ p, Small (st p)] :
+    -!{st} = !{fun p ↦ Neg.neg '' (st (-p))} := by
   change neg' _ = _
   rw [neg']
-  simp [Neg.neg, Set.ext_iff]
+  simp [Neg.neg, funext_iff, Set.ext_iff]
 
 instance : InvolutiveNeg IGame where
   neg_neg x := by
-    induction x using ofSetsRecOn with | ofSets s t ihs iht
-    rw [neg_ofSets'', neg_ofSets'']
-    simp [Set.ext_iff]
+    induction x using moveRecOn with | ind x IH
+    rw [← ofSets_moves x, neg_ofSets'', neg_ofSets'']
+    ext
+    simp
     grind
 
-@[simp]
-theorem neg_ofSets (s t : Set IGame) [Small s] [Small t] : -!{s | t} = !{-t | -s} := by
+theorem neg_ofSets' (st : Player → Set IGame) [∀ p, Small (st p)] :
+    -!{st} = !{fun p ↦ -st (-p)} := by
   simp_rw [neg_ofSets'', Set.image_neg_eq_neg]
 
-theorem neg_ofSets' (st : Player → Set IGame) [Small (st left)] [Small (st right)] :
-    -!{st} = !{fun p ↦ -st (-p)} := by
-  rw [ofSets_eq_ofSets_cases, ofSets_eq_ofSets_cases fun _ ↦ -_, neg_ofSets]
-  rfl
+@[simp]
+theorem neg_ofSets (s t : Set IGame.{u}) [Small s] [Small t] :
+    -!{s | t} = !{-t | -s} := by
+  rw [neg_ofSets']
+  grind
 
 @[simp]
 theorem neg_ofSets_const (s : Set IGame) [Small s] :
@@ -616,19 +625,19 @@ theorem moves_neg (p : Player) (x : IGame) :
   rw [neg_eq', moves_ofSets]
 
 @[game_cmp]
-theorem forall_moves_neg {P : IGame → Prop} {p : Player} {x : IGame} :
+theorem forall_mem_moves_neg {P : IGame → Prop} {p : Player} {x : IGame} :
     (∀ y ∈ (-x).moves p, P y) ↔ (∀ y ∈ x.moves (-p), P (-y)) := by
   simp
 
 @[game_cmp]
-theorem exists_moves_neg {P : IGame → Prop} {p : Player} {x : IGame} :
+theorem exists_mem_moves_neg {P : IGame → Prop} {p : Player} {x : IGame} :
     (∃ y ∈ (-x).moves p, P y) ↔ (∃ y ∈ x.moves (-p), P (-y)) := by
   simp
 
 @[simp]
 protected theorem neg_le_neg_iff {x y : IGame} : -x ≤ -y ↔ y ≤ x := by
   induction x, y using Sym2.GameAdd.recursion wellFounded_subposition with | _ x y IH
-  rw [le_iff_forall_lf, le_iff_forall_lf, and_comm, forall_moves_neg, forall_moves_neg]
+  rw [le_iff_forall_lf, le_iff_forall_lf, and_comm, forall_mem_moves_neg, forall_mem_moves_neg]
   dsimp
   congr! 3 with z hz z hz
   · rw [IH _ _ (Sym2.GameAdd.fst_snd (.of_mem_moves hz))]
@@ -647,6 +656,14 @@ protected theorem neg_lt {x y : IGame} : -x < y ↔ -y < x := by
   simpa using @IGame.neg_lt_neg_iff x (-y)
 protected theorem lt_neg {x y : IGame} : x < -y ↔ y < -x := by
   simpa using @IGame.neg_lt_neg_iff (-x) y
+
+@[simp]
+protected theorem neg_playerLE_neg_iff {p : Player} {x y : IGame} : p.LE (-x) (-y) ↔ p.LE y x := by
+  cases p <;> exact IGame.neg_le_neg_iff
+
+@[simp]
+protected theorem neg_playerLT_neg_iff {p : Player} {x y : IGame} : p.LT (-x) (-y) ↔ p.LT y x := by
+  cases p <;> exact IGame.neg_lt_neg_iff
 
 @[simp]
 theorem neg_equiv_neg_iff {x y : IGame} : -x ≈ -y ↔ x ≈ y := by
@@ -679,7 +696,7 @@ theorem neg_fuzzy {x y : IGame} : -x ‖ y ↔ x ‖ -y := by
 @[simp] theorem zero_fuzzy_neg {x : IGame} : 0 ‖ -x ↔ 0 ‖ x := by
   simpa using @IGame.neg_fuzzy_neg_iff 0 x
 
-/-! ### Addition and subtraction -/
+/-! ## Addition and subtraction -/
 
 private def add' (x y : IGame) : IGame :=
   !{(range fun z : xᴸ ↦ add' z y) ∪ (range fun z : yᴸ ↦ add' x z) |
@@ -711,7 +728,7 @@ theorem ofSets_add_ofSets
   simp
 
 theorem ofSets_add_ofSets' (st₁ st₂ : Player → Set IGame)
-    [Small (st₁ left)] [Small (st₂ left)] [Small (st₁ right)] [Small (st₂ right)] :
+    [∀ p, Small (st₁ p)] [∀ p, Small (st₂ p)] :
     !{st₁} + !{st₂} =
       !{fun p ↦ (· + !{st₂}) '' st₁ p ∪ (!{st₁} + ·) '' st₂ p} := by
   rw [ofSets_eq_ofSets_cases, ofSets_eq_ofSets_cases st₂, ofSets_eq_ofSets_cases (fun _ ↦ _ ∪ _),
@@ -731,13 +748,13 @@ theorem add_right_mem_moves_add {p : Player} {x y : IGame} (h : x ∈ y.moves p)
   rw [moves_add]; left; use x
 
 @[game_cmp]
-theorem forall_moves_add {p : Player} {P : IGame → Prop} {x y : IGame} :
+theorem forall_mem_moves_add {p : Player} {P : IGame → Prop} {x y : IGame} :
     (∀ a ∈ (x + y).moves p, P a) ↔
       (∀ a ∈ x.moves p, P (a + y)) ∧ (∀ b ∈ y.moves p, P (x + b)) := by
   rw [moves_add, Set.forall_mem_union, Set.forall_mem_image, Set.forall_mem_image]
 
 @[game_cmp]
-theorem exists_moves_add {p : Player} {P : IGame → Prop} {x y : IGame} :
+theorem exists_mem_moves_add {p : Player} {P : IGame → Prop} {x y : IGame} :
     (∃ a ∈ (x + y).moves p, P a) ↔
       (∃ a ∈ x.moves p, P (a + y)) ∨ (∃ b ∈ y.moves p, P (x + b)) := by
   rw [moves_add, Set.exists_mem_union, Set.exists_mem_image, Set.exists_mem_image]
@@ -996,14 +1013,21 @@ theorem moves_right_ofNat (n : ℕ) [n.AtLeastTwo] : ofNat(n)ᴿ = ∅ :=
 theorem natCast_succ_eq (n : ℕ) : (n + 1 : IGame) = !{{(n : IGame)} | ∅} := by
   ext p; cases p <;> simp
 
-/-- Every left option of a natural number is equal to a smaller natural number. -/
-theorem eq_natCast_of_mem_moves_left_natCast {n : ℕ} {x : IGame} (hx : x ∈ nᴸ) :
+@[simp]
+theorem subsingleton_moves_natCast {n : ℕ} {p : Player} : (moves p n).Subsingleton := by
+  cases n <;> cases p <;> simp
+
+/-- Every (left) option of a natural number is equal to a smaller natural number. -/
+theorem eq_natCast_of_mem_moves_natCast {n : ℕ} {p : Player} {x : IGame} (hx : x ∈ moves p n) :
     ∃ m : ℕ, m < n ∧ m = x := by
-  cases n with
-  | zero => simp at hx
-  | succ n =>
-    use n
-    simp_all
+  cases p with
+  | right => simp at hx
+  | left =>
+    cases n with
+    | zero => simp at hx
+    | succ n =>
+      use n
+      simp_all
 
 instance : IntCast IGame where
   intCast
@@ -1025,6 +1049,10 @@ theorem intCast_neg (n : ℤ) : ((-n : ℤ) : IGame) = -(n : IGame) := by
     | zero => simp
     | succ n => rfl
   | negSucc n => exact (neg_neg _).symm
+
+@[simp]
+theorem subsingleton_moves_intCast {n : ℤ} {p : Player} : (moves p n).Subsingleton := by
+  obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg <;> simp
 
 theorem eq_sub_one_of_mem_moves_left_intCast {n : ℤ} {x : IGame} (hx : x ∈ nᴸ) :
     x = (n - 1 : ℤ) := by
@@ -1054,7 +1082,7 @@ theorem eq_intCast_of_mem_moves_right_intCast {n : ℤ} {x : IGame} (hx : x ∈ 
   use n + 1
   simp [eq_add_one_of_mem_moves_right_intCast hx]
 
-/-! ### Multiplication -/
+/-! ## Multiplication -/
 
 -- TODO: upstream
 attribute [aesop apply unsafe 50%] Prod.Lex.left Prod.Lex.right
@@ -1118,7 +1146,7 @@ theorem mulOption_mem_moves_mul {px py : Player} {x y a b : IGame}
   rw [moves_mul]; use (a, b); cases px <;> cases py <;> simp_all
 
 @[game_cmp]
-theorem forall_moves_mul {p : Player} {P : IGame → Prop} {x y : IGame} :
+theorem forall_mem_moves_mul {p : Player} {P : IGame → Prop} {x y : IGame} :
     (∀ a ∈ (x * y).moves p, P a) ↔
       (∀ p', ∀ a ∈ x.moves p', ∀ b ∈ y.moves (p' * p), P (mulOption x y a b)) := by
   rw [moves_mul, forall_mem_image, forall_mem_union]
@@ -1126,7 +1154,7 @@ theorem forall_moves_mul {p : Player} {P : IGame → Prop} {x y : IGame} :
   grind only
 
 @[game_cmp]
-theorem exists_moves_mul {p : Player} {P : IGame → Prop} {x y : IGame} :
+theorem exists_mem_moves_mul {p : Player} {P : IGame → Prop} {x y : IGame} :
     (∃ a ∈ (x * y).moves p, P a) ↔
       (∃ p', ∃ a ∈ x.moves p', ∃ b ∈ y.moves (p' * p), P (mulOption x y a b)) := by
   rw [moves_mul, exists_mem_image, exists_mem_union]
@@ -1208,7 +1236,7 @@ theorem mulOption_zero_right (x y a : IGame) : mulOption x y a 0 = a * y := by
 /-! Distributivity and associativity only hold up to equivalence; we prove this in
 `CombinatorialGames.Game.Basic`. -/
 
-/-! ### Division -/
+/-! ## Division -/
 
 /-- An auxiliary inductive type to enumerate the options of `IGame.inv`. -/
 private inductive InvTy (lr : Player → Type u) : Player → Type u

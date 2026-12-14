@@ -34,7 +34,7 @@ universe u
 
 public noncomputable section
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 attribute [aesop simp] Pi.single_apply
 attribute [grind =] Subtype.mk_le_mk Subtype.mk_lt_mk Order.lt_add_one_iff
@@ -62,7 +62,7 @@ private def toLexRingEquiv {R : Type*} [Ring R] : R ≃+* Lex R where
 
 open Order Set
 
-/-! ### Basic defs and instances -/
+/-! ## Basic defs and instances -/
 
 /-- `SurrealHahnSeries` as a subfield. -/
 private def surrealHahnSeriesSubfield : Subfield (Lex <| HahnSeries Surrealᵒᵈ ℝ) :=
@@ -94,7 +94,7 @@ def mk (f : Surreal.{u} → ℝ) (small : Small.{u} (Function.support f))
   val := toLex ⟨f ∘ OrderDual.ofDual, IsWF.isPWO wf⟩
   property := by rwa [small_iff_lift_mk_lt_univ, lift_id, univ_umax.{u, u}] at small
 
-/-! #### `coeff` -/
+/-! ### `coeff` -/
 
 /-- Returns the coefficient for `X ^ i`. -/
 def coeff (x : SurrealHahnSeries) (i : Surreal) : ℝ :=
@@ -124,7 +124,7 @@ theorem coeff_sub_apply (x y : SurrealHahnSeries) (i : Surreal) :
 theorem ext {x y : SurrealHahnSeries} (h : x.coeff = y.coeff) : x = y :=
   Subtype.ext <| HahnSeries.ext h
 
-/-! #### `support` -/
+/-! ### `support` -/
 
 /-- The support of the Hahn series. -/
 @[expose]
@@ -180,7 +180,7 @@ theorem mk_coeff (x : SurrealHahnSeries) : mk x.coeff x.small_support x.wellFoun
 theorem lt_def {x y : SurrealHahnSeries} : x < y ↔ toColex x.coeff < toColex y.coeff := .rfl
 theorem le_def {x y : SurrealHahnSeries} : x ≤ y ↔ toColex x.coeff ≤ toColex y.coeff := .rfl
 
-/-! #### `single` -/
+/-! ### `single` -/
 
 /-- The Hahn series with a single entry. -/
 def single (x : Surreal) (r : ℝ) : SurrealHahnSeries :=
@@ -204,7 +204,7 @@ theorem coeff_single_of_ne {x y : Surreal} (h : x ≠ y) (r : ℝ) : (single x r
 theorem support_single_subset {x : Surreal} {r : ℝ} : support (single x r) ⊆ {x} := by
   aesop
 
-/-! #### `trunc` -/
+/-! ### `trunc` -/
 
 /-- Zeroes out any terms of the Hahn series less than or equal to `i`. -/
 def trunc (x : SurrealHahnSeries) (i : Surreal) : SurrealHahnSeries :=
@@ -319,14 +319,14 @@ theorem trunc_add_single {x : SurrealHahnSeries} {i : Surreal} (hi : i ∈ lower
   have := @hi j
   aesop (add simp [le_iff_lt_or_eq'])
 
-/-! ### Indexing the support by ordinals -/
+/-! ## Indexing the support by ordinals -/
 
 open Ordinal
 
 local instance (x : SurrealHahnSeries.{u}) : IsWellOrder (Shrink.{u} x.support) (· > ·) :=
   (orderIsoShrink x.support).dual.symm.toRelIsoLT.toRelEmbedding.isWellOrder
 
-/-! #### `length` -/
+/-! ### `length` -/
 
 /-- The length of a surreal Hahn series is the order type of its support. Note that this is an
 `Ordinal`, rather than a `NatOrdinal`. -/
@@ -353,7 +353,7 @@ theorem length_mono {x y : SurrealHahnSeries} (h : x.support ⊆ y.support) :
   rw [← lift_le, ← type_support, ← type_support]
   exact (Subrel.inclusionEmbedding (· > ·) h).ordinal_type_le
 
-/-! #### `exp` -/
+/-! ### `exp` -/
 
 /-- Returns the `i`-th largest exponent with a non-zero coefficient.
 
@@ -411,7 +411,7 @@ theorem typein_support {x : SurrealHahnSeries.{u}} (i : x.support) :
   apply RelIso.ordinal_lift_type_eq
   refine ⟨Equiv.subtypeEquiv (equivShrink _) ?_, ?_⟩ <;> simp
 
-/-! #### `coeffIdx` -/
+/-! ### `coeffIdx` -/
 
 /-- Returns the coefficient which corresponds to the `i`-th largest exponent, or `0` if no such
 coefficient exists. -/
@@ -448,7 +448,7 @@ theorem coeffIdx_eq_zero_iff {x : SurrealHahnSeries} {i : Ordinal} :
     exact (x.exp _).prop
   mpr := coeffIdx_of_ge
 
-/-! #### `truncIdx` -/
+/-! ### `truncIdx` -/
 
 /-- Truncates the series at the `i`-th largest exponent, or returns it unchanged if no such
 coefficient exists. -/
@@ -596,7 +596,7 @@ theorem trunc_mem_range_truncIdx (x : SurrealHahnSeries) (i : Surreal) :
     x.trunc i ∈ range x.truncIdx := by
   simp [range_truncIdx_eq_range_trunc]
 
-/-! #### `term` -/
+/-! ### `term` -/
 
 /-- Returns the `i`-th largest term of the sum, or `0` if it doesn't exist. -/
 def term (x : SurrealHahnSeries) (i : Ordinal) : Surreal :=
@@ -634,7 +634,7 @@ theorem mk_term {x : SurrealHahnSeries} {i : Ordinal} (hi : i < x.length) :
   rw [term_of_lt hi]
   aesop
 
-/-! ### Assemble Hahn series from sequences -/
+/-! ## Assemble Hahn series from sequences -/
 
 /-- An auxiliary structure for a decreasing sequence of exponents and their bundled coefficients.
 Use the coercion `TermSeq.toSurrealHahnSeries` to cast this into a `SurrealHahnSeries`. -/

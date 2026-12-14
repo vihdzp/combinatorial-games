@@ -8,6 +8,8 @@ module
 public import CombinatorialGames.NatOrdinal.Basic
 public import Mathlib.Order.ConditionallyCompleteLattice.WithTop
 
+set_option doc.verso.suggestions true
+
 /-!
 # Extra lemmas on WithTop
 -/

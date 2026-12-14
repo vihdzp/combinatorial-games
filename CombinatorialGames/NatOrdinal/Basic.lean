@@ -43,7 +43,7 @@ open Order Set
 
 public noncomputable section
 
-/-! ### Basic casts between `Ordinal` and `NatOrdinal` -/
+/-! ## Basic casts between `Ordinal` and `NatOrdinal` -/
 
 ordinal_alias!
   /-- A type synonym for ordinals with natural addition and multiplication. -/ NatOrdinal
@@ -52,7 +52,7 @@ namespace NatOrdinal
 
 variable {a b c d a' b' c' : NatOrdinal.{u}}
 
-/-! ### Natural addition -/
+/-! ## Natural addition -/
 
 private def add (a b : NatOrdinal.{u}) : NatOrdinal.{u} :=
   max (⨆ x : Iio a, succ (add x b)) (⨆ x : Iio b, succ (add a x))
@@ -99,7 +99,7 @@ private theorem add_comm' (a b : NatOrdinal) : a + b = b + a := by
 termination_by (a, b)
 
 private theorem add_zero' (a : NatOrdinal) : a + 0 = a := by
-  rw [add_def, ciSup_of_empty fun _ : Iio 0 ↦ _, max_bot_right]
+  rw [add_def, iSup_of_empty fun _ : Iio 0 ↦ _, max_bot_right]
   convert iSup_succ a with x
   cases x
   exact add_zero' _
@@ -228,7 +228,7 @@ theorem oadd_le_add' (a b : Ordinal) : a + b ≤ val (of a + of b) := by
 theorem oadd_le_add (a b : NatOrdinal) : of (a.val + b.val) ≤ a + b :=
   oadd_le_add' ..
 
-/-! ### Natural multiplication -/
+/-! ## Natural multiplication -/
 
 private def mul (a b : NatOrdinal.{u}) : NatOrdinal.{u} :=
   sInf {c | ∀ a' < a, ∀ b' < b, mul a' b + mul a b' < c + mul a' b'}

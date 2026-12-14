@@ -180,7 +180,7 @@ theorem ofSets_eq_of_forall_birthday_le {s t : Set Surreal.{u}} {z : Surreal}
   ofSets_eq_of_forall_birthday_le' hL hR h
 
 theorem birthday_ofSets_le' {st : Player → Set Surreal.{u}}
-    [Small.{u} (st left)] [Small.{u} (st right)] {H : ∀ x ∈ st left, ∀ y ∈ st right, x < y} :
+    [∀ p, Small.{u} (st p)] {H : ∀ x ∈ st left, ∀ y ∈ st right, x < y} :
     !{st}.birthday ≤ sSup ((fun x => birthday x + 1) '' iUnion st) := by
   choose f hfn hfx hfb using birthday_eq_iGameBirthday
   have : Numeric !{fun p => f '' st p} := by
@@ -278,8 +278,10 @@ theorem birthday_eq_one {x : Surreal} : birthday x = 1 ↔ x = 1 ∨ x = -1 := b
 theorem birthday_le_one {x : Surreal} : birthday x ≤ 1 ↔ x = 0 ∨ x = 1 ∨ x = -1 := by
   rw [le_one_iff, birthday_eq_one, birthday_eq_zero]
 
-/- This is currently an open problem, see https://mathoverflow.net/a/476829/147705. -/
-proof_wanted birthday_mul_le (x y : Surreal) : (x * y).birthday ≤ x.birthday * y.birthday
+/-- This was, until recently, an open problem.
+
+See https://github.com/gaearon/gonshor-birthday for a proof. -/
+theorem_wanted birthday_mul_le (x y : Surreal) : (x * y).birthday ≤ x.birthday * y.birthday
 
 /-- Surreals with a bounded birthday form a small set. -/
 instance small_setOfPred_birthday_le (o : NatOrdinal.{u}) : Small.{u} {x | birthday x ≤ o} := by

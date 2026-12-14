@@ -44,7 +44,7 @@ theorem exists_dyadic_btwn {K : Type*} [Field K] [LinearOrder K] [IsStrictOrdere
 
 namespace Real
 
-/-! ### `ℝ` to `IGame` -/
+/-! ## `ℝ` to `IGame` -/
 
 /-- The canonical map from `ℝ` to `IGame`, sending a real number to its Dedekind cut of dyadic
 rationals. -/
@@ -73,15 +73,15 @@ theorem forall_mem_moves_left_toIGame {P : IGame → Prop} {x : ℝ} :
     (∀ y ∈ xᴸ, P y) ↔ ∀ q : Dyadic, q.toRat < x → P q := by
   aesop
 
-theorem exists_moves_left_toIGame {P : IGame → Prop} {x : ℝ} :
+theorem exists_mem_moves_left_toIGame {P : IGame → Prop} {x : ℝ} :
     (∃ y ∈ xᴸ, P y) ↔ ∃ q : Dyadic, q.toRat < x ∧ P q := by
   aesop
 
-theorem forall_moves_right_toIGame {P : IGame → Prop} {x : ℝ} :
+theorem forall_mem_moves_right_toIGame {P : IGame → Prop} {x : ℝ} :
     (∀ y ∈ xᴿ, P y) ↔ ∀ q : Dyadic, x < q.toRat → P q := by
   aesop
 
-theorem exists_moves_right_toIGame {P : IGame → Prop} {x : ℝ} :
+theorem exists_mem_moves_right_toIGame {P : IGame → Prop} {x : ℝ} :
     (∃ y ∈ xᴿ, P y) ↔ ∃ q : Dyadic, x < q.toRat ∧ P q := by
   aesop
 
@@ -104,11 +104,11 @@ def toIGameEmbedding : ℝ ↪o IGame :=
     · apply Numeric.left_lt
       simpa [toIGame]
 
-@[simp, norm_cast]
+@[simp, norm_cast, gcongr]
 theorem toIGame_le_iff {x y : ℝ} : (x : IGame) ≤ y ↔ x ≤ y :=
   toIGameEmbedding.le_iff_le
 
-@[simp, norm_cast]
+@[simp, norm_cast, gcongr]
 theorem toIGame_lt_iff {x y : ℝ} : (x : IGame) < y ↔ x < y :=
   toIGameEmbedding.lt_iff_lt
 
@@ -187,8 +187,8 @@ theorem toIGame_equiv_ratCast {q : ℚ} {x : ℝ} : (x : IGame) ≈ q ↔ x = q 
   simp [AntisymmRel, le_antisymm_iff]
 
 theorem toIGame_add_ratCast_equiv (x : ℝ) (q : ℚ) : toIGame (x + q) ≈ x + q := by
-  rw [AntisymmRel, le_iff_forall_lf, le_iff_forall_lf, forall_moves_add, forall_moves_add]
-  simp_rw [forall_mem_moves_left_toIGame, forall_moves_right_toIGame, Numeric.not_le]
+  rw [AntisymmRel, le_iff_forall_lf, le_iff_forall_lf, forall_mem_moves_add, forall_mem_moves_add]
+  simp_rw [forall_mem_moves_left_toIGame, forall_mem_moves_right_toIGame, Numeric.not_le]
   refine ⟨⟨fun r hr ↦ ?_, ⟨fun r hr ↦ ?_, ?_⟩⟩, ⟨⟨fun r hr ↦ ?_, ?_⟩, fun r hr ↦ ?_⟩⟩
   · grw [r.toIGame_equiv]
     rw [← IGame.sub_lt_iff_lt_add]
@@ -233,8 +233,8 @@ theorem toIGame_dyadic_add_equiv (q : Dyadic) (x : ℝ) : toIGame (q.toRat + x) 
   simpa [add_comm] using toIGame_add_dyadic_equiv x q
 
 theorem toIGame_add_equiv (x y : ℝ) : toIGame (x + y) ≈ x + y := by
-  rw [AntisymmRel, le_iff_forall_lf, le_iff_forall_lf, forall_moves_add, forall_moves_add]
-  simp_rw [forall_mem_moves_left_toIGame, forall_moves_right_toIGame, Numeric.not_le]
+  rw [AntisymmRel, le_iff_forall_lf, le_iff_forall_lf, forall_mem_moves_add, forall_mem_moves_add]
+  simp_rw [forall_mem_moves_left_toIGame, forall_mem_moves_right_toIGame, Numeric.not_le]
   refine ⟨⟨?_, ⟨?_, ?_⟩⟩, ⟨⟨?_, ?_⟩, ?_⟩⟩ <;> intro q hq
   · rw [← sub_lt_iff_lt_add] at hq
     obtain ⟨r, hr, hr'⟩ := exists_rat_btwn hq
@@ -275,7 +275,7 @@ theorem toIGame_dyadic_sub_equiv (q : Dyadic) (x : ℝ) : toIGame (q.toRat - x) 
 theorem toIGame_sub_equiv (x y : ℝ) : toIGame (x - y) ≈ x - y := by
   simpa [sub_eq_add_neg] using toIGame_add_equiv x (-y)
 
-/-! ### `ℝ` to `Game` -/
+/-! ## `ℝ` to `Game` -/
 
 /-- The canonical map from `ℝ` to `Game`, sending a real number to its Dedekind cut. -/
 @[coe, match_pattern] def toGame (x : ℝ) : Game := .mk x
@@ -295,11 +295,11 @@ theorem toGame_def (x : ℝ) :
 def toGameEmbedding : ℝ ↪o Game :=
   .ofStrictMono toGame fun _ _ h ↦ toIGameEmbedding.strictMono h
 
-@[simp, norm_cast]
+@[simp, norm_cast, gcongr]
 theorem toGame_le_iff {x y : ℝ} : (x : Game) ≤ y ↔ x ≤ y :=
   toGameEmbedding.le_iff_le
 
-@[simp, norm_cast]
+@[simp, norm_cast, gcongr]
 theorem toGame_lt_iff {x y : ℝ} : (x : Game) < y ↔ x < y :=
   toGameEmbedding.lt_iff_lt
 
@@ -339,7 +339,7 @@ def toGameAddHom : ℝ →+o Game where
   map_add' := toGame_add
   monotone' := toGameEmbedding.monotone
 
-/-! ### `ℝ` to `Surreal` -/
+/-! ## `ℝ` to `Surreal` -/
 
 /-- The canonical map from `ℝ` to `Surreal`, sending a real number to its Dedekind cut. -/
 @[coe, match_pattern] def toSurreal (x : ℝ) : Surreal := .mk x
@@ -368,11 +368,11 @@ theorem toSurreal_def (x : ℝ) : toSurreal x =
 def toSurrealEmbedding : ℝ ↪o Surreal :=
   .ofStrictMono toSurreal fun _ _ h ↦ toIGameEmbedding.strictMono h
 
-@[simp, norm_cast]
+@[simp, norm_cast, gcongr]
 theorem toSurreal_le_iff {x y : ℝ} : (x : Surreal) ≤ y ↔ x ≤ y :=
   toSurrealEmbedding.le_iff_le
 
-@[simp, norm_cast]
+@[simp, norm_cast, gcongr]
 theorem toSurreal_lt_iff {x y : ℝ} : (x : Surreal) < y ↔ x < y :=
   toSurrealEmbedding.lt_iff_lt
 
@@ -490,9 +490,9 @@ private theorem toIGame_lt_mulOption {x : ℝ} {q r s : ℚ} (h : x * q - r * q 
     simp_all [mulOption, ← Surreal.mk_le_mk]
 
 theorem toIGame_mul_ratCast_equiv (x : ℝ) (q : ℚ) : (x * q).toIGame ≈ x * q := by
-  rw [AntisymmRel, le_iff_forall_lf, le_iff_forall_lf, forall_moves_mul, forall_moves_mul,
+  rw [AntisymmRel, le_iff_forall_lf, le_iff_forall_lf, forall_mem_moves_mul, forall_mem_moves_mul,
     Player.forall, Player.forall]
-  simp_rw [forall_mem_moves_left_toIGame, forall_moves_right_toIGame, Numeric.not_le]
+  simp_rw [forall_mem_moves_left_toIGame, forall_mem_moves_right_toIGame, Numeric.not_le]
   refine ⟨⟨fun r h ↦ ?_, ⟨?_, ?_⟩⟩, ⟨⟨?_, ?_⟩, fun r h ↦ ?_⟩⟩
   any_goals intro r hr y hy; numeric
   · grw [r.toIGame_equiv]
@@ -604,10 +604,10 @@ private theorem mulOption_toIGame_equiv {x y : ℝ} {q r : Dyadic} :
   simp [← Surreal.mk_eq_mk, mulOption, mul_comm, toSurreal_mul_ratCast]
 
 theorem toIGame_mul_equiv (x y : ℝ) : (x * y).toIGame ≈ x * y := by
-  rw [AntisymmRel, le_iff_forall_lf, le_iff_forall_lf, forall_moves_mul, forall_moves_mul,
+  rw [AntisymmRel, le_iff_forall_lf, le_iff_forall_lf, forall_mem_moves_mul, forall_mem_moves_mul,
     Player.forall, Player.forall]
   dsimp
-  simp_rw [forall_mem_moves_left_toIGame, forall_moves_right_toIGame, Numeric.not_le]
+  simp_rw [forall_mem_moves_left_toIGame, forall_mem_moves_right_toIGame, Numeric.not_le]
   refine ⟨⟨dyadic_lt_mul_toIGame, ⟨?_, ?_⟩⟩, ⟨⟨?_, ?_⟩, mul_toIGame_lt_dyadic⟩⟩ <;>
     (intro q hq r hr; grw [mulOption_toIGame_equiv]; rw [toIGame_lt_iff])
   · have : 0 < (x - q.toRat) * (r.toRat - y) := by apply mul_pos <;> simpa [sub_pos]
@@ -666,9 +666,9 @@ theorem toIGame_inv_equiv (x : ℝ) : x⁻¹.toIGame ≈ x.toIGame⁻¹ := by
 theorem toIGame_div_equiv (x y : ℝ) : (x / y).toIGame ≈ x / y := by
   simp [← Surreal.mk_eq_mk]
 
-/-! ### Simp lemmas -/
+/-! ## Simp lemmas -/
 
-/-! #### Dyadic -/
+/-! ### Dyadic -/
 
 @[simp, norm_cast]
 theorem dyadic_lt_toIGame {q : Dyadic} {x : ℝ} : q < (x : IGame) ↔ q.toRat < x := by
@@ -691,7 +691,7 @@ theorem dyadic_equiv_toIGame {q : Dyadic} {x : ℝ} : (q : IGame) ≈ x ↔ q.to
 theorem toIGame_equiv_dyadic {q : Dyadic} {x : ℝ} : (x : IGame) ≈ q ↔ x = q.toRat := by
   simp [AntisymmRel, le_antisymm_iff]
 
-/-! #### ℤ -/
+/-! ### ℤ -/
 
 @[simp, norm_cast]
 theorem toIGame_lt_intCast {x : ℝ} {y : ℤ} : (x : IGame) < y ↔ x < y := by
@@ -714,7 +714,7 @@ theorem toIGame_equiv_intCast {x : ℝ} {y : ℤ} : (x : IGame) ≈ y ↔ x = y 
 theorem intCast_equiv_toIGame {x : ℤ} {y : ℝ} : (x : IGame) ≈ y ↔ x = y := by
   simp [AntisymmRel, le_antisymm_iff]
 
-/-! #### ℕ -/
+/-! ### ℕ -/
 
 @[simp, norm_cast]
 theorem toIGame_lt_natCast {x : ℝ} {y : ℕ} : (x : IGame) < y ↔ x < y :=
@@ -737,7 +737,7 @@ theorem toIGame_equiv_natCast {x : ℝ} {y : ℕ} : (x : IGame) ≈ y ↔ x = y 
 theorem natCast_equiv_toIGame {x : ℕ} {y : ℝ} : (x : IGame) ≈ y ↔ x = y :=
   intCast_equiv_toIGame (x := x)
 
-/-! #### 0 -/
+/-! ### 0 -/
 
 @[simp] theorem toIGame_lt_zero {x : ℝ} : (x : IGame) < 0 ↔ x < 0 := by norm_cast
 @[simp] theorem toIGame_le_zero {x : ℝ} : (x : IGame) ≤ 0 ↔ x ≤ 0 := by norm_cast
@@ -748,7 +748,7 @@ theorem natCast_equiv_toIGame {x : ℕ} {y : ℝ} : (x : IGame) ≈ y ↔ x = y 
 @[simp] theorem toIGame_equiv_zero {x : ℝ} : (x : IGame) ≈ 0 ↔ x = 0 := by norm_cast
 @[simp] theorem zero_equiv_toIGame {x : ℝ} : 0 ≈ (x : IGame) ↔ 0 = x := by norm_cast
 
-/-! #### 1 -/
+/-! ### 1 -/
 
 @[simp] theorem toIGame_lt_one {x : ℝ} : (x : IGame) < 1 ↔ x < 1 := by norm_cast
 @[simp] theorem toIGame_le_one {x : ℝ} : (x : IGame) ≤ 1 ↔ x ≤ 1 := by norm_cast

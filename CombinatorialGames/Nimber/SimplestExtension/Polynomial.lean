@@ -30,7 +30,7 @@ public section
 
 open Order Polynomial
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 -- TODO: should some of these be global?
 attribute [local aesop simp] Function.update
@@ -121,7 +121,7 @@ theorem WithTop.eq_untop {α} {x : WithTop α} {y : α} (h : y = x) :
 
 namespace Nimber
 
-/-! ### Basic results -/
+/-! ## Basic results -/
 
 theorem polynomial_eq_zero_of_le_one {x : Nimber} {p : Nimber[X]}
     (hx₁ : x ≤ 1) (h : ∀ k, p.coeff k < x) : p = 0 := by
@@ -176,7 +176,7 @@ theorem coeff_one_lt {x : Nimber} (h : 1 < x) :
 theorem coeff_C_lt {x y : Nimber} (h : y < x) : ∀ k, (C y).coeff k < x := by
   aesop (add simp [pos_iff_ne_zero])
 
-/-! ### Embedding in a subfield -/
+/-! ## Embedding in a subfield -/
 
 /-- Reinterpret a polynomial in the nimbers as a polynomial in the subfield `x`.
 
@@ -225,7 +225,7 @@ theorem IsField.eval_embed {x : Nimber} (h : IsField x) {p : Nimber[X]}
   simp [← Subtype.val_inj, embed, sum, eval_eq_sum]
   rfl
 
-/-! ### Lexicographic ordering on polynomials -/
+/-! ## Lexicographic ordering on polynomials -/
 
 namespace Lex
 
@@ -503,7 +503,7 @@ theorem succ_eq_add_one_of_coeff_zero {p : Nimber[X]} (h : p.coeff 0 = 0) : succ
 
 end Lex
 
-/-! ### Evaluating nimber polynomials as ordinals -/
+/-! ## Evaluating nimber polynomials as ordinals -/
 
 open Ordinal
 
@@ -788,7 +788,7 @@ theorem forall_lt_oeval_iff {x : Nimber} {P : Nimber → Prop}
     obtain ⟨q, hqn, hqk, rfl⟩ := eq_oeval_of_lt_oeval (fun h => by simp [h] at hpk) hpk hy
     exact H q hqn hqk
 
-/-! ### Least irreducible polynomial -/
+/-! ## Least irreducible polynomial -/
 
 attribute [-simp] WithTop.coe_add WithTop.coe_mul WithTop.coe_pow
 

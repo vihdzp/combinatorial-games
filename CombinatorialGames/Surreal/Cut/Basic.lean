@@ -48,7 +48,7 @@ abbrev Cut := Concept Surreal Surreal (· < ·)
 
 namespace Cut
 
-/-! ### Basic definitions -/
+/-! ## Basic definitions -/
 
 /-- The left set in a cut. This is an alias for `Concept.extent`. -/
 def left (x : Cut) := x.extent
@@ -194,7 +194,7 @@ protected theorem neg_lt {x y : Cut} : -x < y ↔ -y < x := by
 protected theorem lt_neg {x y : Cut} : x < -y ↔ y < -x := by
   simpa using @Cut.neg_lt_neg_iff (-x) y
 
-/-! ### Cuts from games -/
+/-! ## Cuts from games -/
 
 /-- The left stop $L(x)$ of a game `x` is such that its right set consists of surreals
 equal or larger to it.
@@ -299,6 +299,20 @@ theorem rightGame_zero : rightGame 0 = rightSurreal 0 := by simpa using rightGam
 theorem leftGame_one : leftGame 1 = leftSurreal 1 := by simpa using leftGame_toGame 1
 @[simp, grind =]
 theorem rightGame_one : rightGame 1 = rightSurreal 1 := by simpa using rightGame_toGame 1
+
+@[simp, grind =]
+theorem leftGame_natCast (n : ℕ) : leftGame n = leftSurreal n := by
+  simpa using leftGame_toGame n
+@[simp, grind =]
+theorem rightGame_natCast (n : ℕ) : rightGame n = rightSurreal n := by
+  simpa using rightGame_toGame n
+
+@[simp, grind =]
+theorem leftGame_intCast (n : ℤ) : leftGame n = leftSurreal n := by
+  simpa using leftGame_toGame n
+@[simp, grind =]
+theorem rightGame_intCast (n : ℤ) : rightGame n = rightSurreal n := by
+  simpa using rightGame_toGame n
 
 @[simp, grind =] theorem leftGame_neg (x : Game) : leftGame (-x) = -rightGame x := by
   ext; simp [neg_le]
@@ -491,7 +505,7 @@ theorem leftSurreal_mem_of_sSup_eq {s : Set Cut.{u}} {x : Surreal} [Small.{u} s]
     sSup s = leftSurreal x → leftSurreal x ∈ s := by
   simpa [← neg_sSup, ← neg_leftSurreal] using @rightSurreal_mem_of_sInf_eq (-s) (-x)
 
-/-! ### Group action by translation -/
+/-! ## Group action by translation -/
 
 noncomputable instance : VAdd Surreal Cut where
   vadd a x := {
@@ -568,7 +582,7 @@ theorem vadd_sSup (a : Surreal) (s : Set Cut) : a +ᵥ sSup s = sSup (a +ᵥ s) 
   rw [sSup_eq_iSup', vadd_iSup]
   exact sSup_image'.symm
 
-/-! ### Calculating cuts -/
+/-! ## Calculating cuts -/
 
 /-- The supremum $L'(x)$ of all right cuts of left options of `x`.
 
@@ -727,7 +741,7 @@ theorem infRight_le_supLeft_iff {x : IGame} :
     infRight x ≤ supLeft x ↔ .mk x ∉ range Surreal.toGame := by
   simpa using supLeft_lt_infRight_iff.not
 
-/-! ### Some explicit calculations with cuts -/
+/-! ## Some explicit calculations with cuts -/
 
 @[simp, grind =] theorem supLeft_star : supLeft ⋆ = rightSurreal 0 := by simp [supLeft]
 @[simp, grind =] theorem infRight_star : infRight ⋆ = leftSurreal 0 := by simp [infRight]
@@ -787,7 +801,7 @@ theorem rightGame_switch_of_numeric {x : IGame} (h : 0 ≤ x) [x.Numeric] :
   rw [rightGame_eq_infRight_of_le (infRight_switch_le_supLeft_switch h)]
   simp
 
-/-! ### Numeric cuts -/
+/-! ## Numeric cuts -/
 
 /-- We say that a cut is numeric when it's either a left or right cut from a surreal. -/
 @[mk_iff numeric_def']
@@ -893,6 +907,26 @@ protected theorem infRight {x : IGame} [Short x] (hx : xᴿ.Nonempty) : (infRigh
   rw [← hy']
   short
   infer_instance
+
+theorem vadd_strictMono (x : Cut) [hx : x.Numeric] : StrictMono (fun a : Surreal ↦ a +ᵥ x) := by
+  intro a b h
+  cases hx <;> simpa
+
+@[simp]
+theorem vadd_le_vadd {x : Cut} [x.Numeric] {a b : Surreal} : a +ᵥ x ≤ b +ᵥ x ↔ a ≤ b :=
+  (vadd_strictMono x).le_iff_le
+
+@[simp]
+theorem vadd_lt_vadd {x : Cut} [x.Numeric] {a b : Surreal} : a +ᵥ x < b +ᵥ x ↔ a < b :=
+  (vadd_strictMono x).lt_iff_lt
+
+@[simp]
+theorem vadd_inj {x : Cut} [x.Numeric] {a b : Surreal} : a +ᵥ x = b +ᵥ x ↔ a = b :=
+  (vadd_strictMono x).injective.eq_iff
+
+@[simp]
+theorem vadd_eq_self {x : Cut} [x.Numeric] {a : Surreal} : a +ᵥ x = x ↔ a = 0 := by
+  simpa using vadd_inj (b := 0)
 
 end Numeric
 

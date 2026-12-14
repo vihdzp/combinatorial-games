@@ -46,9 +46,9 @@ structure GameGraph (α : Type v) : Type v where
 namespace GameGraph
 variable {c : GameGraph.{v} α} {p : Player}
 
-variable [Hl : ∀ a, Small.{u} (c.moves left a)] [Hr : ∀ a, Small.{u} (c.moves right a)]
+variable [H : ∀ p a, Small.{u} (c.moves p a)]
 
-/-! ### Loopy games -/
+/-! ## Loopy games -/
 
 variable (c) in
 /-- Turns a state of a `GameGraph` into an `LGame`. -/
@@ -76,7 +76,7 @@ theorem mem_moves_toLGame_of_mem {a b : α} (hab : b ∈ c.moves p a) :
 theorem neg_toLGame (h : c.moves left = c.moves right) (a : α) : -c.toLGame a = c.toLGame a := by
   simp_rw [toLGame, LGame.neg_corec_apply]; congr; ext p; cases p <;> simp [h]
 
-/-! ### Well-founded games -/
+/-! ## Well-founded games -/
 
 /-- A game graph is well-founded if from every position
 there is no infinite sequence of (not necessarily alternating) left and right moves. -/
@@ -85,7 +85,7 @@ protected class WellFounded (c : GameGraph α) where
 
 attribute [instance] WellFounded.wf
 
-omit Hl Hr in
+omit H in
 theorem WellFounded.of_subrelation (r : α → α → Prop) [WellFounded r]
     (hr : ∀ a b p, a ∈ c.moves p b → r a b) : c.WellFounded := by
   constructor
@@ -103,7 +103,7 @@ def moveRecOn {motive : α → Sort*} (x)
     motive x :=
   (WellFounded.wf c).fix (fun x IH ↦ ind x fun _ _ h ↦ IH _ ⟨_, h⟩) x
 
-omit Hl Hr in
+omit H in
 theorem moveRecOn_eq {motive : α → Sort*} (x)
     (ind : Π x : α, (∀ p, Π y ∈ c.moves p x, motive y) → motive x) :
     c.moveRecOn x ind = ind x fun _ y _ ↦ c.moveRecOn y ind := by

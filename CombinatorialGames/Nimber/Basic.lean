@@ -28,8 +28,8 @@ together as nimbers.
 
 ## Notation
 
-Following [On Numbers And Games][conway2001] (p. 121), we define notation `∗o` for the cast from
-`Ordinal` to `Nimber`. Note that for general `n : ℕ`, `∗n` is **not** the same as `↑n`. For
+Following {cite "conway2001"}[On Numbers And Games] (p. 121), we define notation `∗o` for the cast
+from `Ordinal` to `Nimber`. Note that for general `n : ℕ`, `∗n` is **not** the same as `↑n`. For
 instance, `∗2 ≠ 0`, whereas `↑2 = ↑1 + ↑1 = 0`.
 
 ## Implementation notes
@@ -48,7 +48,7 @@ open Function Order
 
 public noncomputable section
 
-/-! ### Basic casts between `Ordinal` and `Nimber` -/
+/-! ## Basic casts between `Ordinal` and `Nimber` -/
 
 ordinal_alias!
   /-- A type synonym for ordinals with nimber addition and multiplication. -/ Nimber
@@ -82,7 +82,7 @@ theorem le_four_iff {x : Nimber} : x ≤ ∗4 ↔ x = 0 ∨ x = 1 ∨ x = ∗2 �
 
 theorem not_small_nimber : ¬ Small.{u} Nimber.{u} := not_small_ordinal
 
-/-! ### Nimber addition -/
+/-! ## Nimber addition -/
 
 variable {a b c : Nimber.{u}}
 

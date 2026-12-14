@@ -30,7 +30,7 @@ universe u
 
 open NatOrdinal Order Set
 
-/-! ### Stuff for Mathlib -/
+/-! ## Stuff for Mathlib -/
 
 theorem ciSup_eq_bot {α : Type*} {ι : Sort*} [ConditionallyCompleteLinearOrderBot α] {f : ι → α}
     (hf : BddAbove (range f)) : ⨆ i, f i = ⊥ ↔ ∀ i, f i = ⊥ := by
@@ -39,7 +39,7 @@ theorem ciSup_eq_bot {α : Type*} {ι : Sort*} [ConditionallyCompleteLinearOrder
 instance {α : Type*} [ConditionallyCompleteLinearOrderBot α] : OrderSupSet α where
   isLUB_sSup_of_isLUB _ _ ha := isLUB_csSup' ha.bddAbove
 
-/-! ### `IGame` birthday -/
+/-! ## `IGame` birthday -/
 
 public noncomputable section
 
@@ -91,8 +91,7 @@ theorem birthday_ofSets (s t : Set IGame.{u}) [Small.{u} s] [Small.{u} t] :
   rw [birthday_eq_max, moves_left_ofSets, moves_right_ofSets]
   simp [iSup, image_eq_range]
 
-theorem birthday_ofSets' (st : Player → Set IGame.{u})
-    [Small.{u} (st .left)] [Small.{u} (st .right)] :
+theorem birthday_ofSets' (st : Player → Set IGame.{u}) [∀ p, Small.{u} (st p)] :
     birthday !{st} = sSup ((fun x => birthday x + 1) '' iUnion st) := by
   rw [ofSets_eq_ofSets_cases, birthday_ofSets, Set.image_iUnion,
     ← Set.sUnion_range, Player.range_eq, sUnion_pair,
@@ -129,7 +128,7 @@ theorem birthday_down : birthday ↓ = 2 := by
 @[simp]
 theorem birthday_neg (x : IGame) : (-x).birthday = x.birthday := by
   refine eq_of_forall_lt_iff fun y ↦ ?_
-  simp_rw [lt_birthday_iff, exists_moves_neg, Player.exists]
+  simp_rw [lt_birthday_iff, exists_mem_moves_neg, Player.exists]
   rw [or_comm]
   congr! 3
   all_goals
@@ -141,7 +140,7 @@ decreasing_by igame_wf
 
 @[simp]
 theorem birthday_toIGame (o : NatOrdinal) : o.toIGame.birthday = o := by
-  rw [toIGame_def, birthday_ofSets, image_empty, csSup_empty, max_bot_right, image_image]
+  rw [toIGame_def, birthday_ofSets, image_empty, sSup_empty, max_bot_right, image_image]
   conv_rhs => rw [← iSup_succ o, ← sSup_range]
   simp_rw [← image_eq_range, succ_eq_add_one]
   congr!
@@ -179,7 +178,7 @@ theorem equiv_neg_ordinal_of_left_eq_empty {x : IGame} (hx : xᴸ = ∅) :
 @[simp]
 theorem birthday_add (x y : IGame) : (x + y).birthday = x.birthday + y.birthday := by
   refine eq_of_forall_lt_iff fun o ↦ ?_
-  simp_rw [lt_add_iff, lt_birthday_iff, Player.exists, exists_moves_add,
+  simp_rw [lt_add_iff, lt_birthday_iff, Player.exists, exists_mem_moves_add,
     or_and_right, exists_or, or_or_or_comm]
   congr! 2
   all_goals
@@ -241,7 +240,7 @@ instance small_setOfPred_birthday_lt (o : NatOrdinal.{u}) : Small.{u} {x | birth
 instance small_setOfPred_birthday_le (o : NatOrdinal.{u}) : Small.{u} {x | birthday x ≤ o} := by
   simpa using small_setOfPred_birthday_lt (o + 1)
 
-/-! #### Short games -/
+/-! ### Short games -/
 
 /-- The finset of all games with birthday ≤ n. -/
 noncomputable def birthdayFinset : ℕ → Finset IGame.{u}
@@ -327,7 +326,7 @@ theorem birthday_eq_one {x : IGame} : x.birthday = 1 ↔ x = 1 ∨ x = -1 ∨ x 
 
 end IGame
 
-/-! ### `Game` birthday -/
+/-! ## `Game` birthday -/
 
 namespace Game
 
@@ -407,8 +406,7 @@ theorem birthday_star : birthday (Game.mk ⋆) = 1 := by
   · rw [one_le_iff_ne_zero, birthday_eq_zero.ne]
     exact IncompRel.ne (r := (· ≤ ·)) IGame.star_fuzzy_zero
 
-theorem birthday_ofSets_le' {st : Player → Set Game.{u}}
-    [Small.{u} (st .left)] [Small.{u} (st .right)] :
+theorem birthday_ofSets_le' {st : Player → Set Game.{u}} [∀ p, Small.{u} (st p)] :
     birthday !{st} ≤ sSup ((fun x => birthday x + 1) '' iUnion st) := by
   choose f hf hfb using birthday_eq_iGameBirthday
   calc

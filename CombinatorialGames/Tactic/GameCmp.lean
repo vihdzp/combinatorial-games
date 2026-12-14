@@ -17,7 +17,8 @@ docstring for more info.
 Tests for the tactic are found in the `CombinatorialGames.Test` file.
 -/
 
-/-- Proves simple inequalities on concrete games.
+/--
+Proves simple inequalities on concrete games.
 
 This tactic works by repeatedly unfolding the definition of `≤` and applying `simp` lemmas tagged
 with `game_cmp` until the goal is solved. It is effective on any game whose moves can be
@@ -25,7 +26,7 @@ with `game_cmp` until the goal is solved. It is effective on any game whose move
 quantifier-less way. For instance, `∀ y ∈ !{{0, 1} | {2, 3}}ᴸ, P y` can be simplified into
 `P 0 ∧ P 1`.
 
-## Which lemmas to tag
+# Which lemmas to tag
 
 Lemmas which are safe to tag with `game_cmp` are the following:
 
@@ -47,7 +48,7 @@ macro "game_cmp" : tactic =>
 
 register_hint 200 game_cmp
 
-/-! ### Extra tagged lemmas -/
+/-! ## Extra tagged lemmas -/
 
 public section
 
