@@ -20,12 +20,12 @@ import Mathlib.Topology.MetricSpace.Bounded
 # Real numbers as games
 
 We define the function `Real.toIGame`, casting a real number to its Dedekind cut, and prove that
-it's an order embedding. We then define the `Game` and `Surreal` versions of this map, and prove
-that they are ring and field homomorphisms respectively.
+it's an order embedding. We then define the {name}`Game` and {name}`Surreal` versions of this map,
+and prove that they are ring and field homomorphisms respectively.
 
 ## TODO
 
-Prove that every real number has birthday at most `ω`.
+Prove that every real number has birthday at most {name}`Ordinal.omega0`.
 -/
 
 universe u
@@ -44,9 +44,9 @@ theorem exists_dyadic_btwn {K : Type*} [Field K] [LinearOrder K] [IsStrictOrdere
 
 namespace Real
 
-/-! ## `ℝ` to `IGame` -/
+/-! ## `ℝ` to {name}`IGame` -/
 
-/-- The canonical map from `ℝ` to `IGame`, sending a real number to its Dedekind cut of dyadic
+/-- The canonical map from `ℝ` to {name}`IGame`, sending a real number to its Dedekind cut of dyadic
 rationals. -/
 @[coe, match_pattern] def toIGame (x : ℝ) : IGame.{u} :=
   !{(↑) '' {q : Dyadic | q.toRat < x} | (↑) '' {q : Dyadic | x < q.toRat}}
@@ -275,9 +275,9 @@ theorem toIGame_dyadic_sub_equiv (q : Dyadic) (x : ℝ) : toIGame (q.toRat - x) 
 theorem toIGame_sub_equiv (x y : ℝ) : toIGame (x - y) ≈ x - y := by
   simpa [sub_eq_add_neg] using toIGame_add_equiv x (-y)
 
-/-! ## `ℝ` to `Game` -/
+/-! ## `ℝ` to {name}`Game` -/
 
-/-- The canonical map from `ℝ` to `Game`, sending a real number to its Dedekind cut. -/
+/-- The canonical map from `ℝ` to {name}`Game`, sending a real number to its Dedekind cut. -/
 @[coe, match_pattern] def toGame (x : ℝ) : Game := .mk x
 
 instance : Coe ℝ Game := ⟨toGame⟩
@@ -339,9 +339,9 @@ def toGameAddHom : ℝ →+o Game where
   map_add' := toGame_add
   monotone' := toGameEmbedding.monotone
 
-/-! ## `ℝ` to `Surreal` -/
+/-! ## `ℝ` to {name}`Surreal` -/
 
-/-- The canonical map from `ℝ` to `Surreal`, sending a real number to its Dedekind cut. -/
+/-- The canonical map from `ℝ` to {name}`Surreal`, sending a real number to its Dedekind cut. -/
 @[coe, match_pattern] def toSurreal (x : ℝ) : Surreal := .mk x
 
 instance : Coe ℝ Surreal := ⟨toSurreal⟩

@@ -49,7 +49,7 @@ theorem OrderEmbedding.antisymmRel_iff_eq {α β : Type*} [Preorder α] [Partial
 
 namespace NatOrdinal
 
-/-! ## `NatOrdinal` to `IGame` -/
+/-! ## `NatOrdinal` to {name}`IGame` -/
 
 /-- We make this private until we can build the {name}`OrderEmbedding`. -/
 private def toIGame' (o : NatOrdinal.{u}) : IGame.{u} :=
@@ -136,7 +136,7 @@ theorem not_toIGame_fuzzy (a b : NatOrdinal) : ¬ toIGame a ‖ toIGame b := by
 theorem toIGame_nonneg (a : NatOrdinal) : 0 ≤ a.toIGame := by
   simpa using toIGame.monotone zero_le
 
-/-! ## `NatOrdinal` to `Game` -/
+/-! ## `NatOrdinal` to {name}`Game` -/
 
 /-- Converts an ordinal into the corresponding game. -/
 noncomputable def toGame : NatOrdinal.{u} ↪o Game.{u} :=

@@ -16,14 +16,14 @@ import Mathlib.Data.Set.Finite.Lattice
 # Birthdays of games
 
 There are two related but distinct notions of a birthday within combinatorial game theory. One is
-the birthday of an `IGame`, which represents the "step" at which it is constructed. We define it
-recursively as the least ordinal larger than the birthdays of its left and right options. On the
-other hand, the birthday of a `Game` is the smallest birthday among all `IGame`s that quotient to
-it.
+the birthday of an {name}`IGame`, which represents the "step" at which it is constructed. We define
+it recursively as the least ordinal larger than the birthdays of its left and right options. On the
+other hand, the birthday of a {name}`Game` is the smallest birthday among all {name}`IGame`s that
+quotient to it.
 
-The birthday of an `IGame` can be understood as representing the depth of its game tree. Meanwhile,
-the birthday of a `Game` more closely matches Conway's original description. The lemma
-`Game.birthday_eq_iGameBirthday` links both definitions together.
+The birthday of an {name}`IGame` can be understood as representing the depth of its game tree.
+Meanwhile, the birthday of a {name}`Game` more closely matches Conway's original description. The
+lemma `Game.birthday_eq_iGameBirthday` links both definitions together.
 -/
 
 universe u
@@ -39,13 +39,13 @@ theorem ciSup_eq_bot {α : Type*} {ι : Sort*} [ConditionallyCompleteLinearOrder
 instance {α : Type*} [ConditionallyCompleteLinearOrderBot α] : OrderSupSet α where
   isLUB_sSup_of_isLUB _ _ ha := isLUB_csSup' ha.bddAbove
 
-/-! ## `IGame` birthday -/
+/-! ## {name}`IGame` birthday -/
 
 public noncomputable section
 
 namespace IGame
 
-/-- The birthday of an `IGame` is inductively defined as the least strict upper bound of the
+/-- The birthday of an {name}`IGame` is inductively defined as the least strict upper bound of the
 birthdays of its options. It may be thought as the "step" in which a certain game is constructed. -/
 def birthday (x : IGame.{u}) : NatOrdinal.{u} :=
   ⨆ p, ⨆ y : x.moves p, birthday y + 1
@@ -326,7 +326,7 @@ theorem birthday_eq_one {x : IGame} : x.birthday = 1 ↔ x = 1 ∨ x = -1 ∨ x 
 
 end IGame
 
-/-! ## `Game` birthday -/
+/-! ## {name}`Game` birthday -/
 
 namespace Game
 

@@ -519,10 +519,12 @@ end Impartial
 
 /-! ## Numeric games -/
 
-/-- A game `!{s | t}` is numeric if everything in `s` is less than everything in `t`, and all the
+/--
+A game `!{s | t}` is numeric if everything in `s` is less than everything in `t`, and all the
 elements of these sets are also numeric.
 
-The `Surreal` numbers are built as the quotient of numeric games under equivalence. -/
+The `Surreal` numbers are built as the quotient of numeric games under equivalence.
+-/
 @[mk_iff numeric_def']
 class inductive Numeric : IGame → Prop where
   | mk {x : IGame} : (∀ y ∈ xᴸ, ∀ z ∈ xᴿ, y < z) → (∀ p, ∀ y ∈ x.moves p, Numeric y) → Numeric x

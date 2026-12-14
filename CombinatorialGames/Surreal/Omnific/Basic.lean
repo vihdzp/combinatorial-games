@@ -244,7 +244,7 @@ def Omnific.mk (x : Surreal) (hx : IsOmnific x) : Omnific := ⟨x, hx⟩
 
 @[simp, norm_cast] theorem Omnific.coe_mk (x hx) : Omnific.mk x hx = x := (rfl)
 
-/-- The coercion from `Omnific` integers into `Surreal` as an `OrderRingHom`. -/
+/-- The coercion from `Omnific` integers into {name}`Surreal` as an `OrderRingHom`. -/
 @[expose, simps!]
 def Omnific.coeOrderRingHom : Omnific →+*o Surreal where
   toFun x := x
