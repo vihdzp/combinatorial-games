@@ -219,7 +219,15 @@ theorem Small.coe_length (x : SignExpansion) [x.Small] : Small.length x = x.leng
 theorem Small.apply_length (x : SignExpansion) [x.Small] : x (Small.length x) = 0 := by
   rw [apply_eq_zero, coe_length]
 
-theorem Small.length_eq {x : SignExpansion} [x.Small] {o : NatOrdinal} (ho : x.length = o) :
+theorem Small.of_length_le_coe {x : SignExpansion} {o : NatOrdinal} (ho : x.length ≤ o) :
+    x.Small where
+  length_ne_top := by
+    rw [← lt_top_iff_ne_top]
+    grw [ho]
+    exact WithTop.coe_lt_top o
+
+theorem Small.length_eq {x : SignExpansion} {o : NatOrdinal} (ho : x.length = o) :
+    haveI := Small.of_length_le_coe ho.le
     Small.length x = o := by
   rw! [Small.length, ho, WithTop.untop_coe]
   rfl
@@ -694,11 +702,14 @@ theorem succ_apply_smallLength {x : SignExpansion} [x.Small] :
     succ x (Small.length x) = 1 := by
   aesop
 
-theorem succ_apply_of_eq {x : SignExpansion} [x.Small] {o : NatOrdinal} (ho : x.length = o) :
+theorem succ_apply_of_eq {x : SignExpansion} {o : NatOrdinal} (ho : x.length = o) :
+    haveI := Small.of_length_le_coe ho.le
     succ x o = 1 := by
+  generalize_proofs
   rw [← Small.length_eq ho, succ_apply_smallLength]
 
-theorem succ_apply_of_gt {x : SignExpansion} [x.Small] {o : NatOrdinal} (ho : x.length < o) :
+theorem succ_apply_of_gt {x : SignExpansion} {o : NatOrdinal} (ho : x.length < o) :
+    haveI := Small.of_length_le_coe ho.le
     succ x o = -1 := by
   aesop (add simp [lt_asymm])
 
@@ -750,7 +761,8 @@ theorem covBy_succ (x : SignExpansion) [x.Small] : x ⋖ succ x := by
   · rw [hj₁ i hij, apply_lt_succ_apply_iff] at hi₂
     rw [← WithTop.coe_lt_coe, ← hi₂] at hij
     simp [succ_apply_of_gt hij] at hj₂
-  · cases Small.length_eq <| apply_lt_succ_apply_iff.1 (hi₂.trans hj₂)
+  · have := (Small.length_eq <| apply_lt_succ_apply_iff.1 (hi₂.trans hj₂)).symm
+    generalize_proofs at this
     simp_all
   · rw [← hi₁ j hji, apply_lt_succ_apply_iff] at hj₂
     apply hi₂.ne'
@@ -789,11 +801,14 @@ theorem pred_apply_smallLength {x : SignExpansion} [x.Small] :
     pred x (Small.length x) = -1 := by
   aesop
 
-theorem pred_apply_of_eq {x : SignExpansion} [x.Small] {o : NatOrdinal} (ho : x.length = o) :
+theorem pred_apply_of_eq {x : SignExpansion} {o : NatOrdinal} (ho : x.length = o) :
+    haveI := Small.of_length_le_coe ho.le
     pred x o = -1 := by
+  generalize_proofs
   rw [← Small.length_eq ho, pred_apply_smallLength]
 
-theorem pred_apply_of_gt {x : SignExpansion} [x.Small] {o : NatOrdinal} (ho : x.length < o) :
+theorem pred_apply_of_gt {x : SignExpansion} {o : NatOrdinal} (ho : x.length < o) :
+    haveI := Small.of_length_le_coe ho.le
     succ x o = -1 := by
   aesop (add simp [lt_asymm])
 
@@ -878,8 +893,66 @@ theorem toSignExpansion_apply_of_lt (h : o₂ < o₁) : toSignExpansion o₁ o�
 theorem toSignExpansion_apply_of_le (h : o₁ ≤ o₂) : toSignExpansion o₁ o₂ = 0 := by
   aesop
 
+instance _root_.SignExpansion.natCast : NatCast SignExpansion where
+  natCast n := (n : NatOrdinal)
+
+instance _root_.SignExpansion.intCast : IntCast SignExpansion where
+  intCast
+  | .ofNat n => n
+  | .negSucc n => -(n + 1 :)
+
+instance _root_.SignExpansion.one : One SignExpansion where
+  one := (1 : ℕ)
+
+@[simp]
+theorem toSignExpansion_natCast (n : ℕ) : NatOrdinal.toSignExpansion n = n :=
+  rfl
+
 @[simp]
 theorem toSignExpansion_zero : toSignExpansion 0 = 0 := by
   aesop
 
+@[simp]
+theorem toSignExpansion_one : toSignExpansion 1 = 1 := by
+  simpa using! toSignExpansion_natCast 1
+
 end NatOrdinal
+
+namespace SignExpansion
+
+@[aesop simp]
+theorem coe_natCast (n : ℕ) :
+    ⇑(n : SignExpansion) = fun i : NatOrdinal ↦ if i < n then 1 else 0 :=
+  NatOrdinal.coe_toSignExpansion n
+
+@[aesop simp]
+theorem coe_one :
+    ⇑(1 : SignExpansion) = fun i : NatOrdinal ↦ if i = 0 then 1 else 0 := by
+  simp_rw [← NatOrdinal.toSignExpansion_one, NatOrdinal.coe_toSignExpansion, Order.lt_one_iff]
+
+@[simp] theorem natCast_zero : (0 : ℕ) = (0 : SignExpansion) := NatOrdinal.toSignExpansion_zero
+@[simp] theorem natCast_one : (1 : ℕ) = (1 : SignExpansion) := rfl
+
+@[simp] theorem length_natCast (n : ℕ) : length n = n := NatOrdinal.length_toSignExpansion n
+@[simp] theorem length_one : length 1 = 1 := by simpa using length_natCast 1
+
+@[simp] theorem intCast_natCast (n : ℕ) : (n : ℤ) = (n : SignExpansion) := rfl
+@[simp] theorem intCast_zero : (0 : ℤ) = (0 : SignExpansion) := NatOrdinal.toSignExpansion_zero
+@[simp] theorem intCast_one : (1 : ℤ) = (1 : SignExpansion) := rfl
+
+@[simp]
+theorem intCast_neg (n : ℤ) : (-n : ℤ) = -(n : SignExpansion) := by
+  cases n with
+  | ofNat n =>
+    cases n with
+    | zero => simp
+    | succ => rfl
+  | negSucc n =>
+    rw [Int.neg_negSucc, intCast_natCast, ← neg_neg ((n + 1 :) : SignExpansion)]
+    rfl
+
+@[simp]
+theorem length_intCast (n : ℤ) : length n = n.natAbs := by
+  obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg <;> simp
+
+end SignExpansion
