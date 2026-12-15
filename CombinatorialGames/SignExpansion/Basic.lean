@@ -980,7 +980,6 @@ theorem coe_one :
     ⇑(1 : SignExpansion) = fun i : NatOrdinal ↦ if i = 0 then 1 else 0 := by
   simp_rw [← NatOrdinal.toSignExpansion_one, NatOrdinal.coe_toSignExpansion, Order.lt_one_iff]
 
-<<<<<<< HEAD
 @[simp] theorem one_apply_zero : (1 : SignExpansion) 0 = 1 := by aesop
 
 private theorem zero_lt_one : (0 : SignExpansion) < 1 := by
@@ -993,8 +992,6 @@ instance : ZeroLEOneClass SignExpansion where
 instance : NeZero (1 : SignExpansion) where
   out := zero_lt_one.ne'
 
-=======
->>>>>>> surrsimp0
 @[simp] theorem natCast_zero : (0 : ℕ) = (0 : SignExpansion) := NatOrdinal.toSignExpansion_zero
 @[simp] theorem natCast_one : (1 : ℕ) = (1 : SignExpansion) := rfl
 
