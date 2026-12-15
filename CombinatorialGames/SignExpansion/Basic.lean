@@ -893,4 +893,66 @@ theorem toSignExpansion_apply_of_lt (h : o₂ < o₁) : toSignExpansion o₁ o�
 theorem toSignExpansion_apply_of_le (h : o₁ ≤ o₂) : toSignExpansion o₁ o₂ = 0 := by
   aesop
 
+instance _root_.SignExpansion.natCast : NatCast SignExpansion where
+  natCast n := (n : NatOrdinal)
+
+instance _root_.SignExpansion.intCast : IntCast SignExpansion where
+  intCast
+  | .ofNat n => n
+  | .negSucc n => -(n + 1 :)
+
+instance _root_.SignExpansion.one : One SignExpansion where
+  one := (1 : ℕ)
+
+@[simp]
+theorem toSignExpansion_natCast (n : ℕ) : NatOrdinal.toSignExpansion n = n :=
+  rfl
+
+@[simp]
+theorem toSignExpansion_zero : toSignExpansion 0 = 0 := by
+  aesop
+
+@[simp]
+theorem toSignExpansion_one : toSignExpansion 1 = 1 := by
+  simpa using! toSignExpansion_natCast 1
+
 end NatOrdinal
+
+namespace SignExpansion
+
+@[aesop simp]
+theorem coe_natCast (n : ℕ) :
+    ⇑(n : SignExpansion) = fun i : NatOrdinal ↦ if i < n then 1 else 0 :=
+  NatOrdinal.coe_toSignExpansion n
+
+@[aesop simp]
+theorem coe_one :
+    ⇑(1 : SignExpansion) = fun i : NatOrdinal ↦ if i = 0 then 1 else 0 := by
+  simp_rw [← NatOrdinal.toSignExpansion_one, NatOrdinal.coe_toSignExpansion, Order.lt_one_iff]
+
+@[simp] theorem natCast_zero : (0 : ℕ) = (0 : SignExpansion) := NatOrdinal.toSignExpansion_zero
+@[simp] theorem natCast_one : (1 : ℕ) = (1 : SignExpansion) := rfl
+
+@[simp] theorem length_natCast (n : ℕ) : length n = n := NatOrdinal.length_toSignExpansion n
+@[simp] theorem length_one : length 1 = 1 := by simpa using length_natCast 1
+
+@[simp] theorem intCast_natCast (n : ℕ) : (n : ℤ) = (n : SignExpansion) := rfl
+@[simp] theorem intCast_zero : (0 : ℤ) = (0 : SignExpansion) := NatOrdinal.toSignExpansion_zero
+@[simp] theorem intCast_one : (1 : ℤ) = (1 : SignExpansion) := rfl
+
+@[simp]
+theorem intCast_neg (n : ℤ) : (-n : ℤ) = -(n : SignExpansion) := by
+  cases n with
+  | ofNat n =>
+    cases n with
+    | zero => simp
+    | succ => rfl
+  | negSucc n =>
+    rw [Int.neg_negSucc, intCast_natCast, ← neg_neg ((n + 1 :) : SignExpansion)]
+    rfl
+
+@[simp]
+theorem length_intCast (n : ℤ) : length n = n.natAbs := by
+  obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg <;> simp
+
+end SignExpansion
