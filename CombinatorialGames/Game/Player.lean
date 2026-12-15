@@ -195,7 +195,6 @@ theorem neg_lt_iff_swap [LT α] {p : Player} {x y : α} : (-p).LT x y ↔ p.LT y
   cases p <;> rfl
 
 end LE
-
 end Player
 
 /-! ## Outcomes -/
