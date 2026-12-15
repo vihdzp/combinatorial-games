@@ -183,6 +183,31 @@ theorem zero_apply (o : NatOrdinal) : (0 : SignExpansion) o = 0 := rfl
 theorem length_zero : length 0 = 0 := by
   apply csInf_eq_bot_of_bot_mem; simp
 
+@[simp]
+theorem length_eq_zero_iff {x : SignExpansion} : length x = 0 ↔ x = 0 := by
+  refine ⟨fun hx ↦ ?_, ?_⟩
+  · ext o
+    apply apply_of_length_le
+    rw [hx]
+    exact zero_le
+  · rintro rfl
+    exact length_zero
+
+@[simp]
+theorem apply_zero_eq_zero_iff {x : SignExpansion} : x 0 = 0 ↔ x = 0 := by
+  cases s : x 0 with
+  | zero =>
+    simp_rw [SignType.zero_eq_zero, true_iff]
+    rwa [← length_eq_zero_iff, ← nonpos_iff_eq_zero, ← WithTop.coe_zero, ← apply_eq_zero]
+  | pos =>
+    simp_rw [SignType.pos_eq_one, one_ne_zero, false_iff]
+    rintro rfl
+    simp at s
+  | neg =>
+    simp_rw [SignType.neg_eq_neg_one, SignType.neg_eq_zero_iff, one_ne_zero, false_iff]
+    rintro rfl
+    simp at s
+
 instance : Bot SignExpansion where
   bot := const (-1)
 
@@ -261,6 +286,22 @@ theorem Small.length_neg (x : SignExpansion) [x.Small] : Small.length (-x) = Sma
 instance : InvolutiveNeg SignExpansion where
   neg_neg x := by ext; simp
 
+@[simp] theorem neg_eq_zero {x : SignExpansion} : -x = 0 ↔ x = 0 := by
+  rw [← neg_inj, neg_neg, neg_zero]
+@[simp] theorem zero_eq_neg {x : SignExpansion} : 0 = -x ↔ 0 = x := by
+  rw [← neg_inj, neg_neg, neg_zero]
+
+@[simp]
+theorem neg_eq_self_iff {x : SignExpansion} : -x = x ↔ x = 0 := by
+  refine ⟨fun hx ↦ ?_, ?_⟩
+  · simpa using congrArg (fun x ↦ x 0) hx
+  · rintro rfl
+    rw [neg_zero]
+
+@[simp]
+theorem self_eq_neg_iff {x : SignExpansion} : x = -x ↔ x = 0 := by
+  rw [eq_comm, neg_eq_self_iff]
+
 /-- Cut off the part of a sign expansion after an ordinal `o`, by filling it in with zeros. -/
 def trunc (x : SignExpansion) (o : WithTop NatOrdinal) : SignExpansion where
   sign i := if i < o then x i else 0
@@ -279,7 +320,7 @@ theorem coe_trunc (x : SignExpansion) (o : WithTop NatOrdinal) :
   rfl
 
 @[simp]
-theorem neg_trunc (x : SignExpansion) (o : WithTop NatOrdinal) : -x ↾ o = (-x) ↾ o := by
+theorem trunc_neg (x : SignExpansion) (o : WithTop NatOrdinal) : (-x) ↾ o = -x ↾ o := by
   aesop
 
 theorem trunc_apply_of_coe_lt {x : SignExpansion} {o₁ : WithTop NatOrdinal}
@@ -376,6 +417,15 @@ protected theorem neg_covBy {x y : SignExpansion} : -x ⋖ y ↔ -y ⋖ x := by
 
 protected theorem covBy_neg {x y : SignExpansion} : x ⋖ -y ↔ y ⋖ -x := by
   simpa using SignExpansion.neg_covBy_neg_iff (x := -x)
+
+@[simp] theorem neg_le_zero {x : SignExpansion} : -x ≤ 0 ↔ 0 ≤ x := by
+  simpa using @SignExpansion.neg_le x 0
+@[simp] theorem zero_le_neg {x : SignExpansion} : 0 ≤ -x ↔ x ≤ 0 := by
+  simpa using @SignExpansion.le_neg 0 x
+@[simp] theorem neg_lt_zero {x : SignExpansion} : -x < 0 ↔ 0 < x := by
+  simpa using @SignExpansion.neg_lt x 0
+@[simp] theorem zero_lt_neg {x : SignExpansion} : 0 < -x ↔ x < 0 := by
+  simpa using @SignExpansion.lt_neg 0 x
 
 theorem cmp_trunc (x : SignExpansion) (o : NatOrdinal) : cmp x (x ↾ o) = (x o).orderingEquiv := by
   cases ho : x o
@@ -878,8 +928,136 @@ theorem toSignExpansion_apply_of_lt (h : o₂ < o₁) : toSignExpansion o₁ o�
 theorem toSignExpansion_apply_of_le (h : o₁ ≤ o₂) : toSignExpansion o₁ o₂ = 0 := by
   aesop
 
+instance _root_.SignExpansion.natCast : NatCast SignExpansion where
+  natCast n := (n : NatOrdinal)
+
+instance _root_.SignExpansion.intCast : IntCast SignExpansion where
+  intCast
+  | Int.ofNat n => n
+  | Int.negSucc n => -(n + 1 :)
+
+instance _root_.SignExpansion.one : One SignExpansion where
+  one := (1 : ℕ)
+
+@[simp]
+theorem toSignExpansion_natCast (n : ℕ) : NatOrdinal.toSignExpansion n = n :=
+  rfl
+
 @[simp]
 theorem toSignExpansion_zero : toSignExpansion 0 = 0 := by
   aesop
 
+@[simp]
+theorem toSignExpansion_one : toSignExpansion 1 = 1 := by
+  simpa using! toSignExpansion_natCast 1
+
 end NatOrdinal
+
+namespace SignExpansion
+
+@[aesop simp]
+theorem coe_natCast (n : ℕ) :
+    ⇑(n : SignExpansion) = fun i : NatOrdinal ↦ if i < n then 1 else 0 :=
+  NatOrdinal.coe_toSignExpansion n
+
+@[aesop simp]
+theorem coe_one :
+    ⇑(1 : SignExpansion) = fun i : NatOrdinal ↦ if i = 0 then 1 else 0 := by
+  simp_rw [← NatOrdinal.toSignExpansion_one, NatOrdinal.coe_toSignExpansion, Order.lt_one_iff]
+
+@[simp] theorem one_apply_zero : (1 : SignExpansion) 0 = 1 := by aesop
+
+private theorem zero_lt_one : (0 : SignExpansion) < 1 := by
+  use 0
+  simp
+
+instance : ZeroLEOneClass SignExpansion where
+  zero_le_one := zero_lt_one.le
+
+instance : NeZero (1 : SignExpansion) where
+  out := zero_lt_one.ne'
+
+@[simp] theorem natCast_zero : (0 : ℕ) = (0 : SignExpansion) := NatOrdinal.toSignExpansion_zero
+@[simp] theorem natCast_one : (1 : ℕ) = (1 : SignExpansion) := rfl
+
+@[simp] theorem length_natCast (n : ℕ) : length n = n := NatOrdinal.length_toSignExpansion n
+@[simp] theorem length_one : length 1 = 1 := by simpa using length_natCast 1
+
+@[simp] theorem intCast_natCast (n : ℕ) : (n : ℤ) = (n : SignExpansion) := rfl
+@[simp] theorem intCast_zero : (0 : ℤ) = (0 : SignExpansion) := NatOrdinal.toSignExpansion_zero
+@[simp] theorem intCast_one : (1 : ℤ) = (1 : SignExpansion) := rfl
+
+@[simp]
+theorem intCast_neg (n : ℤ) : (-n : ℤ) = -(n : SignExpansion) := by
+  cases n with
+  | ofNat n =>
+    cases n with
+    | zero => simp
+    | succ => rfl
+  | negSucc n =>
+    rw [Int.neg_negSucc, intCast_natCast, ← neg_neg ((n + 1 :) : SignExpansion)]
+    rfl
+
+@[simp]
+theorem length_intCast (n : ℤ) : length n = n.natAbs := by
+  obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg <;> simp
+
+theorem natCast_strictMono : StrictMono (Nat.cast (R := SignExpansion)) :=
+  fun m n h ↦ NatOrdinal.toSignExpansion.strictMono (by simpa)
+
+@[simp, norm_cast] theorem natCast_le_natCast_iff {m n : ℕ} : (m : SignExpansion) ≤ n ↔ m ≤ n :=
+  natCast_strictMono.le_iff_le
+@[simp, norm_cast] theorem natCast_lt_natCast_iff {m n : ℕ} : (m : SignExpansion) < n ↔ m < n :=
+  natCast_strictMono.lt_iff_lt
+@[simp, norm_cast] theorem natCast_inj {m n : ℕ} : (m : SignExpansion) = n ↔ m = n :=
+  natCast_strictMono.injective.eq_iff
+
+@[simp]
+theorem zero_le_natCast (n : ℕ) : 0 ≤ (n : SignExpansion) := by
+  simpa using natCast_le_natCast_iff (m := 0)
+
+@[simp, norm_cast]
+theorem natCast_pos_iff {n : ℕ} : 0 < (n : SignExpansion) ↔ 0 < n := by
+  simpa using natCast_lt_natCast_iff (m := 0)
+
+theorem intCast_strictMono : StrictMono (Int.cast (R := SignExpansion)) := by
+  intro m n h
+  obtain ⟨m, rfl | rfl⟩ := m.eq_nat_or_neg <;> obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg
+  · simpa using h
+  · contrapose! h
+    trans 0 <;> simp
+  · obtain rfl | hn := eq_or_ne n 0
+    · simpa using h
+    apply lt_of_le_of_lt (b := 0)
+    · simp
+    · simpa [Nat.pos_iff_ne_zero]
+  · simpa using h
+
+@[simp, norm_cast] theorem intCast_le_intCast_iff {m n : ℤ} : (m : SignExpansion) ≤ n ↔ m ≤ n :=
+  intCast_strictMono.le_iff_le
+@[simp, norm_cast] theorem intCast_lt_intCast_iff {m n : ℤ} : (m : SignExpansion) < n ↔ m < n :=
+  intCast_strictMono.lt_iff_lt
+@[simp, norm_cast] theorem intCast_inj {m n : ℤ} : (m : SignExpansion) = n ↔ m = n :=
+  intCast_strictMono.injective.eq_iff
+
+@[aesop simp]
+theorem coe_cast (s : SignType) : ⇑(s : SignExpansion) = fun i ↦ if i = 0 then s else 0 := by
+  cases s <;> aesop
+
+@[simp] theorem cast_apply_zero (s : SignType) : (s : SignExpansion) 0 = s := by aesop
+
+@[simp] theorem cast_eq_zero_iff (s : SignType) : (s : SignExpansion) = 0 ↔ s = 0 := by
+  cases s <;> simp
+@[simp] theorem cast_eq_one_iff (s : SignType) : (s : SignExpansion) = 1 ↔ s = 1 := by
+  cases s <;> simp
+@[simp] theorem cast_eq_neg_one_iff (s : SignType) : (s : SignExpansion) = -1 ↔ s = -1 := by
+  cases s <;> simp
+
+@[simp]
+theorem trunc_one (x : SignExpansion) : x ↾ 1 = x 0 := by
+  ext o
+  obtain rfl | ho := eq_or_ne o 0
+  · simp [trunc_apply_of_coe_lt]
+  · aesop
+
+end SignExpansion

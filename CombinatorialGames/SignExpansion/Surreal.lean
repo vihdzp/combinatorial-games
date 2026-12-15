@@ -221,6 +221,14 @@ theorem trunc_trunc {x : Surreal.{u}} {o₁ o₂ : NatOrdinal.{u}} :
       lt_trunc_iff_lt (hz.trans_le (min_le_left o₁ o₂))]
 
 @[simp]
+theorem trunc_zero_left (x : Surreal) : trunc 0 x = 0 := by
+  simp [trunc, zero_def]
+
+@[simp]
+theorem trunc_zero_right (o : NatOrdinal) : trunc o 0 = 0 := by
+  apply trunc_eq_of_birthday_le_of_forall_le_ge_iff <;> simp
+
+@[simp]
 theorem trunc_neg (o : NatOrdinal) (x : Surreal) : trunc o (-x) = -trunc o x := by
   apply trunc_eq_of_birthday_le_of_forall_le_ge_iff
   · simp
@@ -331,11 +339,11 @@ theorem toSignExpansion_natOrdinal (o : NatOrdinal) : toSignExpansion o = o := b
   aesop
 
 @[simp]
-theorem toSignExpansion_natCast (n : ℕ) : toSignExpansion n = (n : NatOrdinal) := by
+theorem toSignExpansion_natCast (n : ℕ) : toSignExpansion n = n := by
   simpa using toSignExpansion_natOrdinal n
 
 @[simp]
-theorem toSignExpansion_one : toSignExpansion 1 = (1 : NatOrdinal) := by
+theorem toSignExpansion_one : toSignExpansion 1 = 1 := by
   simpa using toSignExpansion_natCast 1
 
 @[simp]
@@ -480,7 +488,14 @@ theorem trunc_sle (x : Surreal) (o : NatOrdinal) : x.trunc o ⊑ x := by
 theorem trunc_slt_iff {x : Surreal} {o : NatOrdinal} : x.trunc o ⊏ x ↔ o < x.birthday := by
   simp [slt_iff_sle_and_ne]
 
-theorem one_sle_of_pos {x : Surreal} (hx : 0 < x) : 1 ⊑ x := by
+@[simp]
+theorem one_sle_iff {x : Surreal} : 1 ⊑ x ↔ 0 < x := by
+  rw [sle, toSignExpansion_one, Simplicity.of_one_le_iff,
+    Simplicity.val_of, toSignExpansion_apply, trunc_zero_left, sub_zero, sign_eq_one_iff]
 
+@[simp]
+theorem neg_one_sle_iff {x : Surreal} : -1 ⊑ x ↔ x < 0 := by
+  rw [sle, toSignExpansion_neg, toSignExpansion_one, Simplicity.of_neg_one_le_iff,
+    Simplicity.val_of, toSignExpansion_apply, trunc_zero_left, sub_zero, sign_eq_neg_one_iff]
 
 end Surreal

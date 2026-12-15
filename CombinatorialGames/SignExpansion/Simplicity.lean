@@ -125,11 +125,14 @@ theorem eq_or_length_lt_of_le {x y : Simplicity} (h : x ≤ y) :
 theorem length_strictMono : StrictMono fun x : Simplicity ↦ x.val.length :=
   fun _ _ h ↦ (eq_or_length_lt_of_le h.le).resolve_left h.ne
 
-theorem of_one_le_iff {x : Simplicity} : .of (1 : NatOrdinal) ≤ x ↔ x.val 0 = 1 := by
-  rw [le_def]
-  aesop
+@[simp]
+theorem of_one_le_iff {x : Simplicity} : .of 1 ≤ x ↔ x.val 0 = 1 := by
+  simp [le_def]
 
-#exit
+@[simp]
+theorem of_neg_one_le_iff {x : Simplicity} : .of (-1) ≤ x ↔ x.val 0 = -1 := by
+  simp [le_def]
+
 instance : PartialOrder Simplicity where
   le_antisymm x y h₁ h₂ := by
     have := eq_or_length_lt_of_le h₁
@@ -322,3 +325,16 @@ theorem of_toSignExpansion_lt_iff : Simplicity.of a < Simplicity.of b ↔ a < b 
   of_toSignExpansion_strictMono.lt_iff_lt
 
 end NatOrdinal
+
+namespace SignExpansion
+variable {m n : ℕ}
+
+@[simp]
+theorem of_natCast_le_iff : Simplicity.of m ≤ Simplicity.of n ↔ m ≤ n := by
+  simpa using NatOrdinal.of_toSignExpansion_le_iff (a := m) (b := n)
+
+@[simp]
+theorem of_natCast_lt_iff : Simplicity.of m < Simplicity.of n ↔ m < n := by
+  simpa using NatOrdinal.of_toSignExpansion_lt_iff (a := m) (b := n)
+
+end SignExpansion
