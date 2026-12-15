@@ -219,7 +219,15 @@ theorem Small.coe_length (x : SignExpansion) [x.Small] : Small.length x = x.leng
 theorem Small.apply_length (x : SignExpansion) [x.Small] : x (Small.length x) = 0 := by
   rw [apply_eq_zero, coe_length]
 
-theorem Small.length_eq {x : SignExpansion} [x.Small] {o : NatOrdinal} (ho : x.length = o) :
+theorem Small.of_length_le_coe {x : SignExpansion} {o : NatOrdinal} (ho : x.length ≤ o) :
+    x.Small where
+  length_ne_top := by
+    rw [← lt_top_iff_ne_top]
+    grw [ho]
+    exact WithTop.coe_lt_top o
+
+theorem Small.length_eq {x : SignExpansion} {o : NatOrdinal} (ho : x.length = o) :
+    haveI := Small.of_length_le_coe ho.le
     Small.length x = o := by
   rw! [Small.length, ho, WithTop.untop_coe]
   rfl
@@ -694,11 +702,14 @@ theorem succ_apply_smallLength {x : SignExpansion} [x.Small] :
     succ x (Small.length x) = 1 := by
   aesop
 
-theorem succ_apply_of_eq {x : SignExpansion} [x.Small] {o : NatOrdinal} (ho : x.length = o) :
+theorem succ_apply_of_eq {x : SignExpansion} {o : NatOrdinal} (ho : x.length = o) :
+    haveI := Small.of_length_le_coe ho.le
     succ x o = 1 := by
+  generalize_proofs
   rw [← Small.length_eq ho, succ_apply_smallLength]
 
-theorem succ_apply_of_gt {x : SignExpansion} [x.Small] {o : NatOrdinal} (ho : x.length < o) :
+theorem succ_apply_of_gt {x : SignExpansion} {o : NatOrdinal} (ho : x.length < o) :
+    haveI := Small.of_length_le_coe ho.le
     succ x o = -1 := by
   aesop (add simp [lt_asymm])
 
@@ -750,7 +761,8 @@ theorem covBy_succ (x : SignExpansion) [x.Small] : x ⋖ succ x := by
   · rw [hj₁ i hij, apply_lt_succ_apply_iff] at hi₂
     rw [← WithTop.coe_lt_coe, ← hi₂] at hij
     simp [succ_apply_of_gt hij] at hj₂
-  · cases Small.length_eq <| apply_lt_succ_apply_iff.1 (hi₂.trans hj₂)
+  · have := (Small.length_eq <| apply_lt_succ_apply_iff.1 (hi₂.trans hj₂)).symm
+    generalize_proofs at this
     simp_all
   · rw [← hi₁ j hji, apply_lt_succ_apply_iff] at hj₂
     apply hi₂.ne'
@@ -789,11 +801,14 @@ theorem pred_apply_smallLength {x : SignExpansion} [x.Small] :
     pred x (Small.length x) = -1 := by
   aesop
 
-theorem pred_apply_of_eq {x : SignExpansion} [x.Small] {o : NatOrdinal} (ho : x.length = o) :
+theorem pred_apply_of_eq {x : SignExpansion} {o : NatOrdinal} (ho : x.length = o) :
+    haveI := Small.of_length_le_coe ho.le
     pred x o = -1 := by
+  generalize_proofs
   rw [← Small.length_eq ho, pred_apply_smallLength]
 
-theorem pred_apply_of_gt {x : SignExpansion} [x.Small] {o : NatOrdinal} (ho : x.length < o) :
+theorem pred_apply_of_gt {x : SignExpansion} {o : NatOrdinal} (ho : x.length < o) :
+    haveI := Small.of_length_le_coe ho.le
     succ x o = -1 := by
   aesop (add simp [lt_asymm])
 
