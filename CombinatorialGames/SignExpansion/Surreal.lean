@@ -5,7 +5,7 @@ Authors: Aaron Liu
 -/
 module
 
-public import CombinatorialGames.SignExpansion.Simplicity
+public import CombinatorialGames.SignExpansion.Basic
 public import CombinatorialGames.Surreal.Birthday.Basic
 
 import CombinatorialGames.Surreal.Cut.Basic
@@ -396,45 +396,5 @@ theorem range_toSignExpansion : Set.range toSignExpansion.{u} = .ofPred SignExpa
         refine ⟨o, fun j hj => ?_, ?_⟩
         · simp [← ih j hj, trunc_apply_of_coe_lt (WithTop.coe_lt_coe.2 hj)]
         · simp [hfo, trunc_apply_of_le_coe le_rfl]
-
-/-! ## Simplicity relation -/
-
-/--
-The simplicity relation on surreals.
-
-It is defined so that `x ⊑ y` whenever the sign expansion of `x` is a prefix of the sign expansion
-of `y`.
--/
-@[expose]
-def sle (x y : Surreal) : Prop :=
-  Simplicity.of x.toSignExpansion ≤ Simplicity.of y.toSignExpansion
-
-/--
-The strict simplicity relation on surreals.
-
-It is defined so that `x ⊑ y` whenever the sign expansion of `x` is a strict prefix of the sign
-expansion of `y`.
--/
-@[expose]
-def slt (x y : Surreal) : Prop :=
-  Simplicity.of x.toSignExpansion < Simplicity.of y.toSignExpansion
-
-notation:50 x:50 " ⊑ " y:50 => sle x y
-recommended_spelling "sle" for "⊑" in [sle, «term_⊑_»]
-
-notation:50 x:50 " ⊏ " y:50 => slt x y
-recommended_spelling "slt" for "⊏" in [slt, «term_⊏_»]
-
-theorem sle_def {x y : Surreal} :
-    x ⊑ y ↔ Simplicity.of x.toSignExpansion ≤ Simplicity.of y.toSignExpansion :=
-  .rfl
-
-theorem slt_def {x y : Surreal} :
-    x ⊏ y ↔ Simplicity.of x.toSignExpansion < Simplicity.of y.toSignExpansion :=
-  .rfl
-
-@[simp]
-theorem zero_sle {x : Surreal} : 0 ⊑ x := by
-  simp [sle]
 
 end Surreal
