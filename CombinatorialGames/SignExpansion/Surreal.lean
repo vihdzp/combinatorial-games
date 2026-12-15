@@ -334,12 +334,16 @@ theorem toSignExpansion_natCast (n : ℕ) : toSignExpansion n = n := by
   simpa using toSignExpansion_natOrdinal n
 
 @[simp]
-theorem toSignExpansion_one : toSignExpansion 1 = 1 := by
-  simpa using toSignExpansion_natCast 1
+theorem toSignExpansion_intCast (n : ℤ) : toSignExpansion n = n := by
+  obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg <;> simp
 
 @[simp]
 theorem toSignExpansion_zero : toSignExpansion 0 = 0 := by
   simpa using toSignExpansion_natCast 0
+
+@[simp]
+theorem toSignExpansion_one : toSignExpansion 1 = 1 := by
+  simpa using toSignExpansion_natCast 1
 
 -- TODO: reprove this by giving an explicit inverse function.
 theorem range_toSignExpansion : Set.range toSignExpansion.{u} = .ofPred SignExpansion.Small := by
