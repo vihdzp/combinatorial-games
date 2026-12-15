@@ -1020,7 +1020,6 @@ theorem intCast_neg (n : ℤ) : (-n : ℤ) = -(n : SignExpansion) := by
 theorem length_intCast (n : ℤ) : length n = n.natAbs := by
   obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg <;> simp
 
-<<<<<<< HEAD
 theorem natCast_strictMono : StrictMono (Nat.cast (R := SignExpansion)) :=
   fun m n h ↦ NatOrdinal.toSignExpansion.strictMono (by simpa)
 
@@ -1079,6 +1078,4 @@ theorem trunc_one (x : SignExpansion) : x ↾ 1 = x 0 := by
   · simp [trunc_apply_of_coe_lt]
   · aesop
 
-=======
->>>>>>> surrsimp0
 end SignExpansion
