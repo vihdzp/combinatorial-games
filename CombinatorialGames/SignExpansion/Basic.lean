@@ -883,8 +883,8 @@ instance _root_.SignExpansion.natCast : NatCast SignExpansion where
 
 instance _root_.SignExpansion.intCast : IntCast SignExpansion where
   intCast
-  | Int.ofNat n => n
-  | Int.negSucc n => -(n + 1 :)
+  | .ofNat n => n
+  | .negSucc n => -(n + 1 :)
 
 instance _root_.SignExpansion.one : One SignExpansion where
   one := (1 : ℕ)
