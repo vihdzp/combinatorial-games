@@ -74,15 +74,6 @@ theorem SignType.recZeroNegOne_neg {motive : SignType → Sort*}
     @recZeroNegOne motive zero neg_one one (-t) =
       recZeroNegOne zero one neg_one t := by cases t <;> rfl
 
--- TODO: we really should rename `SignType.sign_neg`.
-@[simp]
-theorem SignType.sign_neg' {α : Type*} [LinearOrder α] [AddCommGroup α] [IsOrderedAddMonoid α]
-    (x : α) : SignType.sign (-x) = -SignType.sign x := by
-  obtain hx | rfl | hx := lt_trichotomy x 0
-  · rw [sign_pos (by simpa), sign_neg hx, neg_neg]
-  · simp
-  · rw [sign_neg (by simpa), sign_pos hx]
-
 open Surreal IGame SignExpansion
 namespace Surreal
 
@@ -329,7 +320,7 @@ theorem small_toSignExpansion (x : Surreal) : (toSignExpansion x).Small :=
 @[simp]
 theorem toSignExpansion_neg (x : Surreal) : toSignExpansion (-x) = -toSignExpansion x := by
   ext o
-  rw [neg_apply, toSignExpansion_apply, toSignExpansion_apply, ← neg_add', SignType.sign_neg']
+  rw [neg_apply, toSignExpansion_apply, toSignExpansion_apply, ← neg_add', Left.sign_neg]
   simp [sub_eq_add_neg]
 
 @[simp]
