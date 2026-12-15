@@ -4,6 +4,8 @@
     ],
     "lean4.input.customTranslations": {
         "tiny": "⧾",
-        "miny": "⧿"
+        "miny": "⧿",
+        "sle": "⊑",
+        "slt": "⊏",
     }
 }

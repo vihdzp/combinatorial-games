@@ -5,7 +5,7 @@ Authors: Aaron Liu
 -/
 module
 
-public import CombinatorialGames.SignExpansion.Basic
+public import CombinatorialGames.SignExpansion.Simplicity
 public import CombinatorialGames.Surreal.Birthday.Basic
 
 import CombinatorialGames.Surreal.Cut.Basic
@@ -73,6 +73,15 @@ theorem SignType.recZeroNegOne_neg {motive : SignType → Sort*}
     (zero : motive 0) (neg_one : motive (-1)) (one : motive 1) (t : SignType) :
     @recZeroNegOne motive zero neg_one one (-t) =
       recZeroNegOne zero one neg_one t := by cases t <;> rfl
+
+-- TODO: we really should rename `SignType.sign_neg`.
+@[simp]
+theorem SignType.sign_neg' {α : Type*} [LinearOrder α] [AddCommGroup α] [IsOrderedAddMonoid α]
+    (x : α) : SignType.sign (-x) = -SignType.sign x := by
+  obtain hx | rfl | hx := lt_trichotomy x 0
+  · rw [sign_pos (by simpa), sign_neg hx, neg_neg]
+  · simp
+  · rw [sign_neg (by simpa), sign_pos hx]
 
 open Surreal IGame SignExpansion
 namespace Surreal
@@ -312,7 +321,7 @@ theorem small_toSignExpansion (x : Surreal) : (toSignExpansion x).Small :=
 @[simp]
 theorem toSignExpansion_neg (x : Surreal) : toSignExpansion (-x) = -toSignExpansion x := by
   ext o
-  rw [neg_apply, toSignExpansion_apply, toSignExpansion_apply, ← neg_add', Left.sign_neg]
+  rw [neg_apply, toSignExpansion_apply, toSignExpansion_apply, ← neg_add', SignType.sign_neg']
   simp [sub_eq_add_neg]
 
 @[simp]
@@ -324,6 +333,10 @@ theorem toSignExpansion_natOrdinal (o : NatOrdinal) : toSignExpansion o = o := b
 @[simp]
 theorem toSignExpansion_natCast (n : ℕ) : toSignExpansion n = (n : NatOrdinal) := by
   simpa using toSignExpansion_natOrdinal n
+
+@[simp]
+theorem toSignExpansion_one : toSignExpansion 1 = (1 : NatOrdinal) := by
+  simpa using toSignExpansion_natCast 1
 
 @[simp]
 theorem toSignExpansion_zero : toSignExpansion 0 = 0 := by
@@ -387,5 +400,87 @@ theorem range_toSignExpansion : Set.range toSignExpansion.{u} = .ofPred SignExpa
         refine ⟨o, fun j hj => ?_, ?_⟩
         · simp [← ih j hj, trunc_apply_of_coe_lt (WithTop.coe_lt_coe.2 hj)]
         · simp [hfo, trunc_apply_of_le_coe le_rfl]
+
+/-! ## Simplicity relation -/
+
+/--
+The simplicity relation on surreals.
+
+It is defined so that `x ⊑ y` whenever the sign expansion of `x` is a prefix of the sign expansion
+of `y`.
+-/
+@[expose]
+def sle (x y : Surreal) : Prop :=
+  Simplicity.of x.toSignExpansion ≤ Simplicity.of y.toSignExpansion
+
+/--
+The strict simplicity relation on surreals.
+
+It is defined so that `x ⊑ y` whenever the sign expansion of `x` is a strict prefix of the sign
+expansion of `y`.
+-/
+@[expose]
+def slt (x y : Surreal) : Prop :=
+  Simplicity.of x.toSignExpansion < Simplicity.of y.toSignExpansion
+
+@[inherit_doc] notation:50 x:50 " ⊑ " y:50 => sle x y
+recommended_spelling "sle" for "⊑" in [sle, «term_⊑_»]
+
+@[inherit_doc] notation:50 x:50 " ⊏ " y:50 => slt x y
+recommended_spelling "slt" for "⊏" in [slt, «term_⊏_»]
+
+theorem sle_def {x y : Surreal} :
+    x ⊑ y ↔ Simplicity.of x.toSignExpansion ≤ Simplicity.of y.toSignExpansion :=
+  .rfl
+
+theorem slt_def {x y : Surreal} :
+    x ⊏ y ↔ Simplicity.of x.toSignExpansion < Simplicity.of y.toSignExpansion :=
+  .rfl
+
+@[simp] theorem sle_refl (x : Surreal) : x ⊑ x := le_rfl
+theorem sle_rfl {x : Surreal} : x ⊑ x := le_rfl
+
+theorem sle_trans {x y z : Surreal} (hxy : x ⊑ y) (hyz : y ⊑ z) : x ⊑ z := le_trans hxy hyz
+
+alias sle.trans := sle_trans
+
+theorem sle_antisymm {x y : Surreal} (hxy : x ⊑ y) (hyx : y ⊑ x) : x = y := by
+  simpa using hxy.antisymm hyx
+
+alias sle.antisymm := sle_antisymm
+
+theorem slt_iff_sle_and_ne {x y : Surreal} : x ⊏ y ↔ x ⊑ y ∧ x ≠ y := by
+  simp [sle, slt, lt_iff_le_and_ne]
+
+@[simp] theorem zero_sle {x : Surreal} : 0 ⊑ x := by simp [sle]
+@[simp] theorem zero_slt_iff {x : Surreal} : 0 ⊏ x ↔ x ≠ 0 := by simp [slt_iff_sle_and_ne, eq_comm]
+
+@[simp]
+theorem _root_.NatOrdinal.toSurreal_sle_toSurreal_iff {a b : NatOrdinal} : a ⊑ b ↔ a ≤ b := by
+  simp [sle]
+
+@[simp]
+theorem _root_.NatOrdinal.toSurreal_slt_toSurreal_iff {a b : NatOrdinal} : a ⊏ b ↔ a < b := by
+  simp [slt]
+
+@[simp]
+theorem natCast_sle_natCast_iff {a b : ℕ} : a ⊑ b ↔ a ≤ b := by
+  simp [sle]
+
+@[simp]
+theorem natCast_slt_natCast_iff {a b : ℕ} : a ⊏ b ↔ a < b := by
+  simp [slt]
+
+@[simp]
+theorem trunc_sle (x : Surreal) (o : NatOrdinal) : x.trunc o ⊑ x := by
+  rw [sle, toSignExpansion_trunc, Simplicity.of_le_of, length_trunc, ← trunc_trunc_eq,
+    length_toSignExpansion, trunc_eq_self.2 (length_toSignExpansion _).le]
+
+@[simp]
+theorem trunc_slt_iff {x : Surreal} {o : NatOrdinal} : x.trunc o ⊏ x ↔ o < x.birthday := by
+  simp [slt_iff_sle_and_ne]
+
+theorem one_sle_of_pos {x : Surreal} (hx : 0 < x) : 1 ⊑ x := by
+
 
 end Surreal

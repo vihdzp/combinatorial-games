@@ -125,6 +125,11 @@ theorem eq_or_length_lt_of_le {x y : Simplicity} (h : x ≤ y) :
 theorem length_strictMono : StrictMono fun x : Simplicity ↦ x.val.length :=
   fun _ _ h ↦ (eq_or_length_lt_of_le h.le).resolve_left h.ne
 
+theorem of_one_le_iff {x : Simplicity} : .of (1 : NatOrdinal) ≤ x ↔ x.val 0 = 1 := by
+  rw [le_def]
+  aesop
+
+#exit
 instance : PartialOrder Simplicity where
   le_antisymm x y h₁ h₂ := by
     have := eq_or_length_lt_of_le h₁
