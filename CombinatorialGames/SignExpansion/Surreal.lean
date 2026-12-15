@@ -415,7 +415,7 @@ def sle (x y : Surreal) : Prop :=
 /--
 The strict simplicity relation on surreals.
 
-It is defined so that `x ⊑ y` whenever the sign expansion of `x` is a strict prefix of the sign
+It is defined so that `x ⊏ y` whenever the sign expansion of `x` is a strict prefix of the sign
 expansion of `y`.
 -/
 @[expose]
