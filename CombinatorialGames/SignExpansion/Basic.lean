@@ -878,4 +878,8 @@ theorem toSignExpansion_apply_of_lt (h : o₂ < o₁) : toSignExpansion o₁ o�
 theorem toSignExpansion_apply_of_le (h : o₁ ≤ o₂) : toSignExpansion o₁ o₂ = 0 := by
   aesop
 
+@[simp]
+theorem toSignExpansion_zero : toSignExpansion 0 = 0 := by
+  aesop
+
 end NatOrdinal

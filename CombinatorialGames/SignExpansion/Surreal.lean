@@ -5,10 +5,11 @@ Authors: Aaron Liu
 -/
 module
 
-public import CombinatorialGames.SignExpansion.Basic
+public import CombinatorialGames.SignExpansion.Simplicity
 public import CombinatorialGames.Surreal.Birthday.Basic
 
 import CombinatorialGames.Surreal.Cut.Basic
+import Mathlib.Algebra.Order.Group.OrderIso
 
 /-!
 # Sign expansions
@@ -73,8 +74,19 @@ theorem SignType.recZeroNegOne_neg {motive : SignType → Sort*}
     @recZeroNegOne motive zero neg_one one (-t) =
       recZeroNegOne zero one neg_one t := by cases t <;> rfl
 
+-- TODO: we really should rename `SignType.sign_neg`.
+@[simp]
+theorem SignType.sign_neg' {α : Type*} [LinearOrder α] [AddCommGroup α] [IsOrderedAddMonoid α]
+    (x : α) : SignType.sign (-x) = -SignType.sign x := by
+  obtain hx | rfl | hx := lt_trichotomy x 0
+  · rw [sign_pos (by simpa), sign_neg hx, neg_neg]
+  · simp
+  · rw [sign_neg (by simpa), sign_pos hx]
+
 open Surreal IGame SignExpansion
 namespace Surreal
+
+/-! ## "Truncate" a surreal -/
 
 /-- The truncation of a surreal to an ordinal `o` is the unique surreal `trunc o x`
 with `birthday (trunc o x) ≤ o` which compares the same to every `y` with `birthday y < o`. -/
@@ -208,6 +220,30 @@ theorem trunc_trunc {x : Surreal.{u}} {o₁ o₂ : NatOrdinal.{u}} :
     rw [lt_trunc_iff_lt (hz.trans_le (min_le_right o₁ o₂)),
       lt_trunc_iff_lt (hz.trans_le (min_le_left o₁ o₂))]
 
+@[simp]
+theorem trunc_neg (o : NatOrdinal) (x : Surreal) : trunc o (-x) = -trunc o x := by
+  apply trunc_eq_of_birthday_le_of_forall_le_ge_iff
+  · simp
+  · intro z hz
+    rw [neg_le, le_trunc_iff_le (by simpa), neg_le]
+  · intro z hz
+    rw [le_neg, trunc_le_iff_le (by simpa), le_neg]
+
+@[simp]
+theorem trunc_natOrdinal (o a : NatOrdinal) : trunc o a = min o a := by
+  apply trunc_eq_of_birthday_le_of_forall_le_ge_iff
+  · rw [birthday_toSurreal]
+    exact min_le_left ..
+  · simp_rw [map_inf, min_le_iff, or_iff_right_iff_imp]
+    intro z hzo hoz
+    contrapose! hzo
+    grw [← NatOrdinal.toSurreal.le_iff_le, hoz, le_toSurreal_birthday z]
+  · simp_rw [map_inf, le_inf_iff, and_iff_right_iff_imp]
+    intro z hzo hza
+    grw [le_toSurreal_birthday z, hzo]
+
+/-! ## Surreals to sign expansions -/
+
 /-- To every surreal is associated a unique sign expansion, which can be seen as
 a sequence of directions along an ordinal-depth complete binary tree.
 The `o`'th term of this sign sequence is `+` if `trunc o x < x`,
@@ -282,6 +318,27 @@ theorem toSignExpansion_trunc {x : Surreal.{u}} {o : NatOrdinal.{u}} :
 theorem small_toSignExpansion (x : Surreal) : (toSignExpansion x).Small :=
   small_iff_length_lt_top.2 (by simp)
 
+@[simp]
+theorem toSignExpansion_neg (x : Surreal) : toSignExpansion (-x) = -toSignExpansion x := by
+  ext o
+  rw [neg_apply, toSignExpansion_apply, toSignExpansion_apply, ← neg_add', SignType.sign_neg']
+  simp [sub_eq_add_neg]
+
+@[simp]
+theorem toSignExpansion_natOrdinal (o : NatOrdinal) : toSignExpansion o = o := by
+  ext a
+  rw [toSignExpansion_apply]
+  aesop
+
+@[simp]
+theorem toSignExpansion_natCast (n : ℕ) : toSignExpansion n = (n : NatOrdinal) := by
+  simpa using toSignExpansion_natOrdinal n
+
+@[simp]
+theorem toSignExpansion_zero : toSignExpansion 0 = 0 := by
+  simpa using toSignExpansion_natCast 0
+
+-- TODO: reprove this by giving an explicit inverse function.
 theorem range_toSignExpansion : Set.range toSignExpansion.{u} = .ofPred SignExpansion.Small := by
   apply subset_antisymm
   · simp [Set.range_subset_iff]
@@ -339,5 +396,45 @@ theorem range_toSignExpansion : Set.range toSignExpansion.{u} = .ofPred SignExpa
         refine ⟨o, fun j hj => ?_, ?_⟩
         · simp [← ih j hj, trunc_apply_of_coe_lt (WithTop.coe_lt_coe.2 hj)]
         · simp [hfo, trunc_apply_of_le_coe le_rfl]
+
+/-! ## Simplicity relation -/
+
+/--
+The simplicity relation on surreals.
+
+It is defined so that `x ⊑ y` whenever the sign expansion of `x` is a prefix of the sign expansion
+of `y`.
+-/
+@[expose]
+def sle (x y : Surreal) : Prop :=
+  Simplicity.of x.toSignExpansion ≤ Simplicity.of y.toSignExpansion
+
+/--
+The strict simplicity relation on surreals.
+
+It is defined so that `x ⊑ y` whenever the sign expansion of `x` is a strict prefix of the sign
+expansion of `y`.
+-/
+@[expose]
+def slt (x y : Surreal) : Prop :=
+  Simplicity.of x.toSignExpansion < Simplicity.of y.toSignExpansion
+
+notation:50 x:50 " ⊑ " y:50 => sle x y
+recommended_spelling "sle" for "⊑" in [sle, «term_⊑_»]
+
+notation:50 x:50 " ⊏ " y:50 => slt x y
+recommended_spelling "slt" for "⊏" in [slt, «term_⊏_»]
+
+theorem sle_def {x y : Surreal} :
+    x ⊑ y ↔ Simplicity.of x.toSignExpansion ≤ Simplicity.of y.toSignExpansion :=
+  .rfl
+
+theorem slt_def {x y : Surreal} :
+    x ⊏ y ↔ Simplicity.of x.toSignExpansion < Simplicity.of y.toSignExpansion :=
+  .rfl
+
+@[simp]
+theorem zero_sle {x : Surreal} : 0 ⊑ x := by
+  simp [sle]
 
 end Surreal
