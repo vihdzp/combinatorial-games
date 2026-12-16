@@ -335,12 +335,12 @@ theorem _root_.SignExpansion.lt_iff_apply_inf {x y : SignExpansion} (h : (of x �
     x < y ↔ x (Small.length (of x ⊓ of y).val) < y (Small.length (of x ⊓ of y).val) := by
   rw [lt_iff_lt_of_cmp_eq_cmp (SignExpansion.cmp_apply_length_inf h)]
 
-theorem _root_.SignExpansion.inf_mem_Icc {x y : SignExpansion} (h : x < y) :
+theorem _root_.SignExpansion.inf_mem_Icc_of_le {x y : SignExpansion} (h : x ≤ y) :
     (of x ⊓ of y).val ∈ Set.Icc x y := by
+  obtain rfl | h := h.eq_or_lt
+  · simp
   cases ho : (of x ⊓ of y).val.length with
-  | top =>
-    obtain rfl : x = y := by simpa using eq_of_length_inf_eq_top ho
-    cases h.false
+  | top => simpa [eq_of_length_inf_eq_top ho]
   | coe o =>
     have := Small.of_length_le_coe ho.le
     constructor
