@@ -387,12 +387,11 @@ protected theorem covBy_neg {x y : SignExpansion} : x ⋖ -y ↔ y ⋖ -x := by
 
 theorem cmp_trunc (x : SignExpansion) (o : NatOrdinal) : cmp x (x ↾ o) = (x o).orderingEquiv := by
   cases ho : x o
-  · rwa [SignType.zero_eq_zero, SignType.orderingEquiv_zero, cmp_eq_eq_iff, eq_comm, trunc_eq_self,
-      ← apply_eq_zero]
-  · rw [SignType.neg_eq_neg_one, SignType.orderingEquiv_neg_one, cmp_eq_lt_iff]
+  · rwa [SignType.orderingEquiv_zero, cmp_eq_eq_iff, eq_comm, trunc_eq_self, ← apply_eq_zero]
+  · rw [SignType.orderingEquiv_neg_one, cmp_eq_lt_iff]
     use o
     aesop
-  · rw [SignType.pos_eq_one, SignType.orderingEquiv_one, cmp_eq_gt_iff]
+  · rw [SignType.orderingEquiv_one, cmp_eq_gt_iff]
     use o
     aesop
 

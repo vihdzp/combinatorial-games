@@ -57,11 +57,6 @@ theorem Order.lt_add_one_iff_not_isMax {α : Type*} [Preorder α] [Add α] [One 
     (x : α) : x < x + 1 ↔ ¬IsMax x := by
   rw [← Order.succ_eq_add_one, Order.lt_succ_iff_not_isMax]
 
-theorem Order.le_add_one {α : Type*} [Preorder α] [Add α] [One α] [SuccAddOrder α]
-    (x : α) : x ≤ x + 1 := by
-  rw [← Order.succ_eq_add_one]
-  exact Order.le_succ x
-
 public noncomputable section
 namespace LGame
 open Order
