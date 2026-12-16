@@ -61,10 +61,6 @@ theorem Ordinal.enum_ord_cof_le {s : Set Ordinal} (hs : IsClub s) {x : Ordinal}
   · apply isSuccLimit_ord
     rwa [aleph0_le_cof_iff, one_lt_cof_iff]
 
-@[simp]
-theorem Ordinal.one_le_lift_iff {x : Ordinal.{u}} : 1 ≤ Ordinal.lift.{v} x ↔ 1 ≤ x := by
-  simpa using Ordinal.lift_le (a := 1)
-
 namespace Nimber
 
 /-! ## ω is a field -/
@@ -75,7 +71,7 @@ theorem IsAlgClosed.omega0_le {x : Nimber} (hx : IsAlgClosed x) : ∗ω ≤ x :=
   obtain ⟨n, rfl⟩ := hx
   intro hn
   have hi : Infinite (Iio _) := hn.isAlgClosed.instInfinite
-  rw [← Cardinal.aleph0_le_mk_iff, cardinalMk_Iio, lift_card, aleph0_le_card, omega0_le_lift] at hi
+  rw [← Cardinal.aleph0_le_mk_iff] at hi
   simpa using hi.not_gt
 
 -- TODO: prove this as a corollary of the classification of quadratic extensions.

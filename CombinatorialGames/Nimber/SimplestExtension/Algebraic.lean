@@ -38,10 +38,6 @@ instance {K : Type u} [Field K] : PerfectField (⊥ : Subfield K) := by
     have := ZMod.algebra K p
     exact .of_ringEquiv (Subfield.botEquivZMod K p).symm
 
-@[simp]
-theorem Ordinal.omega0_le_lift {x : Ordinal.{u}} : ω ≤ Ordinal.lift.{v} x ↔ ω ≤ x := by
-  simpa using Ordinal.lift_le (a := ω)
-
 namespace Polynomial
 
 variable {R S : Type*} [CommRing R] [Ring S] [Algebra R S] {p : R[X]} {T : Subring R}
