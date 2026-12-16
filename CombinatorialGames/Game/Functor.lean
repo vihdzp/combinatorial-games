@@ -22,10 +22,10 @@ inductive IGame : Type (u + 1)
 ```
 
 However, the kernel does not accept this, as `Set IGame = IGame → Prop` contains a non-positive
-occurence of `IGame` (see [counterexamples.org](https://counterexamples.org/strict-positivity.html)
-for an explanation of what this is and why it's disallowed). We can get around this technical
-limitation using the machinery of {name}`QPF`s (quotients of polynomial functors). We define a
-functor `GameFunctor` by
+occurence of `IGame` (see {url}`https://counterexamples.org/strict-positivity.html` for an
+explanation of what this is and why it's disallowed). We can get around this technical limitation
+using the machinery of {name}`QPF`s (quotients of polynomial functors). We define a functor
+`GameFunctor` by
 
 ```lean
 def GameFunctor (α : Type (u + 1)) : Type (u + 1) :=
@@ -36,15 +36,19 @@ We can prove that this is a {name}`QPF`, which then allows us to build its initi
 {name}`QPF.Fix`, which is exactly the inductive type `IGame`. As a bonus, we're able to describe the
 coinductive type of loopy games `LGame` as the final coalgebra {name}`QPF.Cofix` of the exact same
 functor.
+
+For more information on this approach to defining games, see
+{cite "honsell2011"}[Honsell and Lenisa]. Note that their "hypergames" are what we call loopy games.
 -/
 
 universe u
 
-@[expose] public section
+public section
 
 /-! ## Game functor -/
 
-/-- The functor from a type into the subtype of small pairs of sets in that type.
+/--
+The functor from a type into the subtype of small pairs of sets in that type.
 
 This is the quotient of a polynomial functor. The type `IGame` of well-founded games is defined as
 the initial algebra of that {name}`QPF`, while the type `LGame` of loopy games is defined as its
