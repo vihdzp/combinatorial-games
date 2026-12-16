@@ -499,4 +499,40 @@ theorem toIGame_inj {x y : SignExpansion} [hx : x.Small] [hy : y.Small] :
     toIGame x = toIGame y ↔ x = y := by
   simpa using @toIGame_strictMono'.injective.eq_iff _ _ _ ⟨x, hx⟩ ⟨y, hy⟩
 
+/-! ### Sign expansions to surreals -/
+
+def toSurreal (x : SignExpansion) [x.Small] : Surreal :=
+  .mk x.toIGame
+
+theorem toSurreal_strictMono {x y : SignExpansion} [x.Small] [y.Small] (h : x < y) :
+    toSurreal x < toSurreal y :=
+  toIGame_strictMono h
+
+theorem toSurreal_monotone {x y : SignExpansion} [x.Small] [y.Small] (h : x ≤ y) :
+    toSurreal x ≤ toSurreal y :=
+  toIGame_monotone h
+
+@[simp]
+theorem toSurreal_le_toSurreal_iff {x y : SignExpansion} [x.Small] [y.Small] :
+    toSurreal x ≤ toSurreal y ↔ x ≤ y :=
+  toIGame_le_toIGame_iff
+
+@[simp]
+theorem toSurreal_lt_toSurreal_iff {x y : SignExpansion} [x.Small] [y.Small] :
+    toSurreal x < toSurreal y ↔ x < y :=
+  toIGame_lt_toIGame_iff
+
+@[simp]
+theorem toSurreal_inj {x y : SignExpansion} [x.Small] [y.Small] :
+    toSurreal x = toSurreal y ↔ x = y := by
+  simp [le_antisymm_iff]
+
+@[simp]
+theorem toSignExpansion_toSurreal {x : SignExpansion} [x.Small] :
+    toSignExpansion (toSurreal x) = x := by
+  ext o
+  rw [toSignExpansion_apply]
+  sorry
+
+#exit
 end SignExpansion
