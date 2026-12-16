@@ -79,14 +79,13 @@ theorem trunc_eq_self {x : Surreal.{u}} {o : NatOrdinal.{u}} :
   · refine le_of_not_gt fun ho => ne_of_lt ?_ (congrArg birthday h)
     exact (x.birthday_trunc_le o).trans_lt ho
   · rw [trunc, OrderHom.coe_mk]
-    apply Surreal.ofSets_eq_of_forall_birthday_le'
+    apply Surreal.ofSets_eq_of_forall_birthday_le
     · simp
-    · simp
-    · intro z hzl hzr
+    · intro z hz
       by_contra! hbb
       obtain hzx | hxz := lt_or_gt_of_ne (ne_of_apply_ne birthday hbb.ne)
-      · exact (hzl z ⟨hbb.trans_le h, hzx⟩).false
-      · exact (hzr z ⟨hbb.trans_le h, hxz⟩).false
+      · exact (hz left z ⟨hbb.trans_le h, hzx⟩).false
+      · exact (hz right z ⟨hbb.trans_le h, hxz⟩).false
 
 @[simp] alias ⟨_, trunc_of_birthday_le⟩ := trunc_eq_self
 
@@ -134,16 +133,15 @@ theorem trunc_eq_of_birthday_le_of_forall_lt_iff
     (hlt : ∀ z, z.birthday < o → ∀ p : Player, p.LT y z ↔ p.LT x z) :
     x.trunc o = y := by
   rw [trunc, OrderHom.coe_mk]
-  apply ofSets_eq_of_forall_birthday_le'
+  apply ofSets_eq_of_forall_birthday_le
+  · rintro (_ | _) z hz
+    · exact (hlt z hz.1 right).2 hz.2
+    · exact (hlt z hz.1 left).2 hz.2
   · intro z hz
-    exact (hlt z hz.1 right).2 hz.2
-  · intro z hz
-    exact (hlt z hz.1 left).2 hz.2
-  · intro z hzl hzr
     by_contra! hzb
     obtain hzy | hyz := lt_or_gt_of_ne (ne_of_apply_ne birthday hzb.ne)
-    · exact (hzl z ⟨hzb.trans_le hy, (hlt z (hzb.trans_le hy) right).1 hzy⟩).false
-    · exact (hzr z ⟨hzb.trans_le hy, (hlt z (hzb.trans_le hy) left).1 hyz⟩).false
+    · exact (hz left z ⟨hzb.trans_le hy, (hlt z (hzb.trans_le hy) right).1 hzy⟩).false
+    · exact (hz right z ⟨hzb.trans_le hy, (hlt z (hzb.trans_le hy) left).1 hyz⟩).false
 
 theorem trunc_eq_of_birthday_le_of_forall_le_iff
     {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday ≤ o)
@@ -543,8 +541,6 @@ theorem toSurreal_eq_of_birthday_le_of_forall_lt_gt_iff
   apply IGame.Fits.equiv_of_forall_birthday_le
   sorry
 
-
-#exit
 theorem toSurreal_strictMono {x y : SignExpansion} [x.Small] [y.Small] (h : x < y) :
     toSurreal x < toSurreal y :=
   toIGame_strictMono h
@@ -588,7 +584,6 @@ theorem _root_.Surreal.toSurreal_toSignExpansion (x : Surreal) :
 
   sorry
 
-#exit
 @[simp]
 theorem toSurreal_trunc (x : SignExpansion) [x.Small] (o : NatOrdinal) :
     (x ↾ o).toSurreal = x.toSurreal.trunc o := by
