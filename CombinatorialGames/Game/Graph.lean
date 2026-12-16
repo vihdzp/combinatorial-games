@@ -79,35 +79,42 @@ theorem neg_toLGame (h : c.moves left = c.moves right) (a : α) : -c.toLGame a =
 variable {β : Type w} {d : GameGraph β}
 
 variable (c d) in
+/--
+A bisimulation between states in a game graph, defined analogously as it is for loopy games. See
+`LGame.Bisimulation`.
+-/
 def Bisimulation (r : α → β → Prop) : Prop :=
-  ∀ a b, r a b → ∀ p,
-    (∀ a' ∈ c.moves p a, ∃ b' ∈ d.moves p b, r a' b') ∧
-    (∀ b' ∈ d.moves p b, ∃ a' ∈ c.moves p a, r a' b')
+  ∀ x y, r x y → ∀ p, ∃ s : Set (α × β),
+    Prod.fst '' s = c.moves p x ∧ Prod.snd '' s = d.moves p y ∧ ∀ z ∈ s, r z.1 z.2
+
+omit H in
+theorem bisimulation_iff (r : α → β → Prop) :
+    Bisimulation c d r ↔ ∀ x y, r x y → ∀ p,
+      (∀ a ∈ c.moves p x, ∃ b ∈ d.moves p y, r a b) ∧
+      (∀ b ∈ d.moves p y, ∃ a ∈ c.moves p x, r a b) := by
+  refine ⟨fun H x y hxy p ↦ ?_, fun H x y hxy p ↦ ?_⟩
+  · have := H x y hxy p
+    grind
+  · refine ⟨{z | z.1 ∈ c.moves p x ∧ z.2 ∈ d.moves p y ∧ r z.1 z.2}, ?_, ?_, fun _ hz ↦ hz.2.2⟩ <;>
+      (ext; simp; grind)
 
 variable [∀ p b, Small.{u} (d.moves p b)] in
-theorem toLGame_eq_of_bisimulation (r : α → β → Prop)
-    (h : Bisimulation c d r) {a b} (hab : r a b) :
-    c.toLGame a = d.toLGame b := by
-  apply LGame.eq_of_bisim
+theorem Bisimulation.toLGame_eq (r : α → β → Prop)
+    (H : Bisimulation c d r) {a b} (hab : r a b) : c.toLGame a = d.toLGame b := by
+  refine LGame.Bisimulation.eq
     (fun x y ↦ ∃ a b, r a b ∧ c.toLGame a = x ∧ d.toLGame b = y) ?_
     ⟨a, b, hab, rfl, rfl⟩
-  rw [LGame.bisimulation_iff]
   rintro _ _ ⟨a, b, hab, rfl, rfl⟩ p
-  rw [moves_toLGame, moves_toLGame]
-  constructor
-  · rintro _ ⟨a', ha', rfl⟩
-    obtain ⟨b', hb', hab'⟩ := (h a b hab p).1 a' ha'
-    exact ⟨d.toLGame b', ⟨b', hb', rfl⟩, a', b', hab', rfl, rfl⟩
-  · rintro _ ⟨b', hb', rfl⟩
-    obtain ⟨a', ha', hab'⟩ := (h a b hab p).2 b' hb'
-    exact ⟨c.toLGame a', ⟨a', ha', rfl⟩, a', b', hab', rfl, rfl⟩
+  obtain ⟨s, hs⟩ := H a b hab p
+  refine ⟨(fun x ↦ (c.toLGame x.1, d.toLGame x.2)) '' s, ?_⟩
+  simp
+  grind
 
-variable [∀ p b, Small.{u} (d.moves p b)] in
-theorem toLGame_map (f : α → β)
+theorem toLGame_map [∀ p b, Small.{u} (d.moves p b)] (f : α → β)
     (hf : ∀ p a, d.moves p (f a) = f '' c.moves p a) (a : α) :
     d.toLGame (f a) = c.toLGame a := by
-  symm
-  apply toLGame_eq_of_bisimulation (fun a b ↦ f a = b) ?_ rfl
+  refine Bisimulation.toLGame_eq (fun a b ↦ f a = b) ?_ rfl |> .symm
+  rw [bisimulation_iff]
   intro a b hab p
   rw [← hab, hf]
   constructor
