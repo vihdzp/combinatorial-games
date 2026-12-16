@@ -110,7 +110,7 @@ theorem toAddMonoidAlgebra_ofAddMonoidAlgebra (x) :
     toAddMonoidAlgebra (ofAddMonoidAlgebra x) = x := by
   ext e
   simp only [ofAddMonoidAlgebra, coeff_toAddMonoidAlgebra, val_of]
-  rw [CNF.coeff_eval one_lt_omega0] <;> simp
+  rw [CNF.coeff_eval] <;> simp
 
 @[simp]
 theorem ofAddMonoidAlgebra_toAddMonoidAlgebra (x) :
