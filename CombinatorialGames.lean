@@ -10,6 +10,7 @@ public import CombinatorialGames.Game.Classes
 public import CombinatorialGames.Game.Confusion
 public import CombinatorialGames.Game.Functor
 public import CombinatorialGames.Game.Graph
+public import CombinatorialGames.Game.Graph.Bisimulation
 public import CombinatorialGames.Game.IGame
 public import CombinatorialGames.Game.Impartial.Grundy
 public import CombinatorialGames.Game.Impartial.Multiplication
