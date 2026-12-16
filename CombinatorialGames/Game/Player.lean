@@ -164,7 +164,7 @@ theorem neg_le_iff_swap [LE α] {p : Player} {x y : α} : (-p).LE x y ↔ p.LE y
 /-- A predicate for `x < y` or `y < x`, according to the player. -/
 protected abbrev LT [LT α] (p : Player) (x y : α) : Prop := p.cases (x < y) (y < x)
 
-theorem left_lt [LT α] {x y : α} : left.LT x y ↔ x < y := .rfl
+theorem left_lt [LT α] {x y : α} : left.LT x y = (x < y) := rfl
 theorem right_lt [LT α] {x y : α} : right.LT x y ↔ y < x := .rfl
 
 @[simp]
@@ -205,6 +205,15 @@ protected theorem le_iff_lt_or_eq [PartialOrder α] {p : Player} {x y : α} :
   cases p with
   | left => exact le_iff_lt_or_eq
   | right => exact le_iff_lt_or_eq'
+
+protected theorem le_iff_le_iff_lt_iff_lt [LinearOrder α] {p : Player} {a b c d : α} :
+    (p.LE a b ↔ p.LE c d) ↔ (p.LT b a ↔ p.LT d c) := by
+  cases p <;> exact le_iff_le_iff_lt_iff_lt
+
+theorem forall_le_iff_le_iff_lt_iff_lt [LinearOrder α] {a b c d : α} :
+    (∀ p : Player, p.LE a b ↔ p.LE c d) ↔ (∀ p : Player, p.LT a b ↔ p.LT c d) := by
+  simp_rw [Player.forall]
+  rw [Player.le_iff_le_iff_lt_iff_lt, Player.le_iff_le_iff_lt_iff_lt, and_comm]
 
 end LE
 

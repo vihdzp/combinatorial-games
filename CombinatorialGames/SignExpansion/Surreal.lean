@@ -73,7 +73,7 @@ theorem birthday_trunc_le (o : NatOrdinal.{u}) (x : Surreal.{u}) :
   exact Order.add_one_le_of_lt hy.1
 
 @[simp]
-theorem trunc_eq_self_iff {x : Surreal.{u}} {o : NatOrdinal.{u}} :
+theorem trunc_eq_self {x : Surreal.{u}} {o : NatOrdinal.{u}} :
     x.trunc o = x ↔ x.birthday ≤ o := by
   refine ⟨fun h => ?_, fun h => ?_⟩
   · refine le_of_not_gt fun ho => ne_of_lt ?_ (congrArg birthday h)
@@ -88,7 +88,8 @@ theorem trunc_eq_self_iff {x : Surreal.{u}} {o : NatOrdinal.{u}} :
       · exact (hzl z ⟨hbb.trans_le h, hzx⟩).false
       · exact (hzr z ⟨hbb.trans_le h, hxz⟩).false
 
-@[simp]
+@[simp] alias ⟨_, trunc_of_birthday_le⟩ := trunc_eq_self
+
 theorem trunc_birthday_self {x : Surreal.{u}} :
     x.trunc x.birthday = x := by simp
 
@@ -109,7 +110,7 @@ theorem trunc_lt_iff_lt {x y : Surreal.{u}} {o : NatOrdinal.{u}}
     (hy : y.birthday < o) : x.trunc o < y ↔ x < y := by
   obtain h | rfl | h := lt_trichotomy x y
   · exact iff_of_true (trunc_lt_of_lt hy h) h
-  · exact iff_of_false (trunc_eq_self_iff.2 hy.le).not_lt (lt_irrefl _)
+  · exact iff_of_false (trunc_of_birthday_le hy.le).not_lt (lt_irrefl _)
   · exact iff_of_false (lt_trunc_of_lt hy h).not_gt h.not_gt
 
 @[grind =]
@@ -117,7 +118,7 @@ theorem lt_trunc_iff_lt {x y : Surreal.{u}} {o : NatOrdinal.{u}}
     (hy : y.birthday < o) : y < x.trunc o ↔ y < x := by
   obtain h | rfl | h := lt_trichotomy x y
   · exact iff_of_false (trunc_lt_of_lt hy h).not_gt h.not_gt
-  · exact iff_of_false (trunc_eq_self_iff.2 hy.le).not_gt (lt_irrefl _)
+  · exact iff_of_false (trunc_of_birthday_le hy.le).not_gt (lt_irrefl _)
   · exact iff_of_true (lt_trunc_of_lt hy h) h
 
 theorem trunc_le_iff_le {x y : Surreal.{u}} {o : NatOrdinal.{u}}
@@ -128,36 +129,34 @@ theorem le_trunc_iff_le {x y : Surreal.{u}} {o : NatOrdinal.{u}}
     (hy : y.birthday < o) : y ≤ x.trunc o ↔ y ≤ x := by
   simpa using (trunc_lt_iff_lt hy).not
 
-theorem trunc_eq_of_birthday_le_of_forall_lt_gt_iff
+theorem trunc_eq_of_birthday_le_of_forall_lt_iff
     {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday ≤ o)
-    (hlt : ∀ z, z.birthday < o → (y < z ↔ x < z))
-    (hgt : ∀ z, z.birthday < o → (z < y ↔ z < x)) :
+    (hlt : ∀ z, z.birthday < o → ∀ p : Player, p.LT y z ↔ p.LT x z) :
     x.trunc o = y := by
   rw [trunc, OrderHom.coe_mk]
   apply ofSets_eq_of_forall_birthday_le'
   · intro z hz
-    exact (hgt z hz.1).2 hz.2
+    exact (hlt z hz.1 right).2 hz.2
   · intro z hz
-    exact (hlt z hz.1).2 hz.2
+    exact (hlt z hz.1 left).2 hz.2
   · intro z hzl hzr
     by_contra! hzb
     obtain hzy | hyz := lt_or_gt_of_ne (ne_of_apply_ne birthday hzb.ne)
-    · exact (hzl z ⟨hzb.trans_le hy, (hgt z (hzb.trans_le hy)).1 hzy⟩).false
-    · exact (hzr z ⟨hzb.trans_le hy, (hlt z (hzb.trans_le hy)).1 hyz⟩).false
+    · exact (hzl z ⟨hzb.trans_le hy, (hlt z (hzb.trans_le hy) right).1 hzy⟩).false
+    · exact (hzr z ⟨hzb.trans_le hy, (hlt z (hzb.trans_le hy) left).1 hyz⟩).false
 
-theorem trunc_eq_of_birthday_le_of_forall_le_ge_iff
+theorem trunc_eq_of_birthday_le_of_forall_le_iff
     {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday ≤ o)
-    (hle : ∀ z, z.birthday < o → (y ≤ z ↔ x ≤ z))
-    (hge : ∀ z, z.birthday < o → (z ≤ y ↔ z ≤ x)) :
+    (hle : ∀ z, z.birthday < o → ∀ p : Player, p.LE y z ↔ p.LE x z) :
     x.trunc o = y := by
-  simp_rw [le_iff_le_iff_lt_iff_lt] at hle hge
-  exact trunc_eq_of_birthday_le_of_forall_lt_gt_iff hy hge hle
+  simp_rw [Player.forall_le_iff_le_iff_lt_iff_lt] at hle
+  exact trunc_eq_of_birthday_le_of_forall_lt_iff hy hle
 
 @[simp]
 theorem birthday_trunc {x : Surreal.{u}} {o : NatOrdinal.{u}} :
     (x.trunc o).birthday = min x.birthday o := by
   obtain h | h := le_total x.birthday o
-  · rw [trunc_eq_self_iff.2 h, min_eq_left h]
+  · rw [trunc_of_birthday_le h, min_eq_left h]
   rw [min_eq_right h]
   apply (birthday_trunc_le o x).antisymm
   contrapose! h
@@ -168,36 +167,38 @@ theorem birthday_trunc {x : Surreal.{u}} {o : NatOrdinal.{u}} :
 
 theorem trunc_trunc {x : Surreal.{u}} {o₁ o₂ : NatOrdinal.{u}} :
     (x.trunc o₁).trunc o₂ = x.trunc (min o₁ o₂) := by
-  refine (trunc_eq_of_birthday_le_of_forall_lt_gt_iff ?_ ?_ ?_).symm
+  refine (trunc_eq_of_birthday_le_of_forall_lt_iff ?_ ?_).symm
   · grw [birthday_trunc, birthday_trunc, min_le_right x.birthday o₁]
-  · intro z hz
-    rw [trunc_lt_iff_lt (hz.trans_le (min_le_right o₁ o₂)),
-      trunc_lt_iff_lt (hz.trans_le (min_le_left o₁ o₂))]
-  · intro z hz
-    rw [lt_trunc_iff_lt (hz.trans_le (min_le_right o₁ o₂)),
-      lt_trunc_iff_lt (hz.trans_le (min_le_left o₁ o₂))]
+  · intro z hz p
+    cases p <;> dsimp [Player.LT]
+    · rw [trunc_lt_iff_lt (hz.trans_le (min_le_right o₁ o₂)),
+        trunc_lt_iff_lt (hz.trans_le (min_le_left o₁ o₂))]
+    · rw [lt_trunc_iff_lt (hz.trans_le (min_le_right o₁ o₂)),
+        lt_trunc_iff_lt (hz.trans_le (min_le_left o₁ o₂))]
 
 @[simp]
 theorem trunc_neg (o : NatOrdinal) (x : Surreal) : trunc o (-x) = -trunc o x := by
-  apply trunc_eq_of_birthday_le_of_forall_le_ge_iff
+  apply trunc_eq_of_birthday_le_of_forall_le_iff
   · simp
-  · intro z hz
-    rw [neg_le, le_trunc_iff_le (by simpa), neg_le]
-  · intro z hz
-    rw [le_neg, trunc_le_iff_le (by simpa), le_neg]
+  · intro z hz p
+    cases p <;> dsimp [Player.LE]
+    · rw [neg_le, le_trunc_iff_le (by simpa), neg_le]
+    · rw [le_neg, trunc_le_iff_le (by simpa), le_neg]
 
 @[simp]
 theorem trunc_natOrdinal (o a : NatOrdinal) : trunc o a = min o a := by
-  apply trunc_eq_of_birthday_le_of_forall_le_ge_iff
+  apply trunc_eq_of_birthday_le_of_forall_le_iff
   · rw [birthday_toSurreal]
     exact min_le_left ..
-  · simp_rw [map_inf, min_le_iff, or_iff_right_iff_imp]
-    intro z hzo hoz
-    contrapose! hzo
-    grw [← NatOrdinal.toSurreal.le_iff_le, hoz, le_toSurreal_birthday z]
-  · simp_rw [map_inf, le_inf_iff, and_iff_right_iff_imp]
-    intro z hzo hza
-    grw [le_toSurreal_birthday z, hzo]
+  · simp_rw [Player.forall, Player.LE, map_inf, min_le_iff, le_min_iff,
+      or_iff_right_iff_imp, and_iff_right_iff_imp]
+    intro z hzo
+    constructor
+    · intro hoz
+      contrapose! hzo
+      grw [← NatOrdinal.toSurreal.le_iff_le, hoz, le_toSurreal_birthday z]
+    · intro hza
+      grw [le_toSurreal_birthday z, hzo]
 
 /-! ## Surreals to sign expansions -/
 
@@ -212,7 +213,7 @@ def toSignExpansion : Surreal.{u} ↪o SignExpansion :=
         apply id
         intro a b hab ha
         rw [Set.mem_preimage, Set.mem_singleton_iff, SignType.orderingEquiv_symm_eq_zero_iff,
-          cmp_eq_eq_iff, eq_comm, trunc_eq_self_iff] at ha ⊢
+          cmp_eq_eq_iff, eq_comm, trunc_eq_self] at ha ⊢
         exact ha.trans hab }) fun x y hxy => by
     have cxy : Cut.leftSurreal x < Cut.rightSurreal y := by simpa using hxy.le
     let c := Cut.simplestBtwn cxy
@@ -223,7 +224,8 @@ def toSignExpansion : Surreal.{u} ↪o SignExpansion :=
       exact hd
     have hcxy (j : NatOrdinal) (hj : j ≤ c.birthday)
         (z : Surreal) (hz : z ∈ Set.Icc x y) : z.trunc j = c.trunc j := by
-      apply trunc_eq_of_birthday_le_of_forall_lt_gt_iff (birthday_trunc_le j c) <;> grind
+      apply trunc_eq_of_birthday_le_of_forall_lt_iff (birthday_trunc_le j c)
+      grind
     rw [lt_iff_toLex]
     refine ⟨c.birthday, fun j hj => ?_, ?_⟩ <;> dsimp
     · rw [hcxy j hj.le x (Set.left_mem_Icc.2 hxy.le), hcxy j hj.le y (Set.right_mem_Icc.2 hxy.le)]
@@ -256,7 +258,7 @@ theorem length_toSignExpansion (x : Surreal.{u}) :
   cases c with
   | top => simp
   | coe c =>
-    rw [← apply_eq_zero, toSignExpansion_eq_zero_iff, trunc_eq_self_iff, WithTop.coe_le_coe]
+    rw [← apply_eq_zero, toSignExpansion_eq_zero_iff, trunc_eq_self, WithTop.coe_le_coe]
 
 @[simp]
 theorem toSignExpansion_trunc {x : Surreal.{u}} {o : NatOrdinal.{u}} :
@@ -338,7 +340,7 @@ theorem range_toSignExpansion : Set.range toSignExpansion.{u} = .ofPred SignExpa
     obtain ⟨k, nk, hkg, hkb⟩ := birthday_eq_iGameBirthday ((Surreal.mk g).trunc o)
     cases hfo : f o with
     | zero =>
-      rw [toSignExpansion_eq_zero_iff, trunc_eq_self_iff]
+      rw [toSignExpansion_eq_zero_iff, trunc_eq_self]
       apply ((birthday_mk_le g).trans hgo).trans
       rw [← WithTop.coe_le_coe, hl, ← apply_eq_zero, hfo]
     | neg_one =>
@@ -529,6 +531,20 @@ decreasing_by
 def toSurreal (x : SignExpansion) [x.Small] : Surreal :=
   .mk x.toIGame
 
+@[simp]
+theorem mk_toIGame (x : SignExpansion) [x.Small] : .mk x.toIGame = x.toSurreal :=
+  (rfl)
+
+theorem toSurreal_eq_of_birthday_le_of_forall_lt_gt_iff
+    {x : SignExpansion} [x.Small] {y : Surreal} (hxy : y.birthday ≤ x.length)
+    (hlt : ∀ o : NatOrdinal, o < x.length →
+      ∀ p : Player, p.LT y (toSurreal (x ↾ o)) ↔ p.LT x (x ↾ o)) :
+    toSurreal x = y := by
+  apply IGame.Fits.equiv_of_forall_birthday_le
+  sorry
+
+
+#exit
 theorem toSurreal_strictMono {x y : SignExpansion} [x.Small] [y.Small] (h : x < y) :
     toSurreal x < toSurreal y :=
   toIGame_strictMono h
@@ -569,14 +585,17 @@ theorem birthday_toSurreal (x : SignExpansion) [x.Small] :
 @[simp]
 theorem _root_.Surreal.toSurreal_toSignExpansion (x : Surreal) :
     x.toSignExpansion.toSurreal = x := by
+
   sorry
 
+#exit
 @[simp]
 theorem toSurreal_trunc (x : SignExpansion) [x.Small] (o : NatOrdinal) :
     (x ↾ o).toSurreal = x.toSurreal.trunc o := by
-  refine (trunc_eq_of_birthday_le_of_forall_le_ge_iff ?_ ?_ ?_).symm
+  refine (trunc_eq_of_birthday_le_of_forall_le_iff ?_ ?_ ?_).symm
   · simp
   · intro y hy
+    rw [← Surreal.trunc_of_birthday_le hy.le,]
     sorry
   sorry
 
