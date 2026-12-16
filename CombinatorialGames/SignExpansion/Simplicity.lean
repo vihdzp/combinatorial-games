@@ -50,9 +50,6 @@ theorem Function.exists_apply_ne_of_not_isConstOn {α β : Type*} {f : α → β
   intro a ha b hb
   rw [hf a ha, hf b hb]
 
-theorem SignType.le_zero_iff {s : SignType} : s ≤ 0 ↔ s ≠ 1 := by decide +revert
-theorem SignType.zero_le_iff {s : SignType} : 0 ≤ s ↔ s ≠ -1 := by decide +revert
-
 @[simp] theorem SignType.bot_eq_neg_one : (⊥ : SignType) = -1 := rfl
 @[simp] theorem SignType.top_eq_one : (⊤ : SignType) = 1 := rfl
 
