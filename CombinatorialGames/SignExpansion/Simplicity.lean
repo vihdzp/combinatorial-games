@@ -125,14 +125,6 @@ theorem eq_or_length_lt_of_le {x y : Simplicity} (h : x ≤ y) :
 theorem length_strictMono : StrictMono fun x : Simplicity ↦ x.val.length :=
   fun _ _ h ↦ (eq_or_length_lt_of_le h.le).resolve_left h.ne
 
-@[simp]
-theorem of_one_le_iff {x : Simplicity} : .of 1 ≤ x ↔ x.val 0 = 1 := by
-  simp [le_def]
-
-@[simp]
-theorem of_neg_one_le_iff {x : Simplicity} : .of (-1) ≤ x ↔ x.val 0 = -1 := by
-  simp [le_def]
-
 instance : PartialOrder Simplicity where
   le_antisymm x y h₁ h₂ := by
     have := eq_or_length_lt_of_le h₁
@@ -141,6 +133,38 @@ instance : PartialOrder Simplicity where
 
 instance : OrderBot Simplicity where
   bot_le := by simp [le_def]
+
+/-- Negation is strict *monotone*, not strict antitone! -/
+theorem of_neg_val_strictMono : StrictMono fun x : Simplicity ↦ of (-x.val) := by
+  intro x y h
+  rw [lt_iff_le_and_ne, le_def] at h ⊢
+  constructor
+  · dsimp
+    rw [trunc_neg, length_neg, h.1]
+  · simpa using h.2
+
+@[simp]
+theorem of_neg_le_of_neg_iff {x y : SignExpansion} : of (-x) ≤ of (-y) ↔ of x ≤ of y := by
+  rw [← val_of x, ← val_of y]
+  constructor <;> intro h <;> simpa using of_neg_val_strictMono.monotone h
+
+@[simp]
+theorem of_neg_lt_of_neg_iff {x y : SignExpansion} : of (-x) < of (-y) ↔ of x < of y := by
+  simp [lt_iff_le_and_ne]
+
+theorem of_neg_le_iff {x y : SignExpansion} : of (-x) ≤ of y ↔ of x ≤ of (-y) := by
+  rw [← of_neg_le_of_neg_iff, neg_neg]
+
+theorem of_neg_lt_iff {x y : SignExpansion} : of (-x) < of y ↔ of x < of (-y) := by
+  rw [← of_neg_lt_of_neg_iff, neg_neg]
+
+@[simp]
+theorem of_one_le_iff {x : Simplicity} : of 1 ≤ x ↔ x.val 0 = 1 := by
+  simp [le_def]
+
+@[simp]
+theorem of_neg_one_le_iff {x : Simplicity} : of (-1) ≤ x ↔ x.val 0 = -1 := by
+  simp [le_def]
 
 /-! ## Infimum -/
 
