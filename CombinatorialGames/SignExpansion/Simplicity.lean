@@ -174,6 +174,9 @@ theorem isGLB_sInf_of_nonempty {s : Set Simplicity} (hs : s.Nonempty) : IsGLB s 
     rw [← apply_ne_zero] at H
     rw [← apply_eq_of_le (hx ha) H, ← apply_eq_of_le (hx hb) H]
 
+theorem sInf_le {s : Set Simplicity} {x : Simplicity} (hx : x ∈ s) : sInf s ≤ x :=
+  (isGLB_sInf_of_nonempty ⟨x, hx⟩).1 hx
+
 instance : SemilatticeInf Simplicity :=
   .ofIsGLB _ fun a b ↦ isGLB_sInf_of_nonempty (by simp)
 

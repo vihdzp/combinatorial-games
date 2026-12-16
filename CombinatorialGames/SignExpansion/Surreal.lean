@@ -5,7 +5,7 @@ Authors: Aaron Liu
 -/
 module
 
-public import CombinatorialGames.SignExpansion.Basic
+public import CombinatorialGames.SignExpansion.Simplicity
 public import CombinatorialGames.Surreal.Birthday.Basic
 
 import CombinatorialGames.Surreal.Cut.Basic
@@ -367,3 +367,68 @@ theorem range_toSignExpansion : Set.range toSignExpansion.{u} = .ofPred SignExpa
         · simp [hfo, trunc_apply_of_le_coe le_rfl]
 
 end Surreal
+
+/-! ### Sign expansions to games -/
+
+namespace SignExpansion
+open Set
+
+def toIGame (x : SignExpansion.{u}) [x.Small] : IGame.{u} :=
+  !{fun p ↦ range fun o : (Iio (Small.length x) ∩ {o | p.LT (x ↾ o) x} :) ↦ toIGame (x ↾ o)}
+termination_by wellFounded_lt.wrap x.length
+decreasing_by all_goals aesop
+
+theorem toIGame_trunc_mem_moves_toIGame {x : SignExpansion} [x.Small] {o : WithTop NatOrdinal}
+    (ho : o < x.length) {p : Player} (hx : p.LT (x ↾ o) x) :
+    toIGame (x ↾ o) ∈ (toIGame x).moves p := by
+  cases o with
+  | top => simp at ho
+  | coe o =>
+    conv_lhs => rw [toIGame, moves_ofSets]
+    aesop
+
+theorem toIGame_trunc_mem_moves_toIGame_trunc {x : SignExpansion} [x.Small]
+    {a b : WithTop NatOrdinal} (ha : b ≤ x.length) (hab : a < b)
+    {p : Player} (hx : p.LT (x ↾ a) (x ↾ b)) :
+    toIGame (x ↾ a) ∈ (toIGame (x ↾ b)).moves p := by
+  conv_rhs => rw! [← min_eq_right hab.le, ← trunc_trunc_eq]
+  apply toIGame_trunc_mem_moves_toIGame
+  · simpa using ⟨hab.trans_le ha, hab⟩
+  · simpa [hab.le]
+
+@[simp]
+theorem forall_mem_moves_toIGame {x : SignExpansion} [x.Small] {p : Player} {P : IGame → Prop} :
+    (∀ y ∈ x.toIGame.moves p, P y) ↔ ∀ o < x.length, p.LT (x ↾ o) x → P (toIGame (x ↾ o)) := by
+  conv_lhs => rw [toIGame]
+  simp [WithTop.forall]
+
+@[simp]
+theorem exists_mem_moves_toIGame {x : SignExpansion} [x.Small] {p : Player} {P : IGame → Prop} :
+    (∃ y ∈ x.toIGame.moves p, P y) ↔ ∃ o < x.length, p.LT (x ↾ o) x ∧ P (toIGame (x ↾ o)) := by
+  conv_lhs => rw [toIGame]
+  simp [WithTop.exists]
+  tauto
+
+instance numeric_toIGame (x : SignExpansion) [x.Small] : (toIGame x).Numeric := by
+  rw [numeric_def]
+  simp_rw [forall_mem_moves_toIGame]
+  constructor
+  · intro a ha hxa b hb hxb
+    obtain hab | rfl | hba := lt_trichotomy a b
+    · have := numeric_toIGame (x ↾ b)
+      exact Numeric.left_lt <| toIGame_trunc_mem_moves_toIGame_trunc hb.le hab <| hxa.trans hxb
+    · cases hxa.asymm hxb
+    · have := numeric_toIGame (x ↾ a)
+      exact Numeric.lt_right <| toIGame_trunc_mem_moves_toIGame_trunc ha.le hba <| hxa.trans hxb
+  · intro p o ho hx
+    exact numeric_toIGame _
+termination_by wellFounded_lt.wrap x.length
+decreasing_by all_goals simpa
+
+private theorem toIGame_strictMono_aux {x y : SignExpansion} [x.Small] [y.Small] (h : x < y) :
+    toIGame x < toIGame y := by
+
+  sorry
+
+#exit
+end SignExpansion

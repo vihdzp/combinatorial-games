@@ -336,6 +336,22 @@ theorem trunc_zero_right (x : SignExpansion) : x ↾ 0 = 0 := by
 theorem trunc_top_right {x : SignExpansion} : x ↾ ⊤ = x := by
   simp
 
+instance Small.trunc (x : SignExpansion.{u}) [x.Small] (o : WithTop NatOrdinal) : (x ↾ o).Small :=
+  Small.of_length_le_coe (o := Small.length x) (by simp)
+
+instance Small.small_range_trunc (x : SignExpansion.{u}) [x.Small] :
+    Small.{u} (Set.range x.trunc) := by
+  apply small_of_surjective (f := fun o : Set.Iic (Small.length x) ↦ ⟨_, o, rfl⟩)
+  rintro ⟨_, o, rfl⟩
+  obtain ho | ho := lt_or_ge o (Small.length x)
+  · cases o with
+    | top => simp at ho
+    | coe o => exact ⟨⟨o, mod_cast ho.le⟩, rfl⟩
+  · refine ⟨⟨Small.length x, by simp⟩, Subtype.ext ?_⟩
+    simp_rw [WithTop.coe_untop, trunc_of_length_le le_rfl]
+    rw [eq_comm, trunc_eq_self]
+    simpa using ho
+
 /-! ## Order structure -/
 
 -- This has deliberately not been upstreamed to Mathlib.
