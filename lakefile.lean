@@ -4,7 +4,7 @@ open Lake DSL
 require "leanprover-community" / "mathlib"
 
 package CombinatorialGames where
-  keywords := #["math, combinatorics, game-theory"]
+  keywords := #["math", "combinatorics", "game-theory"]
   lintDriver := "batteries/runLinter"
   leanOptions := #[
     ⟨`pp.unicode.fun, true⟩,
