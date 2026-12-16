@@ -248,6 +248,12 @@ theorem Small.length_eq {x : SignExpansion} {o : NatOrdinal} (ho : x.length = o)
   rw! [Small.length, ho, WithTop.untop_coe]
   rfl
 
+theorem Small.of_length_le {x y : SignExpansion} [y.Small] (h : x.length ≤ y.length) :
+    x.Small where
+  length_ne_top := by
+    grw [h]
+    exact Small.length_ne_top y
+
 theorem small_iff_length_ne_top {x : SignExpansion} : x.Small ↔ x.length ≠ ⊤ :=
   small_iff_length_ne_top' x
 theorem small_iff_length_lt_top {x : SignExpansion} : x.Small ↔ x.length < ⊤ :=

@@ -379,7 +379,7 @@ termination_by wellFounded_lt.wrap x.length
 decreasing_by all_goals aesop
 
 theorem toIGame_trunc_mem_moves_toIGame {x : SignExpansion} [x.Small] {o : WithTop NatOrdinal}
-    (ho : o < x.length) {p : Player} (hx : p.LT (x ↾ o) x) :
+    (ho : o < x.length) {p : Player} (hp : p.LT (x ↾ o) x) :
     toIGame (x ↾ o) ∈ (toIGame x).moves p := by
   cases o with
   | top => simp at ho
@@ -389,12 +389,33 @@ theorem toIGame_trunc_mem_moves_toIGame {x : SignExpansion} [x.Small] {o : WithT
 
 theorem toIGame_trunc_mem_moves_toIGame_trunc {x : SignExpansion} [x.Small]
     {a b : WithTop NatOrdinal} (ha : b ≤ x.length) (hab : a < b)
-    {p : Player} (hx : p.LT (x ↾ a) (x ↾ b)) :
+    {p : Player} (hp : p.LT (x ↾ a) (x ↾ b)) :
     toIGame (x ↾ a) ∈ (toIGame (x ↾ b)).moves p := by
   conv_rhs => rw! [← min_eq_right hab.le, ← trunc_trunc_eq]
   apply toIGame_trunc_mem_moves_toIGame
   · simpa using ⟨hab.trans_le ha, hab⟩
   · simpa [hab.le]
+
+theorem toIGame_mem_moves_toIGame_of_simplicity {x y : SignExpansion} [x.Small] {p : Player}
+    (hxy : Simplicity.of y ≤ Simplicity.of x) (hp : p.LT y x) :
+    haveI := Small.of_simplicity_le hxy
+    toIGame y ∈ (toIGame x).moves p := by
+  obtain hxy | hxy' := Simplicity.eq_or_length_lt_of_le hxy
+  · rw [EmbeddingLike.apply_eq_iff_eq] at hxy
+    rw [hxy] at hp
+    cases Player.lt_irrefl hp
+  · rw [Simplicity.of_le_of] at hxy
+    rw! [← hxy] at hp ⊢
+    refine toIGame_trunc_mem_moves_toIGame ?_ hp
+    simpa using hxy'
+
+theorem toIGame_mem_moves_toIGame_of_simplicity' {x y : SignExpansion} [x.Small] {p : Player}
+    (hxy : Simplicity.of y < Simplicity.of x) (hp : p.LE y x) :
+    haveI := Small.of_simplicity_le hxy.le
+    toIGame y ∈ (toIGame x).moves p := by
+  obtain hp | rfl := Player.le_iff_lt_or_eq.1 hp
+  · exact toIGame_mem_moves_toIGame_of_simplicity hxy.le hp
+  · cases hxy.false
 
 @[simp]
 theorem forall_mem_moves_toIGame {x : SignExpansion} [x.Small] {p : Player} {P : IGame → Prop} :
@@ -425,10 +446,57 @@ instance numeric_toIGame (x : SignExpansion) [x.Small] : (toIGame x).Numeric := 
 termination_by wellFounded_lt.wrap x.length
 decreasing_by all_goals simpa
 
-private theorem toIGame_strictMono_aux {x y : SignExpansion} [x.Small] [y.Small] (h : x < y) :
-    toIGame x < toIGame y := by
+private theorem toIGame_strictMono' :
+    StrictMono fun x : Subtype SignExpansion.Small ↦ @toIGame x.val x.prop := by
+  intro ⟨x, _⟩ ⟨y, _⟩ h
+  rw [Subtype.mk_lt_mk] at h
+  have ⟨H₁, H₂⟩ := inf_mem_Icc_of_le h.le
+  obtain H₁ | H₁ := H₁.eq_or_lt
+  · rw! [H₁]
+    refine Numeric.left_lt <| toIGame_mem_moves_toIGame_of_simplicity ?_ ?_
+    · simp
+    · simpa [← H₁]
+  obtain H₂ | H₂ := H₂.eq_or_lt
+  · rw! [← H₂]
+    refine Numeric.lt_right <| toIGame_mem_moves_toIGame_of_simplicity ?_ ?_
+    · simp
+    · simpa [H₂]
+  have : (Simplicity.val (Simplicity.of x ⊓ Simplicity.of y)).Small :=
+    Small.of_simplicity_le (y := y) (by simp)
+  trans toIGame <| Simplicity.val (Simplicity.of x ⊓ Simplicity.of y)
+  · refine Numeric.lt_right <| toIGame_mem_moves_toIGame_of_simplicity ?_ ?_
+    · simp
+    · simpa
+  · refine Numeric.left_lt <| toIGame_mem_moves_toIGame_of_simplicity ?_ ?_
+    · simp
+    · simpa
 
-  sorry
+theorem toIGame_strictMono {x y : SignExpansion} [hx : x.Small] [hy : y.Small] (h : x < y) :
+    toIGame x < toIGame y :=
+  @toIGame_strictMono' ⟨x, hx⟩ ⟨y, hy⟩ h
 
-#exit
+theorem toIGame_monotone {x y : SignExpansion} [hx : x.Small] [hy : y.Small] (h : x ≤ y) :
+    toIGame x ≤ toIGame y :=
+  @toIGame_strictMono'.monotone _ _ _ _ _ ⟨x, hx⟩ ⟨y, hy⟩ h
+
+@[simp]
+theorem toIGame_le_toIGame_iff {x y : SignExpansion} [hx : x.Small] [hy : y.Small] :
+    toIGame x ≤ toIGame y ↔ x ≤ y :=
+  @toIGame_strictMono'.le_iff_le _ _ _ _ _ ⟨x, hx⟩ ⟨y, hy⟩
+
+@[simp]
+theorem toIGame_lt_toIGame_iff {x y : SignExpansion} [hx : x.Small] [hy : y.Small] :
+    toIGame x < toIGame y ↔ x < y :=
+  @toIGame_strictMono'.lt_iff_lt _ _ _ _ _ ⟨x, hx⟩ ⟨y, hy⟩
+
+@[simp]
+theorem toIGame_equiv_toIGame_iff {x y : SignExpansion} [hx : x.Small] [hy : y.Small] :
+    toIGame x ≈ toIGame y ↔ x = y := by
+  simp [AntisymmRel, antisymm_iff]
+
+@[simp]
+theorem toIGame_inj {x y : SignExpansion} [hx : x.Small] [hy : y.Small] :
+    toIGame x = toIGame y ↔ x = y := by
+  simpa using @toIGame_strictMono'.injective.eq_iff _ _ _ ⟨x, hx⟩ ⟨y, hy⟩
+
 end SignExpansion

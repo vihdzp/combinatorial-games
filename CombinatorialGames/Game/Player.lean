@@ -168,7 +168,7 @@ theorem left_lt [LT α] {x y : α} : left.LT x y ↔ x < y := .rfl
 theorem right_lt [LT α] {x y : α} : right.LT x y ↔ y < x := .rfl
 
 @[simp]
-protected theorem lt_irrefl [Preorder α] (p : Player) (x : α) : ¬p.LT x x := by
+protected theorem lt_irrefl [Preorder α] {p : Player} {x : α} : ¬p.LT x x := by
   cases p <;> exact lt_irrefl x
 
 @[gcongr]
@@ -193,6 +193,18 @@ theorem lt_congr [Preorder α] {p : Player} {x₁ x₂ y₁ y₂ : α}
 @[simp]
 theorem neg_lt_iff_swap [LT α] {p : Player} {x y : α} : (-p).LT x y ↔ p.LT y x := by
   cases p <;> rfl
+
+protected theorem lt_iff_le_and_ne [PartialOrder α] {p : Player} {x y : α} :
+    p.LT x y ↔ p.LE x y ∧ x ≠ y := by
+  cases p with
+  | left => exact lt_iff_le_and_ne
+  | right => exact lt_iff_le_and_ne'
+
+protected theorem le_iff_lt_or_eq [PartialOrder α] {p : Player} {x y : α} :
+    p.LE x y ↔ p.LT x y ∨ x = y := by
+  cases p with
+  | left => exact le_iff_lt_or_eq
+  | right => exact le_iff_lt_or_eq'
 
 end LE
 
