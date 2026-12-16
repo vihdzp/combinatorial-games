@@ -144,14 +144,50 @@ theorem Subposition.trans_induction {motive : (x y : LGame) → Subposition x y 
   Subposition.tail_induction (fun p => of_mem_moves p x)
     (fun p y z hy hz ih => trans x y z hz (.of_mem_moves hy) ih (of_mem_moves p z y hy)) y hxy
 
+def Bisimulation (r : LGame → LGame → Prop) : Prop :=
+  ∀ x y, r x y → ∀ p, ∃ s : Set (LGame × LGame),
+    Prod.fst '' s = x.moves p ∧ Prod.snd '' s = y.moves p ∧ ∀ z ∈ s, r z.1 z.2
+
+theorem bisimulation_iff (r : LGame → LGame → Prop) :
+    Bisimulation r ↔ ∀ x y, r x y → ∀ p,
+      (∀ a ∈ x.moves p, ∃ b ∈ y.moves p, r a b) ∧
+      (∀ b ∈ y.moves p, ∃ a ∈ x.moves p, r a b) := by
+  constructor
+  · intro H x y hxy p
+    obtain ⟨s, hs₁, hs₂, hs⟩ := H x y hxy p
+    constructor
+    · intro a ha
+      obtain ⟨⟨a, b⟩, hab, rfl⟩ := hs₁.symm ▸ ha
+      exact ⟨b, hs₂ ▸ ⟨(a, b), hab, rfl⟩, hs _ hab⟩
+    · intro b hb
+      obtain ⟨⟨a, b⟩, hab, rfl⟩ := hs₂.symm ▸ hb
+      exact ⟨a, hs₁ ▸ ⟨(a, b), hab, rfl⟩, hs _ hab⟩
+  · intro H x y hxy p
+    obtain ⟨H₁, H₂⟩ := H x y hxy p
+    refine ⟨{z | z.1 ∈ x.moves p ∧ z.2 ∈ y.moves p ∧ r z.1 z.2}, ?_, ?_, ?_⟩
+    · ext a
+      constructor
+      · rintro ⟨⟨a, b⟩, ⟨ha, hb, hab⟩, rfl⟩
+        exact ha
+      · intro ha
+        obtain ⟨b, hb, hab⟩ := H₁ a ha
+        exact ⟨(a, b), ⟨ha, hb, hab⟩, rfl⟩
+    · ext b
+      constructor
+      · rintro ⟨⟨a, b⟩, ⟨ha, hb, hab⟩, rfl⟩
+        exact hb
+      · intro hb
+        obtain ⟨a, ha, hab⟩ := H₂ b hb
+        exact ⟨(a, b), ⟨ha, hb, hab⟩, rfl⟩
+    · exact fun _ hz ↦ hz.2.2
+
 set_option backward.isDefEq.respectTransparency false in
 /-- Two loopy games are equal when there exists a bisimulation between them.
 
 A way to think about this is that `r` defines a pairing between nodes of the game trees, which then
 shows that the trees are isomorphic. -/
 theorem eq_of_bisim (r : LGame → LGame → Prop)
-    (H : ∀ x y, r x y → ∀ p, (∃ s : Set (LGame × LGame),
-      Prod.fst '' s = x.moves p ∧ Prod.snd '' s = y.moves p ∧ ∀ z ∈ s, r z.1 z.2))
+    (H : Bisimulation r)
     {x y : LGame.{u}} (hxy : r x y) : x = y := by
   refine QPF.Cofix.bisim r (fun x y hxy ↦ ?_) x y hxy
   choose s hs₁ hs₂ hs using H _ _ hxy
@@ -175,9 +211,11 @@ argument. For these situations, you can use `eq_of_bisim` instead. -/
 @[ext]
 protected theorem ext {x y : LGame.{u}}
     (h : ∀ p, x.moves p = y.moves p) : x = y := by
-  refine eq_of_bisim (fun i j ↦ ∀ p, i.moves p = j.moves p) (fun x y hxy ↦ ?_) h
-  refine fun p ↦ ⟨(fun i ↦ (i, i)) '' x.moves p, ?_⟩
-  simp_all [image_image, - Player.forall]
+  refine eq_of_bisim (fun i j ↦ ∀ p, i.moves p = j.moves p) ?_ h
+  rw [bisimulation_iff]
+  intro x y hxy p
+  simp only [hxy p]
+  exact ⟨fun a ha ↦ ⟨a, ha, fun _ ↦ rfl⟩, fun b hb ↦ ⟨b, hb, fun _ ↦ rfl⟩⟩
 
 -- The default corecursion principle we get from `QPF` has inconvenient type universes, so we prove
 -- a more general version.
@@ -272,14 +310,16 @@ theorem hom_unique_apply {mov : Player → α → Set α} (f g : α → LGame.{u
     (hf : ∀ p, moves p ∘ f = image f ∘ mov p)
     (hg : ∀ p, moves p ∘ g = image g ∘ mov p) (x) : f x = g x := by
   refine eq_of_bisim (fun a b ↦ ∃ y, f y = a ∧ g y = b) ?_ ⟨x, rfl, rfl⟩
+  rw [bisimulation_iff]
   rintro _ _ ⟨y, rfl, rfl⟩ p
-  refine ⟨(fun z ↦ (f z, g z)) '' mov p y, ?_, ?_, ?_⟩
-  · rw [image_image]
-    exact (congrFun (hf p) y).symm
-  · rw [image_image]
-    exact (congrFun (hg p) y).symm
-  · rw [forall_mem_image]
-    exact fun z hz => ⟨z, rfl, rfl⟩
+  have hf' : (f y).moves p = f '' mov p y := congrFun (hf p) y
+  have hg' : (g y).moves p = g '' mov p y := congrFun (hg p) y
+  rw [hf', hg']
+  constructor
+  · rintro _ ⟨z, hz, rfl⟩
+    exact ⟨g z, ⟨z, hz, rfl⟩, z, rfl, rfl⟩
+  · rintro _ ⟨z, hz, rfl⟩
+    exact ⟨f z, ⟨z, hz, rfl⟩, z, rfl, rfl⟩
 
 theorem hom_unique {mov : Player → α → Set α} (f g : α → LGame.{u})
     (hf : ∀ p, moves p ∘ f = image f ∘ mov p)

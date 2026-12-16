@@ -27,7 +27,7 @@ the basic theorems and definitions, but the intent is that you're not working wi
 directly most of the time.
 -/
 
-universe u v
+universe u v w
 
 public noncomputable section
 
@@ -75,6 +75,46 @@ theorem mem_moves_toLGame_of_mem {a b : α} (hab : b ∈ c.moves p a) :
 
 theorem neg_toLGame (h : c.moves left = c.moves right) (a : α) : -c.toLGame a = c.toLGame a := by
   simp_rw [toLGame, LGame.neg_corec_apply]; congr; ext p; cases p <;> simp [h]
+
+variable {β : Type w} {d : GameGraph β}
+
+variable (c d) in
+def Bisimulation (r : α → β → Prop) : Prop :=
+  ∀ a b, r a b → ∀ p,
+    (∀ a' ∈ c.moves p a, ∃ b' ∈ d.moves p b, r a' b') ∧
+    (∀ b' ∈ d.moves p b, ∃ a' ∈ c.moves p a, r a' b')
+
+variable [∀ p b, Small.{u} (d.moves p b)] in
+theorem toLGame_eq_of_bisimulation (r : α → β → Prop)
+    (h : Bisimulation c d r) {a b} (hab : r a b) :
+    c.toLGame a = d.toLGame b := by
+  apply LGame.eq_of_bisim
+    (fun x y ↦ ∃ a b, r a b ∧ c.toLGame a = x ∧ d.toLGame b = y) ?_
+    ⟨a, b, hab, rfl, rfl⟩
+  rw [LGame.bisimulation_iff]
+  rintro _ _ ⟨a, b, hab, rfl, rfl⟩ p
+  rw [moves_toLGame, moves_toLGame]
+  constructor
+  · rintro _ ⟨a', ha', rfl⟩
+    obtain ⟨b', hb', hab'⟩ := (h a b hab p).1 a' ha'
+    exact ⟨d.toLGame b', ⟨b', hb', rfl⟩, a', b', hab', rfl, rfl⟩
+  · rintro _ ⟨b', hb', rfl⟩
+    obtain ⟨a', ha', hab'⟩ := (h a b hab p).2 b' hb'
+    exact ⟨c.toLGame a', ⟨a', ha', rfl⟩, a', b', hab', rfl, rfl⟩
+
+variable [∀ p b, Small.{u} (d.moves p b)] in
+theorem toLGame_map (f : α → β)
+    (hf : ∀ p a, d.moves p (f a) = f '' c.moves p a) (a : α) :
+    d.toLGame (f a) = c.toLGame a := by
+  symm
+  apply toLGame_eq_of_bisimulation (fun a b ↦ f a = b) ?_ rfl
+  intro a b hab p
+  rw [← hab, hf]
+  constructor
+  · intro a' ha'
+    exact ⟨f a', ⟨a', ha', rfl⟩, rfl⟩
+  · rintro b' ⟨a', ha', rfl⟩
+    exact ⟨a', ha', rfl⟩
 
 /-! ## Well-founded games -/
 
