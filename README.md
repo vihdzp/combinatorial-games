@@ -35,7 +35,8 @@ There are broadly four things this repository aims to formalize:
 
 Our development of combinatorial game theory is based largely on Conway (1976), supplemented by various other more modern resources.
 
-* John H. Conway - On numbers and games (1976)
+* John H. Conway - On Numbers and Games (1976)
 * Harry Gonshor - An Introduction to the Theory of Surreal Numbers (1986)
+* Furio Honsell and Marina Lenisa - [Conway Games, Algebraically and Coalgebraically](https://arxiv.org/pdf/1107.1351v3) (2011)
 * Dierk Schleicher and Michael Stoll - [An Introduction to Conway's Games and Numbers](https://arxiv.org/abs/math/0410026) (2005)
-* Aaron N. Siegel - Combinatorial game theory (2013)
+* Aaron N. Siegel - Combinatorial Game Theory (2013)
