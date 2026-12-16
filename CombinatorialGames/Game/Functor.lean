@@ -16,44 +16,48 @@ import Mathlib.Logic.Small.Set
 The type of games `IGame` is an inductive type, with a single constructor `ofSets` taking in two
 small sets of games (one for each player) and outputting a new game. This suggests the definition:
 
-```
+```lean +error
 inductive IGame : Type (u + 1)
   | ofSets (st : Player → Set IGame) [∀ p, Small.{u} (st p)] : IGame.{u}
 ```
 
 However, the kernel does not accept this, as `Set IGame = IGame → Prop` contains a non-positive
-occurence of `IGame` (see [counterexamples.org](https://counterexamples.org/strict-positivity.html)
-for an explanation of what this is and why it's disallowed). We can get around this technical
-limitation using the machinery of `QPF`s (quotients of polynomial functors). We define a functor
+occurence of `IGame` (see {url}`https://counterexamples.org/strict-positivity.html` for an
+explanation of what this is and why it's disallowed). We can get around this technical limitation
+using the machinery of {name}`QPF`s (quotients of polynomial functors). We define a functor
 `GameFunctor` by
 
-```
+```lean
 def GameFunctor (α : Type (u + 1)) : Type (u + 1) :=
-  {st : Player → Set α // Small.{u} (st left) ∧ Small.{u} (st right)}
+  {st : Player → Set α // ∀ p, Small.{u} (st p)}
 ```
 
-We can prove that this is a `QPF`, which then allows us to build its initial algebra through
-`QPF.Fix`, which is exactly the inductive type `IGame`. As a bonus, we're able to describe the
-coinductive type of loopy games `LGame` as the final coalgebra `QPF.Cofix` of the exact same
+We can prove that this is a {name}`QPF`, which then allows us to build its initial algebra through
+{name}`QPF.Fix`, which is exactly the inductive type `IGame`. As a bonus, we're able to describe the
+coinductive type of loopy games `LGame` as the final coalgebra {name}`QPF.Cofix` of the exact same
 functor.
+
+For more information on this approach to defining games, see
+{cite "honsell2011"}[Honsell and Lenisa]. Note that their "hypergames" are what we call loopy games.
 -/
 
 universe u
 
-@[expose] public section
+public section
 
-/-! ### Game Functor -/
+/-! ## Game functor -/
 
-/-- The functor from a type into the subtype of small pairs of sets in that type.
+/--
+The functor from a type into the subtype of small pairs of sets in that type.
 
 This is the quotient of a polynomial functor. The type `IGame` of well-founded games is defined as
-the initial algebra of that `QPF`, while the type `LGame` of loopy games is defined as its final
-coalgebra.
+the initial algebra of that {name}`QPF`, while the type `LGame` of loopy games is defined as its
+final coalgebra.
 
 In other words, `IGame` and `LGame` have the following descriptions (which don't work verbatim due
 to various Lean limitations):
 
-```
+```lean +error
 inductive IGame : Type (u + 1)
   | ofSets (st : Player → Set IGame) [∀ p, Small.{u} (st p)] : IGame.{u}
 

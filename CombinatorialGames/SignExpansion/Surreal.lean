@@ -43,36 +43,6 @@ theorem sign_sub_lt_of_mem_Icc {α : Type*} [LinearOrder α]
   · simpa
   · simpa
 
-/-- Recursor for `SignType` using the preferred forms `0`, `-1`, and `1`. -/
-@[expose, elab_as_elim, cases_eliminator, induction_eliminator]
-def SignType.recZeroNegOne {motive : SignType → Sort*}
-    (zero : motive 0) (neg_one : motive (-1)) (one : motive 1) (t : SignType) : motive t :=
-  match t with
-  | 0 => zero
-  | -1 => neg_one
-  | 1 => one
-
-@[simp]
-theorem SignType.recZeroNegOne_zero {motive : SignType → Sort*}
-    (zero : motive 0) (neg_one : motive (-1)) (one : motive 1) :
-    recZeroNegOne zero neg_one one 0 = zero := rfl
-
-@[simp]
-theorem SignType.recZeroNegOne_neg_one {motive : SignType → Sort*}
-    (zero : motive 0) (neg_one : motive (-1)) (one : motive 1) :
-    recZeroNegOne zero neg_one one (-1) = neg_one := rfl
-
-@[simp]
-theorem SignType.recZeroNegOne_one {motive : SignType → Sort*}
-    (zero : motive 0) (neg_one : motive (-1)) (one : motive 1) :
-    recZeroNegOne zero neg_one one 1 = one := rfl
-
-@[simp]
-theorem SignType.recZeroNegOne_neg {motive : SignType → Sort*}
-    (zero : motive 0) (neg_one : motive (-1)) (one : motive 1) (t : SignType) :
-    @recZeroNegOne motive zero neg_one one (-t) =
-      recZeroNegOne zero one neg_one t := by cases t <;> rfl
-
 open Surreal IGame SignExpansion
 namespace Surreal
 

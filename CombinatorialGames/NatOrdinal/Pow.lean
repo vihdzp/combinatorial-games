@@ -20,14 +20,15 @@ This file characterizes natural operations on powers of `ω`. In particular, we 
 
 These two results imply the validity of an algorithm to evaluate natural addition and
 multiplication: write down the base `ω` Cantor Normal Forms of both ordinals, and add/multiply them
-as polynomials. See `CombinatorialGames.NatOrdinal.AddMonoidAlgebra` for the explicit isomorphism.
+as polynomials. See {module -checked}`CombinatorialGames.NatOrdinal.AddMonoidAlgebra` for the
+explicit isomorphism.
 
 ## Implementation notes
 
 Surreal exponentiation is not closed on the ordinals. Because of this, we opt against defining a
 `Pow` instance on `NatOrdinal`. Instead, we implement our own custom typeclass `Wpow`, giving us
 notation `ω^ x` for `of (ω ^ x.val)`. This typeclass will get reused for `IGame` and `Surreal` in
-`CombinatorialGames.Surreal.Pow`.
+{module -checked}`CombinatorialGames.Surreal.Pow`.
 -/
 
 public section

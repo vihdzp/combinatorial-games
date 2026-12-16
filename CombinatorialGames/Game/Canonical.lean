@@ -20,7 +20,7 @@ always prefer moving to `z` than to `y`, so we can completely ignore `y`. Domina
 are defined analogously.
 
 We define `undominate x` by hereditarily removing all dominated positions, and prove
-`undominate x ≈ x` for any **short** game. See `undominate_equiv`.
+`undominate x ≈ x` for any *short* game. See `undominate_equiv`.
 
 Note that the short hypothesis is indispensible, since e.g. `undominate ω = 0`.
 
@@ -37,7 +37,7 @@ universe u
 
 namespace IGame
 
-/-! ### Undominating games -/
+/-! ## Undominating games -/
 
 /-- A hereditarily undominated game is one where no move is dominated, and such that every
 subposition satisfies this same property. -/
@@ -112,18 +112,6 @@ protected theorem natCast (n : ℕ) : IsUndominated n := by
 protected theorem intCast (n : ℤ) : IsUndominated n := by
   obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg <;> simp
 
-protected theorem zero : IsUndominated 0 := by
-  simpa using IsUndominated.natCast 0
-
-@[simp]
-protected theorem one : IsUndominated 1 := by
-  simpa using IsUndominated.natCast 1
-
-@[simp]
-protected theorem half : IsUndominated half := by
-  rw [isUndominated_def]
-  simpa using IsUndominated.zero
-
 @[simp]
 protected theorem _root_.IGame.WeaklyImpartial.isUndominated (x : IGame) [WeaklyImpartial x] :
     IsUndominated x := by
@@ -135,6 +123,31 @@ protected theorem _root_.IGame.WeaklyImpartial.isUndominated (x : IGame) [Weakly
   cases p <;> simp
 termination_by x
 decreasing_by igame_wf
+
+protected theorem zero : IsUndominated 0 := by
+  simp
+
+@[simp]
+protected theorem one : IsUndominated 1 := by
+  simpa using IsUndominated.natCast 1
+
+@[simp]
+protected theorem half : IsUndominated half := by
+  rw [isUndominated_def]
+  simp
+
+protected theorem star : IsUndominated ⋆ := by
+  simp
+
+@[simp]
+protected theorem up : IsUndominated ↑ := by
+  rw [isUndominated_def]
+  simp
+
+@[simp]
+protected theorem down : IsUndominated ↓ := by
+  rw [isUndominated_def]
+  simp
 
 end IsUndominated
 
@@ -307,7 +320,7 @@ theorem isUndominated_iff_undominate_eq {x : IGame} : IsUndominated x ↔ x.undo
   rw [← hx]
   exact .undominate x
 
-/-! ### Unreversing games -/
+/-! ## Unreversing games -/
 
 /-- A hereditarily unreversed game is one where no move is reversible, and such that every
 subposition satisfies this same property. -/
@@ -620,6 +633,45 @@ def unreverse (x : IGame) : IGame :=
 termination_by x
 decreasing_by igame_wf
 
+theorem mem_moves_unreverse_of_reverseSet_eq_empty {x : IGame} {p : Player} {z : IGame}
+    (hx : z ∈ x.moves p) (hz : reverseSet x p (unreverse z) = ∅) :
+    unreverse z ∈ (unreverse x).moves p := by
+  rw [unreverse.eq_def x, moves_ofSets]
+  apply Set.mem_iUnion_of_mem ⟨z, hx⟩
+  rw [unreverse1_of_reverseSet_eq_empty hz]
+  simp
+
+mutual
+
+theorem exists_subposition_of_subposition_unreverse {x : IGame} {z : IGame}
+    (hz : Subposition z (unreverse x)) : ∃ w, Subposition w x ∧ unreverse w = z := by
+  have ih (w : IGame) (hw : Subposition w x) := @exists_wsubposition_of_wsubposition_unreverse w
+  rw [subposition_iff_exists] at hz
+  obtain ⟨p, w, hw, hzw⟩ := hz
+  rw [unreverse, moves_ofSets, Set.mem_iUnion] at hw
+  obtain ⟨y, hw⟩ := hw
+  obtain ⟨w, hwy, rfl⟩ := ih y.val (.of_mem_moves y.prop) (wsubposition_of_mem_unreverse1 hw)
+  apply ih w (hwy.trans_subposition (.of_mem_moves y.prop)) at hzw
+  obtain ⟨z, hzw, rfl⟩ := hzw
+  exact ⟨z, (hzw.trans hwy).trans_subposition (.of_mem_moves y.prop), rfl⟩
+termination_by (x, 0)
+
+theorem exists_wsubposition_of_wsubposition_unreverse {x : IGame} {z : IGame}
+    (hz : WSubposition z (unreverse x)) : ∃ w, WSubposition w x ∧ unreverse w = z := by
+  have ih := @exists_subposition_of_subposition_unreverse x z
+  rw [wsubposition_iff_eq_or_subposition] at hz
+  rcases hz with rfl | hz
+  · exact ⟨x, .rfl, rfl⟩
+  · obtain ⟨w, hwx, hwz⟩ := ih hz
+    exact ⟨w, hwx.wsubposition, hwz⟩
+termination_by (x, 1)
+
+end
+
+theorem exists_subposition_of_mem_moves_unreverse {x : IGame} {p : Player} {z : IGame}
+    (hz : z ∈ (unreverse x).moves p) : ∃ w, Subposition w x ∧ unreverse w = z :=
+  exists_subposition_of_subposition_unreverse (.of_mem_moves hz)
+
 theorem unreverse_equiv (x : IGame) : unreverse x ≈ x := by
   induction x using moveRecOn with | ind x ih
   unfold unreverse
@@ -675,6 +727,39 @@ theorem isUnreversed_iff_unreverse_eq {x : IGame} : IsUnreversed x ↔ unreverse
   refine ⟨IsUnreversed.unreverse_eq, fun hx ↦ ?_⟩
   rw [← hx]
   exact .unreverse x
+
+/-! ## Canonical games -/
+
+/-- A game is said to be in canonical form when it is both `IsUndominated` and `IsUnreversed`. Every
+game is equivalent to at most one canonical game. Particularly, all short games have a canonical
+form.
+
+Note that this predicate is unrelated to the canonical forms of surreal games. -/
+structure IsCanonical (x : IGame) : Prop where
+  /-- A canonical game is hereditarily undominated. -/
+  isUndominated : IsUndominated x
+  /-- A canonical game is hereditarily unreversed. -/
+  isUnreversed : IsUnreversed x
+
+namespace IsCanonical
+
+protected theorem neg {x : IGame} (hx : IsCanonical x) : IsCanonical (-x) :=
+  ⟨hx.isUndominated.neg, hx.isUnreversed.neg⟩
+
+@[simp]
+theorem neg_iff {x : IGame} : IsCanonical (-x) ↔ IsCanonical x :=
+  ⟨by simpa using IsCanonical.neg (x := -x), .neg⟩
+
+@[simp] protected theorem zero : IsCanonical 0 := ⟨by simp, by simp⟩
+@[simp] protected theorem one : IsCanonical 1 := ⟨by simp, by simp⟩
+@[simp] protected theorem half : IsCanonical ½ := ⟨by simp, by simp⟩
+@[simp] protected theorem natCast (n : ℕ) : IsCanonical n := ⟨by simp, by simp⟩
+@[simp] protected theorem intCast (n : ℤ) : IsCanonical n := ⟨by simp, by simp⟩
+@[simp] protected theorem star : IsCanonical ⋆ := ⟨by simp, by simp⟩
+@[simp] protected theorem up : IsCanonical ↑ := ⟨by simp, by simp⟩
+@[simp] protected theorem down : IsCanonical ↓ := ⟨by simp, by simp⟩
+
+end IsCanonical
 
 end IGame
 end

@@ -26,18 +26,6 @@ universe u
 
 open Set
 
-open Pointwise in
-@[to_additive (attr := simp)]
-theorem forall_mem_smulSet {α β : Type*} [SMul α β] {a : α} {s : Set β} {p : β → Prop} :
-    (∀ x ∈ a • s, p x) ↔ ∀ x ∈ s, p (a • x) :=
-  forall_mem_image
-
-open Pointwise in
-@[to_additive (attr := simp)]
-theorem exists_mem_smulSet {α β : Type*} [SMul α β] {a : α} {s : Set β} {p : β → Prop} :
-    (∃ x ∈ a • s, p x) ↔ ∃ x ∈ s, p (a • x) :=
-  exists_mem_image
-
 theorem sInf_eq_bot_iff_bot_mem {α : Type*}
     [CompleteLinearOrder α] [Nontrivial α] [WellFoundedLT α] {s : Set α} : sInf s = ⊥ ↔ ⊥ ∈ s := by
   refine ⟨fun hs ↦ ?_, csInf_eq_bot_of_bot_mem⟩
@@ -53,15 +41,11 @@ theorem Order.add_one_ne_zero {α : Type*} [Add α] [Zero α] [One α] [PartialO
   rw [← succ_eq_add_one, ← bot_eq_zero]
   exact succ_ne_bot x
 
-theorem Order.le_add_one {α : Type*} [Preorder α] [Add α] [One α] [SuccAddOrder α]
-    (x : α) : x ≤ x + 1 :=
-  succ_eq_add_one x ▸ le_succ x
-
 public noncomputable section
 
 namespace Surreal.Cut
 
-/-! ### Birthday of cuts -/
+/-! ## Birthday of cuts -/
 
 /-- The birthday of a cut `x` is defined as the infimum of `⨆ a ∈ s, a.birthday + 1` over all
 sets `s` of surreals where either the infimum of the left cuts or the supremum of right cuts of `s`
@@ -434,20 +418,20 @@ theorem birthday_vadd_le (x : Surreal) (y : Cut) : (x +ᵥ y).birthday ≤ x.bir
   obtain ⟨s, rfl | rfl, hs⟩ := y.birthday_eq_sSup_birthday
   · grw [vadd_sInf, birthday_sInf_le]
     apply sSup_le
-    simp_rw [forall_mem_image, forall_mem_vaddSet, forall_mem_image, vadd_leftSurreal,
+    simp_rw [forall_mem_image, forall_mem_vadd_set, forall_mem_image, vadd_leftSurreal,
       birthday_leftSurreal, ← hs]
     intro y hy
     grw [birthday_add_le, WithTop.coe_add, add_assoc]
     apply add_le_add_right <| le_sSup (mem_image_of_mem _ hy)
   · grw [vadd_sSup, birthday_sSup_le]
     apply sSup_le
-    simp_rw [forall_mem_image, forall_mem_vaddSet, forall_mem_image, vadd_rightSurreal,
+    simp_rw [forall_mem_image, forall_mem_vadd_set, forall_mem_image, vadd_rightSurreal,
       birthday_rightSurreal, ← hs]
     intro y hy
     grw [birthday_add_le, WithTop.coe_add, add_assoc]
     apply add_le_add_right <| le_sSup (mem_image_of_mem _ hy)
 
-/-! ### Small cuts -/
+/-! ## Small cuts -/
 
 /-- We say that a cut is small when it's either
 the infimum of left cuts or the supremum of right cuts from a `Small` set of surreals. -/

@@ -16,21 +16,21 @@ import Mathlib.Data.Set.Finite.Lattice
 # Birthdays of games
 
 There are two related but distinct notions of a birthday within combinatorial game theory. One is
-the birthday of an `IGame`, which represents the "step" at which it is constructed. We define it
-recursively as the least ordinal larger than the birthdays of its left and right options. On the
-other hand, the birthday of a `Game` is the smallest birthday among all `IGame`s that quotient to
-it.
+the birthday of an {name}`IGame`, which represents the "step" at which it is constructed. We define
+it recursively as the least ordinal larger than the birthdays of its left and right options. On the
+other hand, the birthday of a {name}`Game` is the smallest birthday among all {name}`IGame`s that
+quotient to it.
 
-The birthday of an `IGame` can be understood as representing the depth of its game tree. Meanwhile,
-the birthday of a `Game` more closely matches Conway's original description. The lemma
-`Game.birthday_eq_iGameBirthday` links both definitions together.
+The birthday of an {name}`IGame` can be understood as representing the depth of its game tree.
+Meanwhile, the birthday of a {name}`Game` more closely matches Conway's original description. The
+lemma `Game.birthday_eq_iGameBirthday` links both definitions together.
 -/
 
 universe u
 
 open NatOrdinal Order Set
 
-/-! ### Stuff for Mathlib -/
+/-! ## Stuff for Mathlib -/
 
 theorem ciSup_eq_bot {α : Type*} {ι : Sort*} [ConditionallyCompleteLinearOrderBot α] {f : ι → α}
     (hf : BddAbove (range f)) : ⨆ i, f i = ⊥ ↔ ∀ i, f i = ⊥ := by
@@ -39,14 +39,16 @@ theorem ciSup_eq_bot {α : Type*} {ι : Sort*} [ConditionallyCompleteLinearOrder
 instance {α : Type*} [ConditionallyCompleteLinearOrderBot α] : OrderSupSet α where
   isLUB_sSup_of_isLUB _ _ ha := isLUB_csSup' ha.bddAbove
 
-/-! ### `IGame` birthday -/
+/-! ## {name}`IGame` birthday -/
 
 public noncomputable section
 
 namespace IGame
 
-/-- The birthday of an `IGame` is inductively defined as the least strict upper bound of the
-birthdays of its options. It may be thought as the "step" in which a certain game is constructed. -/
+/--
+The birthday of an {name}`IGame` is inductively defined as the least strict upper bound of the
+birthdays of its options. It may be thought as the "step" in which a certain game is constructed.
+-/
 def birthday (x : IGame.{u}) : NatOrdinal.{u} :=
   ⨆ p, ⨆ y : x.moves p, birthday y + 1
 termination_by x
@@ -91,8 +93,7 @@ theorem birthday_ofSets (s t : Set IGame.{u}) [Small.{u} s] [Small.{u} t] :
   rw [birthday_eq_max, moves_left_ofSets, moves_right_ofSets]
   simp [iSup, image_eq_range]
 
-theorem birthday_ofSets' (st : Player → Set IGame.{u})
-    [Small.{u} (st .left)] [Small.{u} (st .right)] :
+theorem birthday_ofSets' (st : Player → Set IGame.{u}) [∀ p, Small.{u} (st p)] :
     birthday !{st} = sSup ((fun x => birthday x + 1) '' iUnion st) := by
   rw [ofSets_eq_ofSets_cases, birthday_ofSets, Set.image_iUnion,
     ← Set.sUnion_range, Player.range_eq, sUnion_pair,
@@ -241,7 +242,7 @@ instance small_setOfPred_birthday_lt (o : NatOrdinal.{u}) : Small.{u} {x | birth
 instance small_setOfPred_birthday_le (o : NatOrdinal.{u}) : Small.{u} {x | birthday x ≤ o} := by
   simpa using small_setOfPred_birthday_lt (o + 1)
 
-/-! #### Short games -/
+/-! ### Short games -/
 
 /-- The finset of all games with birthday ≤ n. -/
 noncomputable def birthdayFinset : ℕ → Finset IGame.{u}
@@ -327,11 +328,11 @@ theorem birthday_eq_one {x : IGame} : x.birthday = 1 ↔ x = 1 ∨ x = -1 ∨ x 
 
 end IGame
 
-/-! ### `Game` birthday -/
+/-! ## {name}`Game` birthday -/
 
 namespace Game
 
-/-- The birthday of a game is defined as the least birthday among all pre-games that define it. -/
+/-- The birthday of a game is defined as the least birthday among all game forms that define it. -/
 noncomputable def birthday (x : Game.{u}) : NatOrdinal.{u} :=
   sInf (IGame.birthday '' (mk ⁻¹' {x}))
 
@@ -407,8 +408,7 @@ theorem birthday_star : birthday (Game.mk ⋆) = 1 := by
   · rw [one_le_iff_ne_zero, birthday_eq_zero.ne]
     exact IncompRel.ne (r := (· ≤ ·)) IGame.star_fuzzy_zero
 
-theorem birthday_ofSets_le' {st : Player → Set Game.{u}}
-    [Small.{u} (st .left)] [Small.{u} (st .right)] :
+theorem birthday_ofSets_le' {st : Player → Set Game.{u}} [∀ p, Small.{u} (st p)] :
     birthday !{st} ≤ sSup ((fun x => birthday x + 1) '' iUnion st) := by
   choose f hf hfb using birthday_eq_iGameBirthday
   calc

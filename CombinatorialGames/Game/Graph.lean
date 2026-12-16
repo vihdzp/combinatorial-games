@@ -22,12 +22,12 @@ Mathematically, `GameGraph.toLGame` is nothing but the corecursor on loopy games
 
 ## Design notes
 
-When working with any "specific" game (nim, domineering, etc.) you can use  `GameGraph` to set up
+When working with any "specific" game (nim, domineering, etc.) you can use `GameGraph` to set up
 the basic theorems and definitions, but the intent is that you're not working with `GameGraph`
 directly most of the time.
 -/
 
-universe u v
+universe u v w
 
 public noncomputable section
 
@@ -46,9 +46,9 @@ structure GameGraph (α : Type v) : Type v where
 namespace GameGraph
 variable {c : GameGraph.{v} α} {p : Player}
 
-variable [Hl : ∀ a, Small.{u} (c.moves left a)] [Hr : ∀ a, Small.{u} (c.moves right a)]
+variable [H : ∀ p a, Small.{u} (c.moves p a)]
 
-/-! ### Loopy games -/
+/-! ## Loopy games -/
 
 variable (c) in
 /-- Turns a state of a `GameGraph` into an `LGame`. -/
@@ -76,7 +76,54 @@ theorem mem_moves_toLGame_of_mem {a b : α} (hab : b ∈ c.moves p a) :
 theorem neg_toLGame (h : c.moves left = c.moves right) (a : α) : -c.toLGame a = c.toLGame a := by
   simp_rw [toLGame, LGame.neg_corec_apply]; congr; ext p; cases p <;> simp [h]
 
-/-! ### Well-founded games -/
+variable {β : Type w} {d : GameGraph β}
+
+variable (c d) in
+/--
+A bisimulation between states in a game graph, defined analogously as it is for loopy games. See
+`LGame.Bisimulation`.
+-/
+def Bisimulation (r : α → β → Prop) : Prop :=
+  ∀ x y, r x y → ∀ p, ∃ s : Set (α × β),
+    Prod.fst '' s = c.moves p x ∧ Prod.snd '' s = d.moves p y ∧ ∀ z ∈ s, r z.1 z.2
+
+omit H in
+theorem bisimulation_iff (r : α → β → Prop) :
+    Bisimulation c d r ↔ ∀ x y, r x y → ∀ p,
+      (∀ a ∈ c.moves p x, ∃ b ∈ d.moves p y, r a b) ∧
+      (∀ b ∈ d.moves p y, ∃ a ∈ c.moves p x, r a b) := by
+  refine ⟨fun H x y hxy p ↦ ?_, fun H x y hxy p ↦ ?_⟩
+  · have := H x y hxy p
+    grind
+  · refine ⟨{z | z.1 ∈ c.moves p x ∧ z.2 ∈ d.moves p y ∧ r z.1 z.2}, ?_, ?_, fun _ hz ↦ hz.2.2⟩ <;>
+      (ext; simp; grind)
+
+variable [∀ p b, Small.{u} (d.moves p b)] in
+theorem Bisimulation.toLGame_eq (r : α → β → Prop)
+    (H : Bisimulation c d r) {a b} (hab : r a b) : c.toLGame a = d.toLGame b := by
+  refine LGame.Bisimulation.eq
+    (fun x y ↦ ∃ a b, r a b ∧ c.toLGame a = x ∧ d.toLGame b = y) ?_
+    ⟨a, b, hab, rfl, rfl⟩
+  rintro _ _ ⟨a, b, hab, rfl, rfl⟩ p
+  obtain ⟨s, hs⟩ := H a b hab p
+  refine ⟨(fun x ↦ (c.toLGame x.1, d.toLGame x.2)) '' s, ?_⟩
+  simp
+  grind
+
+theorem toLGame_map [∀ p b, Small.{u} (d.moves p b)] (f : α → β)
+    (hf : ∀ p a, d.moves p (f a) = f '' c.moves p a) (a : α) :
+    d.toLGame (f a) = c.toLGame a := by
+  refine Bisimulation.toLGame_eq (fun a b ↦ f a = b) ?_ rfl |> .symm
+  rw [bisimulation_iff]
+  intro a b hab p
+  rw [← hab, hf]
+  constructor
+  · intro a' ha'
+    exact ⟨f a', ⟨a', ha', rfl⟩, rfl⟩
+  · rintro b' ⟨a', ha', rfl⟩
+    exact ⟨a', ha', rfl⟩
+
+/-! ## Well-founded games -/
 
 /-- A game graph is well-founded if from every position
 there is no infinite sequence of (not necessarily alternating) left and right moves. -/
@@ -85,7 +132,7 @@ protected class WellFounded (c : GameGraph α) where
 
 attribute [instance] WellFounded.wf
 
-omit Hl Hr in
+omit H in
 theorem WellFounded.of_subrelation (r : α → α → Prop) [WellFounded r]
     (hr : ∀ a b p, a ∈ c.moves p b → r a b) : c.WellFounded := by
   constructor
@@ -95,7 +142,7 @@ theorem WellFounded.of_subrelation (r : α → α → Prop) [WellFounded r]
 variable [c.WellFounded]
 
 variable (c) in
-/-- **Conway recursion**: build data for a game by recursively building it on its
+/-- *Conway recursion*: build data for a game by recursively building it on its
 left and right sets. -/
 @[elab_as_elim]
 def moveRecOn {motive : α → Sort*} (x)
@@ -103,7 +150,7 @@ def moveRecOn {motive : α → Sort*} (x)
     motive x :=
   (WellFounded.wf c).fix (fun x IH ↦ ind x fun _ _ h ↦ IH _ ⟨_, h⟩) x
 
-omit Hl Hr in
+omit H in
 theorem moveRecOn_eq {motive : α → Sort*} (x)
     (ind : Π x : α, (∀ p, Π y ∈ c.moves p x, motive y) → motive x) :
     c.moveRecOn x ind = ind x fun _ y _ ↦ c.moveRecOn y ind := by
@@ -111,7 +158,7 @@ theorem moveRecOn_eq {motive : α → Sort*} (x)
   rfl
 
 variable (c) in
-/-- Turns a state of a `GameGraph` into an `IGame`. -/
+/-- Turns a position in a {name}`GameGraph` into an {name}`IGame`. -/
 def toIGame (a : α) : IGame.{u} :=
   c.moveRecOn a fun x IH ↦ !{fun p ↦ .range fun b : c.moves p x ↦ IH p b b.prop}
 

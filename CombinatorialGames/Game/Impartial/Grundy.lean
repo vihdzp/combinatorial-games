@@ -18,7 +18,7 @@ right options of the game, and is defined for all games. To make the API symmetr
 `Impartial.grundy`, which enforces that the game is impartial, and is thus equal to either of
 `grundyFor left` or `grundyFor right`.
 
-The **Sprague-Grundy** theorem `Impartial.nim_grundy_equiv` shows that any impartial game is
+The *Sprague-Grundy* theorem `Impartial.nim_grundy_equiv` shows that any impartial game is
 equivalent to a game of Nim, namely that corresponding to its Grundy value.
 -/
 
@@ -31,7 +31,7 @@ public noncomputable section
 namespace IGame
 open WeaklyImpartial
 
-/-! ### Grundy value -/
+/-! ## Grundy value -/
 
 /-- The left or right Grundy value of a game is recursively defined as the minimum excluded value
 (the infimum of the complement) of the left or right Grundy values of its left or right options.
@@ -126,7 +126,7 @@ the case of an impartial game. -/
 def grundy (x : IGame) [WeaklyImpartial x] : Nimber :=
   x.grundyFor right
 
-/-- The **Sprague-Grundy theorem** states that every impartial game is equivalent to a game of nim,
+/-- The *Sprague-Grundy theorem* states that every impartial game is equivalent to a game of nim,
 namely the game of nim for the game's Grundy value. -/
 theorem nim_grundy_equiv (x : IGame) [WeaklyImpartial x] : nim (grundy x) ≈ x := by
   rw [equiv_iff_forall_fuzzy default]

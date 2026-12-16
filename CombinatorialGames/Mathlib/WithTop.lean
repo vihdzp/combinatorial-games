@@ -8,6 +8,8 @@ module
 public import CombinatorialGames.NatOrdinal.Basic
 public import Mathlib.Order.ConditionallyCompleteLattice.WithTop
 
+set_option doc.verso.suggestions true
+
 /-!
 # Extra lemmas on WithTop
 -/
@@ -37,7 +39,7 @@ theorem small_image_iff {α β} {f : α → β} {s : Set α} (hf : InjOn f s) :
     Small.{u} (f '' s) ↔ Small.{u} s :=
   ⟨fun _ ↦ small_of_image hf, fun _ ↦ small_image ..⟩
 
--- TODO: PR these into Mathlib as lemmas on `Ordinal`.
+-- TODO: PR these into Mathlib as lemmas on {name}`Ordinal`.
 
 namespace NatOrdinal
 

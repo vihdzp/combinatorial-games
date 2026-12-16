@@ -9,10 +9,12 @@ public import CombinatorialGames.Surreal.Cut.Basic
 
 import Mathlib.Algebra.Order.Group.OrderIso
 
+set_option doc.verso.suggestions true
+
 /-!
 # Confusion intervals of games
 
-For a game `x`, its confusion interval is the set of surreals that are fuzzy (or confused) with it.
+The confusion interval of a game is the set of surreals that are fuzzy (or confused) with it.
 We prove that this set is always order connected, and calculate some explicit confusion intervals.
 -/
 
@@ -21,7 +23,8 @@ public section
 namespace Game
 open Surreal Cut
 
-/-- The confusion interval of `x` is the set of surreals `y` with `x ‖ y`. -/
+/-- The confusion interval of {name}`x` is the set of surreals {given}`y` with
+{lean}`toGame y ‖ x`. -/
 def confusionInterval (x : Game) : Set Surreal :=
   (rightGame x).right ∩ (leftGame x).left
 

@@ -12,6 +12,8 @@ import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Data.Rat.Cast.CharZero
 import CombinatorialGames.Game.Impartial.Grundy
 
+set_option doc.verso.suggestions true
+
 /-!
 # Small games all around
 
@@ -223,7 +225,7 @@ theorem of_forall_of_nonempty {x : IGame}
   le_numeric_of_pos hy := (lt_numeric_of_pos_of_forall_of_nonempty hy h (hn _)).le
   numeric_le_of_neg hy := (numeric_lt_of_neg_of_forall_of_nonempty hy h (hn _)).le
 
-/-- The **lawnmower theorem**: every dicotic game is small. -/
+/-- The *lawnmower theorem*: every dicotic game is small. -/
 instance _root_.IGame.Dicotic.toSmall (x) [Dicotic x] : Small x := by
   obtain rfl | hx := eq_or_ne x 0; · infer_instance
   refine Small.of_forall_of_nonempty (fun p y hy ↦ ?_) (Dicotic.ne_zero_iff.1 hx)

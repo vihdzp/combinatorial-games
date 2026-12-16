@@ -52,7 +52,7 @@ universe u
 
 namespace IGame
 
-/-! ### Dicotic games -/
+/-! ## Dicotic games -/
 
 /-- A game `x` is dicotic if both players can move from every nonempty subposition of `x`. -/
 @[mk_iff dicotic_def']
@@ -142,7 +142,7 @@ protected instance zsmul (n : ℤ) (x : IGame) [Dicotic x] : Dicotic (n • x) :
 
 end Dicotic
 
-/-! ### Self-negative games -/
+/-! ## Self-negative games -/
 
 /-- An auxiliary typeclass for games which are equivalent to their own negative. This allows us to
 generalize results about impartial games. -/
@@ -186,6 +186,10 @@ theorem not_lt (x y : IGame) [NegSelfEquiv x] [NegSelfEquiv y] : ¬x < y := by
   apply (lt_asymm · ?_)
   rwa [← IGame.neg_lt_neg_iff, (neg_equiv x).lt_congr (neg_equiv y)]
 
+@[simp]
+theorem not_playerLT (x y : IGame) [NegSelfEquiv x] [NegSelfEquiv y] (p : Player) : ¬p.LT x y := by
+  cases p <;> simp
+
 /-- By setting `y = 0`, we find that in a self-negative game, either the first player always wins,
 or the second player always wins. -/
 theorem equiv_or_fuzzy (x y : IGame) [NegSelfEquiv x] [NegSelfEquiv y] : x ≈ y ∨ x ‖ y := by
@@ -209,6 +213,12 @@ theorem le_iff_equiv : x ≤ y ↔ x ≈ y :=
 
 theorem ge_iff_equiv : y ≤ x ↔ x ≈ y :=
   le_iff_equiv.trans antisymmRel_comm
+
+@[simp]
+theorem playerLE_iff_equiv {p : Player} : p.LE x y ↔ x ≈ y := by
+  cases p with
+  | left => exact le_iff_equiv
+  | right => exact ge_iff_equiv
 
 theorem lf_iff_fuzzy : x ⧏ y ↔ x ‖ y := by simp [comm]
 theorem gf_iff_fuzzy : y ⧏ x ↔ x ‖ y := by simp
@@ -235,7 +245,7 @@ theorem fuzzy_iff_add_fuzzy_zero' : x ‖ y ↔ x + y ‖ 0 := by
 
 end NegSelfEquiv
 
-/-! ### "Weakly" impartial games -/
+/-! ## "Weakly" impartial games -/
 
 /-- A weakly impartial game is one that's equivalent to its negative, such that each left and right
 move is also weakly impartial.
@@ -353,7 +363,7 @@ theorem fuzzy_zero {x : IGame} [WeaklyImpartial x] (p : Player) :
     x ‖ 0 ↔ ∃ y ∈ x.moves p, y ≈ 0 := by
   rw [fuzzy_iff_exists_equiv p]; simp
 
-/-- A **strategy stealing** argument. If there's a move in `x`, such that any immediate move could
+/-- A *strategy stealing* argument. If there's a move in `x`, such that any immediate move could
 have also been reached in the first turn, then `x` is won by the first player. -/
 theorem fuzzy_zero_of_forall_exists {x y : IGame} [WeaklyImpartial x]
     {p : Player} (hy : y ∈ x.moves p) (H : ∀ z ∈ y.moves p, ∃ w ∈ x.moves p, z ≈ w) : x ‖ 0 := by
@@ -366,7 +376,7 @@ theorem fuzzy_zero_of_forall_exists {x y : IGame} [WeaklyImpartial x]
 
 end WeaklyImpartial
 
-/-! ### Impartial games -/
+/-! ## Impartial games -/
 
 /--
 An impartial game is one that's equal to its negative, such that each left and right move is also
@@ -507,12 +517,14 @@ decreasing_by igame_wf
 
 end Impartial
 
-/-! ### Numeric games -/
+/-! ## Numeric games -/
 
-/-- A game `!{s | t}` is numeric if everything in `s` is less than everything in `t`, and all the
+/--
+A game `!{s | t}` is numeric if everything in `s` is less than everything in `t`, and all the
 elements of these sets are also numeric.
 
-The `Surreal` numbers are built as the quotient of numeric games under equivalence. -/
+The `Surreal` numbers are built as the quotient of numeric games under equivalence.
+-/
 @[mk_iff numeric_def']
 class inductive Numeric : IGame → Prop where
   | mk {x : IGame} : (∀ y ∈ xᴸ, ∀ z ∈ xᴿ, y < z) → (∀ p, ∀ y ∈ x.moves p, Numeric y) → Numeric x
@@ -674,7 +686,7 @@ protected instance intCast : ∀ n : ℤ, Numeric n
 
 end Numeric
 
-/-! ### Short games -/
+/-! ## Short games -/
 
 /-- A short game is one with finitely many subpositions. That is, the left and right sets are
 finite, and all of the games in them are short as well. -/

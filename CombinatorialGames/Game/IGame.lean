@@ -17,7 +17,7 @@ import CombinatorialGames.Tactic.Register
 import Mathlib.Logic.Hydra
 
 /-!
-# Combinatorial (pre-)games
+# Combinatorial game forms
 
 The basic theory of combinatorial games, following Conway's book `On Numbers and Games`.
 
@@ -33,7 +33,7 @@ to express this on their own. See the docstring on `GameFunctor` for more inform
 We are also interested in further quotients of `IGame`. The quotient of games under equivalence
 `x ≈ y ↔ x ≤ y ∧ y ≤ x`, which in the literature is often what is meant by a "combinatorial game",
 is defined as `Game` in `CombinatorialGames.Game.Basic`. The surreal numbers `Surreal` are defined
-as a quotient (of a subtype) of games in `CombinatorialGames.Surreal.Basic`.
+as a quotient (of a subtype) of games in {module -checked}`CombinatorialGames.Surreal.Basic`.
 
 ## Conway induction
 
@@ -47,10 +47,10 @@ the explicit recursion principles `IGame.ofSetsRecOn` or `IGame.moveRecOn`.
 
 ## Order properties
 
-Pregames have both a `≤` and a `<` relation, satisfying the properties of a `Preorder`. The relation
-`0 < x` means that `x` can always be won by Left, while `0 ≤ x` means that `x` can be won by Left as
-the second player. Likewise, `x < 0` means that `x` can always be won by Right, while `x ≤ 0` means
-that `x` can be won by Right as the second player.
+Pregames have both a `≤` and a `<` relation, satisfying the properties of a {name}`Preorder`. The
+relation `0 < x` means that `x` can always be won by Left, while `0 ≤ x` means that `x` can be won
+by Left as the second player. Likewise, `x < 0` means that `x` can always be won by Right, while
+`x ≤ 0` means that `x` can be won by Right as the second player.
 
 Note that we don't actually prove these characterizations. Indeed, in Conway's setup, combinatorial
 game theory can be done entirely without the concept of a strategy. For instance, `IGame.zero_le`
@@ -71,14 +71,22 @@ Most of the usual arithmetic operations can be defined for games. Addition is de
 defined by `-!{s | t} = !{-t | -s}`.
 
 The order structures interact in the expected way with arithmetic. In particular, `Game` is an
-`OrderedAddCommGroup`. Meanwhile, `IGame` satisfies the slightly weaker axioms of a
-`SubtractionCommMonoid`, since the equation `x - x = 0` is only true up to equivalence.
+ordered commutative group ({name}`AddCommGroup` + {name}`IsOrderedAddMonoid`). Meanwhile, `IGame`
+satisfies the slightly weaker axioms of a commutative subtraction monoid
+({name}`SubtractionCommMonoid`), since the equation `x - x = 0` is only true up to equivalence.
 -/
 
 public theorem Relation.transGen_iff_exists {α : Type*} {r : α → α → Prop} {x y : α} :
     Relation.TransGen r x y ↔ ∃ z, r z y ∧ (x = z ∨ TransGen r x z) := by
   rw [transGen_iff]
   simp [and_or_left, exists_or, and_comm]
+
+open Pointwise in
+@[simp]
+theorem subsingleton_neg {α : Type*} [InvolutiveNeg α] {s : Set α} :
+    (-s).Subsingleton ↔ s.Subsingleton := by
+  rw [← Set.image_neg_eq_neg, Set.subsingleton_image_iff]
+  simp
 
 universe u
 
@@ -87,37 +95,39 @@ open Set Pointwise
 -- Computations can be performed through the `game_cmp` tactic.
 public noncomputable section
 
-/-! ### Game moves -/
+/-! ## Game moves -/
 
-/-- Well-founded games up to identity.
+/--
+Well-founded games up to identity.
 
-`IGame` uses the set-theoretic notion of equality on games, meaning that two `IGame`s are equal
-exactly when their left and right sets of options are.
+{name}`IGame` uses the set-theoretic notion of equality on games, meaning that two {name}`IGame`s
+are equal exactly when their left and right sets of options are.
 
 This is not the same equivalence as used broadly in combinatorial game theory literature, as a game
 like `{0, 1 | 0}` is not *identical* to `{1 | 0}`, despite being equivalent. However, many theorems
 can be proven over the 'identical' equivalence relation, and the literature may occasionally
 specifically use the 'identical' equivalence relation for this reason. The quotient `Game` of games
-up to equality is defined in `CombinatorialGames.Game.Basic`.
+up to equality is defined in {module -checked}`CombinatorialGames.Game.Basic`.
 
-More precisely, `IGame` is the inductive type for the single constructor
+More precisely, {name}`IGame` is the inductive type for the single constructor
 
 ```
   | ofSets (s t : Set IGame.{u}) [Small.{u} s] [Small.{u} t] : IGame.{u}
 ```
 
 (though for technical reasons it's not literally defined as such). A consequence of this is that
-there is no infinite line of play. See `LGame` for a definition of loopy games. -/
+there is no infinite line of play. See `LGame` for a definition of loopy games.
+-/
 def IGame : Type (u + 1) :=
   QPF.Fix GameFunctor
 
 namespace IGame
 export Player (left right)
 
-/-- Construct an `IGame` from its left and right sets.
+/-- Construct an {name}`IGame` from its left and right sets.
 
 This function is regrettably noncomputable. Among other issues, sets simply do not carry data in
-Lean. To perform computations on `IGame` we can instead make use of the `game_cmp` tactic. -/
+Lean. To perform computations on {name}`IGame` we can instead make use of the `game_cmp` tactic. -/
 @[no_expose]
 instance : OfSets IGame fun _ ↦ True where
   ofSets st _ := QPF.Fix.mk ⟨st, by rintro (_ | _) <;> assumption⟩
@@ -155,13 +165,14 @@ theorem moves_left_ofSets (s t : Set IGame) [Small.{u} s] [Small.{u} t] : !{s | 
 theorem moves_right_ofSets (s t : Set IGame) [Small.{u} s] [Small.{u} t] : !{s | t}ᴿ = t :=
   moves_ofSets ..
 
-/-- Two `IGame`s are equal when their move sets are.
+/--
+Two {name}`IGame`s are equal when their move sets are.
 
-For the weaker but more common notion of equivalence where `x = y` if `x ≤ y` and `y ≤ x`,
-use `Game`. -/
+For the weaker but more common notion of equivalence where `x = y` if `x ≤ y` and `y ≤ x`, use
+`Game`.
+-/
 @[ext]
-theorem ext {x y : IGame.{u}} (h : ∀ p, x.moves p = y.moves p) :
-    x = y := by
+theorem ext {x y : IGame.{u}} (h : ∀ p, x.moves p = y.moves p) : x = y := by
   rw [← ofSets_moves x, ← ofSets_moves y]
   simp_rw [funext h]
 
@@ -206,7 +217,7 @@ instance wellFounded_subposition : WellFounded Subposition := by
   obtain ⟨_, ⟨_, h⟩, _, rfl⟩ := hy
   exact h
 
--- We make no use of `IGame`'s definition from a `QPF` after this point.
+-- We make no use of {name}`IGame`'s definition from a `QPF` after this point.
 attribute [irreducible] IGame
 
 instance : WellFoundedRelation IGame := ⟨Subposition, wellFounded_subposition⟩
@@ -306,7 +317,7 @@ theorem subposition_iff_wsubposition_not_wsubposition {x y : IGame} :
 theorem WSubposition.of_mem_moves {p : Player} {x y : IGame} (hxy : x ∈ y.moves p) :
     WSubposition x y := (Subposition.of_mem_moves hxy).wsubposition
 
-/-- **Conway recursion**: build data for a game by recursively building it on its
+/-- *Conway recursion*: build data for a game by recursively building it on its
 left and right sets. You rarely need to use this explicitly, as the termination checker will handle
 things for you.
 
@@ -322,7 +333,7 @@ theorem moveRecOn_eq {motive : IGame → Sort*} (x)
     moveRecOn x ind = ind x (fun _ y _ ↦ moveRecOn y ind) :=
   wellFounded_subposition.fix_eq ..
 
-/-- **Conway recursion**: build data for a game by recursively building it on its
+/-- *Conway recursion*: build data for a game by recursively building it on its
 left and right sets. You rarely need to use this explicitly, as the termination checker will handle
 things for you.
 
@@ -348,13 +359,13 @@ theorem ofSetsRecOn_ofSets {motive : IGame.{u} → Sort*}
   congr! <;> simp_all
 
 /-- Discharges proof obligations of the form `⊢ Subposition ..` arising in termination proofs
-of definitions using well-founded recursion on `IGame`. -/
+of definitions using well-founded recursion on {name}`IGame`. -/
 macro "igame_wf" config:Lean.Parser.Tactic.optConfig : tactic =>
   `(tactic| all_goals solve_by_elim $config
     [Prod.Lex.left, Prod.Lex.right, PSigma.Lex.left, PSigma.Lex.right,
     Subposition.of_mem_moves, Subposition.trans, Subtype.prop] )
 
-/-! ### Basic games -/
+/-! ## Basic games -/
 
 /-- The game `0 = !{∅ | ∅}`. -/
 instance : Zero IGame := ⟨!{fun _ ↦ ∅}⟩
@@ -373,7 +384,7 @@ theorem one_def : (1 : IGame) = !{{0} | ∅} := rfl
 @[simp, game_cmp] theorem moves_left_one : 1ᴸ = {0} := moves_left_ofSets ..
 @[simp, game_cmp] theorem moves_right_one : 1ᴿ = ∅ := moves_right_ofSets ..
 
-/-! ### Order relations -/
+/-! ## Order relations -/
 
 /-- The less or equal relation on games.
 
@@ -562,10 +573,10 @@ protected theorem zero_lt_one : (0 : IGame) < 1 := by
 instance : ZeroLEOneClass IGame where
   zero_le_one := IGame.zero_lt_one.le
 
-/-! ### Negation -/
+/-! ## Negation -/
 
 private def neg' (x : IGame) : IGame :=
-  !{range fun y : xᴿ ↦ neg' y | range fun y : xᴸ ↦ neg' y}
+  !{fun p ↦ range fun y : x.moves (-p) ↦ neg' y}
 termination_by x
 decreasing_by igame_wf
 
@@ -574,27 +585,29 @@ decreasing_by igame_wf
 instance : Neg IGame where
   neg := neg'
 
-private theorem neg_ofSets'' (s t : Set IGame) [Small s] [Small t] :
-    -!{s | t} = !{Neg.neg '' t | Neg.neg '' s} := by
+private theorem neg_ofSets'' (st : Player → Set IGame) [∀ p, Small (st p)] :
+    -!{st} = !{fun p ↦ Neg.neg '' (st (-p))} := by
   change neg' _ = _
   rw [neg']
-  simp [Neg.neg, Set.ext_iff]
+  simp [Neg.neg, funext_iff, Set.ext_iff]
 
 instance : InvolutiveNeg IGame where
   neg_neg x := by
-    induction x using ofSetsRecOn with | ofSets s t ihs iht
-    rw [neg_ofSets'', neg_ofSets'']
-    simp [Set.ext_iff]
+    induction x using moveRecOn with | ind x IH
+    rw [← ofSets_moves x, neg_ofSets'', neg_ofSets'']
+    ext
+    simp
     grind
 
-@[simp]
-theorem neg_ofSets (s t : Set IGame) [Small s] [Small t] : -!{s | t} = !{-t | -s} := by
+theorem neg_ofSets' (st : Player → Set IGame) [∀ p, Small (st p)] :
+    -!{st} = !{fun p ↦ -st (-p)} := by
   simp_rw [neg_ofSets'', Set.image_neg_eq_neg]
 
-theorem neg_ofSets' (st : Player → Set IGame) [Small (st left)] [Small (st right)] :
-    -!{st} = !{fun p ↦ -st (-p)} := by
-  rw [ofSets_eq_ofSets_cases, ofSets_eq_ofSets_cases fun _ ↦ -_, neg_ofSets]
-  rfl
+@[simp]
+theorem neg_ofSets (s t : Set IGame.{u}) [Small s] [Small t] :
+    -!{s | t} = !{-t | -s} := by
+  rw [neg_ofSets']
+  grind
 
 @[simp]
 theorem neg_ofSets_const (s : Set IGame) [Small s] :
@@ -687,7 +700,7 @@ theorem neg_fuzzy {x y : IGame} : -x ‖ y ↔ x ‖ -y := by
 @[simp] theorem zero_fuzzy_neg {x : IGame} : 0 ‖ -x ↔ 0 ‖ x := by
   simpa using @IGame.neg_fuzzy_neg_iff 0 x
 
-/-! ### Addition and subtraction -/
+/-! ## Addition and subtraction -/
 
 private def add' (x y : IGame) : IGame :=
   !{(range fun z : xᴸ ↦ add' z y) ∪ (range fun z : yᴸ ↦ add' x z) |
@@ -719,7 +732,7 @@ theorem ofSets_add_ofSets
   simp
 
 theorem ofSets_add_ofSets' (st₁ st₂ : Player → Set IGame)
-    [Small (st₁ left)] [Small (st₂ left)] [Small (st₁ right)] [Small (st₂ right)] :
+    [∀ p, Small (st₁ p)] [∀ p, Small (st₂ p)] :
     !{st₁} + !{st₂} =
       !{fun p ↦ (· + !{st₂}) '' st₁ p ∪ (!{st₁} + ·) '' st₂ p} := by
   rw [ofSets_eq_ofSets_cases, ofSets_eq_ofSets_cases st₂, ofSets_eq_ofSets_cases (fun _ ↦ _ ∪ _),
@@ -1004,6 +1017,7 @@ theorem moves_right_ofNat (n : ℕ) [n.AtLeastTwo] : ofNat(n)ᴿ = ∅ :=
 theorem natCast_succ_eq (n : ℕ) : (n + 1 : IGame) = !{{(n : IGame)} | ∅} := by
   ext p; cases p <;> simp
 
+@[simp]
 theorem subsingleton_moves_natCast {n : ℕ} {p : Player} : (moves p n).Subsingleton := by
   cases n <;> cases p <;> simp
 
@@ -1040,6 +1054,10 @@ theorem intCast_neg (n : ℤ) : ((-n : ℤ) : IGame) = -(n : IGame) := by
     | succ n => rfl
   | negSucc n => exact (neg_neg _).symm
 
+@[simp]
+theorem subsingleton_moves_intCast {n : ℤ} {p : Player} : (moves p n).Subsingleton := by
+  obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg <;> simp
+
 theorem eq_sub_one_of_mem_moves_left_intCast {n : ℤ} {x : IGame} (hx : x ∈ nᴸ) :
     x = (n - 1 : ℤ) := by
   obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg
@@ -1068,7 +1086,7 @@ theorem eq_intCast_of_mem_moves_right_intCast {n : ℤ} {x : IGame} (hx : x ∈ 
   use n + 1
   simp [eq_add_one_of_mem_moves_right_intCast hx]
 
-/-! ### Multiplication -/
+/-! ## Multiplication -/
 
 -- TODO: upstream
 attribute [aesop apply unsafe 50%] Prod.Lex.left Prod.Lex.right
@@ -1222,7 +1240,7 @@ theorem mulOption_zero_right (x y a : IGame) : mulOption x y a 0 = a * y := by
 /-! Distributivity and associativity only hold up to equivalence; we prove this in
 `CombinatorialGames.Game.Basic`. -/
 
-/-! ### Division -/
+/-! ## Division -/
 
 /-- An auxiliary inductive type to enumerate the options of `IGame.inv`. -/
 private inductive InvTy (lr : Player → Type u) : Player → Type u

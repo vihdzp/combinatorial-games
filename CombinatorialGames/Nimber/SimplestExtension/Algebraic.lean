@@ -38,10 +38,6 @@ instance {K : Type u} [Field K] : PerfectField (⊥ : Subfield K) := by
     have := ZMod.algebra K p
     exact .of_ringEquiv (Subfield.botEquivZMod K p).symm
 
-@[simp]
-theorem Ordinal.omega0_le_lift {x : Ordinal.{u}} : ω ≤ Ordinal.lift.{v} x ↔ ω ≤ x := by
-  simpa using Ordinal.lift_le (a := ω)
-
 namespace Polynomial
 
 variable {R S : Type*} [CommRing R] [Ring S] [Algebra R S] {p : R[X]} {T : Subring R}
@@ -57,7 +53,7 @@ end ForMathlib
 
 namespace Nimber
 
-/-! ### Lemmas relating rings to `leastNoRoots` -/
+/-! ## Lemmas relating rings to `leastNoRoots` -/
 
 -- TODO: We're missing `IsRing.root_lt` which would avoid the duplication.
 private theorem IsField.eval_eq_of_lt {n : ℕ} {x : Nimber} (h : IsField x)
@@ -163,7 +159,7 @@ theorem IsRing.pow_eq {n : ℕ} {x : Nimber} (h : IsRing x)
 
 proof_wanted leastNoRoots_omega0 : leastNoRoots (∗ω) = .some (X ^ 3 + C (∗2))
 
-/-! ### Algebraically closed fields -/
+/-! ## Algebraically closed fields -/
 
 /-- A nimber `x` is algebraically closed when `IsRing x`, and every non-constant polynomial in the
 nimbers with coefficients less than `x` has a root that's less than `x`.
@@ -305,7 +301,7 @@ private theorem IsField.isRoot_leastNoRoots {x : Nimber} (h : IsField x) (ht) :
       · exact not_isRoot_leastNoRoots_of_lt _ (f i).prop
       · simp
 
-/-- The fourth **simplest extension theorem**: if `x` is a ring that isn't algebraically closed,
+/-- The fourth *simplest extension theorem*: if `x` is a ring that isn't algebraically closed,
 then `x` is the root of some polynomial with coefficients `< x`. -/
 theorem IsRing.isRoot_leastNoRoots {x : Nimber} (h : IsRing x) (ht) :
     (x.leastNoRoots.untop ht).IsRoot x := by
@@ -500,7 +496,7 @@ theorem IsField.sq_le_fieldClosure_succ {x : Nimber} (h : IsField x) :
   · rw [h.fieldClosure_succ_eq_pow_natDegree_leastNoRoots ht, of.le_iff_le]
     exact pow_le_pow_right₀ h₁.le (h.one_lt_natDegree_leastNoRoots ht)
 
-/-! ### Nimbers are algebraically closed -/
+/-! ## Nimbers are algebraically closed -/
 
 open Pointwise
 
@@ -755,7 +751,7 @@ theorem enumAlgClosed_add_one (x : Ordinal) :
 corollary. -/
 proof_wanted algClosure_zero : algClosure 0 = ∗(ω ^ ω ^ ω)
 
-/-! ### Square roots -/
+/-! ## Square roots -/
 
 /-- The square root of a nimber `x` is the unique value with `(√x)^2 = x`. -/
 def sqrt : Nimber ≃+* Nimber :=

@@ -14,23 +14,24 @@ import Mathlib.Tactic.Abel
 # Surreal multiplication
 
 In this file, we show that multiplication of surreal numbers is well-defined, and thus the surreal
-numbers form a linear ordered commutative ring. This is Theorem 8 in [Conway2001], or Theorem 3.8 in
-[SchleicherStoll].
+numbers form a linearly ordered commutative ring. This is Theorem 8 in
+{cite "conway2001"}[On Numbers and Games], or Theorem 3.8 in
+{cite "schleicher2006"}[An introduction to Conway's games and numbers].
 
 An inductive argument proves the following three main theorems:
 
 * P1: being numeric is closed under multiplication,
-* P2: multiplying a numeric pregame by equivalent numeric pregames results in equivalent pregames,
-* P3: the product of two positive numeric pregames is positive (`mul_pos`).
+* P2: multiplying a numeric game by equivalent numeric games results in equivalent games,
+* P3: the product of two positive numeric games is positive (`mul_pos`).
 
 P1 allows us to define multiplication as an operation on numeric pregames, P2 says that this is
-well-defined as an operation on the quotient by `IGame.Equiv`, namely the surreal numbers, and P3 is
-an axiom that needs to be satisfied for the surreals to be a `OrderedRing`.
+well-defined as an operation on the quotient by {name}`AntisymmRel`, namely the surreal numbers, and
+P3 is an axiom that needs to be satisfied for the surreals to be an ordered ring.
 
-We follow the proof in [SchleicherStoll], except that we use the well-foundedness of the hydra
-relation `CutExpand` on `Multiset IGame` instead of the argument based on a depth function in the
-paper. As in said argument, P3 is proven by proxy of an auxiliary P4, which states that for
-`x₁ < x₂` and `y`, then `x₁ * y + x₂ * a < x₁ * a + x₂ * y` when `a ∈ yᴸ`, and
+We follow the proof from Schleicher and Stoll, except that we use the well-foundedness of the
+Dershowitz-Manna relation on {lean}`Multiset IGame` instead of the argument based on a depth
+function in the paper. As in said argument, P3 is proven by proxy of an auxiliary P4, which states
+that for `x₁ < x₂` and `y`, then `x₁ * y + x₂ * a < x₁ * a + x₂ * y` when `a ∈ yᴸ`, and
 `x₁ * b + x₂ * y < x₁ * y + x₂ * b` when `b ∈ yᴿ`.
 
 ## Reducing casework
@@ -46,8 +47,14 @@ hypotheses are invariant under the appropriate sign changes. In the P1 example, 
 that one case (`mulOption_lt_of_lt`) is enough to conclude the others (`mulOption_lt`), and the same
 goes for the other parts of the proof.
 
-Note also that we express all inequalities in terms of `Game` instead of `IGame`; this allows us to
-make use of `abel` and all of the theorems on `OrderedAddCommGroup`.
+Note also that we express all inequalities in terms of {name}`Game` instead of {name}`IGame`; this 7
+allows us to make use of {tactic}`abel` and all of the theorems on ordered commutative groups.
+
+## References
+
+* {cite "conway2001"}[John H. Conway, _On Numbers and Games_]
+* {cite "schleicher2006"}[Dierk Schleicher and Michael Stoll,
+  _An introduction to Conway's games and numbers_]
 -/
 
 universe u
@@ -70,7 +77,7 @@ lemma forall_mem_moves_right_mul' {P : IGame → Prop} {x y : IGame} :
   rw [forall_mem_moves_mul]
   simp [mulOption_neg_right, mulOption_neg_left]
 
-/-! ### Predicates P1 – P4 -/
+/-! ## Predicates P1 – P4 -/
 
 /-- `P1 x y a b c d` means that `mulOption x y a b < mulOption x y c d`. This is the general form
 of the statements needed to prove that `x * y` is numeric. -/
@@ -99,7 +106,7 @@ def P24 (x₁ x₂ y : IGame) : Prop := P2 x₁ x₂ y ∧ P4 x₁ x₂ y
 
 variable {x x₁ x₂ x₃ x' y y₁ y₂ y₃ y' a b c d : IGame.{u}}
 
-/-! #### Symmetry properties of P1 – P4 -/
+/-! ### Symmetry properties of P1 – P4 -/
 
 lemma P3_comm : P3 x₁ x₂ y₁ y₂ ↔ P3 y₁ y₂ x₁ x₂ := by
   simp [P3, add_comm, mul_comm]
@@ -128,7 +135,7 @@ lemma P4_neg_right : P4 x₁ x₂ (-y) ↔ P4 x₁ x₂ y := by
 lemma P24_neg_left : P24 (-x₂) (-x₁) y ↔ P24 x₁ x₂ y := by rw [P24, P24, P2_neg_left, P4_neg_left]
 lemma P24_neg_right : P24 x₁ x₂ (-y) ↔ P24 x₁ x₂ y := by rw [P24, P24, P2_neg_right, P4_neg_right]
 
-/-! ### Inductive setup -/
+/-! ## Inductive setup -/
 
 /-- The type of lists of arguments for `P1`, `P2`, and `P4`. -/
 inductive Args : Type (u + 1)
@@ -153,11 +160,13 @@ lemma Args.numeric_P24 {x₁ x₂ y} :
     (Args.P24 x₁ x₂ y).Numeric ↔ x₁.Numeric ∧ x₂.Numeric ∧ y.Numeric := by
   simp [Args.Numeric, Args.toMultiset]
 
-/-- The well-founded relation specifying when a list of game arguments is considered simpler than
+/--
+The well-founded relation specifying when a list of game arguments is considered simpler than
 another: `ArgsRel a₁ a₂` is true if `a₁`, considered as a multiset, can be obtained from `a₂` by
 repeatedly removing a game from `a₂` and adding back one or two options of the game.
 
-See also `WellFounded.CutExpand`. -/
+See also `WellFounded.CutExpand`.
+-/
 def ArgsRel := InvImage (TransGen <| CutExpand fun x y => ∃ p, x ∈ y.moves p) Args.toMultiset
 
 instance wellFounded_argsRel : WellFounded ArgsRel :=
@@ -170,15 +179,17 @@ lemma ArgsRel.numeric_closed {a' a} : ArgsRel a' a → a.Numeric → a'.Numeric 
     ⟨fun _ h => (h.elim fun _ => Subposition.of_mem_moves).irrefl⟩ _ fun h h' ↦
       h'.subposition (h.elim fun _ => Subposition.of_mem_moves)
 
-/-- The statement that we will show by induction for all `Numeric` args, using the well-founded
-relation `ArgsRel`.
+/--
+The statement that we will show by induction for all `Numeric` args, using the well-founded relation
+`ArgsRel`.
 
-The inductive hypothesis in the proof will be `∀ a', ArgsRel a' a → P124 a`. -/
+The inductive hypothesis in the proof will be `∀ a', ArgsRel a' a → P124 a`.
+-/
 def P124 : Args → Prop
   | (Args.P1 x y) => Numeric (x * y)
   | (Args.P24 x₁ x₂ y) => P24 x₁ x₂ y
 
-/-! ### P1 follows from the inductive hypothesis -/
+/-! ## P1 follows from the inductive hypothesis -/
 
 lemma numeric_move_mul_of_IH {p : Player} (IH : ∀ a, ArgsRel a (Args.P1 x y) → P124 a)
     (h : x' ∈ x.moves p) : (x' * y).Numeric :=
@@ -284,7 +295,7 @@ lemma P1_of_IH (IH : ∀ a, ArgsRel a (Args.P1 x y) → P124 a) [Numeric x] [Num
       have := numeric_move_mul_move_of_IH IH ha hb
       infer_instance
 
-/-! ### P2 follows from the inductive hypothesis -/
+/-! ## P2 follows from the inductive hypothesis -/
 
 lemma numeric_of_IH (IH : ∀ a, ArgsRel a (Args.P24 x₁ x₂ y) → P124 a) :
     (x₁ * y).Numeric ∧ (x₂ * y).Numeric := by
@@ -373,7 +384,7 @@ lemma P2_of_IH (IH : ∀ a, ArgsRel a (Args.P24 x₁ x₂ y) → P124 a) [Numeri
   ⟨mul_right_le_of_equiv (IH24_of_IH IH) (IH24_swap_of_IH IH) he,
     mul_right_le_of_equiv (IH24_swap_of_IH IH) (IH24_of_IH IH) he.symm⟩
 
-/-! ### P4 follows from the inductive hypothesis -/
+/-! ## P4 follows from the inductive hypothesis -/
 
 lemma mulOption_lt_mul_iff_P3 : mulOption x y a b < x * y ↔ P3 a x b y :=
   @sub_lt_iff_lt_add' Game _ _ _ (.mk _) (.mk _) (.mk _)
@@ -460,7 +471,7 @@ lemma P3_of_lt_of_lt {x₁ x₂ y₁ y₂} [Numeric x₁] [Numeric x₂] [Numeri
 termination_by (x₁, x₂)
 decreasing_by all_goals (try rw [moves_neg] at *); igame_wf
 
-/-! ### Instances and corollaries -/
+/-! ## Instances and corollaries -/
 
 public section
 

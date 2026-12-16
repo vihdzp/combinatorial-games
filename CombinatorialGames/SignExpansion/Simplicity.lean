@@ -27,7 +27,7 @@ define two separate `PartialOrder` instances on the same type, we instead create
 
 open SignExpansion
 
-/-! ### Type alias -/
+/-! ## Type alias -/
 
 /-- A type alias for `SignExpansion`, endowed with the simplicity ordering. -/
 def Simplicity : Type _ := SignExpansion
@@ -72,7 +72,7 @@ protected def ind {motive : Simplicity → Sort*} (of : ∀ a, motive (of a)) (a
 theorem ind_of {motive of} (a : SignExpansion) : @Simplicity.ind motive of (.of a) = of a :=
   rfl
 
-/-! ### Order instances -/
+/-! ## Order instances -/
 
 instance : Preorder Simplicity where
   le x y := y.val ↾ x.val.length = x.val
@@ -134,7 +134,7 @@ instance : PartialOrder Simplicity where
 instance : OrderBot Simplicity where
   bot_le := by simp [le_def]
 
-/-! ### Infimum -/
+/-! ## Infimum -/
 
 open Classical in
 @[no_expose]
@@ -185,7 +185,7 @@ instance instCompleteSemilatticeInfWithTop : CompleteSemilatticeInf (WithTop Sim
       (OrderBot.bddBelow _)
     rwa [WithTop.nonempty_preimage_some_iff]
 
-/-! ### Supremum -/
+/-! ## Supremum -/
 
 open Classical in
 @[no_expose]
@@ -296,7 +296,7 @@ instance : CompleteLattice (WithTop Simplicity) where
 
 end Simplicity
 
-/-! ### Ordinals -/
+/-! ## Ordinals -/
 
 namespace NatOrdinal
 variable {a b : NatOrdinal}

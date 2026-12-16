@@ -25,7 +25,7 @@ A surreal cut is defined as consisting of two sets of surreals with the followin
 This construction resembles the construction of the surreals themselves, but yields a "bigger"
 structure, which can embed the surreals, but is also a complete linear order.
 
-Note that surreal cuts are **not** the same as the Dedekind completion of the surreals. Whereas the
+Note that surreal cuts are *not* the same as the Dedekind completion of the surreals. Whereas the
 Dedekind completion maps every element of the original order to a unique Dedekind cut, every surreal
 number `x` actually corresponds to two cuts `(Iio x, Ici x)` and `(Iic x, Ioi x)`, which we call the
 left and right cut, respectively.
@@ -48,7 +48,7 @@ abbrev Cut := Concept Surreal Surreal (· < ·)
 
 namespace Cut
 
-/-! ### Basic definitions -/
+/-! ## Basic definitions -/
 
 /-- The left set in a cut. This is an alias for `Concept.extent`. -/
 def left (x : Cut) := x.extent
@@ -194,7 +194,7 @@ protected theorem neg_lt {x y : Cut} : -x < y ↔ -y < x := by
 protected theorem lt_neg {x y : Cut} : x < -y ↔ y < -x := by
   simpa using @Cut.neg_lt_neg_iff (-x) y
 
-/-! ### Cuts from games -/
+/-! ## Cuts from games -/
 
 /-- The left stop $L(x)$ of a game `x` is such that its right set consists of surreals
 equal or larger to it.
@@ -513,7 +513,7 @@ theorem leftSurreal_mem_of_sSup_eq {s : Set Cut.{u}} {x : Surreal} [Small.{u} s]
     sSup s = leftSurreal x → leftSurreal x ∈ s := by
   simpa [← neg_sSup] using @rightSurreal_mem_of_sInf_eq (-s) (-x)
 
-/-! ### Group action by translation -/
+/-! ## Group action by translation -/
 
 noncomputable instance : VAdd Surreal Cut where
   vadd a x := {
@@ -590,7 +590,7 @@ theorem vadd_sSup (a : Surreal) (s : Set Cut) : a +ᵥ sSup s = sSup (a +ᵥ s) 
   rw [sSup_eq_iSup', vadd_iSup]
   exact sSup_image'.symm
 
-/-! ### Calculating cuts -/
+/-! ## Calculating cuts -/
 
 /-- The supremum $L'(x)$ of all right cuts of left options of `x`.
 
@@ -749,7 +749,7 @@ theorem infRight_le_supLeft_iff {x : IGame} :
     infRight x ≤ supLeft x ↔ .mk x ∉ range Surreal.toGame := by
   simpa using supLeft_lt_infRight_iff.not
 
-/-! ### Some explicit calculations with cuts -/
+/-! ## Some explicit calculations with cuts -/
 
 @[simp, grind =] theorem supLeft_star : supLeft ⋆ = rightSurreal 0 := by simp [supLeft]
 @[simp, grind =] theorem infRight_star : infRight ⋆ = leftSurreal 0 := by simp [infRight]
@@ -809,7 +809,7 @@ theorem rightGame_switch_of_numeric {x : IGame} (h : 0 ≤ x) [x.Numeric] :
   rw [rightGame_eq_infRight_of_le (infRight_switch_le_supLeft_switch h)]
   simp
 
-/-! ### Numeric cuts -/
+/-! ## Numeric cuts -/
 
 /-- We say that a cut is numeric when it's either a left or right cut from a surreal. -/
 @[mk_iff numeric_def']

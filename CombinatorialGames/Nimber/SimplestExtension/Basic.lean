@@ -31,14 +31,18 @@ The simplest extension theorem states:
 This file proves the first 3/4 parts of the theorem. The last part will be proven in
 `CombinatorialGames.Nimber.SimplestExtension.Algebraic`.
 
-The proof follows Aaron Siegel's Combinatorial Games, pp. 440-444.
+The proof follows {cite "siegel2013"}[Siegel], pp. 440-444.
+
+## References
+
+* {cite "siegel2013"}[Aaron N. Siegel, _Combinatorial game theory_]
 -/
 
 open Order Ordinal Set
 
 @[expose] public section
 
-/-! ### Order lemmas -/
+/-! ## Order lemmas -/
 
 theorem Maximal.isGreatest {α : Type*} [LinearOrder α] {P : α → Prop} {x : α} (h : Maximal P x) :
     IsGreatest {y | P y} x := by
@@ -46,7 +50,7 @@ theorem Maximal.isGreatest {α : Type*} [LinearOrder α] {P : α → Prop} {x : 
   by_contra! hx
   exact (h.le_of_ge hy hx.le).not_gt hx
 
-/-! #### Ordinal lemmas -/
+/-! ### Ordinal lemmas -/
 
 namespace Ordinal
 
@@ -56,25 +60,12 @@ theorem mul_add_lt {a b c d : Ordinal} (h₁ : c < a) (h₂ : b < d) : a * b + c
   · apply mul_le_mul_right
     rwa [Order.succ_le_iff]
 
--- TODO: come up with a better name, probably rename `log_eq_zero` while we're at it.
-theorem log_eq_zero' {b x : Ordinal} (hb : b ≤ 1) : log b x = 0 := by
-  cases Order.le_one_iff.1 hb <;> simp_all
-
-theorem log_eq_zero_iff {b x : Ordinal} : log b x = 0 ↔ b ≤ 1 ∨ x < b := by
-  constructor
-  · by_contra!
-    apply (le_log_of_opow_le (c := 1) this.2.1 (by simpa using this.2.2)).not_gt
-    simpa using this.1
-  · rintro (hb | hb)
-    · exact log_eq_zero' hb
-    · exact log_eq_zero hb
-
 end Ordinal
 
 namespace Nimber
 variable {x y z w : Nimber}
 
-/-! ### Groups -/
+/-! ## Groups -/
 
 /-- A nonzero nimber `x` is a group when `Iio x` is closed under addition. -/
 @[mk_iff]
@@ -153,7 +144,7 @@ theorem IsGroup.le_add_self (h : IsGroup x) (hy : y < x) : x ≤ x + y := by
   by_contra!
   simpa using h.add_lt this hy
 
-/-- The first **simplest extension theorem**: if `x ≠ 0` is not a group, then `x` can be written as
+/-- The first *simplest extension theorem*: if `x ≠ 0` is not a group, then `x` can be written as
 `y + z` for some `y, z < x`. -/
 theorem exists_add_of_not_isGroup (h : ¬IsGroup x) (ne : x ≠ 0) : ∃ y < x, ∃ z < x, y + z = x := by
   simp_rw [isGroup_iff, and_iff_left ne, not_forall, not_lt] at h
@@ -164,7 +155,7 @@ theorem exists_add_of_not_isGroup (h : ¬IsGroup x) (ne : x ≠ 0) : ∃ y < x, 
   · exact H.not_lt (y := ⟨⟨a, ha.trans hy⟩, _⟩) hax.ge (Prod.lt_of_lt_of_le ha le_rfl)
   · exact H.not_lt (y := ⟨_, ⟨a, ha.trans hz⟩⟩) hax.ge (Prod.lt_of_le_of_lt le_rfl ha)
 
-/-- A version of `IsGroup.mul_add_eq_of_lt` stated in terms of `Ordinal`. -/
+/-- A version of `IsGroup.mul_add_eq_of_lt` stated in terms of {name}`Ordinal`. -/
 theorem IsGroup.mul_add_eq_of_lt' {x y : Ordinal} (h : IsGroup (∗x)) (hy : y < x) (z : Ordinal) :
     ∗(x * z + y) = ∗(x * z) + ∗y := by
   apply le_antisymm
@@ -197,7 +188,7 @@ theorem IsGroup.mul_add_eq_of_lt (h : IsGroup x) (hy : y < x) (z : Ordinal) :
 theorem IsGroup.add_eq_of_lt (h : IsGroup x) (hy : y < x) : ∗(x.val + y.val) = x + y := by
   simpa using h.mul_add_eq_of_lt hy 1
 
-/-- A version of `IsGroup.add_eq_of_lt` stated in terms of `Ordinal`. -/
+/-- A version of `IsGroup.add_eq_of_lt` stated in terms of {name}`Ordinal`. -/
 theorem IsGroup.add_eq_of_lt' {x y : Ordinal} (h : IsGroup (∗x)) (hy : y < x) :
     x + y = val (∗x + ∗y) :=
   h.add_eq_of_lt hy
@@ -286,7 +277,7 @@ theorem isGroup_iff_mem_range_two_opow : IsGroup x ↔ x ∈ range fun y : Ordin
     exact ⟨_, hx⟩
   · exact mod_opow_log_lt_self _ hx'
 
-/-- A version of `isGroup_iff_zero_or_mem_range_two_opow` stated in terms of `Ordinal`. -/
+/-- A version of `isGroup_iff_zero_or_mem_range_two_opow` stated in terms of {name}`Ordinal`. -/
 theorem isGroup_iff_zero_or_mem_range_two_opow' {x : Ordinal} :
     IsGroup (∗x) ↔ x ∈ range (2 ^ · : Ordinal → _) :=
   isGroup_iff_mem_range_two_opow
@@ -296,7 +287,7 @@ theorem IsGroup.opow (h : IsGroup x) (a : Ordinal) : IsGroup (∗x.val ^ a) := b
   obtain ⟨b, hb, rfl⟩ := h
   simp [← opow_mul]
 
-/-- A version of `IsGroup.opow` stated in terms of `Ordinal`. -/
+/-- A version of `IsGroup.opow` stated in terms of {name}`Ordinal`. -/
 theorem IsGroup.opow' {x : Ordinal} (h : IsGroup (∗x)) (a : Ordinal) : IsGroup (∗x ^ a) :=
   h.opow a
 
@@ -306,7 +297,7 @@ theorem IsGroup.omul (hx : IsGroup x) (hy : IsGroup y) : IsGroup (∗(x.val * y.
   obtain ⟨c, hc, rfl⟩ := hy
   simp [← opow_add]
 
-/-- A version of `IsGroup.omul` stated in terms of `Ordinal`. -/
+/-- A version of `IsGroup.omul` stated in terms of {name}`Ordinal`. -/
 theorem IsGroup.omul' {x y : Ordinal} (hx : IsGroup (∗x)) (hy : IsGroup (∗y)) :
     IsGroup (∗(x * y)) :=
   hx.omul hy
@@ -314,11 +305,11 @@ theorem IsGroup.omul' {x y : Ordinal} (hx : IsGroup (∗x)) (hy : IsGroup (∗y)
 theorem IsGroup.pow (h : IsGroup x) (n : ℕ) : IsGroup (∗x.val ^ n) :=
   mod_cast h.opow n
 
-/-- A version of `IsGroup.pow` stated in terms of `Ordinal`. -/
+/-- A version of `IsGroup.pow` stated in terms of {name}`Ordinal`. -/
 theorem IsGroup.pow' {x : Ordinal} (h : IsGroup (∗x)) (n : ℕ) : IsGroup (∗x ^ n) :=
   h.pow n
 
-/-! ### Rings -/
+/-! ## Rings -/
 
 /-- A nimber `x` is a ring when `1 < x` and `Iio x` is closed under addition and multiplication. -/
 @[mk_iff]
@@ -410,7 +401,7 @@ theorem IsGroup.mul_le_of_forall_lt (h : IsGroup x) {y z : Nimber}
   mul_le_of_forall_ne fun a ha b hb hx ↦
     hx.not_lt (h.add_lt (h.add_lt (hrz a ha) (hyl b hb)) (hrl a ha b hb))
 
-/-- The second **simplest extension theorem**: if `x ≠ 1` is a group but not a ring, then `x` can be
+/-- The second *simplest extension theorem*: if `x ≠ 1` is a group but not a ring, then `x` can be
 written as `y * z` for some `y, z < x`. -/
 theorem IsGroup.exists_mul_of_not_isRing (h' : IsGroup x) (h : ¬IsRing x) (ne : x ≠ 1) :
     ∃ y < x, ∃ z < x, y * z = x := by
@@ -424,7 +415,7 @@ theorem IsGroup.exists_mul_of_not_isRing (h' : IsGroup x) (h : ¬IsRing x) (ne :
   · exact fun r hr l hl => iha r hr l (hr.trans ha) (hl.trans hb)
 
 -- TODO: `IsGroup (∗x)` is implied from `H'` with `b = ∗2`.
-/-- A version of `IsGroup.mul_eq_of_lt` stated in terms of `Ordinal`. -/
+/-- A version of `IsGroup.mul_eq_of_lt` stated in terms of {name}`Ordinal`. -/
 theorem IsGroup.mul_eq_of_lt' {x y z w : Ordinal}
     (hx : IsGroup (∗x)) (hy : IsGroup (∗y)) (hz : IsGroup (∗z)) (hwy : w < y)
     (H : ∀ a < y, (∗a)⁻¹ < ∗z) (H' : ∀ ⦃a b⦄, a < x → b < z → ∗a * ∗b < ∗x) :
@@ -459,7 +450,7 @@ theorem IsGroup.mul_eq_of_lt (hx : IsGroup x) (hy : IsGroup y) (hz : IsGroup z) 
     (H : ∀ a < y, a⁻¹ < z) (H' : ∀ ⦃a b⦄, a < x → b < z → a * b < x) : ∗(x.val * w.val) = x * w :=
   hx.mul_eq_of_lt' hy hz hwy H H'
 
-/-- A version of `IsRing.mul_eq_of_lt` stated in terms of `Ordinal`. -/
+/-- A version of `IsRing.mul_eq_of_lt` stated in terms of {name}`Ordinal`. -/
 theorem IsRing.mul_eq_of_lt' {x y z : Ordinal} (hx : IsRing (∗x)) (hy : IsGroup (∗y))
     (hzy : z < y) (H : ∀ z < y, (∗z)⁻¹ < ∗x) : x * z = val (∗x * ∗z) :=
   hx.toIsGroup.mul_eq_of_lt' hy hx.toIsGroup hzy H hx.mul_lt
@@ -471,7 +462,7 @@ theorem IsRing.mul_eq_of_lt (hx : IsRing x) (hy : IsGroup y)
 -- TODO: characterize nim arithmetic on the naturals.
 proof_wanted IsRing.two_two_pow (n : ℕ) : IsRing (∗(2 ^ 2 ^ n))
 
-/-! ### Fields -/
+/-! ## Fields -/
 
 /-- A nimber `x` is a field when `1 < x` and `Iio x` is closed under
 addition, multiplication, and division.
@@ -546,7 +537,7 @@ theorem IsField.mul_eq_of_lt (hx : IsRing x) (hy : IsField y) (hyx : y ≤ x) (h
     ∗(x.val * z.val) = x * z :=
   hx.mul_eq_of_lt hy.toIsGroup hzy fun _ hw ↦ (hy.inv_lt hw).trans_le hyx
 
-/-- A version of `IsField.mul_eq_of_lt` stated in terms of `Ordinal`. -/
+/-- A version of `IsField.mul_eq_of_lt` stated in terms of {name}`Ordinal`. -/
 theorem IsField.mul_eq_of_lt' {x y z : Ordinal} (hx : IsRing (∗x)) (hy : IsField (∗y))
     (hyx : y ≤ x) (hzy : z < y) : x * z = val (∗x * ∗z) :=
   hy.mul_eq_of_lt hx hyx hzy
@@ -610,12 +601,12 @@ theorem IsRing.inv_le_of_not_isField (h' : IsRing x) (h : ¬ IsField x)
   obtain rfl | hy := hy.eq_or_lt; · simp
   exact (h'.inv_lt_of_not_isField h hy).le
 
-/-- The third **simplest extension theorem**: if `x` is a ring but not a field, then `x` can be
+/-- The third *simplest extension theorem*: if `x` is a ring but not a field, then `x` can be
 written as `y⁻¹` for some `y < x`. In simpler wording, `x⁻¹ < x`. -/
 theorem IsRing.inv_lt_self_of_not_isField (h' : IsRing x) (h : ¬ IsField x) : x⁻¹ < x :=
   (inv_lt_of_not_isField_aux h' h).1
 
-/-- A version of `IsField.opow_mul_eq_of_lt` stated in terms of `Ordinal`. -/
+/-- A version of `IsField.opow_mul_eq_of_lt` stated in terms of {name}`Ordinal`. -/
 theorem IsField.opow_mul_eq_of_lt' {x z : Ordinal}
     (hx : IsField (∗x)) (y : Ordinal) (hz : z < x) : x ^ y * z = val (∗(x ^ y) * ∗z) := by
   have hx' := hx.opow' y
@@ -644,7 +635,7 @@ theorem IsField.opow_mul_eq_of_lt (hx : IsField x) (y : Ordinal) (hz : z < x) :
     ∗(val x ^ y * val z) = ∗(val x ^ y) * z :=
   hx.opow_mul_eq_of_lt' y hz
 
-/-- A version of `IsField.pow_mul_eq_of_lt` stated in terms of `Ordinal`. -/
+/-- A version of `IsField.pow_mul_eq_of_lt` stated in terms of {name}`Ordinal`. -/
 theorem IsField.pow_mul_eq_of_lt' {x z : Ordinal}
     (hx : IsField (∗x)) (n : ℕ) (hz : z < x) : x ^ n * z = val (∗(x ^ n) * ∗z) :=
   mod_cast hx.opow_mul_eq_of_lt' n hz

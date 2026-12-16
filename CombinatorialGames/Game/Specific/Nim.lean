@@ -5,7 +5,7 @@ Authors: Fox Thomson, Julia Markus Himmel, Violeta Hernández Palacios
 -/
 module
 
-public import CombinatorialGames.Game.Birthday
+public import CombinatorialGames.Game.Canonical
 public import CombinatorialGames.Game.Graph
 public import CombinatorialGames.Nimber.Basic
 
@@ -21,7 +21,7 @@ This is an impartial game; in fact, in a strong sense, it's the simplest imparti
 Sprague-Grundy theorem, any other impartial game is equivalent to some game of nim. As such, many
 results on Nim are proven in `Game.Impartial.Grundy`.
 
-We define `nim` in terms of a `Nimber` rather than an `Ordinal`, as this makes the results
+We define `nim` in terms of a `Nimber` rather than an {name}`Ordinal`, as this makes the results
 `nim (a + b) ≈ nim a + nim b` and `nim (a * b) ≈ nim a * nim b` much easier to state.
 -/
 
@@ -44,7 +44,7 @@ end GameGraph
 
 namespace IGame
 
-/-! ### Nim game -/
+/-! ## Nim game -/
 
 /-- The definition of single-heap nim, which can be viewed as a pile of stones where each player can
 take a positive number of stones from it on their turn. -/
@@ -127,6 +127,19 @@ theorem nim_equiv_iff {a b : Nimber} : nim a ≈ nim b ↔ a = b := by
 @[simp]
 theorem nim_fuzzy_iff {a b : Nimber} : nim a ‖ nim b ↔ a ≠ b := by
   rw [← NegSelfEquiv.not_equiv_iff, ne_eq, not_iff_not, nim_equiv_iff]
+
+theorem isUndominated_nim (o : Nimber) : IsUndominated (nim o) := by
+  simp
+
+@[simp]
+theorem isUnreversed_nim (o : Nimber) : IsUnreversed (nim o) := by
+  rw [isUnreversed_def]
+  simp_rw [forall_mem_moves_nim]
+  refine fun p a ha ↦ ⟨isUnreversed_nim a, fun b hb ↦ ?_⟩
+  simpa using (hb.trans ha).ne
+termination_by o
+
+@[simp] theorem isCanonical_nim (o : Nimber) : IsCanonical (nim o) := ⟨by simp, by simp⟩
 
 theorem _root_.Game.birthday_nim (o : Nimber) : Game.birthday (.mk (nim o)) = .of o.val := by
   apply ((Game.birthday_mk_le _).trans_eq (IGame.birthday_nim o)).antisymm

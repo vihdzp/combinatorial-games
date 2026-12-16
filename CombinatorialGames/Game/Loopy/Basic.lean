@@ -36,7 +36,7 @@ isomorphic to it".
 
 Although extensionality still holds, it's not always sufficient to prove two games equal. For
 instance, if `x = !{x | x}` and `y = !{y | y}`, then `x = y`, but trying to use extensionality to
-prove this just leads to a cyclic argument. Instead, we can use `LGame.eq_of_bisim`, which can
+prove this just leads to a cyclic argument. Instead, we can use `LGame.Bisimulation.eq`, which can
 roughly be interpreted as saying "if two games have the same shape, they're equal". In this case,
 the relation `r a b ↔ a = x ∧ b = y` is a bisimulation between both games, which proves their
 equality.
@@ -50,7 +50,7 @@ variable {α : Type v} {β : Type w}
 
 open Pointwise
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 -- This is problematic as an instance.
 theorem small_succ' (α : Type u) [Small.{v} α] : Small.{v + 1} α :=
@@ -71,15 +71,17 @@ theorem QPF.Cofix.unique {F : Type u → Type u} [QPF F] {α : Type u}
 
 public noncomputable section
 
-/-! ### Game moves -/
+/-! ## Game moves -/
 
-/-- The type of loopy games.
+/--
+The type of loopy games.
 
 Most games studied within game theory are terminating, which means that the `Subposition` relation
-is well-founded. A loopy game relaxes this constraint. Thus, `LGame` contains all normal `IGame`s,
-but it also contains games such as `on = {on | }`, `off = { | off}`, and `dud = {dud | dud}`.
+is well-founded. A loopy game relaxes this constraint. Thus, `IGame` embeds into `LGame`, but
+`LGame` also contains games such as `on = {on | }`, `off = { | off}`, and `dud = {dud | dud}`.
 
-See the module docstring for guidance on how to make use of this type. -/
+See the module docstring for guidance on how to make use of this type.
+-/
 def LGame := QPF.Cofix GameFunctor
 
 namespace LGame
@@ -142,15 +144,37 @@ theorem Subposition.trans_induction {motive : (x y : LGame) → Subposition x y 
   Subposition.tail_induction (fun p => of_mem_moves p x)
     (fun p y z hy hz ih => trans x y z hz (.of_mem_moves hy) ih (of_mem_moves p z y hy)) y hxy
 
+/--
+A *bisimulation* between loopy games is a relation such that, if two games are related by it, there
+exists a pairing between their left/right moves so that they are also related by it.
+
+Every bisimulation is in fact a subrelation of the equality relation. This definition thus gives a
+general method of establishing whether two loopy games are equal.
+-/
+@[expose]
+def Bisimulation (r : LGame → LGame → Prop) : Prop :=
+  ∀ x y, r x y → ∀ p, ∃ s : Set (LGame × LGame),
+    Prod.fst '' s = x.moves p ∧ Prod.snd '' s = y.moves p ∧ ∀ z ∈ s, r z.1 z.2
+
+theorem bisimulation_iff (r : LGame → LGame → Prop) :
+    Bisimulation r ↔ ∀ x y, r x y → ∀ p,
+      (∀ a ∈ x.moves p, ∃ b ∈ y.moves p, r a b) ∧
+      (∀ b ∈ y.moves p, ∃ a ∈ x.moves p, r a b) := by
+  refine ⟨fun H x y hxy p ↦ ?_, fun H x y hxy p ↦ ?_⟩
+  · have := H x y hxy p
+    grind
+  · refine ⟨{z | z.1 ∈ x.moves p ∧ z.2 ∈ y.moves p ∧ r z.1 z.2}, ?_, ?_, fun _ hz ↦ hz.2.2⟩ <;>
+      (ext; simp; grind)
+
 set_option backward.isDefEq.respectTransparency false in
-/-- Two loopy games are equal when there exists a bisimulation between them.
+/--
+Two loopy games are equal when there exists a bisimulation between them.
 
 A way to think about this is that `r` defines a pairing between nodes of the game trees, which then
-shows that the trees are isomorphic. -/
-theorem eq_of_bisim (r : LGame → LGame → Prop)
-    (H : ∀ x y, r x y → ∀ p, (∃ s : Set (LGame × LGame),
-      Prod.fst '' s = x.moves p ∧ Prod.snd '' s = y.moves p ∧ ∀ z ∈ s, r z.1 z.2))
-    {x y : LGame.{u}} (hxy : r x y) : x = y := by
+shows that the trees are isomorphic.
+-/
+theorem Bisimulation.eq (r : LGame → LGame → Prop)
+    (H : Bisimulation r) {x y : LGame.{u}} (hxy : r x y) : x = y := by
   refine QPF.Cofix.bisim r (fun x y hxy ↦ ?_) x y hxy
   choose s hs₁ hs₂ hs using H _ _ hxy
   simp_rw [Set.ext_iff, mem_image, Prod.exists, exists_and_right, exists_eq_right] at *
@@ -165,17 +189,22 @@ theorem eq_of_bisim (r : LGame → LGame → Prop)
     specialize hs₂ p
     cases p <;> simpa [GameFunctor.map_def, ← range_comp]
 
+theorem Bisimulation.le_eq {r : LGame → LGame → Prop} (H : Bisimulation r) : r ≤ Eq :=
+  @H.eq r
+
 /-- Two `LGame`s are equal when their move sets are.
 
 This is not always sufficient to prove that two games are equal. For instance, if `x = !{x | x}` and
 `y = !{y | y}`, then `x = y`, but trying to use extensionality to prove this just leads to a cyclic
-argument. For these situations, you can use `eq_of_bisim` instead. -/
+argument. For these situations, you can use `Bisimulation.eq` instead. -/
 @[ext]
 protected theorem ext {x y : LGame.{u}}
     (h : ∀ p, x.moves p = y.moves p) : x = y := by
-  refine eq_of_bisim (fun i j ↦ ∀ p, i.moves p = j.moves p) (fun x y hxy ↦ ?_) h
-  refine fun p ↦ ⟨(fun i ↦ (i, i)) '' x.moves p, ?_⟩
-  simp_all [image_image, - Player.forall]
+  refine Bisimulation.eq (fun i j ↦ ∀ p, i.moves p = j.moves p) ?_ h
+  rw [bisimulation_iff]
+  intro x y hxy p
+  simp only [hxy p]
+  exact ⟨fun a ha ↦ ⟨a, ha, fun _ ↦ rfl⟩, fun b hb ↦ ⟨b, hb, fun _ ↦ rfl⟩⟩
 
 -- The default corecursion principle we get from `QPF` has inconvenient type universes, so we prove
 -- a more general version.
@@ -269,15 +298,17 @@ attribute [irreducible] LGame
 theorem hom_unique_apply {mov : Player → α → Set α} (f g : α → LGame.{u})
     (hf : ∀ p, moves p ∘ f = image f ∘ mov p)
     (hg : ∀ p, moves p ∘ g = image g ∘ mov p) (x) : f x = g x := by
-  refine eq_of_bisim (fun a b ↦ ∃ y, f y = a ∧ g y = b) ?_ ⟨x, rfl, rfl⟩
+  refine Bisimulation.eq (fun a b ↦ ∃ y, f y = a ∧ g y = b) ?_ ⟨x, rfl, rfl⟩
+  rw [bisimulation_iff]
   rintro _ _ ⟨y, rfl, rfl⟩ p
-  refine ⟨(fun z ↦ (f z, g z)) '' mov p y, ?_, ?_, ?_⟩
-  · rw [image_image]
-    exact (congrFun (hf p) y).symm
-  · rw [image_image]
-    exact (congrFun (hg p) y).symm
-  · rw [forall_mem_image]
-    exact fun z hz => ⟨z, rfl, rfl⟩
+  have hf' : (f y).moves p = f '' mov p y := congrFun (hf p) y
+  have hg' : (g y).moves p = g '' mov p y := congrFun (hg p) y
+  rw [hf', hg']
+  constructor
+  · rintro _ ⟨z, hz, rfl⟩
+    exact ⟨g z, ⟨z, hz, rfl⟩, z, rfl, rfl⟩
+  · rintro _ ⟨z, hz, rfl⟩
+    exact ⟨f z, ⟨z, hz, rfl⟩, z, rfl, rfl⟩
 
 theorem hom_unique {mov : Player → α → Set α} (f g : α → LGame.{u})
     (hf : ∀ p, moves p ∘ f = image f ∘ mov p)
@@ -340,7 +371,7 @@ theorem moves_right_ofSets (l r : Set LGame) [Small.{u} l] [Small.{u} r] :
     !{l | r}ᴿ = r :=
   moves_ofSets ..
 
-/-! ### Basic games -/
+/-! ## Basic games -/
 
 /-- The game `0 = !{∅ | ∅}`. -/
 instance : Zero LGame := ⟨!{fun _ ↦ ∅}⟩
@@ -369,7 +400,7 @@ theorem on_eq : on = !{{on} | ∅} := by ext p; cases p <;> simp
 theorem eq_on {x : LGame} : x = on ↔ xᴸ = {x} ∧ xᴿ = ∅ := by
   refine ⟨?_, fun hx ↦ ?_⟩
   · simp_all
-  · refine eq_of_bisim (fun a b ↦ a = x ∧ b = on) ?_ ⟨rfl, rfl⟩
+  · refine Bisimulation.eq (fun a b ↦ a = x ∧ b = on) ?_ ⟨rfl, rfl⟩
     rintro a b ⟨rfl, rfl⟩
     refine Player.rec ⟨{(a, on)}, ?_⟩ ⟨∅, ?_⟩ <;> simp_all
 
@@ -383,7 +414,7 @@ theorem off_eq : off = !{∅ | {off}} := by ext p; cases p <;> simp
 theorem eq_off {x : LGame} : x = off ↔ xᴸ = ∅ ∧ xᴿ = {x} := by
   refine ⟨?_, fun hx ↦ ?_⟩
   · simp_all
-  · refine eq_of_bisim (fun a b ↦ a = x ∧ b = off) ?_ ⟨rfl, rfl⟩
+  · refine Bisimulation.eq (fun a b ↦ a = x ∧ b = off) ?_ ⟨rfl, rfl⟩
     rintro a b ⟨rfl, rfl⟩
     refine Player.rec ⟨∅, ?_⟩ ⟨{(a, off)}, ?_⟩ <;> simp_all
 
@@ -396,7 +427,7 @@ theorem dud_eq : dud = !{{dud} | {dud}} := by ext p; cases p <;> simp
 theorem eq_dud {x : LGame} : x = dud ↔ xᴸ = {x} ∧ xᴿ = {x} := by
   refine ⟨?_, fun hx ↦ ?_⟩
   · simp_all
-  · refine eq_of_bisim (fun a b ↦ a = x ∧ b = dud) ?_ ⟨rfl, rfl⟩
+  · refine Bisimulation.eq (fun a b ↦ a = x ∧ b = dud) ?_ ⟨rfl, rfl⟩
     rintro a b ⟨rfl, rfl⟩
     refine fun p ↦ ⟨{(a, dud)}, ?_⟩; cases p <;> simp_all
 
@@ -413,7 +444,7 @@ theorem tis_eq : tis = !{{tisn} | ∅} := by ext p; cases p <;> simp
 @[simp] theorem moves_right_tisn : tisnᴿ = {tis} := by simp [tis, tisn]
 theorem tisn_eq : tisn = !{∅ | {tis}} := by ext p; cases p <;> simp
 
-/-! ### Negation -/
+/-! ## Negation -/
 
 /-- The negative of a game is defined by `-!{s | t} = !{-t | -s}`. -/
 @[no_expose]
@@ -445,7 +476,7 @@ theorem moves_neg (p : Player) (x : LGame) : (-x).moves p = -x.moves (-p) := by
 theorem neg_ofSets (s t : Set LGame.{u}) [Small.{u} s] [Small.{u} t] : -!{s | t} = !{-t | -s} := by
   ext p; cases p <;> simp
 
-theorem neg_ofSets' (st : Player → Set LGame) [Small (st left)] [Small (st right)] :
+theorem neg_ofSets' (st : Player → Set LGame) [∀ p, Small (st p)] :
     -!{st} = !{fun p ↦ -st (-p)} := by
   rw [ofSets_eq_ofSets_cases, ofSets_eq_ofSets_cases fun _ ↦ -_, neg_ofSets]
   rfl
@@ -464,7 +495,7 @@ instance : NegZeroClass LGame where
 
 @[simp]
 theorem neg_tis : -tis = tisn := by
-  refine eq_of_bisim (fun a b ↦ a = -tis ∧ b = tisn ∨ a = -tisn ∧ b = tis) ?_ (.inl ⟨rfl, rfl⟩)
+  refine Bisimulation.eq (fun a b ↦ a = -tis ∧ b = tisn ∨ a = -tisn ∧ b = tis) ?_ (.inl ⟨rfl, rfl⟩)
   intro x y hxy p
   use x.moves p ×ˢ y.moves p
   rcases hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> cases p <;> simp
@@ -473,7 +504,7 @@ theorem neg_tis : -tis = tisn := by
 theorem neg_tisn : -tisn = tis := by
   rw [← neg_tis, neg_neg]
 
-/-! ### Addition -/
+/-! ## Addition -/
 
 /-- The sum of `x = !{s₁ | t₁}` and `y = !{s₂ | t₂}` is `!{s₁ + y, x + s₂ | t₁ + y, x + t₂}`. -/
 @[no_expose]
@@ -506,13 +537,13 @@ theorem add_eq_zero_iff {x y : LGame} : x + y = 0 ↔ x = 0 ∧ y = 0 := by
   constructor <;> simp_all [LGame.ext_iff]
 
 private theorem add_zero' (x : LGame) : x + 0 = x := by
-  refine eq_of_bisim (fun x y ↦ x = y + 0) ?_ rfl
+  refine Bisimulation.eq (fun x y ↦ x = y + 0) ?_ rfl
   rintro a b rfl
   refine fun p ↦ ⟨(fun x ↦ (x + 0, x)) '' b.moves p, ?_⟩
   simp [image_image]
 
 private theorem add_comm' (x y : LGame) : x + y = y + x := by
-  apply eq_of_bisim (fun x y ↦ ∃ a b, x = a + b ∧ y = b + a) ?_ ⟨x, y, rfl, rfl⟩
+  apply Bisimulation.eq (fun x y ↦ ∃ a b, x = a + b ∧ y = b + a) ?_ ⟨x, y, rfl, rfl⟩
   rintro _ _ ⟨a, b, rfl, rfl⟩
   refine fun p ↦
     ⟨(fun x ↦ (x + b, b + x)) '' a.moves p ∪
@@ -523,7 +554,7 @@ private theorem add_comm' (x y : LGame) : x + y = y + x := by
     constructorm* _ ∧ _ <;> intro _ _ <;> exact ⟨_, _, rfl, rfl⟩
 
 private theorem add_assoc' (x y z : LGame) : x + y + z = x + (y + z) := by
-  apply eq_of_bisim (fun x y ↦ ∃ a b c, x = a + b + c ∧ y = a + (b + c)) ?_ ⟨x, y, z, rfl, rfl⟩
+  apply Bisimulation.eq (fun x y ↦ ∃ a b c, x = a + b + c ∧ y = a + (b + c)) ?_ ⟨x, y, z, rfl, rfl⟩
   rintro _ _ ⟨a, b, c, rfl, rfl⟩
   refine fun p ↦
     ⟨(fun x ↦ (x + b + c, x + (b + c))) '' a.moves p ∪
@@ -552,7 +583,7 @@ theorem off_add_on : off + on = dud := by
 
 @[simp]
 theorem add_dud (x : LGame) : x + dud = dud := by
-  refine eq_of_bisim (fun x y ↦ (∃ b, x = b + dud) ∧ y = dud) ?_ ⟨⟨x, rfl⟩, rfl⟩
+  refine Bisimulation.eq (fun x y ↦ (∃ b, x = b + dud) ∧ y = dud) ?_ ⟨⟨x, rfl⟩, rfl⟩
   rintro _ _ ⟨⟨x, rfl⟩, rfl⟩
   refine fun p ↦
     ⟨insert (x + dud, dud) ((fun y ↦ (y + dud, dud)) '' x.moves p), ?_, ?_, ?_⟩
@@ -597,7 +628,7 @@ theorem moves_sub (p : Player) (x y : LGame) :
   simp [sub_eq_add_neg]
 
 private theorem neg_add' (x y : LGame) : -(x + y) = -x + -y := by
-  refine eq_of_bisim (fun x y ↦ ∃ a b, x = -(a + b) ∧ y = -a + -b) ?_ ⟨x, y, rfl, rfl⟩
+  refine Bisimulation.eq (fun x y ↦ ∃ a b, x = -(a + b) ∧ y = -a + -b) ?_ ⟨x, y, rfl, rfl⟩
   rintro _ _ ⟨a, b, rfl, rfl⟩
   refine fun p ↦
     ⟨(fun x ↦ (-(x + b), -x + -b)) '' a.moves (-p) ∪
@@ -625,7 +656,7 @@ theorem off_sub_off : off - off = dud := by
 theorem sub_dud (x : LGame) : x - dud = dud := by
   simp [sub_eq_add_neg]
 
-/-! ### Multiplication -/
+/-! ## Multiplication -/
 
 /-- Given two game graphs drawn on types `α` and `β`, the graph for the product can be drawn on the
 type `Multiset (Player × α × β)`. Each term corresponds to a sum `Σ ±aᵢ * bᵢ`, where `aᵢ` and `bᵢ`
@@ -891,7 +922,7 @@ theorem corec_neg (init : MulTy α β) :
 theorem corec_add (init₁ init₂ : MulTy α β) :
     corec (MulTy.moves · movα movβ) (init₁ + init₂) =
     corec (MulTy.moves · movα movβ) init₁ + corec (MulTy.moves · movα movβ) init₂ := by
-  refine eq_of_bisim (fun a b ↦ ∃ x y,
+  refine Bisimulation.eq (fun a b ↦ ∃ x y,
     a = corec (MulTy.moves · movα movβ) (x + y) ∧
     b = corec (MulTy.moves · movα movβ) x + corec (MulTy.moves · movα movβ) y) ?_
     ⟨_, _, rfl, rfl⟩
@@ -991,7 +1022,7 @@ instance : MulZeroClass LGame where
   mul_zero x := by ext p; cases p <;> simp
 
 private theorem one_mul' (x : LGame) : 1 * x = x := by
-  refine eq_of_bisim (fun x y ↦ x = 1 * y) ?_ rfl
+  refine Bisimulation.eq (fun x y ↦ x = 1 * y) ?_ rfl
   rintro _ x rfl p
   use (fun z ↦ (1 * z, z)) '' x.moves p
   aesop
@@ -1014,7 +1045,7 @@ instance : HasDistribNeg LGame where
   neg_mul := private neg_mul'
   mul_neg _ _ := by rw [mul_comm, neg_mul', mul_comm]
 
-/-! ### Stoppers -/
+/-! ## Stoppers -/
 
 /-- A game is a stopper for player `p` when an alternating sequence of moves starting with said
 player always terminates. -/

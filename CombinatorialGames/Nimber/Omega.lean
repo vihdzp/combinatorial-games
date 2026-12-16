@@ -23,7 +23,7 @@ universe u v
 
 open Cardinal Order Ordinal Set
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 theorem InitialSeg.le_of_strictMono {α β : Type*} [LinearOrder α] [LinearOrder β] [WellFoundedLT α]
     (f : α ≤i β) {g : α → β} (hg : StrictMono g) (x : α) : f x ≤ g x := by
@@ -61,13 +61,9 @@ theorem Ordinal.enum_ord_cof_le {s : Set Ordinal} (hs : IsClub s) {x : Ordinal}
   · apply isSuccLimit_ord
     rwa [aleph0_le_cof_iff, one_lt_cof_iff]
 
-@[simp]
-theorem Ordinal.one_le_lift_iff {x : Ordinal.{u}} : 1 ≤ Ordinal.lift.{v} x ↔ 1 ≤ x := by
-  simpa using Ordinal.lift_le (a := 1)
-
 namespace Nimber
 
-/-! ### ω is a field -/
+/-! ## ω is a field -/
 
 theorem IsAlgClosed.omega0_le {x : Nimber} (hx : IsAlgClosed x) : ∗ω ≤ x := by
   contrapose! hx
@@ -75,7 +71,7 @@ theorem IsAlgClosed.omega0_le {x : Nimber} (hx : IsAlgClosed x) : ∗ω ≤ x :=
   obtain ⟨n, rfl⟩ := hx
   intro hn
   have hi : Infinite (Iio _) := hn.isAlgClosed.instInfinite
-  rw [← Cardinal.aleph0_le_mk_iff, cardinalMk_Iio, lift_card, aleph0_le_card, omega0_le_lift] at hi
+  rw [← Cardinal.aleph0_le_mk_iff] at hi
   simpa using hi.not_gt
 
 -- TODO: prove this as a corollary of the classification of quadratic extensions.
@@ -132,7 +128,7 @@ theorem of_omega0_opow_add {x y : Ordinal} (hy : y < ω ^ x) : ∗(ω ^ x + y) =
 theorem of_omega0_opow_mul_natCast (x : Ordinal) (n : ℕ) : ∗(ω ^ x * n) = ∗ω ^ x * ∗n := by
   simpa using of_omega0_opow_mul_natCast_add (opow_pos x omega0_pos) n
 
-/-! ### Cardinality of closures -/
+/-! ## Cardinality of closures -/
 
 theorem card_fieldClosure {x : Nimber} (hx : ∗ω ≤ x) : (fieldClosure x).val.card = x.val.card := by
   have h1x : 1 < x := (of.lt_iff_lt.2 one_lt_omega0).trans_le hx

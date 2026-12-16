@@ -22,7 +22,7 @@ the standard definition of natural operations as "polynomial operations on the C
 - `ofAddMonoidAlgebra_def`: an explicit characterization of the map `ℕ[NatOrdinal] → NatOrdinal`.
 -/
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 namespace Ordinal
 
@@ -110,7 +110,7 @@ theorem toAddMonoidAlgebra_ofAddMonoidAlgebra (x) :
     toAddMonoidAlgebra (ofAddMonoidAlgebra x) = x := by
   ext e
   simp only [ofAddMonoidAlgebra, coeff_toAddMonoidAlgebra, val_of]
-  rw [CNF.coeff_eval one_lt_omega0] <;> simp
+  rw [CNF.coeff_eval] <;> simp
 
 @[simp]
 theorem ofAddMonoidAlgebra_toAddMonoidAlgebra (x) :
