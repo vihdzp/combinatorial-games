@@ -197,14 +197,14 @@ theorem length_eq_zero_iff {x : SignExpansion} : length x = 0 ↔ x = 0 := by
 theorem apply_zero_eq_zero_iff {x : SignExpansion} : x 0 = 0 ↔ x = 0 := by
   cases s : x 0 with
   | zero =>
-    simp_rw [SignType.zero_eq_zero, true_iff]
+    apply iff_of_true rfl
     rwa [← length_eq_zero_iff, ← nonpos_iff_eq_zero, ← WithTop.coe_zero, ← apply_eq_zero]
-  | pos =>
-    simp_rw [SignType.pos_eq_one, one_ne_zero, false_iff]
+  | one =>
+    apply iff_of_false one_ne_zero
     rintro rfl
     simp at s
-  | neg =>
-    simp_rw [SignType.neg_eq_neg_one, SignType.neg_eq_zero_iff, one_ne_zero, false_iff]
+  | neg_one =>
+    apply iff_of_false (by simp)
     rintro rfl
     simp at s
 
