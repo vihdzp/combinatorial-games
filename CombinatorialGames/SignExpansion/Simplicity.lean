@@ -9,7 +9,7 @@ public import CombinatorialGames.SignExpansion.Basic
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Order.ConditionallyCompleteLattice.WithTop
 
-public import Mathlib.Order.PiLex
+import CombinatorialGames.Mathlib.WithTop
 
 /-!
 # Simplicity relation
@@ -38,6 +38,23 @@ theorem Pi.cmp_toLex_of_minimal {α β : Type*} [LinearOrder α] [WellFoundedLT 
   · rw [hi'.cmp_eq_gt, eq_comm, cmp_eq_gt_iff]
     refine ⟨i, fun j hj ↦ .symm ?_, hi'⟩
     simpa using hi.not_prop_of_lt hj
+
+@[simp]
+theorem Function.isConstOn_pair {α β : Type*} {f : α → β} {x y : α} :
+    f.IsConstOn {x, y} ↔ f x = f y := by
+  simp +contextual [Function.IsConstOn]
+
+theorem Function.exists_apply_ne_of_not_isConstOn {α β : Type*} {f : α → β} {s : Set α}
+    (hf : ¬ f.IsConstOn s) (y : β) : ∃ x ∈ s, f x ≠ y := by
+  contrapose! hf
+  intro a ha b hb
+  rw [hf a ha, hf b hb]
+
+theorem SignType.le_zero_iff {s : SignType} : s ≤ 0 ↔ s ≠ 1 := by decide +revert
+theorem SignType.zero_le_iff {s : SignType} : 0 ≤ s ↔ s ≠ -1 := by decide +revert
+
+@[simp] theorem SignType.bot_eq_neg_one : (⊥ : SignType) = -1 := rfl
+@[simp] theorem SignType.top_eq_one : (⊤ : SignType) = 1 := rfl
 
 open SignExpansion
 
@@ -181,7 +198,7 @@ instance : InfSet Simplicity where
   else ⊥
 
 @[simp]
-theorem sInf_empty : sInf ∅ = (⊥ : Simplicity) :=
+protected theorem sInf_empty : sInf ∅ = (⊥ : Simplicity) :=
   dite_eq_right (by simp)
 
 private theorem sInf_eq_of_mem {s : Set Simplicity} {x : Simplicity} (hx : x ∈ s) :
@@ -205,13 +222,10 @@ theorem length_sInf_le {s : Set Simplicity} {o : NatOrdinal}
   rw [sInf_eq_of_mem hx, val_of, length_trunc, min_le_iff]
   exact .inr <| sInf_le ⟨o, ⟨ho, rfl⟩⟩
 
-theorem le_length_sInf {s : Set Simplicity} {x : Simplicity} (hx : x ∈ s)
-    {o : WithTop NatOrdinal} (hox : o ≤ x.val.length)
-    (ho : ∀ a : NatOrdinal, a < o → Function.IsConstOn (fun x ↦ x a) s) :
-    o ≤ (sInf s).val.length := by
-  rw [sInf_eq_of_mem hx, val_of, length_trunc, le_min_iff]
-  use hox
-  simpa [not_imp_comm]
+theorem isConstOn_of_lt_length_sInf {s : Set Simplicity} {o : NatOrdinal}
+    (ho : o < (sInf s).val.length) : Function.IsConstOn (fun x ↦ x o) s := by
+  contrapose! ho
+  exact length_sInf_le ho
 
 theorem isGLB_sInf_of_nonempty {s : Set Simplicity} (hs : s.Nonempty) : IsGLB s (sInf s) := by
   constructor <;> intro x hx
@@ -222,10 +236,10 @@ theorem isGLB_sInf_of_nonempty {s : Set Simplicity} (hs : s.Nonempty) : IsGLB s 
     apply le_trunc_of_le_of_length_le (hx hy)
     rw [le_sInf_iff]
     rintro i ⟨o, H, rfl⟩
-    rw [Set.mem_ofPred, Function.not_isConstOn_iff_exists_apply_ne] at H
-    obtain ⟨x, hx, y, hy, H⟩ := H
+    dsimp [Function.IsConstOn] at H
+    contrapose! H
+    intro a ha b hb
     rw [← apply_ne_zero] at H
-    dsimp
     rw [← apply_eq_of_le (hx ha) H, ← apply_eq_of_le (hx hb) H]
 
 theorem sInf_le {s : Set Simplicity} {x : Simplicity} (hx : x ∈ s) : sInf s ≤ x :=
@@ -236,17 +250,6 @@ instance : OrderInfSet Simplicity where
     obtain rfl | hs := s.eq_empty_or_nonempty
     · simp at hx
     · exact isGLB_sInf_of_nonempty hs
-
-instance : SemilatticeInf Simplicity :=
-  .ofIsGLB _ fun a b ↦ isGLB_sInf_of_nonempty (by simp)
-
-theorem sInf_pair (x y : Simplicity) : sInf {x, y} = x ⊓ y := (rfl)
-
-instance instCompleteSemilatticeInfWithTop : CompleteSemilatticeInf (WithTop Simplicity) where
-  isGLB_sInf s := by
-    refine WithTop.isGLB_sInf_of_preimage (fun hs ↦ isGLB_sInf_of_nonempty ?_)
-      (OrderBot.bddBelow _)
-    rwa [WithTop.nonempty_preimage_some_iff]
 
 theorem length_sInf_eq_top_iff {s : Set Simplicity} :
     (sInf s).val.length = ⊤ ↔ ∃ x : Simplicity, x.val.length = ⊤ ∧ s = {x} := by
@@ -265,76 +268,97 @@ theorem length_sInf_eq_top_iff {s : Set Simplicity} :
   · rintro ⟨x, hx, rfl⟩
     simpa
 
+theorem small_sInf_of_nontrivial {s : Set Simplicity} (hs : s.Nontrivial) :
+    (sInf s).val.Small := by
+  contrapose! hs
+  rw [small_iff_length_ne_top, not_ne_iff, length_sInf_eq_top_iff] at hs
+  obtain ⟨x, -, rfl⟩ := hs
+  exact Set.subsingleton_singleton
+
+theorem not_isConstOn_apply_sInf {s : Set Simplicity} (hs : s.Nontrivial) :
+    haveI := small_sInf_of_nontrivial hs
+    ¬ Function.IsConstOn (fun x ↦ x (Small.length (sInf s).val)) s := by
+  have ⟨i, hi, hi'⟩ := csInf_mem (α := WithTop NatOrdinal)
+    (s := (↑) '' {i | ¬ Function.IsConstOn (fun x : Simplicity ↦ x i) s}) ?_
+  · dsimp at hi
+    obtain ⟨x, hx, hx'⟩ := Function.exists_apply_ne_of_not_isConstOn hi 0
+    rw [← val_apply, apply_ne_zero] at hx'
+    convert hi
+    apply Small.length_eq
+    rw [sInf_eq_of_mem hx]
+    simpa [hi'] using hx'.le
+  · rw [Set.image_nonempty]
+    contrapose! hs
+    simp_rw [Set.ext_iff, Set.mem_ofPred, Set.notMem_empty, iff_false, not_not] at hs
+    intro x hx y hy
+    ext i
+    exact hs i hx hy
+
+instance : SemilatticeInf Simplicity :=
+  .ofIsGLB _ fun a b ↦ isGLB_sInf_of_nonempty (by simp)
+
+theorem sInf_pair (x y : Simplicity) : sInf {x, y} = x ⊓ y := (rfl)
+
+theorem length_inf_le {x y : Simplicity} {o : NatOrdinal} (ho : x o ≠ y o) :
+    (x ⊓ y).val.length ≤ o :=
+  length_sInf_le (by simpa)
+
+theorem apply_eq_of_lt_length_inf {x y : Simplicity} {o : NatOrdinal} (h : o < (x ⊓ y).val.length) :
+    x o = y o := by
+  apply isConstOn_of_lt_length_sInf h <;> simp
+
+theorem small_inf_of_ne {x y : Simplicity} (h : x ≠ y) : (x ⊓ y).val.Small :=
+  small_sInf_of_nontrivial (Set.nontrivial_pair h)
+
+theorem apply_inf_ne {x y : Simplicity} (h : x ≠ y) :
+    haveI := small_inf_of_ne h
+    x (Small.length (x ⊓ y).val) ≠ y (Small.length (x ⊓ y).val) := by
+  simpa [sInf_pair] using not_isConstOn_apply_sInf (Set.nontrivial_pair h)
+
 theorem eq_of_length_inf_eq_top {x y : Simplicity} (h : (x ⊓ y).val.length = ⊤) : x = y := by
   rw [← sInf_pair, length_sInf_eq_top_iff] at h
   obtain ⟨a, _, ha⟩ := h
   obtain ⟨rfl, rfl⟩ : x = a ∧ y = a := by simpa using ha.le
   rfl
 
-theorem apply_eq_of_lt_length_inf {x y : Simplicity} {o : NatOrdinal} (h : o < (x ⊓ y).val.length) :
-    x o = y o := by
-  trans (x ⊓ y) o
-  · rw [eq_comm]
-    apply apply_eq_of_le inf_le_left
-    rwa [← val_apply, apply_ne_zero]
-  · apply apply_eq_of_le inf_le_right
-    rwa [← val_apply, apply_ne_zero]
-
-theorem apply_length_inf_ne {x y : Simplicity} {o : NatOrdinal} (h : (x ⊓ y).val.Small) :
-    x (Small.length (x ⊓ y).val) ≠ y (Small.length (x ⊓ y).val) := by
-
-
-#exit
 theorem _root_.SignExpansion.cmp_apply_length_inf {x y : SignExpansion}
     (h : (of x ⊓ of y).val.Small) :
     cmp (x (Small.length (of x ⊓ of y).val)) (y (Small.length (of x ⊓ of y).val)) = cmp x y := by
-  apply Pi.cmp_toLex_of_minimal
-  constructor
-  ·
-  sorry
+  obtain rfl | hxy := eq_or_ne x y
+  · simp
+  · apply Pi.cmp_toLex_of_minimal
+    constructor
+    · exact apply_inf_ne hxy
+    · intro o ho ho'
+      contrapose! ho
+      rw [WithTop.lt_untop_iff] at ho
+      exact apply_eq_of_lt_length_inf ho
 
 theorem _root_.SignExpansion.lt_iff_apply_inf {x y : SignExpansion} (h : (of x ⊓ of y).val.Small) :
     x < y ↔ x (Small.length (of x ⊓ of y).val) < y (Small.length (of x ⊓ of y).val) := by
-  constructor
-  · rintro ⟨i, hi, hi'⟩
-    obtain hil | rfl | hil := lt_trichotomy i (Small.length (of x ⊓ of y).val)
-    · contrapose! hi'
-      simp_rw [Pi.toLex_apply, ← of_apply]
-      apply (apply_eq_of_lt_length_inf _).ge
-      simpa using hil
-    · exact hi'
-    · have := hi _ hil
-      simp at this
-  -- TODO: we're missing a lemma to unfold `Pi.Lex`.
-  change (∃ _, _) ↔ _
-  dsimp
+  rw [lt_iff_lt_of_cmp_eq_cmp (SignExpansion.cmp_apply_length_inf h)]
 
-#exit
-theorem _root_.SignExpansion.apply_inf_ne {x y : SignExpansion} (h : (of x ⊓ of y).val.Small) :
-    x (Small.length (of x ⊓ of y).val) ≠ y (Small.length (of x ⊓ of y).val) := by
-
-  sorry
-
-#exit
-theorem _root_.SignExpansion.inf_mem_Ioo {x y : SignExpansion} (h : x < y) :
-    (of x ⊓ of y).val ∈ Set.Ioo x y := by
+theorem _root_.SignExpansion.inf_mem_Icc {x y : SignExpansion} (h : x < y) :
+    (of x ⊓ of y).val ∈ Set.Icc x y := by
   cases ho : (of x ⊓ of y).val.length with
   | top =>
     obtain rfl : x = y := by simpa using eq_of_length_inf_eq_top ho
     cases h.false
   | coe o =>
+    have := Small.of_length_le_coe ho.le
     constructor
-    · use o
-      dsimp
-      constructor
-      · intro i hi
-        rw [← of_apply, eq_comm]
-        apply apply_eq_of_le inf_le_left
-        grw [← val_apply, apply_ne_zero, hi, ho]
-      · conv_rhs => rw [← val_apply, apply_eq_zero.2 ho.le]
-        rw [SignType.neg_iff]
+    · rw [← le_iff_le_of_cmp_eq_cmp (SignExpansion.cmp_apply_length_inf (by simpa))]
+      rw [← lt_iff_lt_of_cmp_eq_cmp (SignExpansion.cmp_apply_length_inf this)] at h
+      simpa [SignType.lt_one_iff] using h.lt_top
+    · rw [← le_iff_le_of_cmp_eq_cmp (SignExpansion.cmp_apply_length_inf (by simpa))]
+      rw [← lt_iff_lt_of_cmp_eq_cmp (SignExpansion.cmp_apply_length_inf this)] at h
+      simpa [SignType.neg_one_lt_iff] using h.bot_lt
 
-#exit
+instance instCompleteSemilatticeInfWithTop : CompleteSemilatticeInf (WithTop Simplicity) where
+  isGLB_sInf s := by
+    refine WithTop.isGLB_sInf_of_preimage (fun hs ↦ isGLB_sInf_of_nonempty ?_)
+      (OrderBot.bddBelow _)
+    rwa [WithTop.nonempty_preimage_some_iff]
 
 /-! ## Supremum -/
 

@@ -319,9 +319,17 @@ theorem length_trunc (x : SignExpansion) (o : WithTop NatOrdinal) :
   cases c <;> simp [← apply_eq_zero, trunc, imp_iff_or_not]
 
 @[simp]
-theorem small_trunc (x : SignExpansion) (o : NatOrdinal) : (x ↾ o).Small := by
+theorem small_trunc_coe (x : SignExpansion) (o : NatOrdinal) : (x ↾ o).Small := by
   rw [small_iff_length_ne_top, length_trunc]
   exact (min_lt_of_right_lt <| WithTop.coe_lt_top o).ne
+
+instance small_trunc (x : SignExpansion.{u}) [x.Small] (o : WithTop NatOrdinal) : (x ↾ o).Small :=
+  Small.of_length_le_coe (o := Small.length x) (by simp)
+
+@[simp]
+theorem Small.length_trunc (x : SignExpansion) [x.Small] (o : NatOrdinal) :
+    Small.length (x ↾ o) = min (Small.length x) o := by
+  simp [← WithTop.coe_inj]
 
 @[simp]
 theorem trunc_eq_self {x : SignExpansion} {o : WithTop NatOrdinal} : x ↾ o = x ↔ x.length ≤ o := by
@@ -351,9 +359,6 @@ theorem trunc_zero_right (x : SignExpansion) : x ↾ 0 = 0 := by
 
 theorem trunc_top_right {x : SignExpansion} : x ↾ ⊤ = x := by
   simp
-
-instance Small.trunc (x : SignExpansion.{u}) [x.Small] (o : WithTop NatOrdinal) : (x ↾ o).Small :=
-  Small.of_length_le_coe (o := Small.length x) (by simp)
 
 instance Small.small_range_trunc (x : SignExpansion.{u}) [x.Small] :
     Small.{u} (Set.range x.trunc) := by
