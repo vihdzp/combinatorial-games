@@ -492,7 +492,7 @@ theorem eq_of_length_eq_of_forall_le_ge {x y : SignExpansion} (hxy : x.length = 
   simp_rw [Player.forall_le_imp_le_iff_lt_imp_lt] at hle
   exact eq_of_length_eq_of_forall_lt_imp hxy hle
 
-/-- Truncations of `x` are cofinal in the set of smaller sequences to the left of `x`. -/
+/-- Left truncations of `x` are cofinal in the set of smaller sequences to the left of `x`. -/
 theorem exists_trunc_btwn_of_lt {x y : SignExpansion} (h : y < x) (hy : y.length < x.length) :
     ∃ o : NatOrdinal, o < x.length ∧ x ↾ o ∈ Set.Ico y x := by
   rw [lt_iff_toLex] at h
@@ -523,7 +523,7 @@ theorem exists_trunc_btwn_of_lt {x y : SignExpansion} (h : y < x) (hy : y.length
         rw [← apply_ne_zero, hyo]
         decide
 
-/-- Truncations of `x` are cofinal in the set of smaller sequences to the right of `x`. -/
+/-- Right truncations of `x` are cofinal in the set of smaller sequences to the right of `x`. -/
 theorem exists_trunc_btwn_of_gt {x y : SignExpansion} (h : x < y) (hy : y.length < x.length) :
     ∃ o : NatOrdinal, o < x.length ∧ x ↾ o ∈ Set.Ioc x y := by
   revert h hy
