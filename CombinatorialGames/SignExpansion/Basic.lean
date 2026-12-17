@@ -310,7 +310,7 @@ theorem coe_trunc (x : SignExpansion) (o : WithTop NatOrdinal) :
   rfl
 
 @[simp]
-theorem neg_trunc (x : SignExpansion) (o : WithTop NatOrdinal) : -x ↾ o = (-x) ↾ o := by
+theorem trunc_neg (x : SignExpansion) (o : WithTop NatOrdinal) : (-x) ↾ o = -x ↾ o := by
   aesop
 
 theorem trunc_apply_of_coe_lt {x : SignExpansion} {o₁ : WithTop NatOrdinal}
@@ -492,13 +492,43 @@ theorem eq_of_length_eq_of_forall_le_ge {x y : SignExpansion} (hxy : x.length = 
   simp_rw [Player.forall_le_imp_le_iff_lt_imp_lt] at hle
   exact eq_of_length_eq_of_forall_lt_imp hxy hle
 
-theorem exists_trunc_btwn_of_lt {x y : SignExpansion} (h : y < x) :
-    ∃ o, x ↾ o ∈ Ico y x := by
-  sorry
+/-- Truncations of `x` are cofinal in the set of smaller sequences to the left of `x`. -/
+theorem exists_trunc_btwn_of_lt {x y : SignExpansion} (h : y < x) (hy : y.length < x.length) :
+    ∃ o : NatOrdinal, o < x.length ∧ x ↾ o ∈ Set.Ico y x := by
+  rw [lt_iff_toLex] at h
+  obtain ⟨o, ho, ho'⟩ := h
+  dsimp at ho'
+  simp_rw [Set.mem_Ico, trunc_lt_iff]
+  refine ⟨o, ?_, ?_⟩
+  · contrapose! ho'
+    rw [apply_of_length_le ho', apply_of_length_le (hy.le.trans ho')]
+  · cases hyo : y o with
+    | one => simp [hyo] at ho'
+    | zero =>
+      refine ⟨le_of_eq ?_, ?_⟩
+      · ext a
+        obtain ha | ha := lt_or_ge a o
+        · aesop
+        · rw [trunc_apply_of_le_coe (by simpa), apply_eq_zero_of_le ha hyo]
+      · simpa [hyo] using ho'
+    | neg_one =>
+      constructor
+      · apply le_of_lt
+        use o
+        aesop
+      · rw [hyo, SignType.neg_one_lt_iff, le_iff_eq_or_lt, SignType.pos_iff] at ho'
+        apply ho'.resolve_left
+        grw [eq_comm, apply_eq_zero, not_le, ← hy]
+        apply le_of_lt
+        rw [← apply_ne_zero, hyo]
+        decide
 
-#exit
+/-- Truncations of `x` are cofinal in the set of smaller sequences to the right of `x`. -/
+theorem exists_trunc_btwn_of_gt {x y : SignExpansion} (h : x < y) (hy : y.length < x.length) :
+    ∃ o : NatOrdinal, o < x.length ∧ x ↾ o ∈ Set.Ioc x y := by
+  revert h hy
+  simpa [and_comm] using exists_trunc_btwn_of_lt (x := -x) (y := -y)
 
-#exit
 /-! ### Floor function -/
 
 open Classical in

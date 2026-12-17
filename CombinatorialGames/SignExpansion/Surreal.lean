@@ -303,69 +303,6 @@ theorem toSignExpansion_zero : toSignExpansion 0 = 0 := by
 theorem toSignExpansion_one : toSignExpansion 1 = 1 := by
   simpa using toSignExpansion_natCast 1
 
--- TODO: reprove this by giving an explicit inverse function.
-theorem range_toSignExpansion : Set.range toSignExpansion.{u} = .ofPred SignExpansion.Small := by
-  apply subset_antisymm
-  · simp [Set.range_subset_iff]
-  · intro f hf
-    rw [Set.mem_ofPred, small_iff_length_ne_top, WithTop.ne_top_iff_exists] at hf
-    obtain ⟨l, hl⟩ := hf
-    rw [Set.mem_range]
-    induction l using WellFoundedLT.induction generalizing f with | ind l ih
-    replace ih (f : SignExpansion) (hl : f.length < l) :=
-      ih (f.length.untop (ne_top_of_lt hl))
-        ((WithTop.untop_lt_iff _).2 hl) (WithTop.coe_untop _ _)
-    choose u hu using ih
-    let g : IGame := !{fun p => {s : IGame.{u} | s.birthday < l} ∩
-      {s | ∃ _ : s.Numeric, p.LT (toSignExpansion (.mk s)) f}}
-    have hgn : g.Numeric := by
-      rw [numeric_def]
-      refine ⟨fun y hy z hz => ?_, fun p y hy => ?_⟩
-      · rw [moves_ofSets] at hy hz
-        exact (@mk_lt_mk y z hy.2.1 hz.2.1).mp (toSignExpansion.lt_iff_lt.1 (hy.2.2.trans hz.2.2))
-      · rw [moves_ofSets] at hy
-        exact hy.2.1
-    have hgo : g.birthday ≤ l := by
-      rw [birthday_le_iff]
-      intro p m hm
-      rw [moves_ofSets, Set.mem_inter_iff, Set.mem_ofPred] at hm
-      exact hm.left
-    refine ⟨Surreal.mk g, ?_⟩
-    ext o
-    induction o using WellFoundedLT.induction with | ind o ih
-    obtain ⟨k, nk, hkg, hkb⟩ := birthday_eq_iGameBirthday ((Surreal.mk g).trunc o)
-    cases hfo : f o with
-    | zero =>
-      rw [toSignExpansion_eq_zero_iff, trunc_eq_self]
-      apply ((birthday_mk_le g).trans hgo).trans
-      rw [← WithTop.coe_le_coe, hl, ← apply_eq_zero, hfo]
-    | neg_one =>
-      rw [toSignExpansion_eq_neg_one_iff, ← hkg, mk_lt_mk]
-      apply Numeric.lt_right
-      rw [moves_ofSets, Set.mem_inter_iff, Set.mem_ofPred, Set.mem_ofPred]
-      refine ⟨(hkb.trans_le (birthday_trunc_le o (Surreal.mk g))).trans_lt ?_, nk, ?_⟩
-      · rw [← WithTop.coe_lt_coe, hl, ← not_le, ← apply_eq_zero, hfo]
-        decide
-      · rw [hkg]
-        refine ⟨o, fun j hj => ?_, ?_⟩
-        · simp [← ih j hj, trunc_apply_of_coe_lt (WithTop.coe_lt_coe.2 hj)]
-        · simp [hfo, trunc_apply_of_le_coe le_rfl]
-    | one =>
-      rw [toSignExpansion_eq_one_iff, ← hkg, mk_lt_mk]
-      apply Numeric.left_lt
-      rw [moves_ofSets, Set.mem_inter_iff, Set.mem_ofPred, Set.mem_ofPred]
-      refine ⟨(hkb.trans_le (birthday_trunc_le o (Surreal.mk g))).trans_lt ?_, nk, ?_⟩
-      · rw [← WithTop.coe_lt_coe, hl, ← not_le, ← apply_eq_zero, hfo]
-        decide
-      · rw [hkg]
-        refine ⟨o, fun j hj => ?_, ?_⟩
-        · simp [← ih j hj, trunc_apply_of_coe_lt (WithTop.coe_lt_coe.2 hj)]
-        · simp [hfo, trunc_apply_of_le_coe le_rfl]
-
-theorem mem_range_toSignExpansion (x : SignExpansion) [x.Small] :
-    x ∈ Set.range toSignExpansion := by
-  rwa [range_toSignExpansion]
-
 end Surreal
 
 /-! ### Sign expansions to games -/
@@ -373,6 +310,12 @@ end Surreal
 namespace SignExpansion
 open Set
 
+/--
+The canonical game for a sign expansion.
+
+This can be visualized as a Hackenbush game made out of a single stack, where pluses correspond to
+red edges and minuses correspond to blue edges.
+-/
 def toIGame (x : SignExpansion.{u}) [x.Small] : IGame.{u} :=
   !{fun p ↦ range fun o : (Iio (Small.length x) ∩ {o | p.LT (x ↾ o) x} :) ↦ toIGame (x ↾ o)}
 termination_by wellFounded_lt.wrap x.length
@@ -524,6 +467,7 @@ decreasing_by
 
 /-! ### Sign expansions to surreals -/
 
+/-- The canonical map from (small) sign expansions to surreals. -/
 def toSurreal (x : SignExpansion) [x.Small] : Surreal :=
   .mk x.toIGame
 
@@ -562,12 +506,6 @@ theorem cmp_toSurreal {x y : SignExpansion} [x.Small] [y.Small] :
   · simp
   · rw [h.cmp_eq_gt, (toSurreal_strictMono h).cmp_eq_gt]
 
-@[simp]
-theorem birthday_toSurreal (x : SignExpansion) [x.Small] :
-    x.toSurreal.birthday = Small.length x := by
-  -- This is because `x.toIGame` is undominated.
-  sorry
-
 private theorem toSurreal_def (x : SignExpansion) [x.Small] : x.toSurreal =
     !{fun p ↦ range fun o : (Iio (Small.length x) ∩ {o | p.LT (x ↾ o) x} :) ↦ toSurreal (x ↾ o)}'(by
       rintro x ⟨⟨a, ha, ha'⟩, rfl⟩ y ⟨⟨b, hb, hb'⟩, rfl⟩
@@ -577,19 +515,6 @@ private theorem toSurreal_def (x : SignExpansion) [x.Small] : x.toSurreal =
   congr
   ext
   simp
-
-theorem toSurreal_eq_of_birthday_le_of_forall_lt_iff
-    {x : SignExpansion} [x.Small] {y : Surreal} (hxy : y.birthday ≤ x.length)
-    (hlt : ∀ o : NatOrdinal, o < x.length →
-      ∀ p : Player, p.LT (toSurreal (x ↾ o)) y ↔ p.LT (x ↾ o) x) :
-    toSurreal x = y := by
-  rw [toSurreal_def]
-  apply ofSets_eq_of_forall_birthday_le
-  · rintro p z ⟨⟨a, ha, ha'⟩, rfl⟩
-    rwa [hlt _ (by simpa using ha)]
-  · intro z hz
-    sorry
-
 
 @[simp]
 theorem _root_.Surreal.toSurreal_toSignExpansion (x : Surreal) :
@@ -604,27 +529,43 @@ theorem _root_.Surreal.toSurreal_toSignExpansion (x : Surreal) :
       rwa [← toSignExpansion.lt_iff_lt, toSignExpansion_trunc]
   · intro y H
     contrapose! H
-    
+    simp only [mem_range, Subtype.exists, mem_inter_iff, mem_Iio, WithTop.lt_untop_iff,
+      length_toSignExpansion, WithTop.coe_lt_coe, mem_ofPred_eq, ↓existsAndEq, true_and,
+      Player.exists, Player.LE, Player.LT, Player.cases]
+    obtain hyx | hxy | hxy := lt_trichotomy y.toSignExpansion x.toSignExpansion
+    · obtain ⟨o, ho, ⟨ho₁, ho₂⟩⟩ := exists_trunc_btwn_of_lt hyx (by simpa)
+      rw [length_toSignExpansion, WithTop.coe_lt_coe] at ho
+      refine .inl ⟨o, ⟨ho, ho₂⟩, ?_⟩
+      rw! [← toSignExpansion_trunc]
+      rwa [toSurreal_toSignExpansion, ← toSignExpansion.le_iff_le, toSignExpansion_trunc]
+    · rw [toSignExpansion.eq_iff_eq] at hxy
+      rw [hxy] at H
+      cases H.false
+    · obtain ⟨o, ho, ⟨ho₁, ho₂⟩⟩ := exists_trunc_btwn_of_gt hxy (by simpa)
+      rw [length_toSignExpansion, WithTop.coe_lt_coe] at ho
+      refine .inr ⟨o, ⟨ho, ho₁⟩, ?_⟩
+      rw! [← toSignExpansion_trunc]
+      rwa [toSurreal_toSignExpansion, ← toSignExpansion.le_iff_le, toSignExpansion_trunc]
 termination_by x.birthday
 decreasing_by
   · simpa using ha
+  · simpa using ho
+  · simpa using ho
 
-#exit
+@[simp]
+theorem toSignExpansion_toSurreal (x : SignExpansion) [x.Small] :
+    x.toSurreal.toSignExpansion = x := by
+  rw [← toSurreal_inj, toSurreal_toSignExpansion]
+
+@[simp]
+theorem birthday_toSurreal (x : SignExpansion) [x.Small] :
+    x.toSurreal.birthday = Small.length x := by
+  rw [← WithTop.coe_inj, ← length_toSignExpansion, toSignExpansion_toSurreal, Small.coe_length]
+
 @[simp]
 theorem toSurreal_trunc (x : SignExpansion) [x.Small] (o : NatOrdinal) :
     (x ↾ o).toSurreal = x.toSurreal.trunc o := by
-  refine (trunc_eq_of_birthday_le_of_forall_le_iff ?_ ?_ ?_).symm
-  · simp
-  · intro y hy
-    rw [← Surreal.trunc_of_birthday_le hy.le,]
-    sorry
-  sorry
-
-@[simp]
-theorem toSignExpansion_toSurreal {x : SignExpansion} [x.Small] :
-    toSignExpansion (toSurreal x) = x := by
-  ext o
-  rw [toSignExpansion_apply, ← toSurreal_trunc, cmp_toSurreal]
-  sorry
+  conv_lhs => rw! [← x.toSignExpansion_toSurreal, ← toSignExpansion_trunc]
+  rw [toSurreal_toSignExpansion]
 
 end SignExpansion
