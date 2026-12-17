@@ -164,8 +164,13 @@ theorem neg_le_iff_swap [LE α] {p : Player} {x y : α} : (-p).LE x y ↔ p.LE y
 /-- A predicate for `x < y` or `y < x`, according to the player. -/
 protected abbrev LT [LT α] (p : Player) (x y : α) : Prop := p.cases (x < y) (y < x)
 
-theorem left_lt [LT α] {x y : α} : left.LT x y = (x < y) := rfl
+theorem left_lt [LT α] {x y : α} : left.LT x y ↔ x < y := .rfl
 theorem right_lt [LT α] {x y : α} : right.LT x y ↔ y < x := .rfl
+
+protected theorem le_of_lt [Preorder α] {p : Player} {x y : α} (h : p.LT x y) : p.LE x y := by
+  cases p <;> exact h.le
+
+protected alias LT.le := Player.le_of_lt
 
 @[simp]
 protected theorem lt_irrefl [Preorder α] {p : Player} {x : α} : ¬p.LT x x := by
@@ -205,6 +210,23 @@ protected theorem le_iff_lt_or_eq [PartialOrder α] {p : Player} {x y : α} :
   cases p with
   | left => exact le_iff_lt_or_eq
   | right => exact le_iff_lt_or_eq'
+
+@[simp, push]
+protected theorem not_le [LinearOrder α] {p : Player} {x y : α} : ¬ p.LE x y ↔ p.LT y x := by
+  cases p <;> simp
+
+@[simp, push]
+protected theorem not_lt [LinearOrder α] {p : Player} {x y : α} : ¬ p.LT x y ↔ p.LE y x := by
+  cases p <;> simp
+
+protected theorem le_imp_le_iff_lt_imp_lt [LinearOrder α] {p : Player} {a b c d : α} :
+    (p.LE a b → p.LE c d) ↔ (p.LT d c → p.LT b a) := by
+  cases p <;> exact le_imp_le_iff_lt_imp_lt
+
+theorem forall_le_imp_le_iff_lt_imp_lt [LinearOrder α] {a b c d : α} :
+    (∀ p : Player, p.LE a b → p.LE c d) ↔ (∀ p : Player, p.LT c d → p.LT a b) := by
+  simp_rw [Player.forall]
+  rw [Player.le_imp_le_iff_lt_imp_lt, Player.le_imp_le_iff_lt_imp_lt, and_comm]
 
 protected theorem le_iff_le_iff_lt_iff_lt [LinearOrder α] {p : Player} {a b c d : α} :
     (p.LE a b ↔ p.LE c d) ↔ (p.LT b a ↔ p.LT d c) := by

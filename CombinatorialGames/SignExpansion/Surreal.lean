@@ -130,22 +130,20 @@ theorem le_trunc_iff_le {x y : Surreal.{u}} {o : NatOrdinal.{u}}
 
 theorem trunc_eq_of_birthday_le_of_forall_lt_iff
     {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday ≤ o)
-    (hlt : ∀ z, z.birthday < o → ∀ p : Player, p.LT y z ↔ p.LT x z) :
+    (hlt : ∀ z, z.birthday < o → ∀ p : Player, p.LT z y ↔ p.LT z x) :
     x.trunc o = y := by
   rw [trunc, OrderHom.coe_mk]
   apply ofSets_eq_of_forall_birthday_le
-  · rintro (_ | _) z hz
-    · exact (hlt z hz.1 right).2 hz.2
-    · exact (hlt z hz.1 left).2 hz.2
+  · exact fun p z hz ↦ (hlt z hz.1 p).2 hz.2
   · intro z hz
     by_contra! hzb
     obtain hzy | hyz := lt_or_gt_of_ne (ne_of_apply_ne birthday hzb.ne)
-    · exact (hz left z ⟨hzb.trans_le hy, (hlt z (hzb.trans_le hy) right).1 hzy⟩).false
-    · exact (hz right z ⟨hzb.trans_le hy, (hlt z (hzb.trans_le hy) left).1 hyz⟩).false
+    · exact (hz left z ⟨hzb.trans_le hy, (hlt z (hzb.trans_le hy) left).1 hzy⟩).false
+    · exact (hz right z ⟨hzb.trans_le hy, (hlt z (hzb.trans_le hy) right).1 hyz⟩).false
 
 theorem trunc_eq_of_birthday_le_of_forall_le_iff
     {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday ≤ o)
-    (hle : ∀ z, z.birthday < o → ∀ p : Player, p.LE y z ↔ p.LE x z) :
+    (hle : ∀ z, z.birthday < o → ∀ p : Player, p.LE z y ↔ p.LE z x) :
     x.trunc o = y := by
   simp_rw [Player.forall_le_iff_le_iff_lt_iff_lt] at hle
   exact trunc_eq_of_birthday_le_of_forall_lt_iff hy hle
@@ -169,10 +167,10 @@ theorem trunc_trunc {x : Surreal.{u}} {o₁ o₂ : NatOrdinal.{u}} :
   · grw [birthday_trunc, birthday_trunc, min_le_right x.birthday o₁]
   · intro z hz p
     cases p <;> dsimp [Player.LT]
-    · rw [trunc_lt_iff_lt (hz.trans_le (min_le_right o₁ o₂)),
-        trunc_lt_iff_lt (hz.trans_le (min_le_left o₁ o₂))]
     · rw [lt_trunc_iff_lt (hz.trans_le (min_le_right o₁ o₂)),
         lt_trunc_iff_lt (hz.trans_le (min_le_left o₁ o₂))]
+    · rw [trunc_lt_iff_lt (hz.trans_le (min_le_right o₁ o₂)),
+        trunc_lt_iff_lt (hz.trans_le (min_le_left o₁ o₂))]
 
 @[simp]
 theorem trunc_neg (o : NatOrdinal) (x : Surreal) : trunc o (-x) = -trunc o x := by
@@ -180,8 +178,8 @@ theorem trunc_neg (o : NatOrdinal) (x : Surreal) : trunc o (-x) = -trunc o x := 
   · simp
   · intro z hz p
     cases p <;> dsimp [Player.LE]
-    · rw [neg_le, le_trunc_iff_le (by simpa), neg_le]
     · rw [le_neg, trunc_le_iff_le (by simpa), le_neg]
+    · rw [neg_le, le_trunc_iff_le (by simpa), neg_le]
 
 @[simp]
 theorem trunc_natOrdinal (o a : NatOrdinal) : trunc o a = min o a := by
@@ -192,11 +190,11 @@ theorem trunc_natOrdinal (o a : NatOrdinal) : trunc o a = min o a := by
       or_iff_right_iff_imp, and_iff_right_iff_imp]
     intro z hzo
     constructor
+    · intro hza
+      grw [le_toSurreal_birthday z, hzo]
     · intro hoz
       contrapose! hzo
       grw [← NatOrdinal.toSurreal.le_iff_le, hoz, le_toSurreal_birthday z]
-    · intro hza
-      grw [le_toSurreal_birthday z, hzo]
 
 /-! ## Surreals to sign expansions -/
 
@@ -533,14 +531,6 @@ def toSurreal (x : SignExpansion) [x.Small] : Surreal :=
 theorem mk_toIGame (x : SignExpansion) [x.Small] : .mk x.toIGame = x.toSurreal :=
   (rfl)
 
-theorem toSurreal_eq_of_birthday_le_of_forall_lt_gt_iff
-    {x : SignExpansion} [x.Small] {y : Surreal} (hxy : y.birthday ≤ x.length)
-    (hlt : ∀ o : NatOrdinal, o < x.length →
-      ∀ p : Player, p.LT y (toSurreal (x ↾ o)) ↔ p.LT x (x ↾ o)) :
-    toSurreal x = y := by
-  apply IGame.Fits.equiv_of_forall_birthday_le
-  sorry
-
 theorem toSurreal_strictMono {x y : SignExpansion} [x.Small] [y.Small] (h : x < y) :
     toSurreal x < toSurreal y :=
   toIGame_strictMono h
@@ -578,12 +568,48 @@ theorem birthday_toSurreal (x : SignExpansion) [x.Small] :
   -- This is because `x.toIGame` is undominated.
   sorry
 
+private theorem toSurreal_def (x : SignExpansion) [x.Small] : x.toSurreal =
+    !{fun p ↦ range fun o : (Iio (Small.length x) ∩ {o | p.LT (x ↾ o) x} :) ↦ toSurreal (x ↾ o)}'(by
+      rintro x ⟨⟨a, ha, ha'⟩, rfl⟩ y ⟨⟨b, hb, hb'⟩, rfl⟩
+      simpa using ha'.trans hb'
+    ) := by
+  rw! [toSurreal, toIGame, Surreal.mk_ofSets']
+  congr
+  ext
+  simp
+
+theorem toSurreal_eq_of_birthday_le_of_forall_lt_iff
+    {x : SignExpansion} [x.Small] {y : Surreal} (hxy : y.birthday ≤ x.length)
+    (hlt : ∀ o : NatOrdinal, o < x.length →
+      ∀ p : Player, p.LT (toSurreal (x ↾ o)) y ↔ p.LT (x ↾ o) x) :
+    toSurreal x = y := by
+  rw [toSurreal_def]
+  apply ofSets_eq_of_forall_birthday_le
+  · rintro p z ⟨⟨a, ha, ha'⟩, rfl⟩
+    rwa [hlt _ (by simpa using ha)]
+  · intro z hz
+    sorry
+
+
 @[simp]
 theorem _root_.Surreal.toSurreal_toSignExpansion (x : Surreal) :
     x.toSignExpansion.toSurreal = x := by
+  rw [toSurreal_def]
+  apply ofSets_eq_of_forall_birthday_le
+  · rintro p z ⟨⟨a, ha, ha'⟩, rfl⟩
+    dsimp
+    rw! [← toSignExpansion_trunc, toSurreal_toSignExpansion]
+    cases p <;>
+    · dsimp [Player.LT]
+      rwa [← toSignExpansion.lt_iff_lt, toSignExpansion_trunc]
+  · intro y H
+    contrapose! H
+    
+termination_by x.birthday
+decreasing_by
+  · simpa using ha
 
-  sorry
-
+#exit
 @[simp]
 theorem toSurreal_trunc (x : SignExpansion) [x.Small] (o : NatOrdinal) :
     (x ↾ o).toSurreal = x.toSurreal.trunc o := by
