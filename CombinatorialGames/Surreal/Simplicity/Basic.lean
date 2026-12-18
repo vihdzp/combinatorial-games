@@ -21,8 +21,8 @@ This file defines said relation and proves its basic properties.
 
 public section
 
-namespace SignExpansion
-open Surreal
+namespace Surreal
+open SignExpansion
 
 /--
 The simplicity relation on surreals.
@@ -95,7 +95,7 @@ theorem natCast_slt_natCast_iff {a b : ℕ} : a ⊏ b ↔ a < b := by
 @[simp]
 theorem trunc_sle (x : Surreal) (o : NatOrdinal) : x.trunc o ⊑ x := by
   rw [sle, toSignExpansion_trunc, Simplicity.of_le_of, length_trunc, ← trunc_trunc_eq,
-    length_toSignExpansion, trunc_eq_self.2 (length_toSignExpansion _).le]
+    length_toSignExpansion, trunc_of_length_le (length_toSignExpansion _).le]
 
 @[simp]
 theorem trunc_slt_iff {x : Surreal} {o : NatOrdinal} : x.trunc o ⊏ x ↔ o < x.birthday := by
@@ -124,5 +124,5 @@ theorem one_sle_iff {x : Surreal} : 1 ⊑ x ↔ 0 < x := by
 theorem neg_one_sle_iff {x : Surreal} : -1 ⊑ x ↔ x < 0 := by
   rw [neg_sle_iff, one_sle_iff, neg_pos]
 
-end SignExpansion
+end Surreal
 end
