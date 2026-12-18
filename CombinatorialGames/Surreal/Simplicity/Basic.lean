@@ -164,6 +164,7 @@ theorem toIGame_trunc_mem_moves_toIGame {x : Surreal} {o : NatOrdinal}
     toIGame (x.trunc o) ∈ (toIGame x).moves p :=
   toIGame_mem_moves_toIGame_of_sle (trunc_sle x o) hp
 
+-- TODO: rewrite with slt
 @[simp]
 theorem forall_mem_moves_toIGame {x : Surreal} {p : Player} {P : IGame → Prop} :
     (∀ y ∈ x.toIGame.moves p, P y) ↔
