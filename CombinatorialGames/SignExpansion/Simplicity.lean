@@ -141,6 +141,9 @@ instance : PartialOrder Simplicity where
 instance : OrderBot Simplicity where
   bot_le := by simp [le_def]
 
+instance : WellFoundedLT Simplicity :=
+  Subrelation.wf @length_strictMono (InvImage.wf _ wellFounded_lt)
+
 /-! ## Infimum -/
 
 open Classical in
