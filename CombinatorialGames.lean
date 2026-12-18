@@ -65,6 +65,7 @@ public import CombinatorialGames.Surreal.Omnific.Basic
 public import CombinatorialGames.Surreal.Ordinal
 public import CombinatorialGames.Surreal.Pow
 public import CombinatorialGames.Surreal.Real
+public import CombinatorialGames.Surreal.Simplicity.Basic
 public import CombinatorialGames.Tactic.AddInstances
 public import CombinatorialGames.Tactic.GameCmp
 public import CombinatorialGames.Tactic.OrdinalAlias
