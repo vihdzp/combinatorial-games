@@ -79,29 +79,38 @@ lemma forall_mem_moves_right_mul' {P : IGame → Prop} {x y : IGame} :
 
 /-! ## Predicates P1 – P4 -/
 
-/-- `P1 x y a b c d` means that `mulOption x y a b < mulOption x y c d`. This is the general form
-of the statements needed to prove that `x * y` is numeric. -/
+/--
+`P1 x y a b c d` means that `mulOption x y a b < mulOption x y c d`. This is the general form
+of the statements needed to prove that `x * y` is numeric.
+-/
 def P1 (x y a b c d : IGame) := Game.mk (mulOption x y a b) < Game.mk (mulOption x y c d)
 
-/-- `P2 x₁ x₂ y` states that if `x₁ ≈ x₂`, then `x₁ * y ≈ x₂ * y`. The RHS is stated in terms of
-`Game.mk` for rewriting convenience. -/
+/--
+`P2 x₁ x₂ y` states that if `x₁ ≈ x₂`, then `x₁ * y ≈ x₂ * y`. The RHS is stated in terms of
+`Game.mk` for rewriting convenience.
+-/
 def P2 (x₁ x₂ y : IGame) := x₁ ≈ x₂ → Game.mk (x₁ * y) = Game.mk (x₂ * y)
 
-/-- `P3 x₁ x₂ y₁ y₂` states that `x₁ * y₂ + x₂ * y₁ < x₁ * y₁ + x₂ * y₂`. Using distributivity, this
-is equivalent to `(x₁ - x₂) * (y₁ - y₂) > 0`. -/
+/--
+`P3 x₁ x₂ y₁ y₂` states that `x₁ * y₂ + x₂ * y₁ < x₁ * y₁ + x₂ * y₂`. Using distributivity, this
+is equivalent to `(x₁ - x₂) * (y₁ - y₂) > 0`.
+-/
 def P3 (x₁ x₂ y₁ y₂ : IGame) :=
   Game.mk (x₁ * y₂) + Game.mk (x₂ * y₁) < Game.mk (x₁ * y₁) + Game.mk (x₂ * y₂)
 
-/-- `P4 x₁ x₂ y` states that if `x₁ < x₂`, then `P3 x₁ x₂ a y` when `a ∈ yᴸ`, and
+/--
+`P4 x₁ x₂ y` states that if `x₁ < x₂`, then `P3 x₁ x₂ a y` when `a ∈ yᴸ`, and
 `P3 x₁ x₂ b y` when `b ∈ yᴿ`.
 
 Note that we instead write this second part as `P3 x₁ x₂ b (-y)` when `b ∈ (-y)ᴸ`. See the
-module docstring for an explanation. -/
-def P4 (x₁ x₂ y : IGame) :=
-  x₁ < x₂ → (∀ a ∈ yᴸ, P3 x₁ x₂ a y) ∧ (∀ b ∈ (-y)ᴸ, P3 x₁ x₂ b (-y))
+module docstring for an explanation.
+-/
+def P4 (x₁ x₂ y : IGame) := x₁ < x₂ → (∀ a ∈ yᴸ, P3 x₁ x₂ a y) ∧ (∀ b ∈ (-y)ᴸ, P3 x₁ x₂ b (-y))
 
-/-- The conjunction of `P2` and `P4`. Both statements have the same amount of arguments and satisfy
-similar symmetry properties, so we can slightly simplify the argument by merging them. -/
+/--
+The conjunction of `P2` and `P4`. Both statements have the same amount of arguments and satisfy
+similar symmetry properties, so we can slightly simplify the argument by merging them.
+-/
 def P24 (x₁ x₂ y : IGame) : Prop := P2 x₁ x₂ y ∧ P4 x₁ x₂ y
 
 variable {x x₁ x₂ x₃ x' y y₁ y₂ y₃ y' a b c d : IGame.{u}}
@@ -170,8 +179,10 @@ See also `WellFounded.CutExpand`.
 def ArgsRel := InvImage (TransGen <| CutExpand fun x y => ∃ p, x ∈ y.moves p) Args.toMultiset
 
 instance wellFounded_argsRel : WellFounded ArgsRel :=
-  InvImage.wf _ (Subrelation.wf (fun h => h.elim fun _ => Subposition.of_mem_moves)
-    wellFounded_subposition).cutExpand.transGen
+  InvImage.wf _
+    (Subrelation.wf
+      (fun h => h.elim fun _ => Subposition.of_mem_moves)
+      wellFounded_subposition).cutExpand.transGen
 
 /-- The property that all arguments are numeric is leftward-closed under `ArgsRel`. -/
 lemma ArgsRel.numeric_closed {a' a} : ArgsRel a' a → a.Numeric → a'.Numeric :=
@@ -306,9 +317,7 @@ lemma numeric_of_IH (IH : ∀ a, ArgsRel a (Args.P24 x₁ x₂ y) → P124 a) :
 /-- A specialization of the inductive hypothesis used to prove `P2` and `P4`. -/
 def IH24 (x₁ x₂ y : IGame) : Prop :=
   ∀ ⦃p z⦄,
-    (z ∈ x₁.moves p → P24 z x₂ y) ∧
-    (z ∈ x₂.moves p → P24 x₁ z y) ∧
-    (z ∈ y.moves p → P24 x₁ x₂ z)
+    (z ∈ x₁.moves p → P24 z x₂ y) ∧ (z ∈ x₂.moves p → P24 x₁ z y) ∧ (z ∈ y.moves p → P24 x₁ x₂ z)
 
 /-- A specialization of the induction hypothesis used to prove `P4`. -/
 def IH4 (x₁ x₂ y : IGame) : Prop :=
@@ -482,8 +491,8 @@ variable {x x₁ x₂ y y₁ y₂ : IGame}
 instance mul (x y : IGame) [hx : Numeric x] [hy : Numeric y] : Numeric (x * y) :=
   main _ <| Args.numeric_P1.mpr ⟨hx, hy⟩
 
-protected instance mulOption (x y a b : IGame) [Numeric x] [Numeric y] [Numeric a] [Numeric b] :
-    Numeric (mulOption x y a b) :=
+protected instance mulOption (x y a b : IGame) [Numeric x] [Numeric y] [Numeric a] [Numeric b]
+    : Numeric (mulOption x y a b) :=
   .sub ..
 
 theorem mul_congr_left [Numeric x₁] [Numeric x₂] [Numeric y] (he : x₁ ≈ x₂) : x₁ * y ≈ x₂ * y :=
@@ -492,8 +501,8 @@ theorem mul_congr_left [Numeric x₁] [Numeric x₂] [Numeric y] (he : x₁ ≈ 
 theorem mul_congr_right [Numeric x] [Numeric y₁] [Numeric y₂] (he : y₁ ≈ y₂) : x * y₁ ≈ x * y₂ := by
   rw [mul_comm, mul_comm x]; exact Numeric.mul_congr_left he
 
-theorem mul_congr [Numeric x₁] [Numeric x₂] [Numeric y₁] [Numeric y₂]
-    (hx : x₁ ≈ x₂) (hy : y₁ ≈ y₂) : x₁ * y₁ ≈ x₂ * y₂ :=
+theorem mul_congr [Numeric x₁] [Numeric x₂] [Numeric y₁] [Numeric y₂] (hx : x₁ ≈ x₂) (hy : y₁ ≈ y₂)
+    : x₁ * y₁ ≈ x₂ * y₂ :=
   (mul_congr_left hx).trans (mul_congr_right hy)
 
 protected theorem mul_pos [Numeric x₁] [Numeric x₂] (h₁ : 0 < x₁) (h₂ : 0 < x₂) : 0 < x₁ * x₂ := by
@@ -504,8 +513,8 @@ end IGame.Numeric
 namespace Surreal
 
 noncomputable instance : CommRing Surreal where
-  mul := Quotient.map₂ (fun a b ↦ ⟨a.val * b.val, inferInstance⟩)
-    fun _ _ h _ _ ↦ Numeric.mul_congr h
+  mul :=
+    Quotient.map₂ (fun a b ↦ ⟨a.val * b.val, inferInstance⟩) fun _ _ h _ _ ↦ Numeric.mul_congr h
   zero_mul := by rintro ⟨x⟩; change mk (0 * x) = mk 0; simp_rw [zero_mul]
   mul_zero := by rintro ⟨x⟩; change mk (x * 0) = mk 0; simp_rw [mul_zero]
   one_mul := by rintro ⟨x⟩; change mk (1 * x) = mk x; simp_rw [one_mul]
@@ -515,136 +524,149 @@ noncomputable instance : CommRing Surreal where
   mul_comm := by rintro ⟨x⟩ ⟨y⟩; change mk (x * y) = mk (y * x); simp_rw [mul_comm]
   mul_assoc := by rintro ⟨x⟩ ⟨y⟩ ⟨z⟩; exact mk_eq (mul_assoc_equiv ..)
 
-instance : IsStrictOrderedRing Surreal :=
-  .of_mul_pos (by rintro ⟨x⟩ ⟨y⟩; exact Numeric.mul_pos)
+instance : IsStrictOrderedRing Surreal := .of_mul_pos (by rintro ⟨x⟩ ⟨y⟩; exact Numeric.mul_pos)
 
 @[simp]
-theorem mk_mul (x y : IGame) [Numeric x] [Numeric y] :
-    Surreal.mk (x * y) = Surreal.mk x * Surreal.mk y :=
+theorem mk_mul (x y : IGame) [Numeric x] [Numeric y]
+    : Surreal.mk (x * y) = Surreal.mk x * Surreal.mk y :=
   rfl
 
 end Surreal
 
 namespace IGame.Numeric
 
-protected theorem mul_neg_of_pos_of_neg {x y : IGame} [Numeric x] [Numeric y]
-    (hx : 0 < x) (hy : y < 0) : x * y < 0 :=
+protected theorem mul_neg_of_pos_of_neg
+    {x y : IGame} [Numeric x] [Numeric y] (hx : 0 < x) (hy : y < 0)
+    : x * y < 0 :=
   @mul_neg_of_pos_of_neg Surreal _ (.mk x) (.mk y) _ _ hx hy
 
-protected theorem mul_neg_of_neg_of_pos {x y : IGame} [Numeric x] [Numeric y]
-    (hx : x < 0) (hy : 0 < y) : x * y < 0 :=
+protected theorem mul_neg_of_neg_of_pos
+    {x y : IGame} [Numeric x] [Numeric y] (hx : x < 0) (hy : 0 < y)
+    : x * y < 0 :=
   @mul_neg_of_neg_of_pos Surreal _ (.mk x) (.mk y) _ _ hx hy
 
-protected theorem mul_pos_of_neg_of_neg {x y : IGame} [Numeric x] [Numeric y]
-    (hx : x < 0) (hy : y < 0) : 0 < x * y :=
+protected theorem mul_pos_of_neg_of_neg
+    {x y : IGame} [Numeric x] [Numeric y] (hx : x < 0) (hy : y < 0)
+    : 0 < x * y :=
   @mul_pos_of_neg_of_neg Surreal _ _ _ _ _ _ (.mk x) (.mk y) hx hy
 
-protected theorem mul_nonneg {x y : IGame} [Numeric x] [Numeric y]
-    (hx : 0 ≤ x) (hy : 0 ≤ y) : 0 ≤ x * y :=
+protected theorem mul_nonneg {x y : IGame} [Numeric x] [Numeric y] (hx : 0 ≤ x) (hy : 0 ≤ y)
+    : 0 ≤ x * y :=
   @mul_nonneg Surreal _ (.mk x) (.mk y) _ _ hx hy
 
-protected theorem mul_nonpos_of_nonneg_of_nonpos {x y : IGame} [Numeric x] [Numeric y]
-    (hx : 0 ≤ x) (hy : y ≤ 0) : x * y ≤ 0 :=
+protected theorem mul_nonpos_of_nonneg_of_nonpos
+    {x y : IGame} [Numeric x] [Numeric y] (hx : 0 ≤ x) (hy : y ≤ 0)
+    : x * y ≤ 0 :=
   @mul_nonpos_of_nonneg_of_nonpos Surreal _ (.mk x) (.mk y) _ _ hx hy
 
-protected theorem mul_nonpos_of_nonpos_of_nonneg {x y : IGame} [Numeric x] [Numeric y]
-    (hx : x ≤ 0) (hy : 0 ≤ y) : x * y ≤ 0 :=
+protected theorem mul_nonpos_of_nonpos_of_nonneg
+    {x y : IGame} [Numeric x] [Numeric y] (hx : x ≤ 0) (hy : 0 ≤ y)
+    : x * y ≤ 0 :=
   @mul_nonpos_of_nonpos_of_nonneg Surreal _ (.mk x) (.mk y) _ _ hx hy
 
-protected theorem mul_nonneg_of_nonpos_of_nonpos {x y : IGame} [Numeric x] [Numeric y]
-    (hx : x ≤ 0) (hy : y ≤ 0) : 0 ≤ x * y :=
+protected theorem mul_nonneg_of_nonpos_of_nonpos
+    {x y : IGame} [Numeric x] [Numeric y] (hx : x ≤ 0) (hy : y ≤ 0)
+    : 0 ≤ x * y :=
   @mul_nonneg_of_nonpos_of_nonpos Surreal _ _ (.mk x) (.mk y) _ _ _ _ hx hy
 
-protected theorem mul_left_cancel {x y z : IGame} [Numeric x] [Numeric y] [Numeric z]
-    (hx : ¬ x ≈ 0) (h : x * y ≈ x * z) : y ≈ z := by
+protected theorem mul_left_cancel
+    {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hx : ¬ x ≈ 0) (h : x * y ≈ x * z)
+    : y ≈ z := by
   rw [← Surreal.mk_eq_mk] at *
   exact mul_left_cancel₀ hx h
 
-protected theorem mul_right_cancel {x y z : IGame} [Numeric x] [Numeric y] [Numeric z]
-    (hx : ¬ x ≈ 0) (h : y * x ≈ z * x) : y ≈ z := by
+protected theorem mul_right_cancel
+    {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hx : ¬ x ≈ 0) (h : y * x ≈ z * x)
+    : y ≈ z := by
   rw [← Surreal.mk_eq_mk] at *
   exact mul_right_cancel₀ hx h
 
 @[simp]
-protected theorem mul_le_mul_iff_left {x y z : IGame} [Numeric x] [Numeric y] [Numeric z]
-    (hx : 0 < x) : y * x ≤ z * x ↔ y ≤ z :=
+protected theorem mul_le_mul_iff_left
+    {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hx : 0 < x)
+    : y * x ≤ z * x ↔ y ≤ z :=
   mul_le_mul_iff_left₀ (a := Surreal.mk x) (b := Surreal.mk y) (c := Surreal.mk z) hx
 
 @[simp]
-protected theorem mul_le_mul_iff_right {x y z : IGame} [Numeric x] [Numeric y] [Numeric z]
-    (hx : 0 < x) : x * y ≤ x * z ↔ y ≤ z :=
+protected theorem mul_le_mul_iff_right
+    {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hx : 0 < x)
+    : x * y ≤ x * z ↔ y ≤ z :=
   mul_le_mul_iff_right₀ (a := Surreal.mk x) (b := Surreal.mk y) (c := Surreal.mk z) hx
 
 @[simp]
-protected theorem mul_lt_mul_iff_left {x y z : IGame} [Numeric x] [Numeric y] [Numeric z]
-    (hx : 0 < x) : y * x < z * x ↔ y < z :=
+protected theorem mul_lt_mul_iff_left
+    {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hx : 0 < x)
+    : y * x < z * x ↔ y < z :=
   mul_lt_mul_iff_left₀ (a := Surreal.mk x) (b := Surreal.mk y) (c := Surreal.mk z) hx
 
 @[simp]
-protected theorem mul_lt_mul_iff_right {x y z : IGame} [Numeric x] [Numeric y] [Numeric z]
-    (hx : 0 < x) : x * y < x * z ↔ y < z :=
+protected theorem mul_lt_mul_iff_right
+    {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hx : 0 < x)
+    : x * y < x * z ↔ y < z :=
   mul_lt_mul_iff_right₀ (a := Surreal.mk x) (b := Surreal.mk y) (c := Surreal.mk z) hx
 
 @[simp]
-protected theorem mul_le_mul_left_of_neg {x y z : IGame} [Numeric x] [Numeric y] [Numeric z]
-    (hz : z < 0) : z * x ≤ z * y ↔ y ≤ x :=
+protected theorem mul_le_mul_left_of_neg
+    {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hz : z < 0)
+    : z * x ≤ z * y ↔ y ≤ x :=
   mul_le_mul_left_of_neg (a := Surreal.mk x) (b := Surreal.mk y) (c := Surreal.mk z) hz
 
 @[simp]
-protected theorem mul_le_mul_right_of_neg {x y z : IGame} [Numeric x] [Numeric y] [Numeric z]
-    (hz : z < 0) : x * z ≤ y * z ↔ y ≤ x :=
+protected theorem mul_le_mul_right_of_neg
+    {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hz : z < 0)
+    : x * z ≤ y * z ↔ y ≤ x :=
   mul_le_mul_right_of_neg (a := Surreal.mk x) (b := Surreal.mk y) (c := Surreal.mk z) hz
 
 @[simp]
-protected theorem mul_lt_mul_left_of_neg {x y z : IGame} [Numeric x] [Numeric y] [Numeric z]
-    (hz : z < 0) : z * x < z * y ↔ y < x :=
+protected theorem mul_lt_mul_left_of_neg
+    {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hz : z < 0)
+    : z * x < z * y ↔ y < x :=
   mul_lt_mul_left_of_neg (a := Surreal.mk x) (b := Surreal.mk y) (c := Surreal.mk z) hz
 
 @[simp]
-protected theorem mul_lt_mul_right_of_neg {x y z : IGame} [Numeric x] [Numeric y] [Numeric z]
-    (hz : z < 0) : x * z < y * z ↔ y < x :=
+protected theorem mul_lt_mul_right_of_neg
+    {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hz : z < 0)
+    : x * z < y * z ↔ y < x :=
   mul_lt_mul_right_of_neg (a := Surreal.mk x) (b := Surreal.mk y) (c := Surreal.mk z) hz
 
-protected theorem mul_le_mul {a b c d : IGame} [Numeric a] [Numeric b] [Numeric c] [Numeric d] :
-    a ≤ b → c ≤ d → 0 ≤ c → 0 ≤ b → a * c ≤ b * d :=
+protected theorem mul_le_mul {a b c d : IGame} [Numeric a] [Numeric b] [Numeric c] [Numeric d]
+    : a ≤ b → c ≤ d → 0 ≤ c → 0 ≤ b → a * c ≤ b * d :=
   mul_le_mul (a := Surreal.mk a) (b := Surreal.mk b) (c := Surreal.mk c) (d := Surreal.mk d)
 
-protected theorem mul_lt_mul {a b c d : IGame} [Numeric a] [Numeric b] [Numeric c] [Numeric d] :
-    a < b → c ≤ d → 0 < c → 0 ≤ b → a * c < b * d :=
+protected theorem mul_lt_mul {a b c d : IGame} [Numeric a] [Numeric b] [Numeric c] [Numeric d]
+    : a < b → c ≤ d → 0 < c → 0 ≤ b → a * c < b * d :=
   mul_lt_mul (a := Surreal.mk a) (b := Surreal.mk b) (c := Surreal.mk c) (d := Surreal.mk d)
 
 @[simp]
-protected theorem mul_pos_iff_of_pos_left {a b : IGame} [Numeric a] [Numeric b] :
-    0 < a → (0 < a * b ↔ 0 < b) :=
+protected theorem mul_pos_iff_of_pos_left {a b : IGame} [Numeric a] [Numeric b]
+    : 0 < a → (0 < a * b ↔ 0 < b) :=
   mul_pos_iff_of_pos_left (a := Surreal.mk a) (b := Surreal.mk b)
 
 @[simp]
-protected theorem mul_pos_iff_of_pos_right {a b : IGame} [Numeric a] [Numeric b] :
-    0 < b → (0 < a * b ↔ 0 < a) :=
+protected theorem mul_pos_iff_of_pos_right {a b : IGame} [Numeric a] [Numeric b]
+    : 0 < b → (0 < a * b ↔ 0 < a) :=
   mul_pos_iff_of_pos_right (a := Surreal.mk a) (b := Surreal.mk b)
 
 theorem mul_equiv_zero {x y : IGame} [Numeric x] [Numeric y] : x * y ≈ 0 ↔ x ≈ 0 ∨ y ≈ 0 := by
   repeat rw [← Surreal.mk_eq_mk]
   exact @mul_eq_zero Surreal _ _ (.mk x) (.mk y)
 
-theorem mulOption_congr₁ {x₁ x₂ y a b : IGame}
-    [Numeric x₁] [Numeric x₂] [Numeric b] (he : x₁ ≈ x₂) :
-    mulOption x₁ y a b ≈ mulOption x₂ y a b := by
+theorem mulOption_congr₁ {x₁ x₂ y a b : IGame} [Numeric x₁] [Numeric x₂] [Numeric b] (he : x₁ ≈ x₂)
+    : mulOption x₁ y a b ≈ mulOption x₂ y a b := by
   simp_rw [← Game.mk_eq_mk, Game.mk_mulOption, Game.mk_eq (Numeric.mul_congr_left he)]
 
-theorem mulOption_congr₂ {x y₁ y₂ a b : IGame}
-    [Numeric y₁] [Numeric y₂] [Numeric a] (he : y₁ ≈ y₂) :
-    mulOption x y₁ a b ≈ mulOption x y₂ a b := by
+theorem mulOption_congr₂ {x y₁ y₂ a b : IGame} [Numeric y₁] [Numeric y₂] [Numeric a] (he : y₁ ≈ y₂)
+    : mulOption x y₁ a b ≈ mulOption x y₂ a b := by
   simp_rw [← Game.mk_eq_mk, Game.mk_mulOption, Game.mk_eq (Numeric.mul_congr_right he)]
 
-theorem mulOption_congr₃ {x y a₁ a₂ b : IGame}
-    [Numeric y] [Numeric a₁] [Numeric a₂] [Numeric b] (he : a₁ ≈ a₂) :
-    mulOption x y a₁ b ≈ mulOption x y a₂ b := by
+theorem mulOption_congr₃
+    {x y a₁ a₂ b : IGame} [Numeric y] [Numeric a₁] [Numeric a₂] [Numeric b] (he : a₁ ≈ a₂)
+    : mulOption x y a₁ b ≈ mulOption x y a₂ b := by
   simp_rw [← Game.mk_eq_mk, Game.mk_mulOption, Game.mk_eq (Numeric.mul_congr_left he)]
 
-theorem mulOption_congr₄ {x y a b₁ b₂ : IGame}
-    [Numeric x] [Numeric a] [Numeric b₁] [Numeric b₂] (he : b₁ ≈ b₂) :
-    mulOption x y a b₁ ≈ mulOption x y a b₂ := by
+theorem mulOption_congr₄
+    {x y a b₁ b₂ : IGame} [Numeric x] [Numeric a] [Numeric b₁] [Numeric b₂] (he : b₁ ≈ b₂)
+    : mulOption x y a b₁ ≈ mulOption x y a b₂ := by
   simp_rw [← Game.mk_eq_mk, Game.mk_mulOption, Game.mk_eq (Numeric.mul_congr_right he)]
 
 end IGame.Numeric

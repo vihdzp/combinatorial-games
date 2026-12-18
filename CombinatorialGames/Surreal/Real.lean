@@ -34,8 +34,10 @@ open IGame
 
 @[expose] public noncomputable section
 
-theorem exists_dyadic_btwn {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
-    [Archimedean K] {x y : K} (h : x < y) : ∃ q : Dyadic, x < q ∧ q < y := by
+theorem exists_dyadic_btwn
+    {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] [Archimedean K]
+    {x y : K} (h : x < y)
+    : ∃ q : Dyadic, x < q ∧ q < y := by
   obtain ⟨n, nh⟩ := exists_nat_gt (y - x)⁻¹
   have := nh.trans (Nat.cast_lt.2 Nat.lt_two_pow_self)
   obtain ⟨z, hz, hz'⟩ := exists_div_btwn h (nh.trans (Nat.cast_lt.2 Nat.lt_two_pow_self))
@@ -46,10 +48,12 @@ namespace Real
 
 /-! ## `ℝ` to {name}`IGame` -/
 
-/-- The canonical map from `ℝ` to {name}`IGame`, sending a real number to its Dedekind cut of dyadic
-rationals. -/
-@[coe, match_pattern] def toIGame (x : ℝ) : IGame.{u} :=
-  !{(↑) '' {q : Dyadic | q < x} | (↑) '' {q : Dyadic | x < q}}
+/--
+The canonical map from `ℝ` to {name}`IGame`, sending a real number to its Dedekind cut of dyadic
+rationals.
+-/
+@[coe, match_pattern]
+def toIGame (x : ℝ) : IGame.{u} := !{(↑) '' {q : Dyadic | q < x} | (↑) '' {q : Dyadic | x < q}}
 
 instance : Coe ℝ IGame := ⟨toIGame⟩
 
@@ -62,35 +66,30 @@ instance Numeric.toIGame (x : ℝ) : Numeric x := by
   · aesop (add simp [Numeric.dyadic])
 
 @[simp]
-theorem moves_left_toIGame (x : ℝ) : xᴸ = (↑) '' {q : Dyadic | q < x} :=
-  moves_left_ofSets ..
+theorem moves_left_toIGame (x : ℝ) : xᴸ = (↑) '' {q : Dyadic | q < x} := moves_left_ofSets ..
 
 @[simp]
-theorem moves_right_toIGame (x : ℝ) : xᴿ = (↑) '' {q : Dyadic | x < q} :=
-  moves_right_ofSets ..
+theorem moves_right_toIGame (x : ℝ) : xᴿ = (↑) '' {q : Dyadic | x < q} := moves_right_ofSets ..
 
-theorem forall_mem_moves_left_toIGame {P : IGame → Prop} {x : ℝ} :
-    (∀ y ∈ xᴸ, P y) ↔ ∀ q : Dyadic, q < x → P q := by
+theorem forall_mem_moves_left_toIGame {P : IGame → Prop} {x : ℝ}
+    : (∀ y ∈ xᴸ, P y) ↔ ∀ q : Dyadic, q < x → P q := by
   aesop
 
-theorem exists_mem_moves_left_toIGame {P : IGame → Prop} {x : ℝ} :
-    (∃ y ∈ xᴸ, P y) ↔ ∃ q : Dyadic, q < x ∧ P q := by
+theorem exists_mem_moves_left_toIGame {P : IGame → Prop} {x : ℝ}
+    : (∃ y ∈ xᴸ, P y) ↔ ∃ q : Dyadic, q < x ∧ P q := by
   aesop
 
-theorem forall_mem_moves_right_toIGame {P : IGame → Prop} {x : ℝ} :
-    (∀ y ∈ xᴿ, P y) ↔ ∀ q : Dyadic, x < q → P q := by
+theorem forall_mem_moves_right_toIGame {P : IGame → Prop} {x : ℝ}
+    : (∀ y ∈ xᴿ, P y) ↔ ∀ q : Dyadic, x < q → P q := by
   aesop
 
-theorem exists_mem_moves_right_toIGame {P : IGame → Prop} {x : ℝ} :
-    (∃ y ∈ xᴿ, P y) ↔ ∃ q : Dyadic, x < q ∧ P q := by
+theorem exists_mem_moves_right_toIGame {P : IGame → Prop} {x : ℝ}
+    : (∃ y ∈ xᴿ, P y) ↔ ∃ q : Dyadic, x < q ∧ P q := by
   aesop
 
-theorem mem_moves_left_toIGame_of_lt {q : Dyadic} {x : ℝ} (h : q < x) :
-    (q : IGame) ∈ xᴸ := by
-  simpa
+theorem mem_moves_left_toIGame_of_lt {q : Dyadic} {x : ℝ} (h : q < x) : (q : IGame) ∈ xᴸ := by simpa
 
-theorem mem_moves_right_toIGame_of_lt {q : Dyadic} {x : ℝ} (h : x < q) :
-    (q : IGame) ∈ xᴿ := by
+theorem mem_moves_right_toIGame_of_lt {q : Dyadic} {x : ℝ} (h : x < q) : (q : IGame) ∈ xᴿ := by
   simpa
 
 /-- `Real.toIGame` as an `OrderEmbedding`. -/
@@ -105,23 +104,20 @@ def toIGameEmbedding : ℝ ↪o IGame :=
       simpa [toIGame]
 
 @[simp, norm_cast, gcongr]
-theorem toIGame_le_iff {x y : ℝ} : (x : IGame) ≤ y ↔ x ≤ y :=
-  toIGameEmbedding.le_iff_le
+theorem toIGame_le_iff {x y : ℝ} : (x : IGame) ≤ y ↔ x ≤ y := toIGameEmbedding.le_iff_le
 
 @[simp, norm_cast, gcongr]
-theorem toIGame_lt_iff {x y : ℝ} : (x : IGame) < y ↔ x < y :=
-  toIGameEmbedding.lt_iff_lt
+theorem toIGame_lt_iff {x y : ℝ} : (x : IGame) < y ↔ x < y := toIGameEmbedding.lt_iff_lt
 
 @[simp, norm_cast]
 theorem toIGame_equiv_iff {x y : ℝ} : (x : IGame) ≈ y ↔ x = y := by
   simp [AntisymmRel, le_antisymm_iff]
 
 @[simp, norm_cast]
-theorem toIGame_inj {x y : ℝ} : (x : IGame) = y ↔ x = y :=
-  toIGameEmbedding.inj
+theorem toIGame_inj {x y : ℝ} : (x : IGame) = y ↔ x = y := toIGameEmbedding.inj
 
 @[simp, norm_cast]
-theorem toIGame_neg (x : ℝ) : toIGame (-x) = -toIGame x := by
+theorem toIGame_neg (x : ℝ) : toIGame (-x) = - toIGame x := by
   simp_rw [toIGame, neg_ofSets, ofSets_inj,
     ← Set.image_neg_of_apply_neg_eq_neg (fun _ _ ↦ Dyadic.toIGame_neg _)]
   aesop (add simp [lt_neg, neg_lt])
@@ -278,38 +274,36 @@ theorem toIGame_sub_equiv (x y : ℝ) : toIGame (x - y) ≈ x - y := by
 /-! ## `ℝ` to {name}`Game` -/
 
 /-- The canonical map from `ℝ` to {name}`Game`, sending a real number to its Dedekind cut. -/
-@[coe, match_pattern] def toGame (x : ℝ) : Game := .mk x
+@[coe, match_pattern]
+def toGame (x : ℝ) : Game := .mk x
 
 instance : Coe ℝ Game := ⟨toGame⟩
 
-@[simp] theorem _root_.Game.mk_real_toIGame (x : ℝ) : .mk x.toIGame = x.toGame := rfl
+@[simp]
+theorem _root_.Game.mk_real_toIGame (x : ℝ) : .mk x.toIGame = x.toGame := rfl
 
 -- TODO: use `Player.LT`
-theorem toGame_def (x : ℝ) :
-    toGame x = !{(↑) '' {q : Dyadic | q < x} | (↑) '' {q : Dyadic | x < q}} := by
+theorem toGame_def (x : ℝ)
+    : toGame x = !{(↑) '' {q : Dyadic | q < x} | (↑) '' {q : Dyadic | x < q}} := by
   rw [← Game.mk_real_toIGame, toIGame]
   simp [Set.image_image]
 
 /-- `Real.toGame` as an `OrderEmbedding`. -/
 @[simps!]
-def toGameEmbedding : ℝ ↪o Game :=
-  .ofStrictMono toGame fun _ _ h ↦ toIGameEmbedding.strictMono h
+def toGameEmbedding : ℝ ↪o Game := .ofStrictMono toGame fun _ _ h ↦ toIGameEmbedding.strictMono h
 
 @[simp, norm_cast, gcongr]
-theorem toGame_le_iff {x y : ℝ} : (x : Game) ≤ y ↔ x ≤ y :=
-  toGameEmbedding.le_iff_le
+theorem toGame_le_iff {x y : ℝ} : (x : Game) ≤ y ↔ x ≤ y := toGameEmbedding.le_iff_le
 
 @[simp, norm_cast, gcongr]
-theorem toGame_lt_iff {x y : ℝ} : (x : Game) < y ↔ x < y :=
-  toGameEmbedding.lt_iff_lt
+theorem toGame_lt_iff {x y : ℝ} : (x : Game) < y ↔ x < y := toGameEmbedding.lt_iff_lt
 
 @[norm_cast]
 theorem toGame_equiv_iff {x y : ℝ} : (x : Game) ≈ y ↔ x = y := by
   simp [AntisymmRel, le_antisymm_iff]
 
 @[simp, norm_cast]
-theorem toGame_inj {x y : ℝ} : (x : Game) = y ↔ x = y :=
-  toGameEmbedding.inj
+theorem toGame_inj {x y : ℝ} : (x : Game) = y ↔ x = y := toGameEmbedding.inj
 
 @[simp, norm_cast]
 theorem toGame_ratCast (q : ℚ) : toGame q = q := Game.mk_eq (toIGame_ratCast_equiv q)
@@ -320,8 +314,10 @@ theorem toGame_natCast (n : ℕ) : toGame n = n := by simpa using toGame_ratCast
 @[simp, norm_cast]
 theorem toGame_intCast (n : ℤ) : toGame n = n := by simpa using toGame_ratCast n
 
-@[simp] theorem toGame_zero : toGame 0 = 0 := by simpa using toGame_natCast 0
-@[simp] theorem toGame_one : toGame 1 = 1 := by simpa using toGame_natCast 1
+@[simp]
+theorem toGame_zero : toGame 0 = 0 := by simpa using toGame_natCast 0
+@[simp]
+theorem toGame_one : toGame 1 = 1 := by simpa using toGame_natCast 1
 
 @[simp]
 theorem toGame_add (x y : ℝ) : toGame (x + y) = toGame x + toGame y := by
@@ -342,24 +338,28 @@ def toGameAddHom : ℝ →+o Game where
 /-! ## `ℝ` to {name}`Surreal` -/
 
 /-- The canonical map from `ℝ` to {name}`Surreal`, sending a real number to its Dedekind cut. -/
-@[coe, match_pattern] def toSurreal (x : ℝ) : Surreal := .mk x
+@[coe, match_pattern]
+def toSurreal (x : ℝ) : Surreal := .mk x
 
 instance : Coe ℝ Surreal := ⟨toSurreal⟩
 
-@[simp] theorem _root_.Surreal.mk_real_toIGame (x : ℝ) : .mk x.toIGame = x.toSurreal := rfl
+@[simp]
+theorem _root_.Surreal.mk_real_toIGame (x : ℝ) : .mk x.toIGame = x.toSurreal := rfl
 
-private theorem toSurreal_def_aux {x : ℝ} :
-    ∀ y ∈ ((↑) '' {q : Dyadic | q < x} : Set Surreal),
-    ∀ z ∈ (↑) '' {q : Dyadic | x < q}, y < z := by
+private theorem toSurreal_def_aux {x : ℝ}
+    : ∀ y ∈ ((↑) '' {q : Dyadic | q < x} : Set Surreal), ∀ z ∈ (↑) '' {q : Dyadic | x < q},
+      y < z := by
   rintro - ⟨q, hq, rfl⟩ - ⟨r, hr, rfl⟩
   dsimp at *
   exact_mod_cast hq.trans hr
 
-@[simp] theorem toGame_toSurreal (x : ℝ) : x.toSurreal.toGame = x.toGame := rfl
+@[simp]
+theorem toGame_toSurreal (x : ℝ) : x.toSurreal.toGame = x.toGame := rfl
 
-theorem toSurreal_def (x : ℝ) : toSurreal x =
-    !{(↑) '' {q : Dyadic | q < x} | ((↑) '' {q : Dyadic | x < q})}'
-      (by exact toSurreal_def_aux) := by
+theorem toSurreal_def (x : ℝ)
+    : toSurreal x
+      = !{(↑) '' {q : Dyadic | q < x} | ((↑) '' {q : Dyadic | x < q})}'
+          (by exact toSurreal_def_aux) := by
   rw [← Surreal.toGame_inj, toGame_toSurreal, Surreal.toGame_ofSets, toGame_def]
   congr! <;> aesop
 
@@ -369,58 +369,63 @@ def toSurrealEmbedding : ℝ ↪o Surreal :=
   .ofStrictMono toSurreal fun _ _ h ↦ toIGameEmbedding.strictMono h
 
 @[simp, norm_cast, gcongr]
-theorem toSurreal_le_iff {x y : ℝ} : (x : Surreal) ≤ y ↔ x ≤ y :=
-  toSurrealEmbedding.le_iff_le
+theorem toSurreal_le_iff {x y : ℝ} : (x : Surreal) ≤ y ↔ x ≤ y := toSurrealEmbedding.le_iff_le
 
 @[simp, norm_cast, gcongr]
-theorem toSurreal_lt_iff {x y : ℝ} : (x : Surreal) < y ↔ x < y :=
-  toSurrealEmbedding.lt_iff_lt
+theorem toSurreal_lt_iff {x y : ℝ} : (x : Surreal) < y ↔ x < y := toSurrealEmbedding.lt_iff_lt
 
 @[norm_cast]
 theorem toSurreal_equiv_iff {x y : ℝ} : (x : Surreal) ≈ y ↔ x = y := by
   simp [AntisymmRel, le_antisymm_iff]
 
 @[simp, norm_cast]
-theorem toSurreal_inj {x y : ℝ} : (x : Surreal) = y ↔ x = y :=
-  toSurrealEmbedding.inj
+theorem toSurreal_inj {x y : ℝ} : (x : Surreal) = y ↔ x = y := toSurrealEmbedding.inj
 
 @[simp, norm_cast]
 theorem toSurreal_ratCast (q : ℚ) : toSurreal q = q := by
   simpa using Surreal.mk_eq (toIGame_ratCast_equiv q)
 
-@[simp, norm_cast] theorem toSurreal_natCast (n : ℕ) : toSurreal n = n := by
-  simpa using toSurreal_ratCast n
-@[simp] theorem toSurreal_ofNat (n : ℕ) [n.AtLeastTwo] : toSurreal ofNat(n) = n :=
-  toSurreal_natCast n
-@[simp, norm_cast] theorem toSurreal_intCast (n : ℤ) : toSurreal n = n := by
-  simpa using toSurreal_ratCast n
+@[simp, norm_cast]
+theorem toSurreal_natCast (n : ℕ) : toSurreal n = n := by simpa using toSurreal_ratCast n
+@[simp]
+theorem toSurreal_ofNat (n : ℕ) [n.AtLeastTwo] : toSurreal ofNat(n) = n := toSurreal_natCast n
+@[simp, norm_cast]
+theorem toSurreal_intCast (n : ℤ) : toSurreal n = n := by simpa using toSurreal_ratCast n
 
-@[simp, norm_cast] theorem toSurreal_zero : toSurreal 0 = 0 := by simpa using toSurreal_natCast 0
-@[simp, norm_cast] theorem toSurreal_one : toSurreal 1 = 1 := by simpa using toSurreal_natCast 1
-
-@[simp] theorem toSurreal_eq_zero_iff {x : ℝ} : (x : Surreal) = 0 ↔ x = 0 := by norm_cast
-@[simp] theorem zero_eq_toSurreal_iff {x : ℝ} : 0 = (x : Surreal) ↔ 0 = x := by norm_cast
-
-@[simp] theorem toSurreal_eq_one_iff {x : ℝ} : (x : Surreal) = 1 ↔ x = 1 := by norm_cast
-@[simp] theorem one_eq_toSurreal_iff {x : ℝ} : 1 = (x : Surreal) ↔ 1 = x := by norm_cast
-
-@[simp] theorem toSurreal_nonneg_iff {x : ℝ} : 0 ≤ (x : Surreal) ↔ 0 ≤ x := by norm_cast
-@[simp] theorem toSurreal_nonpos_iff {x : ℝ} : (x : Surreal) ≤ 0 ↔ x ≤ 0 := by norm_cast
-
-@[simp] theorem toSurreal_pos_iff {x : ℝ} : 0 < (x : Surreal) ↔ 0 < x := by norm_cast
-@[simp] theorem toSurreal_neg_iff {x : ℝ} : (x : Surreal) < 0 ↔ x < 0 := by norm_cast
+@[simp, norm_cast]
+theorem toSurreal_zero : toSurreal 0 = 0 := by simpa using toSurreal_natCast 0
+@[simp, norm_cast]
+theorem toSurreal_one : toSurreal 1 = 1 := by simpa using toSurreal_natCast 1
 
 @[simp]
-theorem toSurreal_neg (x : ℝ) : toSurreal (-x) = -toSurreal x :=
+theorem toSurreal_eq_zero_iff {x : ℝ} : (x : Surreal) = 0 ↔ x = 0 := by norm_cast
+@[simp]
+theorem zero_eq_toSurreal_iff {x : ℝ} : 0 = (x : Surreal) ↔ 0 = x := by norm_cast
+
+@[simp]
+theorem toSurreal_eq_one_iff {x : ℝ} : (x : Surreal) = 1 ↔ x = 1 := by norm_cast
+@[simp]
+theorem one_eq_toSurreal_iff {x : ℝ} : 1 = (x : Surreal) ↔ 1 = x := by norm_cast
+
+@[simp]
+theorem toSurreal_nonneg_iff {x : ℝ} : 0 ≤ (x : Surreal) ↔ 0 ≤ x := by norm_cast
+@[simp]
+theorem toSurreal_nonpos_iff {x : ℝ} : (x : Surreal) ≤ 0 ↔ x ≤ 0 := by norm_cast
+
+@[simp]
+theorem toSurreal_pos_iff {x : ℝ} : 0 < (x : Surreal) ↔ 0 < x := by norm_cast
+@[simp]
+theorem toSurreal_neg_iff {x : ℝ} : (x : Surreal) < 0 ↔ x < 0 := by norm_cast
+
+@[simp]
+theorem toSurreal_neg (x : ℝ) : toSurreal (-x) = - toSurreal x :=
   Surreal.mk_eq (toIGame_neg _).antisymmRel
 
 @[simp]
-theorem toSurreal_add (x y : ℝ) : toSurreal (x + y) = x + y :=
-  Surreal.mk_eq (toIGame_add_equiv x y)
+theorem toSurreal_add (x y : ℝ) : toSurreal (x + y) = x + y := Surreal.mk_eq (toIGame_add_equiv x y)
 
 @[simp]
-theorem toSurreal_sub (x y : ℝ) : toSurreal (x - y) = x - y :=
-  Surreal.mk_eq (toIGame_sub_equiv x y)
+theorem toSurreal_sub (x y : ℝ) : toSurreal (x - y) = x - y := Surreal.mk_eq (toIGame_sub_equiv x y)
 
 @[simp]
 theorem toSurreal_max (x y : ℝ) : max x y = max (toSurreal x) (toSurreal y) := by
@@ -433,13 +438,12 @@ theorem toSurreal_min (x y : ℝ) : min x y = min (toSurreal x) (toSurreal y) :=
   aesop
 
 @[simp, norm_cast]
-theorem toSurreal_abs (x : ℝ) : |x| = |toSurreal x| := by
-  simp [abs]
+theorem toSurreal_abs (x : ℝ) : |x| = |toSurreal x| := by simp [abs]
 
 /-! For convenience, we deal with multiplication after defining `Real.toSurreal`. -/
 
-private theorem exists_rat_mul_btwn {a b x : ℝ} (h : a * x < b) :
-    ∃ q : ℚ, a * x ≤ q * x ∧ q * x < b := by
+private theorem exists_rat_mul_btwn {a b x : ℝ} (h : a * x < b)
+    : ∃ q : ℚ, a * x ≤ q * x ∧ q * x < b := by
   obtain hx | rfl | hx := lt_trichotomy x 0
   · rw [← div_lt_iff_of_neg hx] at h
     obtain ⟨q, hq, hq'⟩ := exists_rat_btwn h
@@ -452,23 +456,23 @@ private theorem exists_rat_mul_btwn {a b x : ℝ} (h : a * x < b) :
     use q, mul_le_mul_of_nonneg_right hq.le hx.le
     rwa [← lt_div_iff₀ hx]
 
-private theorem exists_rat_mul_btwn' {a b x : ℝ} (h : a < b * x) :
-    ∃ q : ℚ, a < q * x ∧ q * x ≤ b * x := by
+private theorem exists_rat_mul_btwn' {a b x : ℝ} (h : a < b * x)
+    : ∃ q : ℚ, a < q * x ∧ q * x ≤ b * x := by
   have : -b * x < -a := by simpa
   obtain ⟨q, hq, hq'⟩ := exists_rat_mul_btwn this
   use -q
   simp_all [lt_neg, neg_le]
 
-private theorem toIGame_mul_le_mul {x : ℝ} {q r : ℚ} (h : x * r ≤ q * r) :
-    toIGame x * r ≤ q * r := by
+private theorem toIGame_mul_le_mul {x : ℝ} {q r : ℚ} (h : x * r ≤ q * r)
+    : toIGame x * r ≤ q * r := by
   obtain hr | rfl | hr := lt_trichotomy r 0 <;> simp_all
 
-private theorem toIGame_mul_le_mul' {x : ℝ} {q r : ℚ} (h : q * r ≤ x * r) :
-    q * r ≤ toIGame x * r := by
+private theorem toIGame_mul_le_mul' {x : ℝ} {q r : ℚ} (h : q * r ≤ x * r)
+    : q * r ≤ toIGame x * r := by
   obtain hr | rfl | hr := lt_trichotomy r 0 <;> simp_all
 
-private theorem mulOption_lt_toIGame {x : ℝ} {q r s : ℚ} (h : x * s < x * q - r * q + r * s) :
-    mulOption (toIGame x) q r s < toIGame.{u} (x * q) := by
+private theorem mulOption_lt_toIGame {x : ℝ} {q r s : ℚ} (h : x * s < x * q - r * q + r * s)
+    : mulOption (toIGame x) q r s < toIGame.{u} (x * q) := by
   obtain ⟨t, ht, ht'⟩ := exists_rat_mul_btwn h
   apply lt_of_le_of_lt (b := ((r * q + t * s - r * s :) : IGame))
   · have := toIGame_mul_le_mul.{u} ht
@@ -478,8 +482,8 @@ private theorem mulOption_lt_toIGame {x : ℝ} {q r s : ℚ} (h : x * s < x * q 
     simp only [ratCast_lt_toIGame, Rat.cast_sub, Rat.cast_add, Rat.cast_mul]
     abel_nf
 
-private theorem toIGame_lt_mulOption {x : ℝ} {q r s : ℚ} (h : x * q - r * q + r * s < x * s) :
-    toIGame.{u} (x * q) < mulOption (toIGame x) q r s := by
+private theorem toIGame_lt_mulOption {x : ℝ} {q r s : ℚ} (h : x * q - r * q + r * s < x * s)
+    : toIGame.{u} (x * q) < mulOption (toIGame x) q r s := by
   obtain ⟨t, ht, ht'⟩ := exists_rat_mul_btwn' h
   apply lt_of_lt_of_le (b := ((r * q + t * s - r * s :) : IGame))
   · rw [← lt_sub_iff_add_lt, sub_lt_iff_lt_add] at ht
@@ -541,23 +545,25 @@ theorem toIGame_mul_ratCast_equiv (x : ℝ) (q : ℚ) : (x * q).toIGame ≈ x * 
 theorem toIGame_ratCast_mul_equiv (q : ℚ) (x : ℝ) : (q * x).toIGame ≈ q * x := by
   simpa [mul_comm] using toIGame_mul_ratCast_equiv x q
 
-private theorem dyadic_lt_mul_toIGame' {x y : ℝ} {q : Dyadic}
-    (hx : 0 < x) (hy : 0 < y) (h : q < x * y) : (q : IGame) < x * y := by
+private theorem dyadic_lt_mul_toIGame'
+    {x y : ℝ} {q : Dyadic} (hx : 0 < x) (hy : 0 < y) (h : q < x * y)
+    : (q : IGame) < x * y := by
   rw [← div_lt_iff₀ hy] at h
   obtain ⟨r, hr, hr'⟩ := exists_rat_btwn (max_lt h hx)
   obtain ⟨hr, hr₀⟩ := max_lt_iff.1 hr
   rw [div_lt_comm₀ hy hr₀] at hr
   obtain ⟨s, hs, hs'⟩ := exists_rat_btwn (max_lt hr hy)
   trans r * s
-  · grw [mul_comm, q.toIGame_equiv, ← IGame.Numeric.div_lt_iff, ← ratCast_div_equiv] <;>
-      simp_all [← Rat.cast_div]
+  · grw [mul_comm, q.toIGame_equiv, ← IGame.Numeric.div_lt_iff, ← ratCast_div_equiv]
+      <;> simp_all [← Rat.cast_div]
   · simp_rw [← Surreal.mk_lt_mk]
     dsimp
-    apply mul_lt_mul _ (le_of_lt _) _ (le_of_lt _) <;>
-      simp_all [← toSurreal_zero, ← toSurreal_ratCast]
+    apply mul_lt_mul _ (le_of_lt _) _ (le_of_lt _)
+      <;> simp_all [← toSurreal_zero, ← toSurreal_ratCast]
 
-private theorem mul_toIGame_lt_dyadic' {x y : ℝ} {q : Dyadic}
-    (hx : 0 < x) (hy : 0 < y) (h : x * y < q) : x * y < (q : IGame) := by
+private theorem mul_toIGame_lt_dyadic'
+    {x y : ℝ} {q : Dyadic} (hx : 0 < x) (hy : 0 < y) (h : x * y < q)
+    : x * y < (q : IGame) := by
   rw [← lt_div_iff₀ hy] at h
   obtain ⟨r, hr, hr'⟩ := exists_rat_btwn h
   have hr₀ := hx.trans hr
@@ -566,13 +572,13 @@ private theorem mul_toIGame_lt_dyadic' {x y : ℝ} {q : Dyadic}
   trans r * s
   · simp_rw [← Surreal.mk_lt_mk]
     dsimp
-    apply mul_lt_mul _ (le_of_lt _) _ (le_of_lt _) <;>
-      simp_all [← toSurreal_zero, ← toSurreal_ratCast]
-  · grw [mul_comm, q.toIGame_equiv,  ← IGame.Numeric.lt_div_iff, ← ratCast_div_equiv] <;>
-      simp_all [← Rat.cast_div]
+    apply mul_lt_mul _ (le_of_lt _) _ (le_of_lt _)
+      <;> simp_all [← toSurreal_zero, ← toSurreal_ratCast]
+  · grw [mul_comm, q.toIGame_equiv,  ← IGame.Numeric.lt_div_iff, ← ratCast_div_equiv]
+      <;> simp_all [← Rat.cast_div]
 
-private theorem dyadic_lt_mul_toIGame {x y : ℝ} (q : Dyadic) (h : q < x * y) :
-    (q : IGame.{u}) < x * y := by
+private theorem dyadic_lt_mul_toIGame {x y : ℝ} (q : Dyadic) (h : q < x * y)
+    : (q : IGame.{u}) < x * y := by
   obtain hx | rfl | hx := lt_trichotomy x 0
   · obtain hy | rfl | hy := lt_trichotomy y 0
     · have := @dyadic_lt_mul_toIGame'.{u} (-x) (-y) q
@@ -590,17 +596,16 @@ private theorem dyadic_lt_mul_toIGame {x y : ℝ} (q : Dyadic) (h : q < x * y) :
       simp_all
     · exact dyadic_lt_mul_toIGame' hx hy h
 
-private theorem mul_toIGame_lt_dyadic {x y : ℝ} (q : Dyadic) (h : x * y < q) :
-    x * y < (q : IGame.{u}) := by
+private theorem mul_toIGame_lt_dyadic {x y : ℝ} (q : Dyadic) (h : x * y < q)
+    : x * y < (q : IGame.{u}) := by
   have := @dyadic_lt_mul_toIGame.{u} (-x) y (-q)
   simp_all
 
 private theorem toSurreal_mul_ratCast (x : ℝ) (q : ℚ) : toSurreal (x * q) = x * q := by
   simpa using Surreal.mk_eq (toIGame_mul_ratCast_equiv x q)
 
-private theorem mulOption_toIGame_equiv {x y : ℝ} {q r : Dyadic} :
-    mulOption (toIGame x) (toIGame y) q r ≈
-      toIGame (q * y + x * r - q * r) := by
+private theorem mulOption_toIGame_equiv {x y : ℝ} {q r : Dyadic}
+    : mulOption (toIGame x) (toIGame y) q r ≈ toIGame (q * y + x * r - q * r) := by
   simp [← Surreal.mk_eq_mk, mulOption, mul_comm, toSurreal_mul_ratCast]
 
 theorem toIGame_mul_equiv (x y : ℝ) : (x * y).toIGame ≈ x * y := by
@@ -608,8 +613,8 @@ theorem toIGame_mul_equiv (x y : ℝ) : (x * y).toIGame ≈ x * y := by
     Player.forall, Player.forall]
   dsimp
   simp_rw [forall_mem_moves_left_toIGame, forall_mem_moves_right_toIGame, Numeric.not_le]
-  refine ⟨⟨dyadic_lt_mul_toIGame, ⟨?_, ?_⟩⟩, ⟨⟨?_, ?_⟩, mul_toIGame_lt_dyadic⟩⟩ <;>
-    (intro q hq r hr; grw [mulOption_toIGame_equiv]; rw [toIGame_lt_iff])
+  refine ⟨⟨dyadic_lt_mul_toIGame, ⟨?_, ?_⟩⟩, ⟨⟨?_, ?_⟩, mul_toIGame_lt_dyadic⟩⟩
+    <;> (intro q hq r hr; grw [mulOption_toIGame_equiv]; rw [toIGame_lt_iff])
   · have : 0 < (x - q) * (r - y) := by apply mul_pos <;> simpa [sub_pos]
     simp_all [sub_mul, mul_sub, sub_lt_iff_lt_add', add_sub_assoc]
   · have : 0 < (x - q) * (r - y) := by apply mul_pos_of_neg_of_neg <;> simpa [sub_pos]
@@ -620,8 +625,7 @@ theorem toIGame_mul_equiv (x y : ℝ) : (x * y).toIGame ≈ x * y := by
     simp_all [sub_mul, mul_sub, lt_sub_iff_add_lt', add_sub_assoc]
 
 @[simp, norm_cast]
-theorem toSurreal_mul (x y : ℝ) : (x * y).toSurreal = x * y :=
-  Surreal.mk_eq (toIGame_mul_equiv x y)
+theorem toSurreal_mul (x y : ℝ) : (x * y).toSurreal = x * y := Surreal.mk_eq (toIGame_mul_equiv x y)
 
 /-- `Real.toSurreal` as an `OrderRingHom`. -/
 @[simps]
@@ -633,8 +637,7 @@ def toSurrealRingHom : ℝ →+*o Surreal where
   map_mul' := toSurreal_mul
   monotone' := toSurrealEmbedding.monotone
 
-instance : Algebra ℝ Surreal :=
-  Real.toSurrealRingHom.toAlgebra
+instance : Algebra ℝ Surreal := Real.toSurrealRingHom.toAlgebra
 
 instance : IsOrderedModule ℝ Surreal where
   smul_le_smul_of_nonneg_left _ hr _ _ hxy :=
@@ -643,28 +646,22 @@ instance : IsOrderedModule ℝ Surreal where
     mul_le_mul_of_nonneg_right (Real.toSurreal_le_iff.mpr hrs) hx
 
 @[simp]
-theorem real_smul_def (r : ℝ) (x : Surreal) : r • x = (r : Surreal) * x :=
-  rfl
+theorem real_smul_def (r : ℝ) (x : Surreal) : r • x = (r : Surreal) * x := rfl
 
 @[simp]
-theorem algebraMap_def : algebraMap ℝ Surreal = toSurrealRingHom :=
-  rfl
+theorem algebraMap_def : algebraMap ℝ Surreal = toSurrealRingHom := rfl
 
 theorem algebraMap_apply (r : ℝ) : algebraMap ℝ Surreal r = r := rfl
 
 @[simp, norm_cast]
-theorem toSurreal_inv (x : ℝ) : x⁻¹.toSurreal = x.toSurreal⁻¹ :=
-  map_inv₀ toSurrealRingHom x
+theorem toSurreal_inv (x : ℝ) : x⁻¹.toSurreal = x.toSurreal⁻¹ := map_inv₀ toSurrealRingHom x
 
 @[simp, norm_cast]
-theorem toSurreal_div (x y : ℝ) : (x / y).toSurreal = x / y :=
-  map_div₀ toSurrealRingHom x y
+theorem toSurreal_div (x y : ℝ) : (x / y).toSurreal = x / y := map_div₀ toSurrealRingHom x y
 
-theorem toIGame_inv_equiv (x : ℝ) : x⁻¹.toIGame ≈ x.toIGame⁻¹ := by
-  simp [← Surreal.mk_eq_mk]
+theorem toIGame_inv_equiv (x : ℝ) : x⁻¹.toIGame ≈ x.toIGame⁻¹ := by simp [← Surreal.mk_eq_mk]
 
-theorem toIGame_div_equiv (x y : ℝ) : (x / y).toIGame ≈ x / y := by
-  simp [← Surreal.mk_eq_mk]
+theorem toIGame_div_equiv (x y : ℝ) : (x / y).toIGame ≈ x / y := by simp [← Surreal.mk_eq_mk]
 
 /-! ## Simp lemmas -/
 
@@ -717,18 +714,14 @@ theorem intCast_equiv_toIGame {x : ℤ} {y : ℝ} : (x : IGame) ≈ y ↔ x = y 
 /-! ### ℕ -/
 
 @[simp, norm_cast]
-theorem toIGame_lt_natCast {x : ℝ} {y : ℕ} : (x : IGame) < y ↔ x < y :=
-  toIGame_lt_intCast (y := y)
+theorem toIGame_lt_natCast {x : ℝ} {y : ℕ} : (x : IGame) < y ↔ x < y := toIGame_lt_intCast (y := y)
 @[simp, norm_cast]
-theorem toIGame_le_natCast {x : ℝ} {y : ℕ} : (x : IGame) ≤ y ↔ x ≤ y :=
-  toIGame_le_intCast (y := y)
+theorem toIGame_le_natCast {x : ℝ} {y : ℕ} : (x : IGame) ≤ y ↔ x ≤ y := toIGame_le_intCast (y := y)
 
 @[simp, norm_cast]
-theorem natCast_lt_toIGame {x : ℕ} {y : ℝ} : (x : IGame) < y ↔ x < y :=
-  intCast_lt_toIGame (x := x)
+theorem natCast_lt_toIGame {x : ℕ} {y : ℝ} : (x : IGame) < y ↔ x < y := intCast_lt_toIGame (x := x)
 @[simp, norm_cast]
-theorem natCast_le_toIGame {x : ℕ} {y : ℝ} : (x : IGame) ≤ y ↔ x ≤ y :=
-  intCast_le_toIGame (x := x)
+theorem natCast_le_toIGame {x : ℕ} {y : ℝ} : (x : IGame) ≤ y ↔ x ≤ y := intCast_le_toIGame (x := x)
 
 @[simp, norm_cast]
 theorem toIGame_equiv_natCast {x : ℝ} {y : ℕ} : (x : IGame) ≈ y ↔ x = y :=
@@ -739,25 +732,37 @@ theorem natCast_equiv_toIGame {x : ℕ} {y : ℝ} : (x : IGame) ≈ y ↔ x = y 
 
 /-! ### 0 -/
 
-@[simp] theorem toIGame_lt_zero {x : ℝ} : (x : IGame) < 0 ↔ x < 0 := by norm_cast
-@[simp] theorem toIGame_le_zero {x : ℝ} : (x : IGame) ≤ 0 ↔ x ≤ 0 := by norm_cast
+@[simp]
+theorem toIGame_lt_zero {x : ℝ} : (x : IGame) < 0 ↔ x < 0 := by norm_cast
+@[simp]
+theorem toIGame_le_zero {x : ℝ} : (x : IGame) ≤ 0 ↔ x ≤ 0 := by norm_cast
 
-@[simp] theorem zero_lt_toIGame {x : ℝ} : 0 < (x : IGame) ↔ 0 < x := by norm_cast
-@[simp] theorem zero_le_toIGame {x : ℝ} : 0 ≤ (x : IGame) ↔ 0 ≤ x := by norm_cast
+@[simp]
+theorem zero_lt_toIGame {x : ℝ} : 0 < (x : IGame) ↔ 0 < x := by norm_cast
+@[simp]
+theorem zero_le_toIGame {x : ℝ} : 0 ≤ (x : IGame) ↔ 0 ≤ x := by norm_cast
 
-@[simp] theorem toIGame_equiv_zero {x : ℝ} : (x : IGame) ≈ 0 ↔ x = 0 := by norm_cast
-@[simp] theorem zero_equiv_toIGame {x : ℝ} : 0 ≈ (x : IGame) ↔ 0 = x := by norm_cast
+@[simp]
+theorem toIGame_equiv_zero {x : ℝ} : (x : IGame) ≈ 0 ↔ x = 0 := by norm_cast
+@[simp]
+theorem zero_equiv_toIGame {x : ℝ} : 0 ≈ (x : IGame) ↔ 0 = x := by norm_cast
 
 /-! ### 1 -/
 
-@[simp] theorem toIGame_lt_one {x : ℝ} : (x : IGame) < 1 ↔ x < 1 := by norm_cast
-@[simp] theorem toIGame_le_one {x : ℝ} : (x : IGame) ≤ 1 ↔ x ≤ 1 := by norm_cast
+@[simp]
+theorem toIGame_lt_one {x : ℝ} : (x : IGame) < 1 ↔ x < 1 := by norm_cast
+@[simp]
+theorem toIGame_le_one {x : ℝ} : (x : IGame) ≤ 1 ↔ x ≤ 1 := by norm_cast
 
-@[simp] theorem one_lt_toIGame {x : ℝ} : 1 < (x : IGame) ↔ 1 < x := by norm_cast
-@[simp] theorem one_le_toIGame {x : ℝ} : 1 ≤ (x : IGame) ↔ 1 ≤ x := by norm_cast
+@[simp]
+theorem one_lt_toIGame {x : ℝ} : 1 < (x : IGame) ↔ 1 < x := by norm_cast
+@[simp]
+theorem one_le_toIGame {x : ℝ} : 1 ≤ (x : IGame) ↔ 1 ≤ x := by norm_cast
 
-@[simp] theorem toIGame_equiv_one {x : ℝ} : (x : IGame) ≈ 1 ↔ x = 1 := by norm_cast
-@[simp] theorem one_equiv_toIGame {x : ℝ} : 1 ≈ (x : IGame) ↔ 1 = x := by norm_cast
+@[simp]
+theorem toIGame_equiv_one {x : ℝ} : (x : IGame) ≈ 1 ↔ x = 1 := by norm_cast
+@[simp]
+theorem one_equiv_toIGame {x : ℝ} : 1 ≈ (x : IGame) ↔ 1 = x := by norm_cast
 
 end Real
 end

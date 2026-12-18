@@ -25,24 +25,33 @@ open Cardinal Order Ordinal Set
 
 /-! ## For Mathlib -/
 
-theorem InitialSeg.le_of_strictMono {α β : Type*} [LinearOrder α] [LinearOrder β] [WellFoundedLT α]
-    (f : α ≤i β) {g : α → β} (hg : StrictMono g) (x : α) : f x ≤ g x := by
-  induction x using WellFoundedLT.induction with | ind x IH
+theorem InitialSeg.le_of_strictMono
+    {α β : Type*} [LinearOrder α] [LinearOrder β] [WellFoundedLT α]
+    (f : α ≤i β)
+    {g : α → β} (hg : StrictMono g)
+    (x : α)
+    : f x ≤ g x := by
+  induction x using WellFoundedLT.induction with
+  | ind x IH
   by_contra! hx
   obtain ⟨y, hy⟩ := f.mem_range_of_le hx.le
   rw [← hy, f.lt_iff_lt] at hx
   apply (IH y hx).not_gt
   rwa [hy, hg.lt_iff_lt]
 
-theorem Order.enum_le_of_strictMono {α : Type*} [LinearOrder α] [WellFoundedLT α]
-    [IsRegularCardinalOrder α] {s : Set α} (hs : IsCofinal s) {x y : α}
-    {f : Iio x → s} (hf : StrictMono f) (hy : y < x) : Order.enum s hs y ≤ f ⟨y, hy⟩ :=
+theorem Order.enum_le_of_strictMono
+    {α : Type*} [LinearOrder α] [WellFoundedLT α] [IsRegularCardinalOrder α]
+    {s : Set α} (hs : IsCofinal s)
+    {x y : α} {f : Iio x → s} (hf : StrictMono f) (hy : y < x)
+    : Order.enum s hs y ≤ f ⟨y, hy⟩ :=
   InitialSeg.le_of_strictMono ((Set.principalSegIio x).transInitial (Order.enum s hs).toInitialSeg)
     hf ⟨y, hy⟩
 
 open Notation in
-theorem Ordinal.enum_lt_of_lt_ord_cof {s : Set Ordinal} (hs : IsCofinal s) {x y : Ordinal}
-    (hx : ∀ a < x, ∃ b ∈ s, b ∈ Ico a x) (hy : y < x.cof.ord) : Order.enum s hs y < x := by
+theorem Ordinal.enum_lt_of_lt_ord_cof
+    {s : Set Ordinal} (hs : IsCofinal s)
+    {x y : Ordinal} (hx : ∀ a < x, ∃ b ∈ s, b ∈ Ico a x) (hy : y < x.cof.ord)
+    : Order.enum s hs y < x := by
   let f : Iio x.cof.ord ≤i Iio x ↓∩ s := by
     apply (Ordinal.type_le_iff.1 _).some
     rw [type_lt_Iio, lift_ord, lift_cof, ord_le, card_type, ← cof_Iio]
@@ -53,9 +62,10 @@ theorem Ordinal.enum_lt_of_lt_ord_cof {s : Set Ordinal} (hs : IsCofinal s) {x y 
   have hg : StrictMono g := fun _ ↦ by simp [g]
   exact (Subtype.coe_le_coe.2 <| enum_le_of_strictMono hs hg hy).trans_lt (f _).val.prop
 
-theorem Ordinal.enum_ord_cof_le {s : Set Ordinal} (hs : IsClub s) {x : Ordinal}
-    (hx : ∀ a < x, ∃ b ∈ s, b ∈ Ico a x) (hx' : IsSuccLimit x) :
-    Order.enum s hs.isCofinal x.cof.ord ≤ x := by
+theorem Ordinal.enum_ord_cof_le
+    {s : Set Ordinal} (hs : IsClub s)
+    {x : Ordinal} (hx : ∀ a < x, ∃ b ∈ s, b ∈ Ico a x) (hx' : IsSuccLimit x)
+    : Order.enum s hs.isCofinal x.cof.ord ≤ x := by
   apply (hs.isNormal_enum.le_iff_forall_le _).2
   · exact fun y hy ↦ (Ordinal.enum_lt_of_lt_ord_cof _ hx hy).le
   · apply isSuccLimit_ord
@@ -113,19 +123,18 @@ theorem IsField.omega0 : IsField (∗ω) := by
   exact IsField.enumField _
 
 @[simp]
-theorem IsRing.omega0 : IsRing (∗ω) :=
-  IsField.omega0.toIsRing
+theorem IsRing.omega0 : IsRing (∗ω) := IsField.omega0.toIsRing
 
-theorem of_omega0_opow_mul_natCast_add {x y : Ordinal} (hy : y < ω ^ x) (n : ℕ) :
-    ∗(ω ^ x * n + y) = ∗ω ^ x * ∗n + ∗y := by
+theorem of_omega0_opow_mul_natCast_add {x y : Ordinal} (hy : y < ω ^ x) (n : ℕ)
+    : ∗(ω ^ x * n + y) = ∗ ω ^ x * ∗n + ∗y := by
   rw [(IsField.omega0.opow' _).mul_add_eq_of_lt' hy,
     IsField.omega0.opow_mul_eq_of_lt' _ (natCast_lt_omega0 _), of_val]
 
-theorem of_omega0_opow_add {x y : Ordinal} (hy : y < ω ^ x) : ∗(ω ^ x + y) = ∗ω ^ x + ∗y := by
+theorem of_omega0_opow_add {x y : Ordinal} (hy : y < ω ^ x) : ∗(ω ^ x + y) = ∗ ω ^ x + ∗y := by
   simpa using of_omega0_opow_mul_natCast_add hy 1
 
 @[simp]
-theorem of_omega0_opow_mul_natCast (x : Ordinal) (n : ℕ) : ∗(ω ^ x * n) = ∗ω ^ x * ∗n := by
+theorem of_omega0_opow_mul_natCast (x : Ordinal) (n : ℕ) : ∗(ω ^ x * n) = ∗ ω ^ x * ∗n := by
   simpa using of_omega0_opow_mul_natCast_add (opow_pos x omega0_pos) n
 
 /-! ## Cardinality of closures -/
@@ -186,7 +195,7 @@ theorem card_ringClosure_le (x : Nimber) : (ringClosure x).val.card ≤ max ℵ�
 theorem card_groupClosure_le (x : Nimber) : (groupClosure x).val.card ≤ max ℵ₀ x.val.card := by
   grw [groupClosure_le_ringClosure, card_ringClosure_le]
 
-theorem enumAlgClosed_omega {x : Ordinal} (hx₀ : x ≠ 0) : enumAlgClosed (ω_ x) = ∗ω_ x := by
+theorem enumAlgClosed_omega {x : Ordinal} (hx₀ : x ≠ 0) : enumAlgClosed (ω_ x) = ∗ ω_ x := by
   induction x using Ordinal.limitRecOn with
   | zero => contradiction
   | add_one x =>
@@ -210,35 +219,33 @@ theorem enumAlgClosed_omega {x : Ordinal} (hx₀ : x ≠ 0) : enumAlgClosed (ω_
       simpa using hy.le
 
 @[simp]
-theorem enumField_omega (x : Ordinal) : enumField (ω_ x) = ∗ω_ x := by
+theorem enumField_omega (x : Ordinal) : enumField (ω_ x) = ∗ ω_ x := by
   obtain rfl | hx := eq_or_ne x 0
   · simp
   · apply (of_le_enumField _).antisymm'
     grw [← enumAlgClosed_omega hx, enumField_le_enumAlgClosed]
 
 @[simp]
-theorem enumRing_omega (x : Ordinal) : enumRing (ω_ x) = ∗ω_ x := by
+theorem enumRing_omega (x : Ordinal) : enumRing (ω_ x) = ∗ ω_ x := by
   apply (of_le_enumRing _).antisymm'
   grw [← enumField_omega, enumRing_le_enumField]
 
 @[simp]
-theorem enumGroup_omega (x : Ordinal) : enumGroup (ω_ x) = ∗ω_ x := by
+theorem enumGroup_omega (x : Ordinal) : enumGroup (ω_ x) = ∗ ω_ x := by
   apply (of_le_enumGroup _).antisymm'
   grw [← enumRing_omega, enumGroup_le_enumRing]
 
-theorem IsAlgClosed.omega {x : Ordinal} (hx : x ≠ 0) : IsAlgClosed (∗ω_ x) := by
+theorem IsAlgClosed.omega {x : Ordinal} (hx : x ≠ 0) : IsAlgClosed (∗ ω_ x) := by
   rw [← enumAlgClosed_omega hx]
   exact IsAlgClosed.enumAlgClosed _
 
-theorem IsField.omega (x : Ordinal) : IsField (∗ω_ x) := by
+theorem IsField.omega (x : Ordinal) : IsField (∗ ω_ x) := by
   rw [← enumField_omega x]
   exact IsField.enumField _
 
-theorem IsRing.omega (x : Ordinal) : IsRing (∗ω_ x) :=
-  (IsField.omega x).toIsRing
+theorem IsRing.omega (x : Ordinal) : IsRing (∗ ω_ x) := (IsField.omega x).toIsRing
 
-theorem IsGroup.omega (x : Ordinal) : IsGroup (∗ω_ x) :=
-  (IsRing.omega x).toIsGroup
+theorem IsGroup.omega (x : Ordinal) : IsGroup (∗ ω_ x) := (IsRing.omega x).toIsGroup
 
 end Nimber
 end
