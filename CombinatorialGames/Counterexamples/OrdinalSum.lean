@@ -21,8 +21,9 @@ fact, the LHS is equivalent to `½`, while the RHS is equivalent to `1`).
 public section
 namespace IGame
 
-theorem not_ordinalSum_congr_left : ∃ a₁ a₂ b : IGame, a₁ ≈ a₂ ∧ ¬ a₁ ∶ b ≈ a₂ ∶ b :=
-  ⟨!{{-1} | {1}}, 0, 1, by game_cmp, by game_cmp⟩
+theorem not_ordinalSum_congr_left : ∃ a₁ a₂ b : IGame, a₁ ≈ a₂ ∧ ¬ a₁ ∶ b ≈ a₂ ∶ b := by
+  use !{{-1} | {1}}, 0, 1
+  game_cmp
 
 end IGame
 end

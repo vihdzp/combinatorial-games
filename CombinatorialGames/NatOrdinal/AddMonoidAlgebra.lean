@@ -26,7 +26,8 @@ the standard definition of natural operations as "polynomial operations on the C
 
 namespace Ordinal
 
-/-- Converts an ordinal less than `ω` into a natural number, sending all infinite ordinals to zero.
+/--
+Converts an ordinal less than `ω` into a natural number, sending all infinite ordinals to zero.
 -/
 noncomputable def toNat (o : Ordinal) : ℕ :=
   if h : o < ω then Classical.choose (lt_omega0.1 h) else 0
@@ -41,8 +42,7 @@ theorem natCast_toNat {o : Ordinal} (h : o < ω) : toNat o = o := by
   rw [toNat_natCast]
 
 @[simp]
-theorem toNat_zero : toNat 0 = 0 :=
-  toNat_natCast 0
+theorem toNat_zero : toNat 0 = 0 := toNat_natCast 0
 
 namespace CNF
 
@@ -61,8 +61,9 @@ end Ordinal
 namespace Finsupp
 variable {M N α : Type*} [AddZeroClass M]
 
-theorem mapRange_single_add [AddZeroClass N] {f : M → N} {g : α →₀ M} {hf : f 0 = 0} {a : α} {b : M}
-    (hg : a ∉ g.support) : mapRange f hf (single a b + g) = single a (f b) + mapRange f hf g := by
+theorem mapRange_single_add
+    [AddZeroClass N] {f : M → N} {g : α →₀ M} {hf : f 0 = 0} {a : α} {b : M} (hg : a ∉ g.support)
+    : mapRange f hf (single a b + g) = single a (f b) + mapRange f hf g := by
   ext e
   obtain rfl | he := eq_or_ne e a
   · rw [notMem_support_iff] at hg
@@ -70,8 +71,8 @@ theorem mapRange_single_add [AddZeroClass N] {f : M → N} {g : α →₀ M} {hf
   · simp [he]
 
 @[simp]
-theorem equivMapDomain_add {f : α ≃ N} {g₁ g₂ : α →₀ M} :
-    equivMapDomain f (g₁ + g₂) = equivMapDomain f g₁ + equivMapDomain f g₂ := by
+theorem equivMapDomain_add {f : α ≃ N} {g₁ g₂ : α →₀ M}
+    : equivMapDomain f (g₁ + g₂) = equivMapDomain f g₁ + equivMapDomain f g₂ := by
   ext; simp
 
 end Finsupp
@@ -81,40 +82,42 @@ public noncomputable section
 namespace NatOrdinal
 open AddMonoidAlgebra Ordinal
 
-/-- `(toAddMonoidAlgebra x).coeff e` returns the coefficient of `ω^ e` in `x`. This is a
-specialization of `Ordinal.CNF.coeff`. -/
+/--
+`(toAddMonoidAlgebra x).coeff e` returns the coefficient of `ω^ e` in `x`. This is a
+specialization of `Ordinal.CNF.coeff`.
+-/
 def toAddMonoidAlgebra (x : NatOrdinal) : ℕ[NatOrdinal] :=
   .ofCoeff <| ((CNF.coeff ω x.val).mapRange toNat toNat_zero).equivMapDomain of
 
 @[simp]
-private theorem coeff_toAddMonoidAlgebra (x e : NatOrdinal) :
-    (toAddMonoidAlgebra x).coeff e = (CNF.coeff ω x.val e.val).toNat :=
+private theorem coeff_toAddMonoidAlgebra (x e : NatOrdinal)
+    : (toAddMonoidAlgebra x).coeff e = (CNF.coeff ω x.val e.val).toNat :=
   rfl
 
 @[simp]
-theorem toAddMonoidAlgebra_zero : toAddMonoidAlgebra 0 = 0 := by
-  ext; simp
+theorem toAddMonoidAlgebra_zero : toAddMonoidAlgebra 0 = 0 := by ext; simp
 
-/-- Add a linear combination of powers of `ω` to create an ordinal. This is a specialization of
-`Ordinal.CNF.eval`. -/
+/--
+Add a linear combination of powers of `ω` to create an ordinal. This is a specialization of
+`Ordinal.CNF.eval`.
+-/
 @[pp_nodot]
 def ofAddMonoidAlgebra (x : ℕ[NatOrdinal]) : NatOrdinal :=
   of (CNF.eval ω ((x.coeff.mapRange (↑) Nat.cast_zero).equivMapDomain val))
 
 @[simp]
-theorem ofAddMonoidAlgebra_zero : ofAddMonoidAlgebra 0 = 0 := by
-  simp [ofAddMonoidAlgebra]
+theorem ofAddMonoidAlgebra_zero : ofAddMonoidAlgebra 0 = 0 := by simp [ofAddMonoidAlgebra]
 
 @[simp]
-theorem toAddMonoidAlgebra_ofAddMonoidAlgebra (x) :
-    toAddMonoidAlgebra (ofAddMonoidAlgebra x) = x := by
+theorem toAddMonoidAlgebra_ofAddMonoidAlgebra (x)
+    : toAddMonoidAlgebra (ofAddMonoidAlgebra x) = x := by
   ext e
   simp only [ofAddMonoidAlgebra, coeff_toAddMonoidAlgebra, val_of]
   rw [CNF.coeff_eval] <;> simp
 
 @[simp]
-theorem ofAddMonoidAlgebra_toAddMonoidAlgebra (x) :
-    ofAddMonoidAlgebra (toAddMonoidAlgebra x) = x := by
+theorem ofAddMonoidAlgebra_toAddMonoidAlgebra (x)
+    : ofAddMonoidAlgebra (toAddMonoidAlgebra x) = x := by
   rw [ofAddMonoidAlgebra, of_eq_iff]
   convert CNF.eval_coeff ..
   ext
@@ -134,17 +137,18 @@ theorem toAddMonoidAlgebra_inj {x y} : toAddMonoidAlgebra x = toAddMonoidAlgebra
 theorem ofAddMonoidAlgebra_inj {x y} : ofAddMonoidAlgebra x = ofAddMonoidAlgebra y ↔ x = y :=
   ofAddMonoidAlgebra_injective.eq_iff
 
-private theorem sum_add_index (x y : NatOrdinal →₀ ℕ) :
-    (x + y).sum (fun o y ↦ y * ω^ o) = x.sum (fun o y ↦ y * ω^ o) + y.sum (fun o y ↦ y * ω^ o) :=
+private theorem sum_add_index (x y : NatOrdinal →₀ ℕ)
+    : (x + y).sum (fun o y ↦ y * ω^ o) = x.sum (fun o y ↦ y * ω^ o) + y.sum (fun o y ↦ y * ω^ o) :=
   Finsupp.sum_add_index' (by simp) (by simp [add_mul])
 
-private theorem sum_sum_index (x : NatOrdinal →₀ ℕ) (f : NatOrdinal → ℕ → NatOrdinal →₀ ℕ) :
-    (x.sum f).sum (fun o y ↦ y * ω^ o) = x.sum fun a b ↦ (f a b).sum (fun o y ↦ y * ω^ o) :=
+private theorem sum_sum_index (x : NatOrdinal →₀ ℕ) (f : NatOrdinal → ℕ → NatOrdinal →₀ ℕ)
+    : (x.sum f).sum (fun o y ↦ y * ω^ o) = x.sum fun a b ↦ (f a b).sum (fun o y ↦ y * ω^ o) :=
   Finsupp.sum_sum_index (by simp) (by simp [add_mul])
 
 open Finsupp in
 theorem ofAddMonoidAlgebra_def (x) : ofAddMonoidAlgebra x = x.coeff.sum fun o y ↦ y * ω^ o := by
-  cases x with | ofCoeff x
+  cases x with
+  | ofCoeff x
   induction x using induction_on_max with
   | zero => simp
   | single_add o n f hf hn IH =>
@@ -186,31 +190,29 @@ def toAddMonoidAlgebraIso : NatOrdinal ≃+* ℕ[NatOrdinal] :=
   }
 
 @[simp]
-theorem toAddMonoidAlgebra_one : toAddMonoidAlgebra 1 = 1 :=
-  toAddMonoidAlgebraIso.map_one
+theorem toAddMonoidAlgebra_one : toAddMonoidAlgebra 1 = 1 := toAddMonoidAlgebraIso.map_one
 
 @[simp]
-theorem ofAddMonoidAlgebra_one : ofAddMonoidAlgebra 1 = 1 :=
-  toAddMonoidAlgebraIso.symm.map_one
+theorem ofAddMonoidAlgebra_one : ofAddMonoidAlgebra 1 = 1 := toAddMonoidAlgebraIso.symm.map_one
 
 @[simp]
-theorem toAddMonoidAlgebra_add (x y) :
-    toAddMonoidAlgebra (x + y) = toAddMonoidAlgebra x + toAddMonoidAlgebra y :=
+theorem toAddMonoidAlgebra_add (x y)
+    : toAddMonoidAlgebra (x + y) = toAddMonoidAlgebra x + toAddMonoidAlgebra y :=
   (toAddMonoidAlgebraIso).map_add x y
 
 @[simp]
-theorem ofAddMonoidAlgebra_add (x y) :
-    ofAddMonoidAlgebra (x + y) = ofAddMonoidAlgebra x + ofAddMonoidAlgebra y :=
+theorem ofAddMonoidAlgebra_add (x y)
+    : ofAddMonoidAlgebra (x + y) = ofAddMonoidAlgebra x + ofAddMonoidAlgebra y :=
   (toAddMonoidAlgebraIso).symm.map_add x y
 
 @[simp]
-theorem toAddMonoidAlgebra_mul (x y) :
-    toAddMonoidAlgebra (x * y) = toAddMonoidAlgebra x * toAddMonoidAlgebra y :=
+theorem toAddMonoidAlgebra_mul (x y)
+    : toAddMonoidAlgebra (x * y) = toAddMonoidAlgebra x * toAddMonoidAlgebra y :=
   (toAddMonoidAlgebraIso).map_mul x y
 
 @[simp]
-theorem ofAddMonoidAlgebra_mul (x y) :
-    ofAddMonoidAlgebra (x * y) = ofAddMonoidAlgebra x * ofAddMonoidAlgebra y :=
+theorem ofAddMonoidAlgebra_mul (x y)
+    : ofAddMonoidAlgebra (x * y) = ofAddMonoidAlgebra x * ofAddMonoidAlgebra y :=
   (toAddMonoidAlgebraIso).symm.map_mul x y
 
 end NatOrdinal

@@ -39,17 +39,6 @@ theorem Pi.cmp_toLex_of_minimal {α β : Type*} [LinearOrder α] [WellFoundedLT 
     refine ⟨i, fun j hj ↦ .symm ?_, hi'⟩
     simpa using hi.not_prop_of_lt hj
 
-@[simp]
-theorem Function.isConstOn_pair {α β : Type*} {f : α → β} {x y : α} :
-    f.IsConstOn {x, y} ↔ f x = f y := by
-  simp +contextual [Function.IsConstOn]
-
-theorem Function.exists_apply_ne_of_not_isConstOn {α β : Type*} {f : α → β} {s : Set α}
-    (hf : ¬ f.IsConstOn s) (y : β) : ∃ x ∈ s, f x ≠ y := by
-  contrapose! hf
-  intro a ha b hb
-  rw [hf a ha, hf b hb]
-
 @[simp] theorem SignType.bot_eq_neg_one : (⊥ : SignType) = -1 := rfl
 @[simp] theorem SignType.top_eq_one : (⊤ : SignType) = 1 := rfl
 
@@ -69,22 +58,29 @@ def of : SignExpansion ≃ Simplicity := Equiv.refl _
 /-- The identity function between `Simplicity` and `SignExpansion`. -/
 def val : Simplicity ≃ SignExpansion := Equiv.refl _
 
-@[simp, grind =] theorem of_val (x) : of (val x) = x := rfl
-@[simp, grind =] theorem val_of (x) : val (of x) = x := rfl
+@[simp, grind =]
+theorem of_val (x) : of (val x) = x := rfl
+@[simp, grind =]
+theorem val_of (x) : val (of x) = x := rfl
 
 instance : Bot Simplicity := ⟨of 0⟩
 
-@[simp, grind =] theorem of_zero : of 0 = ⊥ := rfl
-@[simp, grind =] theorem val_bot : val ⊥ = 0 := rfl
+@[simp, grind =]
+theorem of_zero : of 0 = ⊥ := rfl
+@[simp, grind =]
+theorem val_bot : val ⊥ = 0 := rfl
 
 instance : FunLike Simplicity NatOrdinal SignType where
   coe x := x.val
   coe_injective _ := by simp
 
-@[simp, grind =] theorem val_apply (x o) : val x o = x o := rfl
-@[simp, grind =] theorem of_apply (x o) : of x o = x o := rfl
+@[simp, grind =]
+theorem val_apply (x o) : val x o = x o := rfl
+@[simp, grind =]
+theorem of_apply (x o) : of x o = x o := rfl
 
-@[simp, grind =] theorem coe_bot : ⇑(⊥ : Simplicity) = 0 := rfl
+@[simp, grind =]
+theorem coe_bot : ⇑(⊥ : Simplicity) = 0 := rfl
 theorem bot_apply (o) : (⊥ : Simplicity) o = 0 := rfl
 
 @[ext]
@@ -93,12 +89,10 @@ protected theorem ext {x y : Simplicity} (hxy : ∀ o, x o = y o) : x = y :=
 
 /-- A recursor for `Simplicity`. Use as `cases x`. -/
 @[elab_as_elim, cases_eliminator, induction_eliminator]
-protected def ind {motive : Simplicity → Sort*} (of : ∀ a, motive (of a)) (a) : motive a :=
-  of a.val
+protected def ind {motive : Simplicity → Sort*} (of : ∀ a, motive (of a)) (a) : motive a := of a.val
 
 @[simp]
-theorem ind_of {motive of} (a : SignExpansion) : @Simplicity.ind motive of (.of a) = of a :=
-  rfl
+theorem ind_of {motive of} (a : SignExpansion) : @Simplicity.ind motive of (.of a) = of a := rfl
 
 /-! ## Order instances -/
 
@@ -110,12 +104,13 @@ instance : Preorder Simplicity where
 theorem le_def {x y : Simplicity} : x ≤ y ↔ y.val ↾ x.val.length = x.val := .rfl
 theorem of_le_of {x y} : of x ≤ of y ↔ y ↾ x.length = x := .rfl
 
-theorem le_trunc_of_le_of_length_le {x y : Simplicity} {o : WithTop NatOrdinal}
-    (h : x ≤ y) (h' : x.val.length ≤ o) : x ≤ of (val y ↾ o) := by
+theorem le_trunc_of_le_of_length_le
+    {x y : Simplicity} {o : WithTop NatOrdinal} (h : x ≤ y) (h' : x.val.length ≤ o)
+    : x ≤ of (val y ↾ o) := by
   simp_all [le_def]
 
-theorem apply_eq_of_le {x y : Simplicity} {o : NatOrdinal} (h : x ≤ y) (hx : x o ≠ 0) :
-    x o = y o := by
+theorem apply_eq_of_le {x y : Simplicity} {o : NatOrdinal} (h : x ≤ y) (hx : x o ≠ 0)
+    : x o = y o := by
   rw [← val_apply, ← le_def.1 h, trunc_apply_of_coe_lt, val_apply]
   rwa [← apply_ne_zero]
 
@@ -128,8 +123,9 @@ theorem le_iff_forall {x y : Simplicity} : x ≤ y ↔ ∀ o, x o ≠ 0 → x o 
     exact H _ (apply_ne_zero.2 ho)
   · rwa [trunc_apply_of_le_coe ho, apply_eq_zero]
 
-theorem le_of_le_of_length_le {x y z : Simplicity} (hx : x ≤ z) (hy : y ≤ z)
-    (h : x.val.length ≤ y.val.length) : x ≤ y := by
+theorem le_of_le_of_length_le
+    {x y z : Simplicity} (hx : x ≤ z) (hy : y ≤ z) (h : x.val.length ≤ y.val.length)
+    : x ≤ y := by
   rw [le_iff_forall]
   intro o ho
   rw [apply_eq_of_le hx ho, apply_eq_of_le hy]
@@ -144,20 +140,20 @@ theorem le_or_ge_of_le {x y z : Simplicity} (hx : x ≤ z) (hy : y ≤ z) : x �
 theorem of_trunc_le_of (x : SignExpansion) (o : WithTop NatOrdinal) : of (x ↾ o) ≤ of x := by
   rw [of_le_of, length_trunc, ← trunc_trunc_eq, trunc_of_length_le le_rfl]
 
-theorem eq_or_length_lt_of_le {x y : Simplicity} (h : x ≤ y) :
-    x = y ∨ x.val.length < y.val.length := by
+private theorem eq_or_length_lt_of_le {x y : Simplicity} (h : x ≤ y)
+    : x = y ∨ x.val.length < y.val.length := by
   rw [le_def] at h
   have := lt_or_ge x.val.length y.val.length
   aesop
 
-theorem eq_of_le_of_length_ge {x y : Simplicity} (h : x ≤ y) (hyx : y.val.length ≤ x.val.length) :
-    x = y := by
+theorem eq_of_le_of_length_ge {x y : Simplicity} (h : x ≤ y) (hyx : y.val.length ≤ x.val.length)
+    : x = y := by
   obtain rfl | hxy := eq_or_length_lt_of_le h
   · rfl
   · cases hyx.not_gt hxy
 
-theorem eq_of_ge_of_length_le {x y : Simplicity} (h : y ≤ x) (hyx : x.val.length ≤ y.val.length) :
-    x = y :=
+theorem eq_of_ge_of_length_le {x y : Simplicity} (h : y ≤ x) (hyx : x.val.length ≤ y.val.length)
+    : x = y :=
   (eq_of_le_of_length_ge h hyx).symm
 
 instance : PartialOrder Simplicity where
@@ -185,7 +181,7 @@ theorem length_strictMono : StrictMono fun x : Simplicity ↦ x.val.length :=
 theorem length_monotone : Monotone fun x : Simplicity ↦ x.val.length :=
   length_strictMono.monotone
 
-/-! ### Infimum -/
+/-! ## Infimum -/
 
 open Classical in
 @[no_expose]
@@ -353,8 +349,7 @@ theorem _root_.SignExpansion.inf_mem_Icc_of_le {x y : SignExpansion} (h : x ≤ 
 
 instance instCompleteSemilatticeInfWithTop : CompleteSemilatticeInf (WithTop Simplicity) where
   isGLB_sInf s := by
-    refine WithTop.isGLB_sInf_of_preimage (fun hs ↦ isGLB_sInf_of_nonempty ?_)
-      (OrderBot.bddBelow _)
+    refine WithTop.isGLB_sInf_of_preimage (fun hs ↦ isGLB_sInf_of_nonempty ?_) (OrderBot.bddBelow _)
     rwa [WithTop.nonempty_preimage_some_iff]
 
 /-! ## Supremum -/
@@ -362,12 +357,15 @@ instance instCompleteSemilatticeInfWithTop : CompleteSemilatticeInf (WithTop Sim
 open Classical in
 @[no_expose]
 instance : SupSet Simplicity where
-  sSup s := if IsChain (· ≤ ·) s then
-    of ⟨fun i ↦ if h : ∃ x ∈ s, x i ≠ 0 then h.choose i else 0, ?_⟩ else ⊥
+  sSup s :=
+    if IsChain (· ≤ ·) s then
+      of ⟨fun i ↦ if h : ∃ x ∈ s, x i ≠ 0 then h.choose i else 0, ?_⟩
+    else
+      ⊥
 where finally
   intro a b h
-  simp only [Set.mem_preimage, Set.mem_singleton_iff, dite_eq_right_iff,
-    forall_exists_index, forall_and_index]
+  simp only [Set.mem_preimage, Set.mem_singleton_iff, dite_eq_right_iff, forall_exists_index,
+    forall_and_index]
   refine fun H x hx hb ↦ isUpperSet_preimage_singleton_zero _ h ?_
   have := H x hx ?_
   · generalize_proofs H' at this
@@ -375,8 +373,13 @@ where finally
   · contrapose hb
     exact isUpperSet_preimage_singleton_zero _ h hb
 
-private theorem sSup_apply_of_mem {x : Simplicity} {s : Set Simplicity}
-    (hs : IsChain (· ≤ ·) s) (hx : x ∈ s) {o : NatOrdinal} (ho : x o ≠ 0) : sSup s o = x o := by
+@[simp]
+theorem sSup_empty : sSup ∅ = (⊥ : Simplicity) := by ext; simp [sSup]
+
+private theorem sSup_apply_of_mem
+    {x : Simplicity} {s : Set Simplicity} (hs : IsChain (· ≤ ·) s) (hx : x ∈ s)
+    {o : NatOrdinal} (ho : x o ≠ 0)
+    : sSup s o = x o := by
   dsimp [sSup]
   generalize_proofs
   rw [ite_eq_left hs, of_apply, coe_mk, dite_eq_left ⟨x, hx, ho⟩]
@@ -384,8 +387,9 @@ private theorem sSup_apply_of_mem {x : Simplicity} {s : Set Simplicity}
   obtain ⟨hc, hc'⟩ := H.choose_spec
   obtain h | h := hs.total hx hc <;> rwa [apply_eq_of_le h]
 
-private theorem exists_of_sSup_apply_ne_zero {s : Set Simplicity} (hs : IsChain (· ≤ ·) s)
-    {o : NatOrdinal} (ho : sSup s o ≠ 0) : ∃ x ∈ s, x o ≠ 0 := by
+private theorem exists_of_sSup_apply_ne_zero
+    {s : Set Simplicity} (hs : IsChain (· ≤ ·) s) {o : NatOrdinal} (ho : sSup s o ≠ 0)
+    : ∃ x ∈ s, x o ≠ 0 := by
   dsimp [sSup] at ho
   #adaptation_note /-- The three lines below are needed since v4.33.0-rc1. -/
   generalize_proofs at ho
@@ -393,8 +397,8 @@ private theorem exists_of_sSup_apply_ne_zero {s : Set Simplicity} (hs : IsChain 
   dsimp at ho
   aesop
 
-private theorem isLUB_sSup_of_isChain {s : Set Simplicity} (hs : IsChain (· ≤ ·) s) :
-    IsLUB s (sSup s) := by
+private theorem isLUB_sSup_of_isChain {s : Set Simplicity} (hs : IsChain (· ≤ ·) s)
+    : IsLUB s (sSup s) := by
   constructor <;> intro x hx <;> rw [le_iff_forall] <;> intro o ho
   · exact (sSup_apply_of_mem hs hx ho).symm
   · obtain ⟨y, hy, hy'⟩ := exists_of_sSup_apply_ne_zero hs ho
@@ -428,8 +432,7 @@ instance : Max Simplicity where
 
 theorem sSup_pair (x y : Simplicity) : sSup {x, y} = x ⊔ y := rfl
 
-protected theorem sup_comm (x y : Simplicity) : x ⊔ y = y ⊔ x :=
-  congrArg sSup <| Set.pair_comm x y
+protected theorem sup_comm (x y : Simplicity) : x ⊔ y = y ⊔ x := congrArg sSup <| Set.pair_comm x y
 
 protected theorem sup_of_le_right {x y : Simplicity} (h : x ≤ y) : x ⊔ y = y := by
   apply (isLUB_sSup_of_bddAbove ?_).unique

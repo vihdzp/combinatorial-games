@@ -11,9 +11,7 @@ import Mathlib.Logic.Small.Set
 
 set_option doc.verso.suggestions true
 
-/-!
-# Tree with small sets of branches is small
--/
+/-! # Tree with small sets of branches is small -/
 
 universe u
 
@@ -25,7 +23,7 @@ variable {α : Type*} (r : α → α → Prop) [H : ∀ x, Small.{u} {y // r x y
 
 private def level (x : α) : ℕ → Set α
   | 0 => {x}
-  | n + 1 => ⋃₀ ((fun x ↦ {y | r x y}) '' level x n)
+  | n + 1 => ⋃₀((fun x ↦ {y | r x y}) '' level x n)
 
 private theorem small_level (x : α) : ∀ n, Small.{u} (level r x n)
   | 0 => small_single _
@@ -53,8 +51,8 @@ instance small_transGen (x : α) : Small.{u} {y // Relation.TransGen r x y} := b
     use n + 1
     simpa [level] using ⟨_, hn, hr⟩
 
-instance small_transGen' [∀ x, Small.{u} {y // r y x}] (x : α) :
-    Small.{u} {y // Relation.TransGen r y x} := by
+instance small_transGen' [∀ x, Small.{u} {y // r y x}] (x : α)
+    : Small.{u} {y // Relation.TransGen r y x} := by
   simp_rw [← Relation.transGen_swap (r := r)]
   infer_instance
 
@@ -63,7 +61,7 @@ instance small_reflTransGen (x : α) : Small.{u} {y // Relation.ReflTransGen r x
   simp_rw [Relation.reflTransGen_iff_eq_or_transGen]
   exact @small_insert _ x _ this
 
-instance small_reflTransGen' [∀ x, Small.{u} {y // r y x}] (x : α) :
-    Small.{u} {y // Relation.ReflTransGen r y x} := by
+instance small_reflTransGen' [∀ x, Small.{u} {y // r y x}] (x : α)
+    : Small.{u} {y // Relation.ReflTransGen r y x} := by
   simp_rw [← Relation.reflTransGen_swap (r := r)]
   infer_instance
