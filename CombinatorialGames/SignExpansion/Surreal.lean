@@ -331,22 +331,14 @@ termination_by wellFounded_lt.wrap x.length
 decreasing_by all_goals aesop
 
 theorem toIGame_trunc_mem_moves_toIGame {x : SignExpansion} [x.Small] {o : WithTop NatOrdinal}
-    (ho : o < x.length) {p : Player} (hp : p.LT (x ↾ o) x) :
+    {p : Player} (hp : p.LT (x ↾ o) x) :
     toIGame (x ↾ o) ∈ (toIGame x).moves p := by
+  have ho : o < x.length := by contrapose! hp; simp [hp]
   cases o with
   | top => simp at ho
   | coe o =>
     conv_lhs => rw [toIGame, moves_ofSets]
     aesop
-
-theorem toIGame_trunc_mem_moves_toIGame_trunc {x : SignExpansion} [x.Small]
-    {a b : WithTop NatOrdinal} (ha : b ≤ x.length) (hab : a < b)
-    {p : Player} (hp : p.LT (x ↾ a) (x ↾ b)) :
-    toIGame (x ↾ a) ∈ (toIGame (x ↾ b)).moves p := by
-  conv_rhs => rw! [← min_eq_right hab.le, ← trunc_trunc_eq]
-  apply toIGame_trunc_mem_moves_toIGame
-  · simpa using ⟨hab.trans_le ha, hab⟩
-  · simpa [hab.le]
 
 theorem toIGame_mem_moves_toIGame_of_simplicity {x y : SignExpansion} [x.Small] {p : Player}
     (hxy : Simplicity.of y ≤ Simplicity.of x) (hp : p.LT y x) :
@@ -358,8 +350,7 @@ theorem toIGame_mem_moves_toIGame_of_simplicity {x y : SignExpansion} [x.Small] 
     cases Player.lt_irrefl hp
   · rw [Simplicity.of_le_of] at hxy
     rw! [← hxy] at hp ⊢
-    refine toIGame_trunc_mem_moves_toIGame ?_ hp
-    simpa using hxy'
+    exact toIGame_trunc_mem_moves_toIGame hp
 
 theorem toIGame_mem_moves_toIGame_of_simplicity' {x y : SignExpansion} [x.Small] {p : Player}
     (hxy : Simplicity.of y < Simplicity.of x) (hp : p.LE y x) :
@@ -368,6 +359,11 @@ theorem toIGame_mem_moves_toIGame_of_simplicity' {x y : SignExpansion} [x.Small]
   obtain hp | rfl := Player.le_iff_lt_or_eq.1 hp
   · exact toIGame_mem_moves_toIGame_of_simplicity hxy.le hp
   · cases hxy.false
+
+theorem toIGame_trunc_mem_moves_toIGame_trunc {x : SignExpansion} [x.Small]
+    {a b : WithTop NatOrdinal} (hab : a ≤ b) {p : Player} (hp : p.LT (x ↾ a) (x ↾ b)) :
+    toIGame (x ↾ a) ∈ (toIGame (x ↾ b)).moves p :=
+  toIGame_mem_moves_toIGame_of_simplicity (Simplicity.of_trunc_monotone hab) hp
 
 @[simp]
 theorem forall_mem_moves_toIGame {x : SignExpansion} [x.Small] {p : Player} {P : IGame → Prop} :
@@ -389,10 +385,10 @@ instance numeric_toIGame (x : SignExpansion) [x.Small] : (toIGame x).Numeric := 
   · intro a ha hxa b hb hxb
     obtain hab | rfl | hba := lt_trichotomy a b
     · have := numeric_toIGame (x ↾ b)
-      exact Numeric.left_lt <| toIGame_trunc_mem_moves_toIGame_trunc hb.le hab <| hxa.trans hxb
+      exact Numeric.left_lt <| toIGame_trunc_mem_moves_toIGame_trunc hab.le <| hxa.trans hxb
     · cases hxa.asymm hxb
     · have := numeric_toIGame (x ↾ a)
-      exact Numeric.lt_right <| toIGame_trunc_mem_moves_toIGame_trunc ha.le hba <| hxa.trans hxb
+      exact Numeric.lt_right <| toIGame_trunc_mem_moves_toIGame_trunc hba.le <| hxa.trans hxb
   · intro p o ho hx
     exact numeric_toIGame _
 termination_by wellFounded_lt.wrap x.length
@@ -463,12 +459,10 @@ theorem birthday_toIGame (x : SignExpansion) [x.Small] :
     intro o ho
     rw [← min_eq_right ho.le, ← Small.length_trunc, ← birthday_toIGame]
     obtain hox | hox | hxo := lt_trichotomy (x ↾ o) x
-    · exact birthday_lt_of_mem_moves <|
-        toIGame_trunc_mem_moves_toIGame (p := left) (by simpa using ho) hox
+    · exact birthday_lt_of_mem_moves <| toIGame_trunc_mem_moves_toIGame (p := left) hox
     · contrapose! ho
       simpa using hox
-    · exact birthday_lt_of_mem_moves <|
-        toIGame_trunc_mem_moves_toIGame (p := right) (by simpa using ho) hxo
+    · exact birthday_lt_of_mem_moves <| toIGame_trunc_mem_moves_toIGame (p := right) hxo
 termination_by wellFounded_lt.wrap x.length
 decreasing_by
   · simpa

@@ -144,6 +144,12 @@ theorem le_or_ge_of_le {x y z : Simplicity} (hx : x ≤ z) (hy : y ≤ z) : x �
 theorem of_trunc_le_of (x : SignExpansion) (o : WithTop NatOrdinal) : of (x ↾ o) ≤ of x := by
   rw [of_le_of, length_trunc, ← trunc_trunc_eq, trunc_of_length_le le_rfl]
 
+theorem of_trunc_monotone {x : SignExpansion} : Monotone fun a ↦ of (x ↾ a) := by
+  intro a b hab
+  dsimp
+  rw [← min_eq_right hab, ← trunc_trunc_eq]
+  exact of_trunc_le_of _ _
+
 theorem eq_or_length_lt_of_le {x y : Simplicity} (h : x ≤ y) :
     x = y ∨ x.val.length < y.val.length := by
   rw [le_def] at h

@@ -138,6 +138,9 @@ protected abbrev LE [LE α] (p : Player) (x y : α) : Prop := p.cases (x ≤ y) 
 theorem left_le [LE α] {x y : α} : left.LE x y ↔ x ≤ y := .rfl
 theorem right_le [LE α] {x y : α} : right.LE x y ↔ y ≤ x := .rfl
 
+@[simp, refl] theorem le_refl [Preorder α] (p : Player) (x : α) : p.LE x x := by cases p <;> rfl
+theorem le_rfl [Preorder α] {p : Player} {x : α} : p.LE x x := le_refl ..
+
 @[gcongr]
 theorem le_congr_left [Preorder α] {p : Player} {x₁ x₂ y : α} (h : AntisymmRel (· ≤ ·) x₁ x₂) :
     p.LE x₁ y ↔ p.LE x₂ y := by

@@ -19,7 +19,7 @@ can also be understood as the prefix relation on their sign sequences.
 This file defines said relation and proves its basic properties.
 -/
 
-public section
+public noncomputable section
 
 namespace Surreal
 open SignExpansion
@@ -126,6 +126,84 @@ theorem one_sle_iff {x : Surreal} : 1 ⊑ x ↔ 0 < x := by
 @[simp]
 theorem neg_one_sle_iff {x : Surreal} : -1 ⊑ x ↔ x < 0 := by
   rw [neg_sle_iff, one_sle_iff, neg_pos]
+
+/-! ## Canonical forms -/
+
+/--
+The canonical game for a surreal.
+
+This can be visualized as a Hackenbush game made out of a single stack, where pluses correspond to
+red edges and minuses correspond to blue edges.
+
+If you want a representative for the surreal and don't care for its specific form, use
+`Surreal.out`.
+-/
+def toIGame : Surreal ↪o IGame :=
+  .ofStrictMono (fun x ↦ x.toSignExpansion.toIGame) <| by
+    apply id
+    intro x y h
+    dsimp
+    rwa [toIGame_lt_toIGame_iff, toSignExpansion.lt_iff_lt]
+
+@[simp]
+theorem toIGame_toSignExpansion (x : Surreal) : x.toSignExpansion.toIGame = x.toIGame :=
+  (rfl)
+
+theorem toIGame_mem_moves_toIGame_of_sle {x y : Surreal} {p : Player}
+    (hxy : y ⊑ x) (hp : p.LT y x) : toIGame y ∈ (toIGame x).moves p := by
+  apply toIGame_mem_moves_toIGame_of_simplicity hxy
+  cases p <;> simpa
+
+theorem toIGame_mem_moves_toIGame_of_slt {x y : Surreal} {p : Player}
+    (hxy : y ⊏ x) (hp : p.LE y x) : toIGame y ∈ (toIGame x).moves p := by
+  apply toIGame_mem_moves_toIGame_of_simplicity' hxy
+  cases p <;> simpa
+
+theorem toIGame_trunc_mem_moves_toIGame {x : Surreal} {o : NatOrdinal}
+    {p : Player} (hp : p.LT (x.trunc o) x) :
+    toIGame (x.trunc o) ∈ (toIGame x).moves p :=
+  toIGame_mem_moves_toIGame_of_sle (trunc_sle x o) hp
+
+@[simp]
+theorem forall_mem_moves_toIGame {x : Surreal} {p : Player} {P : IGame → Prop} :
+    (∀ y ∈ x.toIGame.moves p, P y) ↔
+      ∀ o < x.birthday, p.LT (x.trunc o) x → P (toIGame (x.trunc o)) := by
+  dsimp [toIGame]
+  rw [SignExpansion.forall_mem_moves_toIGame]
+  simp only [length_toSignExpansion, WithTop.forall_lt_coe, toSignExpansion_trunc]
+  congr! with o ho
+  cases p <;>
+  · dsimp [Player.LT]
+    rw! [← toSignExpansion_trunc, toSignExpansion.lt_iff_lt]
+    rfl
+
+@[simp]
+theorem exists_mem_moves_toIGame {x : Surreal} {p : Player} {P : IGame → Prop} :
+    (∃ y ∈ x.toIGame.moves p, P y) ↔
+      ∃ o < x.birthday, p.LT (x.trunc o) x ∧ P (toIGame (x.trunc o)) := by
+  dsimp [toIGame]
+  rw [SignExpansion.exists_mem_moves_toIGame]
+  simp only [length_toSignExpansion, WithTop.exists_lt_coe, toSignExpansion_trunc]
+  congr! with o ho
+  cases p <;>
+  · dsimp [Player.LT]
+    rw! [← toSignExpansion_trunc, toSignExpansion.lt_iff_lt]
+    rfl
+
+instance numeric_toIGame (x : Surreal) : x.toIGame.Numeric :=
+  SignExpansion.numeric_toIGame _
+
+@[simp]
+theorem mk_toIGame (x : Surreal) : mk x.toIGame = x :=
+  (SignExpansion.mk_toIGame _).trans (toSurreal_toSignExpansion _)
+
+@[simp]
+theorem birthday_toIGame (x : Surreal) : x.toIGame.birthday = x.birthday := by
+  apply (SignExpansion.birthday_toIGame _).trans
+  simp [Small.length]
+
+theorem isUnreversed_toIGame (x : Surreal) : x.toIGame.IsUnreversed :=
+  SignExpansion.isUnreversed_toIGame _
 
 end Surreal
 end
