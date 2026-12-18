@@ -344,7 +344,7 @@ theorem toIGame_mem_moves_toIGame_of_simplicity {x y : SignExpansion} [x.Small] 
     (hxy : Simplicity.of y ≤ Simplicity.of x) (hp : p.LT y x) :
     haveI := Small.of_simplicity_le hxy
     toIGame y ∈ (toIGame x).moves p := by
-  obtain hxy | hxy' := Simplicity.eq_or_length_lt_of_le hxy
+  obtain hxy | hxy' := hxy.eq_or_lt
   · rw [EmbeddingLike.apply_eq_iff_eq] at hxy
     rw [hxy] at hp
     cases Player.lt_irrefl hp

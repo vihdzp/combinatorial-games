@@ -72,8 +72,72 @@ theorem sle_antisymm {x y : Surreal} (hxy : x ⊑ y) (hyx : y ⊑ x) : x = y := 
 
 alias sle.antisymm := sle_antisymm
 
+theorem sle_of_slt {x y : Surreal} (hxy : x ⊏ y) : x ⊑ y := hxy.le
+
+alias slt.sle := sle_of_slt
+
 theorem slt_iff_sle_and_ne {x y : Surreal} : x ⊏ y ↔ x ⊑ y ∧ x ≠ y := by
   simp [sle, slt, lt_iff_le_and_ne]
+
+@[simp]
+theorem trunc_sle (x : Surreal) (o : NatOrdinal) : x.trunc o ⊑ x := by
+  rw [sle, toSignExpansion_trunc, Simplicity.of_le_of, length_trunc, ← trunc_trunc_eq,
+    length_toSignExpansion, trunc_of_length_le (length_toSignExpansion _).le]
+
+@[simp]
+theorem trunc_slt_iff {x : Surreal} {o : NatOrdinal} : x.trunc o ⊏ x ↔ o < x.birthday := by
+  simp [slt_iff_sle_and_ne]
+
+alias ⟨_, trunc_slt⟩ := trunc_slt_iff
+
+theorem sle_iff_trunc_eq {x y : Surreal} : x ⊑ y ↔ y.trunc x.birthday = x := by
+  rw [sle, Simplicity.of_le_of, length_toSignExpansion, ← toSignExpansion_trunc,
+    toSignExpansion.eq_iff_eq]
+
+theorem birthday_le_of_sle {x y : Surreal} (h : x ⊑ y) : x.birthday ≤ y.birthday := by
+  simpa using Simplicity.length_monotone h
+
+theorem birthday_lt_of_slt {x y : Surreal} (h : x ⊏ y) : x.birthday < y.birthday := by
+  simpa using Simplicity.length_strictMono h
+
+@[simp]
+theorem forall_sle_iff {x : Surreal} {P : Surreal → Prop} :
+    (∀ ⦃y⦄, y ⊑ x → P y) ↔ ∀ o, P (x.trunc o) := by
+  constructor
+  · exact fun H o ↦ H (trunc_sle x o)
+  · intro H y hy
+    rw [sle_iff_trunc_eq] at hy
+    rw [← hy]
+    exact H _
+
+@[simp]
+theorem exists_sle_iff {x : Surreal} {P : Surreal → Prop} :
+    (∃ y, y ⊑ x ∧ P y) ↔ ∃ o, P (x.trunc o) := by
+  constructor
+  · rintro ⟨y, hyx, hy⟩
+    rw [← sle_iff_trunc_eq.1 hyx] at hy
+    exact ⟨_, hy⟩
+  · rintro ⟨o, ho⟩
+    exact ⟨_, trunc_sle x o, ho⟩
+
+@[simp]
+theorem forall_slt_iff {x : Surreal} {P : Surreal → Prop} :
+    (∀ ⦃y⦄, y ⊏ x → P y) ↔ ∀ o < x.birthday, P (x.trunc o) := by
+  constructor
+  · exact fun H o ho ↦ H (trunc_slt ho)
+  · intro H y hy
+    rw [← sle_iff_trunc_eq.1 hy.sle]
+    exact H _ (birthday_lt_of_slt hy)
+
+@[simp]
+theorem exists_slt_iff {x : Surreal} {P : Surreal → Prop} :
+    (∃ y, y ⊏ x ∧ P y) ↔ ∃ o < x.birthday, P (x.trunc o) := by
+  constructor
+  · rintro ⟨y, hyx, hy⟩
+    rw [← sle_iff_trunc_eq.1 hyx.sle] at hy
+    exact ⟨_, birthday_lt_of_slt hyx, hy⟩
+  · rintro ⟨o, hox, ho⟩
+    exact ⟨_, trunc_slt hox, ho⟩
 
 @[simp] theorem zero_sle {x : Surreal} : 0 ⊑ x := by simp [sle]
 @[simp] theorem zero_slt_iff {x : Surreal} : 0 ⊏ x ↔ x ≠ 0 := by simp [slt_iff_sle_and_ne, eq_comm]
@@ -93,15 +157,6 @@ theorem natCast_sle_natCast_iff {a b : ℕ} : a ⊑ b ↔ a ≤ b := by
 @[simp]
 theorem natCast_slt_natCast_iff {a b : ℕ} : a ⊏ b ↔ a < b := by
   simp [slt]
-
-@[simp]
-theorem trunc_sle (x : Surreal) (o : NatOrdinal) : x.trunc o ⊑ x := by
-  rw [sle, toSignExpansion_trunc, Simplicity.of_le_of, length_trunc, ← trunc_trunc_eq,
-    length_toSignExpansion, trunc_of_length_le (length_toSignExpansion _).le]
-
-@[simp]
-theorem trunc_slt_iff {x : Surreal} {o : NatOrdinal} : x.trunc o ⊏ x ↔ o < x.birthday := by
-  simp [slt_iff_sle_and_ne]
 
 @[simp]
 theorem neg_sle_neg_iff {x y : Surreal} : -x ⊑ -y ↔ x ⊑ y := by
@@ -164,7 +219,6 @@ theorem toIGame_trunc_mem_moves_toIGame {x : Surreal} {o : NatOrdinal}
     toIGame (x.trunc o) ∈ (toIGame x).moves p :=
   toIGame_mem_moves_toIGame_of_sle (trunc_sle x o) hp
 
--- TODO: rewrite with slt
 @[simp]
 theorem forall_mem_moves_toIGame {x : Surreal} {p : Player} {P : IGame → Prop} :
     (∀ y ∈ x.toIGame.moves p, P y) ↔

@@ -150,7 +150,7 @@ theorem of_trunc_monotone {x : SignExpansion} : Monotone fun a ↦ of (x ↾ a) 
   rw [← min_eq_right hab, ← trunc_trunc_eq]
   exact of_trunc_le_of _ _
 
-theorem eq_or_length_lt_of_le {x y : Simplicity} (h : x ≤ y) :
+private theorem eq_or_length_lt_of_le {x y : Simplicity} (h : x ≤ y) :
     x = y ∨ x.val.length < y.val.length := by
   rw [le_def] at h
   have := lt_or_ge x.val.length y.val.length
