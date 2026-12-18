@@ -70,9 +70,9 @@ theorem neg_eq (x : NatNimber) : -x = x := rfl
 Multiplies `x` by `∗2 ^ (2 ^ t - 1)`, whenever `x < ∗2 ^ 2 ^ t`. This is a subroutine needed to
 multiply two general nimbers. This makes use of the formula:
 
-$$`(a2^{2^t}+b)2^{2^{t+1}-1} = (a2^{2^t-1})2^{2^t-1}+((a+b)2^{2^t-1})2^{2^t}`$$
+$$`(a2^{2^t}+b)2^{2^{t+1}-1} = (a2^{2^t-1})2^{2^t-1}+((a+b)2^{2^t-1})2^{2^t}`
 
-for $`a, b < \ast 2 ^ {2 ^ t}`$.
+for $`a, b < \ast 2 ^ {2 ^ t}`.
 -/
 private def mulHalf (t : ℕ) (x : NatNimber) : NatNimber :=
   match t with
@@ -85,9 +85,9 @@ private def mulHalf (t : ℕ) (x : NatNimber) : NatNimber :=
 /--
 Multiplies `x` by `y`, whenever `x, y < ∗2 ^ 2 ^ t`. This makes use of the formula:
 
-$$`(a2^{2^t}+b)(c2^{2^t}+d)=(ac)2^{2^t-1}+(ac+ad+bc)2^{2^t}+bd`$$
+$$`(a2^{2^t}+b)(c2^{2^t}+d)=(ac)2^{2^t-1}+(ac+ad+bc)2^{2^t}+bd`
 
-for $`a, b, c, d < \ast 2 ^ {2 ^ t}`$.
+for $`a, b, c, d < \ast 2 ^ {2 ^ t}`.
 -/
 private def mul (t : ℕ) (x y : NatNimber) : NatNimber :=
   match t with
