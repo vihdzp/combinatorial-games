@@ -262,7 +262,7 @@ theorem small_iff_length_lt_top {x : SignExpansion} : x.Small ↔ x.length < ⊤
 
 alias ⟨Small.length_lt_top, _⟩ := small_iff_length_lt_top
 
-@[simp] theorem Small.zero : SignExpansion.Small 0 := ⟨by simp⟩
+@[simp] instance Small.zero : SignExpansion.Small 0 := ⟨by simp⟩
 
 theorem small_iff_exists_eq_zero {x : SignExpansion} : x.Small ↔ ∃ o, x o = 0 := by
   rw [small_iff_length_ne_top, ne_eq, length_eq_top, not_forall_not]
@@ -528,6 +528,19 @@ theorem exists_trunc_btwn_of_gt {x y : SignExpansion} (h : x < y) (hy : y.length
     ∃ o : NatOrdinal, o < x.length ∧ x ↾ o ∈ Set.Ioc x y := by
   revert h hy
   simpa [and_comm] using exists_trunc_btwn_of_lt (x := -x) (y := -y)
+
+theorem lt_trunc_of_trunc_lt_trunc {x : SignExpansion} {a b : WithTop NatOrdinal} (hba : b ≤ a)
+    (h : x ↾ a < x ↾ b) : x < x ↾ b := by
+  cases b with
+  | top => simp_all
+  | coe b =>
+    rw [← min_eq_right hba, ← trunc_trunc_eq, lt_trunc_iff] at h
+    aesop
+
+theorem trunc_lt_of_trunc_lt_trunc {x : SignExpansion} {a b : WithTop NatOrdinal} (hba : b ≤ a)
+    (h : x ↾ b < x ↾ a) : x ↾ b < x := by
+  revert hba h
+  simpa using lt_trunc_of_trunc_lt_trunc (x := -x)
 
 /-! ### Floor function -/
 
@@ -1041,6 +1054,8 @@ theorem toSignExpansion_zero : toSignExpansion 0 = 0 := by
 theorem toSignExpansion_one : toSignExpansion 1 = 1 := by
   simpa using! toSignExpansion_natCast 1
 
+instance (o : NatOrdinal) : o.toSignExpansion.Small := ⟨by simp⟩
+
 instance : Uncountable SignExpansion :=
   toSignExpansion.injective.uncountable
 
@@ -1082,5 +1097,9 @@ theorem intCast_neg (n : ℤ) : (-n : ℤ) = -(n : SignExpansion) := by
 @[simp]
 theorem length_intCast (n : ℤ) : length n = n.natAbs := by
   obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg <;> simp
+
+instance : SignExpansion.Small 1 := ⟨by simp⟩
+instance (n : ℕ) : SignExpansion.Small n := ⟨by simp⟩
+instance (n : ℤ) : SignExpansion.Small n := ⟨by simp⟩
 
 end SignExpansion

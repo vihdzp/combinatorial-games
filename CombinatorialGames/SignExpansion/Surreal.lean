@@ -5,6 +5,7 @@ Authors: Aaron Liu
 -/
 module
 
+public import CombinatorialGames.Game.Canonical
 public import CombinatorialGames.SignExpansion.Simplicity
 public import CombinatorialGames.Surreal.Birthday.Basic
 
@@ -465,6 +466,22 @@ decreasing_by
   · simpa
   · simpa using ho
 
+theorem isUnreversed_toIGame (x : SignExpansion) [x.Small] : x.toIGame.IsUnreversed := by
+  rw [isUnreversed_def]
+  simp_rw [forall_mem_moves_toIGame]
+  intro p o ho hp
+  refine ⟨isUnreversed_toIGame _, fun a ha hp' ↦ ?_⟩
+  cases p
+  all_goals
+    dsimp [Player.LE]
+    rw [toIGame_le_toIGame_iff, not_le]
+    rw [length_trunc, lt_min_iff] at ha
+    rw [trunc_trunc_eq, min_eq_right ha.2.le] at hp' ⊢
+  · exact lt_trunc_of_trunc_lt_trunc ha.2.le hp'
+  · exact trunc_lt_of_trunc_lt_trunc ha.2.le hp'
+termination_by wellFounded_lt.wrap x.length
+decreasing_by simpa
+
 /-! ### Sign expansions to surreals -/
 
 /-- The canonical map from (small) sign expansions to surreals. -/
@@ -561,6 +578,18 @@ theorem toSignExpansion_toSurreal (x : SignExpansion) [x.Small] :
 theorem birthday_toSurreal (x : SignExpansion) [x.Small] :
     x.toSurreal.birthday = Small.length x := by
   rw [← WithTop.coe_inj, ← length_toSignExpansion, toSignExpansion_toSurreal, Small.coe_length]
+
+theorem toSurreal_eq {x : SignExpansion} {y : Surreal} (hy : y.toSignExpansion = x) :
+    haveI : x.Small := hy ▸ small_toSignExpansion y
+    x.toSurreal = y := by
+  rw! [← hy]
+  exact toSurreal_toSignExpansion y
+
+@[simp] theorem toSurreal_zero : toSurreal 0 = 0 := toSurreal_eq (by simp)
+@[simp] theorem toSurreal_one : toSurreal 1 = 1 := toSurreal_eq (by simp)
+@[simp] theorem toSurreal_natCast (n : ℕ) : toSurreal n = n := toSurreal_eq (by simp)
+@[simp] theorem toSurreal_intCast (n : ℤ) : toSurreal n = n := toSurreal_eq (by simp)
+@[simp] theorem toSurreal_natOrdinal (x : NatOrdinal) : toSurreal x = x := toSurreal_eq (by simp)
 
 @[simp]
 theorem toSurreal_trunc (x : SignExpansion) [x.Small] (o : NatOrdinal) :
