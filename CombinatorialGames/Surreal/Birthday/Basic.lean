@@ -134,50 +134,34 @@ theorem _root_.IGame.Fits.surrealBirthday_lt {x y : IGame} [Numeric x] [Numeric 
   exact hz.trans <| (h.congr hz).equiv_of_forall_birthday_le fun w _ hw ↦
     he.trans (hw.surrealBirthday_le.trans <| birthday_mk_le _)
 
-theorem birthday_ofSets_le_of_btwn' {st : Player → Set Surreal.{u}} {z : Surreal}
-    [Small.{u} (st .left)] [Small.{u} (st .right)]
-    (hL : ∀ x ∈ st .left, x < z) (hR : ∀ y ∈ st .right, z < y) : !{st}.birthday ≤ z.birthday := by
+theorem birthday_ofSets_le_of_btwn {st : Player → Set Surreal.{u}} {z : Surreal}
+    [∀ p, Small.{u} (st p)] (H : ∀ p, ∀ x ∈ st p, p.LT x z) :
+    !{st}.birthday ≤ z.birthday := by
   generalize_proofs
   rw [ofSets_eq_mk', ← out_eq z]
   generalize_proofs
   apply IGame.Fits.surrealBirthday_le
   simp_all [IGame.Fits]
 
-theorem birthday_ofSets_lt_of_btwn' {st : Player → Set Surreal.{u}} {z : Surreal}
-    [Small.{u} (st .left)] [Small.{u} (st .right)]
-    (hL : ∀ x ∈ st .left, x < z) (hR : ∀ y ∈ st .right, z < y) (h : !{st} ≠ z) :
+theorem birthday_ofSets_lt_of_btwn {st : Player → Set Surreal.{u}} {z : Surreal}
+    [∀ p, Small.{u} (st p)] (H : ∀ p, ∀ x ∈ st p, p.LT x z) (h : !{st} ≠ z) :
     !{st}.birthday < z.birthday := by
   generalize_proofs
   rw [ofSets_eq_mk', ← out_eq z]
   generalize_proofs
   apply IGame.Fits.surrealBirthday_lt
-  · simp_all [IGame.Fits]
+  · rw [Player.forall] at H
+    simpa [IGame.Fits]
   · rwa [← mk_eq_mk, ← ofSets_eq_mk', out_eq, eq_comm]
 
-theorem birthday_ofSets_le_of_btwn {s t : Set Surreal.{u}} {z : Surreal}
-    [Small.{u} s] [Small.{u} t] (hL : ∀ x ∈ s, x < z) (hR : ∀ y ∈ t, z < y) :
-    !{s | t}.birthday ≤ z.birthday :=
-  birthday_ofSets_le_of_btwn' hL hR
-
-theorem birthday_ofSets_lt_of_btwn {s t : Set Surreal.{u}} {z : Surreal}
-    [Small.{u} s] [Small.{u} t] (hL : ∀ x ∈ s, x < z) (hR : ∀ y ∈ t, z < y) (h : !{s | t} ≠ z) :
-    !{s | t}.birthday < z.birthday :=
-  birthday_ofSets_lt_of_btwn' hL hR h
-
-theorem ofSets_eq_of_forall_birthday_le' {st : Player → Set Surreal.{u}} {z : Surreal}
-    [Small.{u} (st .left)] [Small.{u} (st .right)]
-    (hL : ∀ x ∈ st .left, x < z) (hR : ∀ y ∈ st .right, z < y)
-    (h : ∀ w, (∀ x ∈ st .left, x < w) → (∀ y ∈ st .right, w < y) → z.birthday ≤ w.birthday) :
+theorem ofSets_eq_of_forall_birthday_le {st : Player → Set Surreal.{u}} {z : Surreal}
+    [∀ p, Small.{u} (st p)] (H₁ : ∀ p, ∀ x ∈ st p, p.LT x z)
+    (H₂ : ∀ w, (∀ p, ∀ x ∈ st p, p.LT x w) → z.birthday ≤ w.birthday) :
     !{st} = z := by
+  simp_rw [Player.forall, Player.LT] at H₂
   by_contra hz
-  exact (birthday_ofSets_lt_of_btwn' hL hR hz).not_ge <|
-    h _ (fun x ↦ lt_ofSets_of_mem_left') (fun x ↦ ofSets_lt_of_mem_right')
-
-theorem ofSets_eq_of_forall_birthday_le {s t : Set Surreal.{u}} {z : Surreal}
-    [Small.{u} s] [Small.{u} t] (hL : ∀ x ∈ s, x < z) (hR : ∀ y ∈ t, z < y)
-    (h : ∀ w, (∀ x ∈ s, x < w) → (∀ y ∈ t, w < y) → z.birthday ≤ w.birthday) :
-    !{s | t} = z :=
-  ofSets_eq_of_forall_birthday_le' hL hR h
+  exact (birthday_ofSets_lt_of_btwn H₁ hz).not_ge <|
+    H₂ _ ⟨fun x ↦ lt_ofSets_of_mem_left', fun x ↦ ofSets_lt_of_mem_right'⟩
 
 theorem birthday_ofSets_le' {st : Player → Set Surreal.{u}}
     [∀ p, Small.{u} (st p)] {H : ∀ x ∈ st left, ∀ y ∈ st right, x < y} :
@@ -278,9 +262,10 @@ theorem birthday_eq_one {x : Surreal} : birthday x = 1 ↔ x = 1 ∨ x = -1 := b
 theorem birthday_le_one {x : Surreal} : birthday x ≤ 1 ↔ x = 0 ∨ x = 1 ∨ x = -1 := by
   rw [le_one_iff, birthday_eq_one, birthday_eq_zero]
 
-/-- This was, until recently, an open problem.
-
-See https://github.com/gaearon/gonshor-birthday for a proof. -/
+/--
+This was, until recently, an open problem. See {url}`https://github.com/gaearon/gonshor-birthday`
+for a proof.
+-/
 theorem_wanted birthday_mul_le (x y : Surreal) : (x * y).birthday ≤ x.birthday * y.birthday
 
 /-- Surreals with a bounded birthday form a small set. -/

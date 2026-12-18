@@ -5,6 +5,7 @@ Authors: Aaron Liu, Violeta Hernández Palacios
 -/
 module
 
+public import CombinatorialGames.Game.Player
 public import CombinatorialGames.Mathlib.SignType
 public import CombinatorialGames.NatOrdinal.Basic
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
@@ -170,6 +171,9 @@ def const (s : SignType) : SignExpansion where
   sign _ := s
   isUpperSet_preimage_singleton_zero' := by aesop
 
+@[simp] theorem coe_const (s : SignType) : ⇑(const s) = Function.const _ s := rfl
+@[simp] theorem const_apply (s : SignType) (x : Ordinal) : const s x = s := rfl
+
 instance : Zero SignExpansion where
   zero := const 0
 
@@ -203,6 +207,19 @@ theorem top_apply (o : NatOrdinal) : (⊤ : SignExpansion) o = 1 := rfl
 theorem length_top : length ⊤ = ⊤ := by
   simp [length]
 
+theorem const_injective : Function.Injective const := by
+  intro x y h
+  rw [← const_apply x 0, ← const_apply y 0, h]
+
+@[simp]
+theorem const_inj {x y : SignType} : const x = const y ↔ x = y :=
+  const_injective.eq_iff
+
+@[simp] theorem bot_ne_zero : (⊥ : SignExpansion) ≠ 0 := const_injective.ne (by decide)
+@[simp] theorem zero_ne_bot : 0 ≠ (⊥ : SignExpansion) := const_injective.ne (by decide)
+@[simp] theorem top_ne_zero : (⊤ : SignExpansion) ≠ 0 := const_injective.ne (by decide)
+@[simp] theorem zero_ne_top : 0 ≠ (⊤ : SignExpansion) := const_injective.ne (by decide)
+
 /-- We say a sign expansion is "small" when it has length < ⊤. Equivalently, it contains at least
 one (and thus infinitely many) zeros. -/
 @[mk_iff small_iff_length_ne_top']
@@ -232,6 +249,12 @@ theorem Small.length_eq {x : SignExpansion} {o : NatOrdinal} (ho : x.length = o)
   rw! [Small.length, ho, WithTop.untop_coe]
   rfl
 
+theorem Small.of_length_le {x y : SignExpansion} [y.Small] (h : x.length ≤ y.length) :
+    x.Small where
+  length_ne_top := by
+    grw [h]
+    exact Small.length_ne_top y
+
 theorem small_iff_length_ne_top {x : SignExpansion} : x.Small ↔ x.length ≠ ⊤ :=
   small_iff_length_ne_top' x
 theorem small_iff_length_lt_top {x : SignExpansion} : x.Small ↔ x.length < ⊤ :=
@@ -239,7 +262,7 @@ theorem small_iff_length_lt_top {x : SignExpansion} : x.Small ↔ x.length < ⊤
 
 alias ⟨Small.length_lt_top, _⟩ := small_iff_length_lt_top
 
-@[simp] theorem Small.zero : SignExpansion.Small 0 := ⟨by simp⟩
+@[simp] instance Small.zero : SignExpansion.Small 0 := ⟨by simp⟩
 
 theorem small_iff_exists_eq_zero {x : SignExpansion} : x.Small ↔ ∃ o, x o = 0 := by
   rw [small_iff_length_ne_top, ne_eq, length_eq_top, not_forall_not]
@@ -287,7 +310,7 @@ theorem coe_trunc (x : SignExpansion) (o : WithTop NatOrdinal) :
   rfl
 
 @[simp]
-theorem neg_trunc (x : SignExpansion) (o : WithTop NatOrdinal) : -x ↾ o = (-x) ↾ o := by
+theorem trunc_neg (x : SignExpansion) (o : WithTop NatOrdinal) : (-x) ↾ o = -x ↾ o := by
   aesop
 
 theorem trunc_apply_of_coe_lt {x : SignExpansion} {o₁ : WithTop NatOrdinal}
@@ -303,9 +326,17 @@ theorem length_trunc (x : SignExpansion) (o : WithTop NatOrdinal) :
   cases c <;> simp [← apply_eq_zero, trunc, imp_iff_or_not]
 
 @[simp]
-theorem small_trunc (x : SignExpansion) (o : NatOrdinal) : (x ↾ o).Small := by
+theorem small_trunc_coe (x : SignExpansion) (o : NatOrdinal) : (x ↾ o).Small := by
   rw [small_iff_length_ne_top, length_trunc]
   exact (min_lt_of_right_lt <| WithTop.coe_lt_top o).ne
+
+instance small_trunc (x : SignExpansion.{u}) [x.Small] (o : WithTop NatOrdinal) : (x ↾ o).Small :=
+  Small.of_length_le_coe (o := Small.length x) (by simp)
+
+@[simp]
+theorem Small.length_trunc (x : SignExpansion) [x.Small] (o : NatOrdinal) :
+    Small.length (x ↾ o) = min (Small.length x) o := by
+  simp [← WithTop.coe_inj]
 
 @[simp]
 theorem trunc_eq_self {x : SignExpansion} {o : WithTop NatOrdinal} : x ↾ o = x ↔ x.length ≤ o := by
@@ -335,6 +366,19 @@ theorem trunc_zero_right (x : SignExpansion) : x ↾ 0 = 0 := by
 
 theorem trunc_top_right {x : SignExpansion} : x ↾ ⊤ = x := by
   simp
+
+instance Small.small_range_trunc (x : SignExpansion.{u}) [x.Small] :
+    Small.{u} (Set.range x.trunc) := by
+  apply small_of_surjective (f := fun o : Set.Iic (Small.length x) ↦ ⟨_, o, rfl⟩)
+  rintro ⟨_, o, rfl⟩
+  obtain ho | ho := lt_or_ge o (Small.length x)
+  · cases o with
+    | top => simp at ho
+    | coe o => exact ⟨⟨o, mod_cast ho.le⟩, rfl⟩
+  · refine ⟨⟨Small.length x, by simp⟩, Subtype.ext ?_⟩
+    simp_rw [WithTop.coe_untop, trunc_of_length_le le_rfl]
+    rw [eq_comm, trunc_eq_self]
+    simpa using ho
 
 /-! ## Order structure -/
 
@@ -402,6 +446,101 @@ theorem lt_trunc_iff {x : SignExpansion} {o : NatOrdinal} : x < x ↾ o ↔ x o 
 @[simp]
 theorem trunc_lt_iff {x : SignExpansion} {o : NatOrdinal} : x ↾ o < x ↔ x o = 1 := by
   rw [← cmp_eq_gt_iff, cmp_trunc, SignType.orderingEquiv_eq_gt_iff]
+
+theorem eq_of_length_le_of_forall_lt_iff {x y : SignExpansion} (hxy : y.length ≤ x.length)
+    (hlt : ∀ z, z.length < x.length → ∀ p : Player, p.LT z y ↔ p.LT z x) : x = y := by
+  ext o
+  induction o using WellFoundedLT.induction with | ind o IH
+  obtain hxo | hox := le_or_gt x.length o
+  · rw [apply_eq_zero.2 hxo, apply_eq_zero.2 (hxy.trans hxo)]
+  · cases hyo : y o
+    · have hy : y.length < x.length := by
+        apply hox.trans_le'
+        rwa [← apply_eq_zero]
+      convert hyo
+      apply le_antisymm
+      · simpa using hlt y hy .left
+      · simpa using hlt y hy .right
+    · rw [← lt_trunc_iff, ← Player.right_lt, ← hlt]
+      · use o; aesop
+      · simpa
+    · rw [← trunc_lt_iff, ← Player.left_lt, ← hlt]
+      · use o; aesop
+      · simpa
+
+theorem eq_of_length_le_of_forall_le_ge_iff {x y : SignExpansion} (hxy : y.length ≤ x.length)
+    (hle : ∀ z, z.length < x.length → ∀ p : Player, p.LE z y ↔ p.LE z x) : x = y := by
+  simp_rw [Player.forall_le_iff_le_iff_lt_iff_lt] at hle
+  exact eq_of_length_le_of_forall_lt_iff hxy hle
+
+theorem eq_of_length_eq_of_forall_lt_imp {x y : SignExpansion} (hxy : x.length = y.length)
+    (hlt : ∀ z, z.length < x.length → ∀ p : Player, p.LT z x → p.LT z y) : x = y := by
+  refine eq_of_length_le_of_forall_lt_iff hxy.ge fun z hz p ↦ ⟨fun hy ↦ ?_, hlt z hz p⟩
+  contrapose! hy
+  cases p with
+  | left =>
+    refine (hlt z hz .right (hy.lt_of_ne ?_)).le
+    rintro rfl
+    exact hz.false
+  | right =>
+    refine (hlt z hz .left (hy.lt_of_ne ?_)).le
+    rintro rfl
+    exact hz.false
+
+theorem eq_of_length_eq_of_forall_le_ge {x y : SignExpansion} (hxy : x.length = y.length)
+    (hle : ∀ z, z.length < x.length → ∀ p : Player, p.LE z y → p.LE z x) : x = y := by
+  simp_rw [Player.forall_le_imp_le_iff_lt_imp_lt] at hle
+  exact eq_of_length_eq_of_forall_lt_imp hxy hle
+
+/-- Left truncations of `x` are cofinal in the set of smaller sequences to the left of `x`. -/
+theorem exists_trunc_btwn_of_lt {x y : SignExpansion} (h : y < x) (hy : y.length < x.length) :
+    ∃ o : NatOrdinal, o < x.length ∧ x ↾ o ∈ Set.Ico y x := by
+  rw [lt_iff_toLex] at h
+  obtain ⟨o, ho, ho'⟩ := h
+  dsimp at ho'
+  simp_rw [Set.mem_Ico, trunc_lt_iff]
+  refine ⟨o, ?_, ?_⟩
+  · contrapose! ho'
+    rw [apply_of_length_le ho', apply_of_length_le (hy.le.trans ho')]
+  · cases hyo : y o with
+    | one => simp [hyo] at ho'
+    | zero =>
+      refine ⟨le_of_eq ?_, ?_⟩
+      · ext a
+        obtain ha | ha := lt_or_ge a o
+        · aesop
+        · rw [trunc_apply_of_le_coe (by simpa), apply_eq_zero_of_le ha hyo]
+      · simpa [hyo] using ho'
+    | neg_one =>
+      constructor
+      · apply le_of_lt
+        use o
+        aesop
+      · rw [hyo, SignType.neg_one_lt_iff, le_iff_eq_or_lt, SignType.pos_iff] at ho'
+        apply ho'.resolve_left
+        grw [eq_comm, apply_eq_zero, not_le, ← hy]
+        apply le_of_lt
+        rw [← apply_ne_zero, hyo]
+        decide
+
+/-- Right truncations of `x` are cofinal in the set of smaller sequences to the right of `x`. -/
+theorem exists_trunc_btwn_of_gt {x y : SignExpansion} (h : x < y) (hy : y.length < x.length) :
+    ∃ o : NatOrdinal, o < x.length ∧ x ↾ o ∈ Set.Ioc x y := by
+  revert h hy
+  simpa [and_comm] using exists_trunc_btwn_of_lt (x := -x) (y := -y)
+
+theorem lt_trunc_of_trunc_lt_trunc {x : SignExpansion} {a b : WithTop NatOrdinal} (hba : b ≤ a)
+    (h : x ↾ a < x ↾ b) : x < x ↾ b := by
+  cases b with
+  | top => simp_all
+  | coe b =>
+    rw [← min_eq_right hba, ← trunc_trunc_eq, lt_trunc_iff] at h
+    aesop
+
+theorem trunc_lt_of_trunc_lt_trunc {x : SignExpansion} {a b : WithTop NatOrdinal} (hba : b ≤ a)
+    (h : x ↾ b < x ↾ a) : x ↾ b < x := by
+  revert hba h
+  simpa using lt_trunc_of_trunc_lt_trunc (x := -x)
 
 /-! ### Floor function -/
 
@@ -915,6 +1054,11 @@ theorem toSignExpansion_zero : toSignExpansion 0 = 0 := by
 theorem toSignExpansion_one : toSignExpansion 1 = 1 := by
   simpa using! toSignExpansion_natCast 1
 
+instance (o : NatOrdinal) : o.toSignExpansion.Small := ⟨by simp⟩
+
+instance : Uncountable SignExpansion :=
+  toSignExpansion.injective.uncountable
+
 end NatOrdinal
 
 namespace SignExpansion
@@ -953,5 +1097,9 @@ theorem intCast_neg (n : ℤ) : (-n : ℤ) = -(n : SignExpansion) := by
 @[simp]
 theorem length_intCast (n : ℤ) : length n = n.natAbs := by
   obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg <;> simp
+
+instance : SignExpansion.Small 1 := ⟨by simp⟩
+instance (n : ℕ) : SignExpansion.Small n := ⟨by simp⟩
+instance (n : ℤ) : SignExpansion.Small n := ⟨by simp⟩
 
 end SignExpansion
