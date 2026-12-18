@@ -174,6 +174,14 @@ theorem trunc_trunc {x : Surreal.{u}} {o₁ o₂ : NatOrdinal.{u}} :
         trunc_lt_iff_lt (hz.trans_le (min_le_left o₁ o₂))]
 
 @[simp]
+theorem trunc_zero_left (x : Surreal) : trunc 0 x = 0 := by
+  simp [trunc, zero_def]
+
+@[simp]
+theorem trunc_zero_right (o : NatOrdinal) : trunc o 0 = 0 := by
+  apply trunc_eq_of_birthday_le_of_forall_le_iff <;> simp
+
+@[simp]
 theorem trunc_neg (o : NatOrdinal) (x : Surreal) : trunc o (-x) = -trunc o x := by
   apply trunc_eq_of_birthday_le_of_forall_le_iff
   · simp
