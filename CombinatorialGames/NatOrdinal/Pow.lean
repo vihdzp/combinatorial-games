@@ -35,13 +35,14 @@ public section
 
 open Ordinal
 
-/-- A typeclass for the the `ω^` notation. -/
+/-- A typeclass for the the `ω^ ` notation. -/
 class Wpow (α : Type*) where
   /-- The `ω`-map, i.e. base `ω` exponentiation. -/
   wpow : α → α
 
-@[inherit_doc] prefix:75 "ω^ " => Wpow.wpow
-recommended_spelling "wpow" for "ω^" in [«termω^_»]
+@[inherit_doc]
+notation "ω^" => Wpow.wpow
+recommended_spelling "wpow" for "ω^" in [«termω^»]
 
 namespace NatOrdinal
 variable {x y z : NatOrdinal}
@@ -50,23 +51,32 @@ noncomputable instance : Wpow NatOrdinal where
   wpow x := of (ω ^ x.val)
 
 theorem wpow_def (x : NatOrdinal) : ω^ x = of (ω ^ x.val) := rfl
-@[simp] theorem of_omega0_opow (x : Ordinal) : of (ω ^ x) = ω^ of x := rfl
-@[simp] theorem val_wpow (x : NatOrdinal) : (ω^ x).val = ω ^ x.val := rfl
+@[simp]
+theorem of_omega0_opow (x : Ordinal) : of (ω ^ x) = ω^ (of x) := rfl
+@[simp]
+theorem val_wpow (x : NatOrdinal) : (ω^ x).val = ω ^ x.val := rfl
 
-@[simp] theorem wpow_zero : ω^ (0 : NatOrdinal) = 1 := by simp [wpow_def]
-@[simp] theorem wpow_pos (x : NatOrdinal) : 0 < ω^ x := opow_pos _ omega0_pos
-@[simp] theorem wpow_ne_zero (x : NatOrdinal) : ω^ x ≠ 0 := (wpow_pos x).ne'
-@[simp] theorem wpow_one : ω^ (1 : NatOrdinal) = of ω := by simp [wpow_def]
+@[simp]
+theorem wpow_zero : ω^ (0 : NatOrdinal) = 1 := by simp [wpow_def]
+@[simp]
+theorem wpow_pos (x : NatOrdinal) : 0 < ω^ x := opow_pos _ omega0_pos
+@[simp]
+theorem wpow_ne_zero (x : NatOrdinal) : ω^ x ≠ 0 := (wpow_pos x).ne'
+@[simp]
+theorem wpow_one : ω^ (1 : NatOrdinal) = of ω := by simp [wpow_def]
 
 theorem isNormal_wpow : Order.IsNormal (ω^ · : NatOrdinal → NatOrdinal) :=
   Ordinal.isNormal_opow one_lt_omega0
 
-@[simp] theorem wpow_lt_wpow : ω^ x < ω^ y ↔ x < y := isNormal_wpow.strictMono.lt_iff_lt
-@[simp] theorem wpow_le_wpow : ω^ x ≤ ω^ y ↔ x ≤ y := isNormal_wpow.strictMono.le_iff_le
-@[simp] theorem wpow_inj : ω^ x = ω^ y ↔ x = y := isNormal_wpow.strictMono.injective.eq_iff
+@[simp]
+theorem wpow_lt_wpow : ω^ x < ω^ y ↔ x < y := isNormal_wpow.strictMono.lt_iff_lt
+@[simp]
+theorem wpow_le_wpow : ω^ x ≤ ω^ y ↔ x ≤ y := isNormal_wpow.strictMono.le_iff_le
+@[simp]
+theorem wpow_inj : ω^ x = ω^ y ↔ x = y := isNormal_wpow.strictMono.injective.eq_iff
 
-private theorem wpow_mul_natCast_add_of_lt_aux {x y : NatOrdinal} (hy : y < ω^ x) (n : ℕ) :
-    (∀ z < ω^ x, z + y < ω^ x) ∧ ω^ x * n + y = of (ω ^ x.val * n + y.val) := by
+private theorem wpow_mul_natCast_add_of_lt_aux {x y : NatOrdinal} (hy : y < ω^ x) (n : ℕ)
+    : (∀ z < ω^ x, z + y < ω^ x) ∧ ω^ x * n + y = of (ω ^ x.val * n + y.val) := by
   obtain rfl | hx := eq_or_ne x 0
   · simp_all
   have H : ∀ z < ω^ x, z + y < ω^ x := by
@@ -78,8 +88,9 @@ private theorem wpow_mul_natCast_add_of_lt_aux {x y : NatOrdinal} (hy : y < ω^ 
     simp_rw [val_zero, add_zero, ← val_eq_iff, val_of] at hyz
     rw [← hyz] at hn
     calc
-      z + y ≤ max y z + max y z := add_le_add (le_max_right ..) (le_max_left ..)
-      _ < ω^ of a * n + ω^ of a * n := add_lt_add hn hn
+      z + y
+        ≤ max y z + max y z := add_le_add (le_max_right ..) (le_max_left ..)
+      _ < ω^ (of a) * n + ω^ (of a) * n := add_lt_add hn hn
       _ < _ := by
         rw [← mul_add, ← Nat.cast_add, ← val.lt_iff_lt, hyz, val_wpow]
         exact opow_mul_lt_opow (natCast_lt_omega0 _) ha
@@ -119,21 +130,20 @@ theorem add_lt_wpow (hx : x < ω^ z) (hy : y < ω^ z) : x + y < ω^ z :=
   (wpow_mul_natCast_add_of_lt_aux hy 0).1 x hx
 
 /-- See `of_omega0_opow_mul_natCast_add` for a stronger version. -/
-theorem of_omega0_opow_mul_natCast_add' {x y : Ordinal} (hy : y < ω ^ x) (n : ℕ) :
-    of (ω ^ x * n + y) = ω^ of x * n + of y :=
+theorem of_omega0_opow_mul_natCast_add' {x y : Ordinal} (hy : y < ω ^ x) (n : ℕ)
+    : of (ω ^ x * n + y) = ω^ (of x) * n + of y :=
   (wpow_mul_natCast_add_of_lt_aux hy n).2.symm
 
 /-- See `of_omega0_opow_add` for a stronger version. -/
-theorem of_omega0_opow_add' {x y : Ordinal} (hy : y < ω ^ x) :
-    of (ω ^ x + y) = ω^ of x + of y := by
+theorem of_omega0_opow_add' {x y : Ordinal} (hy : y < ω ^ x)
+    : of (ω ^ x + y) = ω^ (of x) + of y := by
   simpa using of_omega0_opow_mul_natCast_add' hy 1
 
 @[simp]
-theorem of_omega0_opow_mul_natCast (x : Ordinal) (n : ℕ) : of (ω ^ x * n) = ω^ of x * n := by
+theorem of_omega0_opow_mul_natCast (x : Ordinal) (n : ℕ) : of (ω ^ x * n) = ω^ (of x) * n := by
   simpa using of_omega0_opow_mul_natCast_add' (opow_pos _ omega0_pos) n
 
-theorem wpow_mul_natCast (x : NatOrdinal) (n : ℕ) : ω^ x * n = of (ω ^ x.val * n) := by
-  simp
+theorem wpow_mul_natCast (x : NatOrdinal) (n : ℕ) : ω^ x * n = of (ω ^ x.val * n) := by simp
 
 theorem wpow_mul_natCast_lt (h : x < y) (n : ℕ) : ω^ x * n < ω^ y := by
   rw [wpow_mul_natCast]
@@ -158,24 +168,24 @@ theorem wpow_add_one_le_iff : ω^ (x + 1) ≤ y ↔ ∀ n : ℕ, ω^ x * n ≤ y
   rw [← not_lt, lt_wpow_add_one_iff]
   simp
 
-theorem of_omega0_opow_mul_natCast_add {x y : Ordinal} (hy : y < ω ^ (x + 1)) (n : ℕ) :
-    of (ω ^ x * n + y) = ω^ of x * n + of y := by
+theorem of_omega0_opow_mul_natCast_add {x y : Ordinal} (hy : y < ω ^ (x + 1)) (n : ℕ)
+    : of (ω ^ x * n + y) = ω^ (of x) * n + of y := by
   simp_rw [opow_add_one, Ordinal.lt_mul_iff, Ordinal.lt_omega0] at hy
   obtain ⟨_, ⟨m, rfl⟩, ⟨r, hr, rfl⟩⟩ := hy
   rw [of_omega0_opow_mul_natCast_add' hr]
   simp_rw [← add_assoc, ← mul_add, ← Nat.cast_add, of_omega0_opow_mul_natCast_add' hr]
 
-theorem of_omega0_opow_add {x y : Ordinal} (hy : y < ω ^ (x + 1)) :
-    of (ω ^ x + y) = ω^ of x + of y := by
+theorem of_omega0_opow_add {x y : Ordinal} (hy : y < ω ^ (x + 1))
+    : of (ω ^ x + y) = ω^ (of x) + of y := by
   simpa using of_omega0_opow_mul_natCast_add hy 1
 
-theorem of_omega0_opow_add_omega0_opow {x y : Ordinal} (h : x ≤ y) :
-    of (ω ^ y + ω ^ x) = ω^ of y + ω^ of x := by
+theorem of_omega0_opow_add_omega0_opow {x y : Ordinal} (h : x ≤ y)
+    : of (ω ^ y + ω ^ x) = ω^ (of y) + ω^ (of x) := by
   rw [of_omega0_opow_add, of_omega0_opow]
   rwa [opow_lt_opow_iff_right one_lt_omega0, Order.lt_add_one_iff]
 
-theorem of_natCast_opow_mul_natCast_add_of_lt {x y : Ordinal} {m : ℕ} (hy : y < m ^ x * ω) (n : ℕ) :
-    of (m ^ x * n + y) = of (m ^ x) * n + of y := by
+theorem of_natCast_opow_mul_natCast_add_of_lt {x y : Ordinal} {m : ℕ} (hy : y < m ^ x * ω) (n : ℕ)
+    : of (m ^ x * n + y) = of (m ^ x) * n + of y := by
   obtain hm | hm := le_or_gt m 1
   · have hk₁ := opow_le_one (a := m) (mod_cast hm) x
     grw [hk₁, one_mul] at hy
@@ -183,25 +193,26 @@ theorem of_natCast_opow_mul_natCast_add_of_lt {x y : Ordinal} {m : ℕ} (hy : y 
     obtain ⟨k, hk⟩ := Ordinal.lt_omega0.1 <| hk₁.trans_lt one_lt_omega0
     simp [hk, ← natCast_mul]
   · obtain ⟨k, hk⟩ := Ordinal.lt_omega0.1 (mod_lt x omega0_ne_zero)
-    rw [← div_add_mod x ω, opow_add, opow_mul, natCast_opow_omega0 hm, hk,
-      mul_assoc, opow_natCast, ← natCast_pow] at hy ⊢
-    rw [← natCast_mul, of_omega0_opow_mul_natCast_add, of_omega0_opow_mul_natCast,
-      Nat.cast_mul, mul_assoc]
+    rw [← div_add_mod x ω, opow_add, opow_mul, natCast_opow_omega0 hm, hk, mul_assoc, opow_natCast,
+        ← natCast_pow]
+      at hy ⊢
+    rw [← natCast_mul, of_omega0_opow_mul_natCast_add, of_omega0_opow_mul_natCast, Nat.cast_mul,
+      mul_assoc]
     apply hy.trans_eq
     rw [opow_add_one, natCast_mul_omega0 (Nat.pow_pos hm.pos)]
 
 /-- See `of_natCast_opow_mul_natCast_add_of_lt` for a stronger version. -/
-theorem of_natCast_opow_mul_natCast_add_of_lt' {x y : Ordinal} {m : ℕ} (hy : y < m ^ x) (n : ℕ) :
-    of (m ^ x * n + y) = of (m ^ x) * n + of y :=
+theorem of_natCast_opow_mul_natCast_add_of_lt' {x y : Ordinal} {m : ℕ} (hy : y < m ^ x) (n : ℕ)
+    : of (m ^ x * n + y) = of (m ^ x) * n + of y :=
   of_natCast_opow_mul_natCast_add_of_lt (hy.trans_le <| Ordinal.le_mul_left _ omega0_pos) n
 
-theorem of_natCast_opow_add_of_lt {x y : Ordinal} {m : ℕ} (hy : y < m ^ x * ω) :
-    of (m ^ x + y) = of (m ^ x) + of y := by
+theorem of_natCast_opow_add_of_lt {x y : Ordinal} {m : ℕ} (hy : y < m ^ x * ω)
+    : of (m ^ x + y) = of (m ^ x) + of y := by
   simpa using of_natCast_opow_mul_natCast_add_of_lt hy 1
 
 /-- See `of_natCast_opow_add_of_lt` for a stronger version. -/
-theorem of_natCast_opow_add_of_lt' {x y : Ordinal} {m : ℕ} (hy : y < m ^ x) :
-    of (m ^ x + y) = of (m ^ x) + of y := by
+theorem of_natCast_opow_add_of_lt' {x y : Ordinal} {m : ℕ} (hy : y < m ^ x)
+    : of (m ^ x + y) = of (m ^ x) + of y := by
   simpa using of_natCast_opow_mul_natCast_add_of_lt' hy 1
 
 @[simp]
@@ -211,17 +222,20 @@ theorem of_natCast_opow_mul_natCast {x : Ordinal} (m n : ℕ) : of (m ^ x * n) =
     obtain rfl | hx := eq_or_ne x 0
     · simp
     · simp [hx]
-  | succ m => simpa using
+  | succ m =>
+    simpa using
       of_natCast_opow_mul_natCast_add_of_lt' (opow_pos x m.cast_add_one_pos) n (m := m + 1)
 
-theorem two_opow_log_add {o : Ordinal} (ho : o ≠ 0) :
-    of (2 ^ log 2 o) + of (o % 2 ^ log 2 o) = of o := by
+theorem two_opow_log_add {o : Ordinal} (ho : o ≠ 0)
+    : of (2 ^ log 2 o) + of (o % 2 ^ log 2 o) = of o := by
   conv_rhs => rw [← Ordinal.two_opow_log_add ho]
   exact (of_natCast_opow_add_of_lt' (mod_lt _ (opow_ne_zero _ two_ne_zero))).symm
 
 theorem wpow_add (x y : NatOrdinal) : ω^ (x + y) = ω^ x * ω^ y := by
-  obtain rfl | hx := eq_or_ne x 0; · simp
-  obtain rfl | hy := eq_or_ne y 0; · simp
+  obtain rfl | hx := eq_or_ne x 0
+  · simp
+  obtain rfl | hy := eq_or_ne y 0
+  · simp
   have h : x + y ≠ 0 := by simp_all
   apply le_antisymm
   · simp_rw [wpow_le_iff h, lt_add_iff]
@@ -232,7 +246,7 @@ theorem wpow_add (x y : NatOrdinal) : ω^ (x + y) = ω^ x * ω^ y := by
       exact mul_le_mul_right (wpow_mul_natCast_lt ha n).le _
   · simp_rw [mul_le_iff, lt_wpow_iff hx, lt_wpow_iff hy]
     rintro z ⟨a, ha, n, hz⟩ w ⟨b, hb, m, hw⟩
-    apply (add_lt_wpow _ _).trans_le  (le_add_right ..)
+    apply (add_lt_wpow _ _).trans_le (le_add_right ..)
     · apply (mul_le_mul_left hz.le _).trans_lt
       rw [← mul_comm, ← mul_assoc, mul_comm (ω^ y), ← wpow_add]
       exact wpow_mul_natCast_lt (add_lt_add_left ha y) n
@@ -241,9 +255,11 @@ theorem wpow_add (x y : NatOrdinal) : ω^ (x + y) = ω^ x * ω^ y := by
       exact wpow_mul_natCast_lt (add_lt_add_right hb x) m
 termination_by (x, y)
 
-theorem mul_lt_wpow_wpow (hx : x < ω^ ω^ z) (hy : y < ω^ ω^ z) : x * y < ω^ ω^ z := by
-  cases x with | of x
-  cases y with | of y
+theorem mul_lt_wpow_wpow (hx : x < ω^ (ω^ z)) (hy : y < ω^ (ω^ z)) : x * y < ω^ (ω^ z) := by
+  cases x with
+  | of x
+  cases y with
+  | of y
   obtain rfl | hz := eq_or_ne z 0
   · simp_rw [wpow_zero, wpow_one, of.lt_iff_lt, Ordinal.lt_omega0] at hx hy
     obtain ⟨m, rfl⟩ := hx

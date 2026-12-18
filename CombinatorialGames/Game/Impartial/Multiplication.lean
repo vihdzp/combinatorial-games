@@ -25,8 +25,9 @@ public section
 
 namespace IGame.WeaklyImpartial
 
-private theorem mul' (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y] :
-    WeaklyImpartial (x * y) ∧ grundyFor right (x * y) = grundyFor right x * grundyFor right y := by
+private theorem mul' (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y]
+    : WeaklyImpartial (x * y)
+      ∧ grundyFor right (x * y) = grundyFor right x * grundyFor right y := by
   have h (p) : grundyFor p (x * y) = grundyFor p x * grundyFor p y := by
     apply le_antisymm
     · apply grundyFor_le_of_notMem
@@ -35,7 +36,9 @@ private theorem mul' (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y] :
       obtain ⟨⟨a, b⟩, ⟨ha, hb⟩ | ⟨ha, hb⟩, rfl⟩ := hz
       all_goals
         weakly_impartial
-        have := (mul' a y).1; have := (mul' x b).1; have := (mul' a b).1
+        have := (mul' a y).1
+        have := (mul' x b).1
+        have := (mul' a b).1
         simp_rw [mulOption, grundyFor_sub, grundyFor_add, grundyFor_eq_grundy,
           ← grundyFor_eq_grundy right] at hz'
         repeat rw [(mul' ..).2] at hz'
@@ -49,7 +52,9 @@ private theorem mul' (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y] :
       obtain ⟨b, hb', rfl⟩ := mem_grundyFor_image_of_lt hb
       refine ⟨_, mulOption_mem_moves_mul ha' hb', ?_⟩
       weakly_impartial
-      have := (mul' a y).1; have := (mul' x b).1; have := (mul' a b).1
+      have := (mul' a y).1
+      have := (mul' x b).1
+      have := (mul' a b).1
       simp_rw [mulOption, grundyFor_sub, grundyFor_add, grundyFor_eq_grundy,
         ← grundyFor_eq_grundy right]
       repeat rw [(mul' ..).2]
@@ -59,23 +64,26 @@ private theorem mul' (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y] :
     simp only [forall_mem_moves_mul, mulOption]
     intro p' a ha b hb
     weakly_impartial
-    have := (mul' a y).1; have := (mul' x b).1; have := (mul' a b).1
+    have := (mul' a y).1
+    have := (mul' x b).1
+    have := (mul' a b).1
     infer_instance
   · simpa [grundyFor_eq_grundy] using h right
 termination_by (x, y)
 decreasing_by igame_wf
 
 -- TODO: we only need one `WeaklyImpartial` hypothesis
-protected instance mul (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y] :
-    WeaklyImpartial (x * y) :=
+protected instance mul (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y]
+    : WeaklyImpartial (x * y) :=
   (mul' x y).1
 
-variable {x y x₁ x₂ y₁ y₂ : IGame} [WeaklyImpartial x] [WeaklyImpartial y]
-  [WeaklyImpartial x₁] [WeaklyImpartial x₂] [WeaklyImpartial y₁] [WeaklyImpartial y₂]
+variable
+  {x y x₁ x₂ y₁ y₂ : IGame} [WeaklyImpartial x] [WeaklyImpartial y] [WeaklyImpartial x₁]
+  [WeaklyImpartial x₂] [WeaklyImpartial y₁] [WeaklyImpartial y₂]
 
 @[simp]
-theorem _root_.IGame.grundy_mul (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y] :
-    grundy (x * y) = grundy x * grundy y := by
+theorem _root_.IGame.grundy_mul (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y]
+    : grundy (x * y) = grundy x * grundy y := by
   simp_rw [← grundyFor_eq_grundy right]; exact (WeaklyImpartial.mul' x y).2
 
 theorem _root_.IGame.nim_mul_equiv (a b : Nimber) : nim a * nim b ≈ nim (a * b) := by
@@ -85,9 +93,10 @@ theorem _root_.IGame.nim_mul_equiv (a b : Nimber) : nim a * nim b ≈ nim (a * b
 theorem mul_equiv_zero : x * y ≈ 0 ↔ x ≈ 0 ∨ y ≈ 0 := by
   rw [← grundy_eq_zero_iff, grundy_mul, mul_eq_zero, grundy_eq_zero_iff, grundy_eq_zero_iff]
 
-protected instance mulOption (x y a b : IGame)
-    [WeaklyImpartial x] [WeaklyImpartial y] [WeaklyImpartial a] [WeaklyImpartial b] :
-    WeaklyImpartial (mulOption x y a b) :=
+protected instance mulOption
+    (x y a b : IGame)
+    [WeaklyImpartial x] [WeaklyImpartial y] [WeaklyImpartial a] [WeaklyImpartial b]
+    : WeaklyImpartial (mulOption x y a b) :=
   .sub ..
 
 theorem mul_congr_left (he : x₁ ≈ x₂) : x₁ * y ≈ x₂ * y := by

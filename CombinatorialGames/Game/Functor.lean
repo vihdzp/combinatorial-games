@@ -65,20 +65,20 @@ coinductive LGame : Type (u + 1)
   | ofSets (st : Player → Set IGame) [∀ p, Small.{u} (st p)] : LGame.{u}
 ```
 -/
-abbrev GameFunctor (α : Type (u + 1)) : Type (u + 1) :=
-  {s : Player → Set α // ∀ p, Small.{u} (s p)}
+abbrev GameFunctor (α : Type (u + 1)) : Type (u + 1) := {s : Player → Set α // ∀ p, Small.{u} (s p)}
 
 namespace GameFunctor
 
-@[ext] theorem ext {α : Type (u + 1)} {x y : GameFunctor α} : x.val = y.val → x = y := Subtype.ext
+@[ext]
+theorem ext {α : Type (u + 1)} {x y : GameFunctor α} : x.val = y.val → x = y := Subtype.ext
 
 instance {α : Type (u + 1)} (x : GameFunctor α) (p : Player) : Small.{u} (x.val p) := x.prop p
 
 instance : Functor GameFunctor where
   map f s := ⟨(f '' s.val ·), fun _ ↦ by infer_instance⟩
 
-theorem map_def {α β} (f : α → β) (s : GameFunctor α) :
-    f <$> s = ⟨(f '' s.val ·), fun _ ↦ by infer_instance⟩ :=
+theorem map_def {α β} (f : α → β) (s : GameFunctor α)
+    : f <$> s = ⟨(f '' s.val ·), fun _ ↦ by infer_instance⟩ :=
   rfl
 
 noncomputable instance : QPF GameFunctor where

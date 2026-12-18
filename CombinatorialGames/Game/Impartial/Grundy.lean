@@ -33,11 +33,13 @@ open WeaklyImpartial
 
 /-! ## Grundy value -/
 
-/-- The left or right Grundy value of a game is recursively defined as the minimum excluded value
+/--
+The left or right Grundy value of a game is recursively defined as the minimum excluded value
 (the infimum of the complement) of the left or right Grundy values of its left or right options.
 
 This is an auxiliary definition for reasoning about games not yet known to be impartial. Use
-`Impartial.grundy` for an impartial game. -/
+`Impartial.grundy` for an impartial game.
+-/
 def grundyFor (p : Player) (x : IGame.{u}) : Nimber.{u} :=
   sInf (Set.range fun y : x.moves p ↦ grundyFor p y.val)ᶜ
 termination_by x
@@ -46,36 +48,37 @@ decreasing_by igame_wf
 theorem grundyFor_def (p) (x : IGame) : grundyFor p x = sInf (grundyFor p '' x.moves p)ᶜ := by
   rw [grundyFor, image_eq_range]
 
-theorem le_grundyFor_iff {p : Player} {x : IGame} {o : Nimber} :
-    o ≤ grundyFor p x ↔ Iio o ⊆ grundyFor p '' x.moves p := by
+theorem le_grundyFor_iff {p : Player} {x : IGame} {o : Nimber}
+    : o ≤ grundyFor p x ↔ Iio o ⊆ grundyFor p '' x.moves p := by
   rw [grundyFor_def, le_csInf_iff']
   · rw [← compl_subset_compl (t := Iio o), subset_def]
     simp
   · exact nonempty_of_not_bddAbove (Nimber.not_bddAbove_compl_of_small _)
 
-theorem lt_grundyFor_iff {p : Player} {x : IGame} {o : Nimber} :
-    o < grundyFor p x ↔ Iic o ⊆ grundyFor p '' x.moves p := by
+theorem lt_grundyFor_iff {p : Player} {x : IGame} {o : Nimber}
+    : o < grundyFor p x ↔ Iic o ⊆ grundyFor p '' x.moves p := by
   simpa using le_grundyFor_iff (o := Order.succ o)
 
-theorem mem_grundyFor_image_of_lt {p : Player} {x : IGame} {o : Nimber} (h : o < grundyFor p x) :
-    o ∈ grundyFor p '' x.moves p :=
+theorem mem_grundyFor_image_of_lt {p : Player} {x : IGame} {o : Nimber} (h : o < grundyFor p x)
+    : o ∈ grundyFor p '' x.moves p :=
   le_grundyFor_iff.1 le_rfl h
 
-theorem grundyFor_le_of_notMem {p : Player} {x : IGame} {o : Nimber}
-    (h : o ∉ grundyFor p '' x.moves p) :
-    grundyFor p x ≤ o :=
+theorem grundyFor_le_of_notMem
+    {p : Player} {x : IGame} {o : Nimber} (h : o ∉ grundyFor p '' x.moves p)
+    : grundyFor p x ≤ o :=
   le_of_not_gt <| mt mem_grundyFor_image_of_lt h
 
-theorem grundyFor_ne {p : Player} {x y : IGame} (hy : y ∈ x.moves p) :
-    grundyFor p y ≠ grundyFor p x := by
+theorem grundyFor_ne {p : Player} {x y : IGame} (hy : y ∈ x.moves p)
+    : grundyFor p y ≠ grundyFor p x := by
   conv_rhs => rw [grundyFor_def]
-  have := csInf_mem (nonempty_of_not_bddAbove <|
-    Nimber.not_bddAbove_compl_of_small (grundyFor p '' x.moves p))
+  have :=
+    csInf_mem (nonempty_of_not_bddAbove <|
+      Nimber.not_bddAbove_compl_of_small (grundyFor p '' x.moves p))
   simp_all
 
 @[simp]
-theorem grundyFor_add (p : Player) (x y : IGame) :
-    (x + y).grundyFor p = x.grundyFor p + y.grundyFor p := by
+theorem grundyFor_add (p : Player) (x y : IGame)
+    : (x + y).grundyFor p = x.grundyFor p + y.grundyFor p := by
   apply le_antisymm
   · apply grundyFor_le_of_notMem
     rw [moves_add]
@@ -87,10 +90,10 @@ theorem grundyFor_add (p : Player) (x y : IGame) :
   · rw [le_grundyFor_iff]
     intro a ha
     obtain ha | ha := Nimber.lt_add_cases ha
-    · obtain ⟨z, hz, hz'⟩  := mem_grundyFor_image_of_lt ha
+    · obtain ⟨z, hz, hz'⟩ := mem_grundyFor_image_of_lt ha
       refine ⟨_, add_right_mem_moves_add hz y, ?_⟩
       rw [grundyFor_add, hz', add_cancel_right]
-    · obtain ⟨z, hz, hz'⟩  := mem_grundyFor_image_of_lt ha
+    · obtain ⟨z, hz, hz'⟩ := mem_grundyFor_image_of_lt ha
       refine ⟨_, add_left_mem_moves_add hz x, ?_⟩
       rw [grundyFor_add, hz', add_comm, add_cancel_right]
 termination_by (x, y)
@@ -106,28 +109,31 @@ decreasing_by igame_wf
 
 open Pointwise in
 @[simp]
-theorem grundyFor_image_neg (p : Player) (s : Set IGame) :
-    grundyFor p '' (-s) = grundyFor (-p) '' s :=
+theorem grundyFor_image_neg (p : Player) (s : Set IGame)
+    : grundyFor p '' (-s) = grundyFor (-p) '' s :=
   image_neg_of_apply_neg_eq fun _ _ ↦ grundyFor_neg _ _
 
 @[simp]
-theorem grundyFor_sub (p : Player) (x y : IGame) :
-    (x - y).grundyFor p = x.grundyFor p + y.grundyFor (-p) := by
+theorem grundyFor_sub (p : Player) (x y : IGame)
+    : (x - y).grundyFor p = x.grundyFor p + y.grundyFor (-p) := by
   rw [sub_eq_add_neg, grundyFor_add, grundyFor_neg]
 
-/-- The Grundy value of an impartial game is recursively defined as the minimum excluded value
+/--
+The Grundy value of an impartial game is recursively defined as the minimum excluded value
 (the infimum of the complement) of the Grundy values of its options.
 
 This definition enforces that `x` is impartial. If you want to talk about the left or right Grundy
 values of a game (e.g. if you don't yet know it to be impartial), use `grundyFor`.
 The lemma `grundyFor_eq_grundy` shows that both definitions match in
-the case of an impartial game. -/
+the case of an impartial game.
+-/
 @[nolint unusedArguments]
-def grundy (x : IGame) [WeaklyImpartial x] : Nimber :=
-  x.grundyFor right
+def grundy (x : IGame) [WeaklyImpartial x] : Nimber := x.grundyFor right
 
-/-- The *Sprague-Grundy theorem* states that every impartial game is equivalent to a game of nim,
-namely the game of nim for the game's Grundy value. -/
+/--
+The *Sprague-Grundy theorem* states that every impartial game is equivalent to a game of nim,
+namely the game of nim for the game's Grundy value.
+-/
 theorem nim_grundy_equiv (x : IGame) [WeaklyImpartial x] : nim (grundy x) ≈ x := by
   rw [equiv_iff_forall_fuzzy default]
   constructor <;> intro y hy
@@ -143,8 +149,8 @@ theorem nim_grundy_equiv (x : IGame) [WeaklyImpartial x] : nim (grundy x) ≈ x 
 termination_by x
 decreasing_by igame_wf
 
-theorem grundy_eq_iff_equiv_nim {x : IGame} [WeaklyImpartial x] {o : Nimber} :
-    grundy x = o ↔ x ≈ nim o := by
+theorem grundy_eq_iff_equiv_nim {x : IGame} [WeaklyImpartial x] {o : Nimber}
+    : grundy x = o ↔ x ≈ nim o := by
   rw [← (nim_grundy_equiv x).antisymmRel_congr_left, nim_equiv_iff]
 
 alias ⟨_, grundy_eq⟩ := grundy_eq_iff_equiv_nim
@@ -153,13 +159,16 @@ theorem grundy_eq_zero_iff {x : IGame} [WeaklyImpartial x] : grundy x = 0 ↔ x 
   simpa using grundy_eq_iff_equiv_nim (o := 0)
 
 @[simp]
-theorem grundy_eq_iff_equiv {x y : IGame} [WeaklyImpartial x] [WeaklyImpartial y] :
-    grundy x = grundy y ↔ x ≈ y := by
+theorem grundy_eq_iff_equiv {x y : IGame} [WeaklyImpartial x] [WeaklyImpartial y]
+    : grundy x = grundy y ↔ x ≈ y := by
   rw [grundy_eq_iff_equiv_nim, (nim_grundy_equiv _).antisymmRel_congr_right]
 
-@[simp] theorem grundy_nim (o : Nimber) : grundy (nim o) = o := grundy_eq .rfl
-@[simp] theorem grundy_zero : grundy 0 = 0 := by simpa using grundy_nim 0
-@[simp] theorem grundy_star : grundy ⋆ = 1 := by simpa using grundy_nim 1
+@[simp]
+theorem grundy_nim (o : Nimber) : grundy (nim o) = o := grundy_eq .rfl
+@[simp]
+theorem grundy_zero : grundy 0 = 0 := by simpa using grundy_nim 0
+@[simp]
+theorem grundy_star : grundy ⋆ = 1 := by simpa using grundy_nim 1
 
 @[simp]
 theorem grundy_neg (x : IGame) [WeaklyImpartial x] : grundy (-x) = grundy x := by
@@ -173,26 +182,26 @@ theorem grundyFor_eq_grundy (p) (x : IGame) [WeaklyImpartial x] : grundyFor p x 
   | right => rfl
 
 @[simp]
-theorem grundy_add (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y] :
-    grundy (x + y) = grundy x + grundy y :=
+theorem grundy_add (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y]
+    : grundy (x + y) = grundy x + grundy y :=
   grundyFor_add _ x y
 
 theorem _root_.IGame.nim_add_equiv (a b : Nimber) : nim a + nim b ≈ nim (a + b) := by
   conv_rhs => rw [← grundy_nim a, ← grundy_nim b, ← grundy_add]
   exact (nim_grundy_equiv _).symm
 
-theorem grundy_moves_ne {p : Player} {x y : IGame} [WeaklyImpartial x] (hy : y ∈ x.moves p) :
-    have := WeaklyImpartial.of_mem_moves hy; grundy y ≠ grundy x := by
+theorem grundy_moves_ne {p : Player} {x y : IGame} [WeaklyImpartial x] (hy : y ∈ x.moves p)
+    : have := WeaklyImpartial.of_mem_moves hy; grundy y ≠ grundy x := by
   cases p with
   | left =>
     simp_rw [← grundyFor_eq_grundy left]
     exact grundyFor_ne hy
-  | right =>
-    exact grundyFor_ne hy
+  | right => exact grundyFor_ne hy
 
-private theorem of_grundyFor_left_eq_grundyFor_right' {x : IGame}
-    (h : ∀ p, ∀ y ∈ x.moves p, WeaklyImpartial y)
-    (H : grundyFor left x = grundyFor right x) : nim (grundyFor right x) ≈ x := by
+private theorem of_grundyFor_left_eq_grundyFor_right'
+    {x : IGame}
+    (h : ∀ p, ∀ y ∈ x.moves p, WeaklyImpartial y) (H : grundyFor left x = grundyFor right x)
+    : nim (grundyFor right x) ≈ x := by
   constructor <;> refine le_iff_forall_lf.2 ⟨?_, ?_⟩
   · rw [forall_mem_moves_nim]
     intro a ha
@@ -217,11 +226,14 @@ private theorem of_grundyFor_left_eq_grundyFor_right' {x : IGame}
     have := h right y hy
     exact lf_of_right_le (nim_grundy_equiv y).ge hy
 
-/-- If a game `x` has only impartial options, and its left Grundy value equals its right Grundy
-value, then it's impartial. -/
-theorem of_grundyFor_left_eq_grundyFor_right {x : IGame}
-    (h : ∀ p, ∀ y ∈ x.moves p, WeaklyImpartial y)
-    (H : grundyFor left x = grundyFor right x) : WeaklyImpartial x :=
+/--
+If a game `x` has only impartial options, and its left Grundy value equals its right Grundy
+value, then it's impartial.
+-/
+theorem of_grundyFor_left_eq_grundyFor_right
+    {x : IGame}
+    (h : ∀ p, ∀ y ∈ x.moves p, WeaklyImpartial y) (H : grundyFor left x = grundyFor right x)
+    : WeaklyImpartial x :=
   have H := of_grundyFor_left_eq_grundyFor_right' h H
   .mk ((neg_congr H).symm.trans ((Impartial.neg_eq (nim _)).symm ▸ H)) h
 
