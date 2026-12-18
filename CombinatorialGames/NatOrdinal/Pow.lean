@@ -41,7 +41,7 @@ class Wpow (α : Type*) where
   wpow : α → α
 
 @[inherit_doc]
-notation "ω^ " => Wpow.wpow
+notation "ω^" => Wpow.wpow
 recommended_spelling "wpow" for "ω^" in [«termω^»]
 
 namespace NatOrdinal
