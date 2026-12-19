@@ -161,6 +161,9 @@ instance : NoTopOrder Simplicity where
       apply eq_of_ge_of_length_le hs
       simp
 
+instance : WellFoundedLT Simplicity :=
+  Subrelation.wf @length_strictMono (InvImage.wf _ wellFounded_lt)
+
 /-! ## Infimum -/
 
 open Classical in
