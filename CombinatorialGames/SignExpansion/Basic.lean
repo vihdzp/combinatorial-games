@@ -5,6 +5,7 @@ Authors: Aaron Liu, Violeta Hernández Palacios
 -/
 module
 
+public import CombinatorialGames.Game.Player
 public import CombinatorialGames.Mathlib.SignType
 public import CombinatorialGames.NatOrdinal.Basic
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
@@ -409,14 +410,10 @@ theorem lt_trunc_iff {x : SignExpansion} {o : NatOrdinal} : x < x ↾ o ↔ x o 
 theorem trunc_lt_iff {x : SignExpansion} {o : NatOrdinal} : x ↾ o < x ↔ x o = 1 := by
   rw [← cmp_eq_gt_iff, cmp_trunc, SignType.orderingEquiv_eq_gt_iff]
 
-theorem eq_of_length_le_of_forall_lt_gt_iff
-    {x y : SignExpansion}
-    (hxy : y.length ≤ x.length) (hlt : ∀ z, z.length < x.length → (z < y ↔ z < x))
-    (hgt : ∀ z, z.length < x.length → (y < z ↔ x < z))
-    : x = y := by
+theorem eq_of_length_le_of_forall_lt_iff {x y : SignExpansion} (hxy : y.length ≤ x.length)
+    (hlt : ∀ z, z.length < x.length → ∀ p : Player, p.LT z y ↔ p.LT z x) : x = y := by
   ext o
-  induction o using WellFoundedLT.induction with
-  | ind o IH
+  induction o using WellFoundedLT.induction with | ind o IH
   obtain hxo | hox := le_or_gt x.length o
   · rw [apply_eq_zero.2 hxo, apply_eq_zero.2 (hxy.trans hxo)]
   · cases hyo : y o
@@ -425,47 +422,38 @@ theorem eq_of_length_le_of_forall_lt_gt_iff
         rwa [← apply_eq_zero]
       convert hyo
       apply le_antisymm
-      · simpa using hlt y hy
-      · simpa using hgt y hy
-    · rw [← lt_trunc_iff, ← hgt]
+      · simpa using hlt y hy .left
+      · simpa using hlt y hy .right
+    · rw [← lt_trunc_iff, ← Player.right_lt, ← hlt]
       · use o; aesop
       · simpa
-    · rw [← trunc_lt_iff, ← hlt]
+    · rw [← trunc_lt_iff, ← Player.left_lt, ← hlt]
       · use o; aesop
       · simpa
 
-theorem eq_of_length_le_of_forall_le_ge_iff
-    {x y : SignExpansion}
-    (hxy : y.length ≤ x.length) (hle : ∀ z, z.length < x.length → (z ≤ y ↔ z ≤ x))
-    (hge : ∀ z, z.length < x.length → (y ≤ z ↔ x ≤ z))
-    : x = y := by
-  simp_rw [le_iff_le_iff_lt_iff_lt] at hle hge
-  exact eq_of_length_le_of_forall_lt_gt_iff hxy hge hle
+theorem eq_of_length_le_of_forall_le_iff {x y : SignExpansion} (hxy : y.length ≤ x.length)
+    (hle : ∀ z, z.length < x.length → ∀ p : Player, p.LE z y ↔ p.LE z x) : x = y := by
+  simp_rw [Player.forall_le_iff_le_iff_lt_iff_lt] at hle
+  exact eq_of_length_le_of_forall_lt_iff hxy hle
 
-theorem eq_of_length_eq_of_forall_lt_gt
-    {x y : SignExpansion}
-    (hxy : x.length = y.length) (hlt : ∀ z, z.length < x.length → z < x → z < y)
-    (hgt : ∀ z, z.length < x.length → x < z → y < z)
-    : x = y := by
-  apply eq_of_length_le_of_forall_lt_gt_iff hxy.ge <;> intro z hz
-  · refine ⟨fun hy ↦ ?_, hlt z hz⟩
-    contrapose! hy
-    refine (hgt z hz (hy.lt_of_ne ?_)).le
+theorem eq_of_length_eq_of_forall_lt_imp {x y : SignExpansion} (hxy : x.length = y.length)
+    (hlt : ∀ z, z.length < x.length → ∀ p : Player, p.LT z x → p.LT z y) : x = y := by
+  refine eq_of_length_le_of_forall_lt_iff hxy.ge fun z hz p ↦ ⟨fun hy ↦ ?_, hlt z hz p⟩
+  contrapose! hy
+  cases p with
+  | left =>
+    refine (hlt z hz .right (hy.lt_of_ne ?_)).le
     rintro rfl
     exact hz.false
-  · refine ⟨fun hy ↦ ?_, hgt z hz⟩
-    contrapose! hy
-    refine (hlt z hz (hy.lt_of_ne ?_)).le
+  | right =>
+    refine (hlt z hz .left (hy.lt_of_ne ?_)).le
     rintro rfl
     exact hz.false
 
-theorem eq_of_length_eq_of_forall_le_ge
-    {x y : SignExpansion}
-    (hxy : x.length = y.length) (hlt : ∀ z, z.length < x.length → z ≤ y → z ≤ x)
-    (hgt : ∀ z, z.length < x.length → y ≤ z → x ≤ z)
-    : x = y := by
-  simp_rw [le_imp_le_iff_lt_imp_lt] at hlt hgt
-  exact eq_of_length_eq_of_forall_lt_gt hxy hgt hlt
+theorem eq_of_length_eq_of_forall_le_imp {x y : SignExpansion} (hxy : x.length = y.length)
+    (hle : ∀ z, z.length < x.length → ∀ p : Player, p.LE z y → p.LE z x) : x = y := by
+  simp_rw [Player.forall_le_imp_le_iff_lt_imp_lt] at hle
+  exact eq_of_length_eq_of_forall_lt_imp hxy hle
 
 /-! ### Floor function -/
 
