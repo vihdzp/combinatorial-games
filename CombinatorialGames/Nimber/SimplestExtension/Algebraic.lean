@@ -38,18 +38,16 @@ instance {K : Type u} [Field K] : PerfectField (⊥ : Subfield K) := by
     have := ZMod.algebra K p
     exact .of_ringEquiv (Subfield.botEquivZMod K p).symm
 
-@[simp]
-theorem Ordinal.omega0_le_lift {x : Ordinal.{u}} : ω ≤ Ordinal.lift.{v} x ↔ ω ≤ x := by
-  simpa using Ordinal.lift_le (a := ω)
-
 namespace Polynomial
 
-variable {R S : Type*} [CommRing R] [Ring S] [Algebra R S] {p : R[X]} {T : Subring R}
-    (hp : (p.coeffs : Set R) ⊆ T) (x : S)
+variable
+  {R S : Type*} [CommRing R] [Ring S] [Algebra R S]
+  {p : R[X]} {T : Subring R} (hp : (p.coeffs : Set R) ⊆ T)
+  (x : S)
 
 theorem aeval_toSubring : aeval x (p.toSubring T hp) = aeval x p := by
-  rw [aeval_def, IsScalarTower.algebraMap_eq T R S, ← eval₂_map,
-    Algebra.algebraMap_ofSubring, p.map_toSubring, ← aeval_def]
+  rw [aeval_def, IsScalarTower.algebraMap_eq T R S, ← eval₂_map, Algebra.algebraMap_ofSubring,
+    p.map_toSubring, ← aeval_def]
 
 end Polynomial
 
@@ -57,12 +55,13 @@ end ForMathlib
 
 namespace Nimber
 
-/-! ### Lemmas relating rings to `leastNoRoots` -/
+/-! ## Lemmas relating rings to `leastNoRoots` -/
 
 -- TODO: We're missing `IsRing.root_lt` which would avoid the duplication.
-private theorem IsField.eval_eq_of_lt {n : ℕ} {x : Nimber} (h : IsField x)
-    (h' : .some (X ^ n) ≤ leastNoRoots x) {p : Nimber[X]}
-    (hpn : p.degree < n) (hpk : ∀ k, p.coeff k < x) : p.eval x = oeval x p := by
+private theorem IsField.eval_eq_of_lt
+    {n : ℕ} {x : Nimber} (h : IsField x) (h' : .some (X ^ n) ≤ leastNoRoots x)
+    {p : Nimber[X]} (hpn : p.degree < n) (hpk : ∀ k, p.coeff k < x)
+    : p.eval x = oeval x p := by
   have hx₁ := h.one_lt
   have hx₀ := h.zero_lt
   induction n generalizing p with
@@ -110,8 +109,8 @@ private theorem IsField.eval_eq_of_lt {n : ℕ} {x : Nimber} (h : IsField x)
       · convert hpk k using 1
         aesop
       · rwa [q.coeff_eq_zero_of_degree_lt (hqn'.trans_le (mod_cast hk))]
-    rw [eval_add, eval_mul, eval_C, eval_X_pow, add_comm q, oeval_C_mul_X_pow_add hqn,
-      IH hqn' hqk, (h.pow n).mul_add_eq_of_lt', mul_comm, eq_comm, ← hx]
+    rw [eval_add, eval_mul, eval_C, eval_X_pow, add_comm q, oeval_C_mul_X_pow_add hqn, IH hqn' hqk,
+      (h.pow n).mul_add_eq_of_lt', mul_comm, eq_comm, ← hx]
     · rw [add_comm]
       congr
       cases n with
@@ -132,9 +131,10 @@ private theorem IsField.eval_eq_of_lt {n : ℕ} {x : Nimber} (h : IsField x)
           simpa using hpn'
     · exact oeval_lt_pow hqk hqn
 
-theorem IsRing.eval_eq_of_lt {n : ℕ} {x : Nimber} (h : IsRing x)
-    (h' : .some (X ^ n) ≤ leastNoRoots x) {p : Nimber[X]}
-    (hpn : p.degree < n) (hpk : ∀ k, p.coeff k < x) : p.eval x = oeval x p := by
+theorem IsRing.eval_eq_of_lt
+    {n : ℕ} {x : Nimber} (h : IsRing x) (h' : .some (X ^ n) ≤ leastNoRoots x)
+    {p : Nimber[X]} (hpn : p.degree < n) (hpk : ∀ k, p.coeff k < x)
+    : p.eval x = oeval x p := by
   match n with
   | 0 => simp_all
   | 1 =>
@@ -145,9 +145,9 @@ theorem IsRing.eval_eq_of_lt {n : ℕ} {x : Nimber} (h : IsRing x)
     apply (h.toIsField_of_X_sq_lt_leastNoRoots (h'.trans' _)).eval_eq_of_lt h' hpn hpk
     simp
 
-theorem IsRing.pow_mul_eq {n : ℕ} {x y : Nimber} (h : IsRing x)
-    (h' : .some (X ^ (n + 1)) ≤ leastNoRoots x) (hy : y < x) :
-    x ^ n * y = ∗(x.val ^ n * y.val) := by
+theorem IsRing.pow_mul_eq
+    {n : ℕ} {x y : Nimber} (h : IsRing x) (h' : .some (X ^ (n + 1)) ≤ leastNoRoots x) (hy : y < x)
+    : x ^ n * y = ∗(x.val ^ n * y.val) := by
   have hx₁ := h.one_lt
   conv_lhs => rw [← eval_X_pow, ← eval_C (a := y), ← eval_mul]
   rw [h.eval_eq_of_lt h', mul_comm, oeval_C_mul_X_pow]
@@ -155,21 +155,24 @@ theorem IsRing.pow_mul_eq {n : ℕ} {x y : Nimber} (h : IsRing x)
   · have := zero_lt_one.trans hx₁
     aesop
 
-theorem IsRing.pow_eq {n : ℕ} {x : Nimber} (h : IsRing x)
-    (h' : .some (X ^ (n + 1)) ≤ leastNoRoots x) : x ^ n = ∗(x.val ^ n) := by
+theorem IsRing.pow_eq
+    {n : ℕ} {x : Nimber} (h : IsRing x) (h' : .some (X ^ (n + 1)) ≤ leastNoRoots x)
+    : x ^ n = ∗(x.val ^ n) := by
   obtain hx₁ | hx₁ := le_or_gt x 1
   · have := le_one_iff.1 hx₁; aesop
   · simpa using h.pow_mul_eq h' hx₁
 
 proof_wanted leastNoRoots_omega0 : leastNoRoots (∗ω) = .some (X ^ 3 + C (∗2))
 
-/-! ### Algebraically closed fields -/
+/-! ## Algebraically closed fields -/
 
-/-- A nimber `x` is algebraically closed when `IsRing x`, and every non-constant polynomial in the
+/--
+A nimber `x` is algebraically closed when `IsRing x`, and every non-constant polynomial in the
 nimbers with coefficients less than `x` has a root that's less than `x`.
 
 For simplicity, the constructor takes a `0 < p.degree` assumption. The theorem
-`IsAlgClosed.exists_root` proves that this theorem applies (vacuously) when `p = 0` as well. -/
+`IsAlgClosed.exists_root` proves that this theorem applies (vacuously) when `p = 0` as well.
+-/
 structure IsAlgClosed (x : Nimber) extends IsField x where
   exists_root' ⦃p : Nimber[X]⦄ (hp₀ : 0 < p.degree) (hp : ∀ k, p.coeff k < x) : ∃ r < x, p.IsRoot r
   inv_lt' := (by
@@ -184,15 +187,15 @@ structure IsAlgClosed (x : Nimber) extends IsField x where
     refine Eq.trans_lt ?_ hrx
     simpa [sub_eq_zero, mul_eq_one_iff_inv_eq₀ hy0, p] using hr)
 
-theorem IsAlgClosed.exists_root {x : Nimber} (h : IsAlgClosed x) {p : Nimber[X]}
-    (hp₀ : p.degree ≠ 0) (hp : ∀ n, p.coeff n < x) : ∃ r < x, p.IsRoot r := by
+theorem IsAlgClosed.exists_root
+    {x : Nimber} (h : IsAlgClosed x) {p : Nimber[X]} (hp₀ : p.degree ≠ 0) (hp : ∀ n, p.coeff n < x)
+    : ∃ r < x, p.IsRoot r := by
   obtain rfl | hp₀ := eq_or_ne p 0
   · aesop
   · apply h.exists_root' _ hp
     cases _ : p.degree <;> simp_all [Nat.pos_iff_ne_zero]
 
-theorem IsAlgClosed.leastNoRoots_eq_top {x : Nimber} (h : IsAlgClosed x) :
-    leastNoRoots x = ⊤ := by
+theorem IsAlgClosed.leastNoRoots_eq_top {x : Nimber} (h : IsAlgClosed x) : leastNoRoots x = ⊤ := by
   rw [WithTop.eq_top_iff_forall_ne]
   intro p hp
   replace hp := WithTop.eq_untop hp
@@ -200,46 +203,56 @@ theorem IsAlgClosed.leastNoRoots_eq_top {x : Nimber} (h : IsAlgClosed x) :
   obtain ⟨r, hr, hr'⟩ := h.exists_root (degree_leastNoRoots_pos ht).ne' (coeff_leastNoRoots_lt ht)
   exact not_isRoot_leastNoRoots_of_lt ht hr hr'
 
-theorem isAlgClosed_iff_leastNoRoots_eq_top {x : Nimber} (h : IsRing x) :
-    IsAlgClosed x ↔ leastNoRoots x = ⊤ where
+theorem isAlgClosed_iff_leastNoRoots_eq_top {x : Nimber} (h : IsRing x)
+    : IsAlgClosed x ↔ leastNoRoots x = ⊤ where
   mp := IsAlgClosed.leastNoRoots_eq_top
-  mpr hx := { toIsRing := h, exists_root' _p hp₀ hpk :=
-    exists_root_of_lt_leastNoRoots hp₀.ne' hpk (hx ▸ WithTop.coe_lt_top _) }
+  mpr hx := {
+    toIsRing := h
+    exists_root' _p hp₀ hpk :=
+      exists_root_of_lt_leastNoRoots hp₀.ne' hpk (hx ▸ WithTop.coe_lt_top _)
+  }
 
-theorem IsAlgClosed.isAlgClosed {x : Nimber} (h : IsAlgClosed x) :
-    _root_.IsAlgClosed h.toSubfield :=
+theorem IsAlgClosed.isAlgClosed {x : Nimber} (h : IsAlgClosed x)
+    : _root_.IsAlgClosed h.toSubfield :=
   .of_exists_root _ fun _ _ irred =>
     h.exists_root_subfield (Polynomial.degree_pos_of_irreducible irred).ne'
       ((WithTop.coe_lt_top _).trans_eq h.leastNoRoots_eq_top.symm)
 
-protected theorem IsAlgClosed.sSup {s : Set Nimber} (H : ∀ x ∈ s, IsAlgClosed x)
-    (ne : s.Nonempty) (bdd : BddAbove s) : IsAlgClosed (sSup s) := by
+protected theorem IsAlgClosed.sSup
+    {s : Set Nimber} (H : ∀ x ∈ s, IsAlgClosed x) (ne : s.Nonempty) (bdd : BddAbove s)
+    : IsAlgClosed (sSup s) := by
   rw [isAlgClosed_iff_leastNoRoots_eq_top, ← top_le_iff]
   · exact le_leastNoRoots_sSup fun x hx ↦ (H x hx).leastNoRoots_eq_top.ge
   · exact .sSup (fun x hx ↦ (H x hx).toIsRing) ne bdd
 
-protected theorem IsAlgClosed.iSup {ι} [Nonempty ι] {f : ι → Nimber} (H : ∀ i, IsAlgClosed (f i))
-    (bdd : BddAbove (range f) := by apply Nimber.bddAbove_of_small) : IsAlgClosed (⨆ i, f i) :=
+protected theorem IsAlgClosed.iSup
+    {ι} [Nonempty ι]
+    {f : ι → Nimber} (H : ∀ i, IsAlgClosed (f i))
+    (bdd : BddAbove (range f) := by apply Nimber.bddAbove_of_small)
+    : IsAlgClosed (⨆ i, f i) :=
   IsAlgClosed.sSup (by simpa) (range_nonempty f) bdd
 
-theorem IsAlgClosed.eval_eq_of_lt {x : Nimber} (h : IsAlgClosed x)
-    {p : Nimber[X]} (hpk : ∀ k, p.coeff k < x) : p.eval x = oeval x p :=
+theorem IsAlgClosed.eval_eq_of_lt
+    {x : Nimber} (h : IsAlgClosed x) {p : Nimber[X]} (hpk : ∀ k, p.coeff k < x)
+    : p.eval x = oeval x p :=
   h.toIsRing.eval_eq_of_lt (n := p.natDegree + 1) (by simp [h.leastNoRoots_eq_top])
     (by simpa using degree_le_natDegree) hpk
 
-theorem IsAlgClosed.pow_mul_eq {n : ℕ} {x y : Nimber} (h : IsAlgClosed x) (hy : y < x) :
-    x ^ n * y = ∗(x.val ^ n * y.val) :=
+theorem IsAlgClosed.pow_mul_eq {n : ℕ} {x y : Nimber} (h : IsAlgClosed x) (hy : y < x)
+    : x ^ n * y = ∗(x.val ^ n * y.val) :=
   h.toIsRing.pow_mul_eq (le_top.trans_eq h.leastNoRoots_eq_top.symm) hy
 
-theorem IsAlgClosed.pow_eq {n : ℕ} {x : Nimber} (h : IsAlgClosed x) :
-    x ^ n = ∗(x.val ^ n) :=
+theorem IsAlgClosed.pow_eq {n : ℕ} {x : Nimber} (h : IsAlgClosed x) : x ^ n = ∗(x.val ^ n) :=
   h.toIsRing.pow_eq (le_top.trans_eq h.leastNoRoots_eq_top.symm)
 
-/-- If `x` is a field, to prove it algebraically closed, it suffices to check
-*monic* polynomials. -/
-theorem IsAlgClosed.ofMonic {x : Nimber} (h : IsField x)
-    (hp : ∀ p : Nimber[X], p.Monic → 0 < p.degree → (∀ k, p.coeff k < x) → ∃ r < x, p.IsRoot r) :
-    IsAlgClosed x where
+/--
+If `x` is a field, to prove it algebraically closed, it suffices to check
+*monic* polynomials.
+-/
+theorem IsAlgClosed.ofMonic
+    {x : Nimber} (h : IsField x)
+    (hp : ∀ p : Nimber[X], p.Monic → 0 < p.degree → (∀ k, p.coeff k < x) → ∃ r < x, p.IsRoot r)
+    : IsAlgClosed x where
   exists_root' p hp₀ hp' := by
     have hp₀' : p ≠ 0 := by rintro rfl; simp at hp₀
     have hm : (C p.leadingCoeff⁻¹ * p).Monic := by simp [Monic, hp₀']
@@ -251,8 +264,8 @@ theorem IsAlgClosed.ofMonic {x : Nimber} (h : IsField x)
   __ := h
 
 attribute [simp] eval_prod eval_multiset_prod leadingCoeff_prod in
-private theorem IsField.isRoot_leastNoRoots {x : Nimber} (h : IsField x) (ht) :
-    (x.leastNoRoots.untop ht).IsRoot x := by
+private theorem IsField.isRoot_leastNoRoots {x : Nimber} (h : IsField x) (ht)
+    : (x.leastNoRoots.untop ht).IsRoot x := by
   have hx₁ : 1 < x := h.one_lt
   generalize_proofs ht
   let n := (x.leastNoRoots.untop ht).natDegree
@@ -273,8 +286,8 @@ private theorem IsField.isRoot_leastNoRoots {x : Nimber} (h : IsField x) (ht) :
     rw [forall_lt_oeval_iff hxp]
     intro q hq hqk
     have hq' : q.degree < n := (Lex.degree_mono hq.le).trans_lt hp
-    rw [← h.eval_eq_of_lt hld hq' hqk, ne_eq, ← add_right_inj (x ^ n), add_self,
-      ← eval_X_pow, ← eval_add]
+    rw [← h.eval_eq_of_lt hld hq' hqk, ne_eq, ← add_right_inj (x ^ n), add_self, ← eval_X_pow,
+      ← eval_add]
     · intro hx
       have hr : x ∈ (X ^ n + q).roots := by
         rwa [mem_roots]
@@ -305,23 +318,27 @@ private theorem IsField.isRoot_leastNoRoots {x : Nimber} (h : IsField x) (ht) :
       · exact not_isRoot_leastNoRoots_of_lt _ (f i).prop
       · simp
 
-/-- The fourth **simplest extension theorem**: if `x` is a ring that isn't algebraically closed,
-then `x` is the root of some polynomial with coefficients `< x`. -/
-theorem IsRing.isRoot_leastNoRoots {x : Nimber} (h : IsRing x) (ht) :
-    (x.leastNoRoots.untop ht).IsRoot x := by
+/--
+The fourth *simplest extension theorem*: if `x` is a ring that isn't algebraically closed,
+then `x` is the root of some polynomial with coefficients `< x`.
+-/
+theorem IsRing.isRoot_leastNoRoots {x : Nimber} (h : IsRing x) (ht)
+    : (x.leastNoRoots.untop ht).IsRoot x := by
   by_cases hf : IsField x
   · exact hf.isRoot_leastNoRoots ht
   · rw [(WithTop.untop_eq_iff ht).2 (h.leastNoRoots_eq_of_not_isField hf)]
     simp [h.ne_zero]
 
-theorem IsRing.isRoot_leastNoRoots_of_eq {x : Nimber} (h : IsRing x) {p : Nimber[X]}
-    (hp : x.leastNoRoots = p) : p.IsRoot x := by
+theorem IsRing.isRoot_leastNoRoots_of_eq
+    {x : Nimber} (h : IsRing x) {p : Nimber[X]} (hp : x.leastNoRoots = p)
+    : p.IsRoot x := by
   have := h.isRoot_leastNoRoots (by simp [hp])
   rw! [hp, WithTop.untop_coe] at this
   exact this
 
-theorem IsRing.pow_degree_leastNoRoots {x : Nimber} (h : IsRing x) (ht) {n : ℕ}
-    (hn : (x.leastNoRoots.untop ht).degree = n) : IsRing (of (val x ^ n)) := by
+theorem IsRing.pow_degree_leastNoRoots
+    {x : Nimber} (h : IsRing x) (ht) {n : ℕ} (hn : (x.leastNoRoots.untop ht).degree = n)
+    : IsRing (of (val x ^ n)) := by
   obtain rfl | hn1 := eq_or_ne n 1
   · simpa using h
   cases n with
@@ -329,8 +346,9 @@ theorem IsRing.pow_degree_leastNoRoots {x : Nimber} (h : IsRing x) (ht) {n : ℕ
   | succ n =>
     have hd := (X_pow_lt_leastNoRoots_of_le_degree ht hn.ge).le
     have hn' : 2 ≤ n + 1 := by lia
-    have hf : IsField x := h.toIsField_of_X_sq_lt_leastNoRoots
-      (X_pow_lt_leastNoRoots_of_le_degree ht (hn ▸ mod_cast hn')).le
+    have hf : IsField x :=
+      h.toIsField_of_X_sq_lt_leastNoRoots (X_pow_lt_leastNoRoots_of_le_degree ht
+        (hn ▸ mod_cast hn')).le
     have hem : (hf.embed _ (coeff_leastNoRoots_lt ht)).Monic := by
       simpa using hf.monic_leastNoRoots _
     refine ⟨h.pow _, fun y z hy hz ↦ ?_, ne_of_gt (by simp [h.one_lt])⟩
@@ -344,8 +362,9 @@ theorem IsRing.pow_degree_leastNoRoots {x : Nimber} (h : IsRing x) (ht) {n : ℕ
     on_goal 1 => apply oeval_lt_pow (by simp)
     all_goals exact (degree_map ..).trans_lt <| (degree_modByMonic_lt _ hem).trans_le (by simp [hn])
 
-theorem IsField.pow_degree_leastNoRoots {x : Nimber} (hf : IsField x) (ht) {n : ℕ}
-    (hn : (x.leastNoRoots.untop ht).degree = n) : IsField (of (val x ^ n)) := by
+theorem IsField.pow_degree_leastNoRoots
+    {x : Nimber} (hf : IsField x) (ht) {n : ℕ} (hn : (x.leastNoRoots.untop ht).degree = n)
+    : IsField (of (val x ^ n)) := by
   obtain rfl | hn1 := eq_or_ne n 1
   · simpa using hf
   cases n with
@@ -364,16 +383,18 @@ theorem IsField.pow_degree_leastNoRoots {x : Nimber} (hf : IsField x) (ht) {n : 
       have hm' := PrincipalIdealRing.isMaximal_of_irreducible hm
       refine hm'.eq_of_le (RingHom.ker_ne_top r) ?_ ▸ hm'
       rw [Submodule.span_le, singleton_subset_iff, SetLike.mem_coe, RingHom.mem_ker,
-        ← Subtype.val_inj, ← Subring.subtype_apply, Subring.coe_zero,
-        coe_eval₂RingHom, Polynomial.hom_eval₂, ← eval_map, hoc, map_embed]
+        ← Subtype.val_inj, ← Subring.subtype_apply, Subring.coe_zero, coe_eval₂RingHom,
+        Polynomial.hom_eval₂, ← eval_map, hoc, map_embed]
       exact hf.isRoot_leastNoRoots ht
     obtain ⟨py, hyd, hyc, rfl⟩ := eq_oeval_of_lt_pow hf.ne_zero hy
     rw [← hf.eval_eq_of_lt (X_pow_lt_leastNoRoots_of_le_degree ht hn.ge).le hyd hyc,
-      ← hf.map_embed hyc, ← hoc, eval_map,
-      show eval₂ _ x _ = eval₂ _ (hxr.toSubring.subtype ⟨x, hxn⟩) _ from rfl,
-      ← Polynomial.hom_eval₂, ← coe_eval₂RingHom] at hy0 ⊢
-    rw [← map_zero hxr.toSubring.subtype, hxr.toSubring.subtype_injective.ne_iff,
-      ne_eq, ← RingHom.mem_ker] at hy0
+        ← hf.map_embed hyc, ← hoc, eval_map,
+        show eval₂ _ x _ = eval₂ _ (hxr.toSubring.subtype ⟨x, hxn⟩) _ from rfl,
+        ← Polynomial.hom_eval₂, ← coe_eval₂RingHom]
+      at hy0 ⊢
+    rw [← map_zero hxr.toSubring.subtype, hxr.toSubring.subtype_injective.ne_iff, ne_eq,
+        ← RingHom.mem_ker]
+      at hy0
     obtain ⟨i, s, hs, hi⟩ := hr.exists_inv hy0
     rw [inv_eq_of_mul_eq_one_left]
     · exact (r i).prop
@@ -381,23 +402,22 @@ theorem IsField.pow_degree_leastNoRoots {x : Nimber} (hf : IsField x) (ht) {n : 
       rw [map_add, map_mul, hs] at hi
       simpa using! congrArg hxr.toSubring.subtype hi
 
-theorem IsField.pow_natDegree_leastNoRoots {x : Nimber} (hf : IsField x) (ht) :
-    IsField (of (val x ^ (x.leastNoRoots.untop ht).natDegree)) :=
+theorem IsField.pow_natDegree_leastNoRoots {x : Nimber} (hf : IsField x) (ht)
+    : IsField (of (val x ^ (x.leastNoRoots.untop ht).natDegree)) :=
   hf.pow_degree_leastNoRoots ht <| degree_eq_natDegree (leastNoRoots_ne_zero' ht)
 
-theorem IsField.fieldAdjoin_simple_self {x : Nimber} (h : IsField x) :
-    (IntermediateField.adjoin h.toSubfield {x}).toSubfield =
-      (IsField.fieldClosure (succ x)).toSubfield := by
+theorem IsField.fieldAdjoin_simple_self {x : Nimber} (h : IsField x)
+    : (IntermediateField.adjoin h.toSubfield {x}).toSubfield
+      = (IsField.fieldClosure (succ x)).toSubfield := by
   apply SetLike.ext'
-  rw [IntermediateField.adjoin_toSubfield, union_singleton,
-    Subfield.algebraMap_ofSubfield, ← RingHom.coe_fieldRange,
-    Subfield.fieldRange_subtype, coe_toSubfield, insert_Iio, ← Iio_succ,
+  rw [IntermediateField.adjoin_toSubfield, union_singleton, Subfield.algebraMap_ofSubfield,
+    ← RingHom.coe_fieldRange, Subfield.fieldRange_subtype, coe_toSubfield, insert_Iio, ← Iio_succ,
     coe_subfieldClosure_Iio, coe_toSubfield]
 
-theorem IsField.pow_degree_leastNoRoots_eq_adjoin {x : Nimber} (h : IsField x) (ht) {n : ℕ}
-    (hn : (x.leastNoRoots.untop ht).degree = n) :
-    (h.pow_degree_leastNoRoots ht hn).toSubfield =
-      (IntermediateField.adjoin h.toSubfield {x}).toSubfield := by
+theorem IsField.pow_degree_leastNoRoots_eq_adjoin
+    {x : Nimber} (h : IsField x) (ht) {n : ℕ} (hn : (x.leastNoRoots.untop ht).degree = n)
+    : (h.pow_degree_leastNoRoots ht hn).toSubfield
+      = (IntermediateField.adjoin h.toSubfield {x}).toSubfield := by
   apply le_antisymm
   · intro c hc
     rw [mem_toSubfield_iff] at hc
@@ -417,16 +437,18 @@ theorem IsField.pow_degree_leastNoRoots_eq_adjoin {x : Nimber} (h : IsField x) (
     rw [← WithBot.one_lt_coe, ← WithBot.natCast_eq_coe, ← hn]
     exact h.one_lt_degree_leastNoRoots ht
 
-theorem IsField.fieldClosure_succ_eq_pow_degree_leastNoRoots {x : Nimber} (h : IsField x)
-    (n : ℕ) (hn : ∃ ht, (x.leastNoRoots.untop ht).degree = n) :
-    fieldClosure (succ x) = ∗(val x ^ n) := by
-  cases hn with | intro ht hn
+theorem IsField.fieldClosure_succ_eq_pow_degree_leastNoRoots
+    {x : Nimber} (h : IsField x) (n : ℕ) (hn : ∃ ht, (x.leastNoRoots.untop ht).degree = n)
+    : fieldClosure (succ x) = ∗(val x ^ n) := by
+  cases hn with
+  | intro ht hn
   have hs := h.pow_degree_leastNoRoots_eq_adjoin ht hn
-  rwa [← SetLike.coe_injective.eq_iff, coe_toSubfield, h.fieldAdjoin_simple_self,
-    coe_toSubfield, Iio_inj, eq_comm] at hs
+  rwa [← SetLike.coe_injective.eq_iff, coe_toSubfield, h.fieldAdjoin_simple_self, coe_toSubfield,
+      Iio_inj, eq_comm]
+    at hs
 
-theorem IsField.fieldClosure_succ_eq_pow_natDegree_leastNoRoots {x : Nimber} (h : IsField x)
-    (ht) : fieldClosure (succ x) = ∗(val x ^ (x.leastNoRoots.untop ht).natDegree) :=
+theorem IsField.fieldClosure_succ_eq_pow_natDegree_leastNoRoots {x : Nimber} (h : IsField x) (ht)
+    : fieldClosure (succ x) = ∗(val x ^ (x.leastNoRoots.untop ht).natDegree) :=
   h.fieldClosure_succ_eq_pow_degree_leastNoRoots _
     ⟨ht, degree_eq_natDegree (leastNoRoots_ne_zero' _)⟩
 
@@ -442,8 +464,8 @@ theorem isRing_opow_omega0 : IsRing (of (val t ^ ω)) where
   mul_lt y z hy hz := by
     obtain ⟨py, hyd, rfl⟩ := eq_oeval_of_lt_opow_omega0 hy
     obtain ⟨pz, hzd, rfl⟩ := eq_oeval_of_lt_opow_omega0 hz
-    rw [← ht.eval_eq_of_lt hyd, ← ht.eval_eq_of_lt hzd,
-      ← eval_mul, ht.eval_eq_of_lt (ht.coeff_mul_lt hyd hzd)]
+    rw [← ht.eval_eq_of_lt hyd, ← ht.eval_eq_of_lt hzd, ← eval_mul,
+      ht.eval_eq_of_lt (ht.coeff_mul_lt hyd hzd)]
     exact oeval_lt_opow_omega0 (ht.coeff_mul_lt hyd hzd)
 
 theorem ringClosure_eq : ringClosure (succ t) = of (val t ^ ω) := by
@@ -460,22 +482,22 @@ protected theorem transcendental : Transcendental ht.toSubfield t := by
   rw [transcendental_iff]
   intro p hp
   rwa [aeval_def, eval₂_eq_eval_map, Subfield.algebraMap_ofSubfield,
-    ht.eval_eq_of_lt fun k => (coeff_map _ k).trans_lt (p.coeff k).prop,
-    oeval_eq_zero_iff ht.ne_zero, Polynomial.map_eq_zero] at hp
+      ht.eval_eq_of_lt fun k => (coeff_map _ k).trans_lt (p.coeff k).prop,
+      oeval_eq_zero_iff ht.ne_zero, Polynomial.map_eq_zero]
+    at hp
 
-theorem algebraAdjoin_simple_self :
-    (Algebra.adjoin ht.toSubfield {t}).toSubring = ht.isRing_opow_omega0.toSubring := by
+theorem algebraAdjoin_simple_self
+    : (Algebra.adjoin ht.toSubfield {t}).toSubring = ht.isRing_opow_omega0.toSubring := by
   apply SetLike.ext'
-  rw [Algebra.adjoin_eq_ring_closure, union_singleton,
-    Subfield.algebraMap_ofSubfield, ← RingHom.coe_fieldRange,
-    Subfield.fieldRange_subtype, coe_toSubfield, insert_Iio, ← Iio_succ,
+  rw [Algebra.adjoin_eq_ring_closure, union_singleton, Subfield.algebraMap_ofSubfield,
+    ← RingHom.coe_fieldRange, Subfield.fieldRange_subtype, coe_toSubfield, insert_Iio, ← Iio_succ,
     coe_subringClosure_Iio, ht.ringClosure_eq, coe_toSubring]
 
 end IsAlgClosed
 
-theorem IsField.degree_leastNoRoots_le_of_isField_pow {x : Nimber} {n : ℕ} (hn : n ≠ 1)
-    (hx : IsField x) (hxn : IsField (∗(x.val ^ n))) :
-    ∃ ht, ((leastNoRoots x).untop ht).degree ≤ n := by
+theorem IsField.degree_leastNoRoots_le_of_isField_pow
+    {x : Nimber} {n : ℕ} (hn : n ≠ 1) (hx : IsField x) (hxn : IsField (∗(x.val ^ n)))
+    : ∃ ht, ((leastNoRoots x).untop ht).degree ≤ n := by
   obtain hn | hn := hn.lt_or_gt
   · exact hxn.ne_one.elim (by simp [Nat.lt_one_iff.mp hn])
   have hfx : fieldClosure (succ x) ≤ ∗(x.val ^ n) := by
@@ -488,10 +510,11 @@ theorem IsField.degree_leastNoRoots_le_of_isField_pow {x : Nimber} {n : ℕ} (hn
     exact of.strictMono ((opow_lt_opow_iff_right hx.one_lt_val).2 (natCast_lt_omega0 n))
   · refine ⟨ht, degree_le_of_natDegree_le ?_⟩
     rwa [hx.fieldClosure_succ_eq_pow_natDegree_leastNoRoots ht, of.le_iff_le,
-      pow_le_pow_iff_right₀ hx.one_lt_val] at hfx
+        pow_le_pow_iff_right₀ hx.one_lt_val]
+      at hfx
 
-theorem IsField.sq_le_fieldClosure_succ {x : Nimber} (h : IsField x) :
-    ∗(x.val ^ 2) ≤ fieldClosure (succ x) := by
+theorem IsField.sq_le_fieldClosure_succ {x : Nimber} (h : IsField x)
+    : ∗(x.val ^ 2) ≤ fieldClosure (succ x) := by
   have h₁ := h.one_lt_val
   by_cases ht : leastNoRoots x = ⊤
   · rw [← isAlgClosed_iff_leastNoRoots_eq_top h.toIsRing] at ht
@@ -500,7 +523,7 @@ theorem IsField.sq_le_fieldClosure_succ {x : Nimber} (h : IsField x) :
   · rw [h.fieldClosure_succ_eq_pow_natDegree_leastNoRoots ht, of.le_iff_le]
     exact pow_le_pow_right₀ h₁.le (h.one_lt_natDegree_leastNoRoots ht)
 
-/-! ### Nimbers are algebraically closed -/
+/-! ## Nimbers are algebraically closed -/
 
 open Pointwise
 
@@ -513,17 +536,15 @@ private instance (x : Nimber.{u}) : Small.{u} {p : Nimber[X] // ∀ k, p.coeff k
 private noncomputable def rootSet (x : Nimber) : Set Nimber :=
   ⋃ p : {p : Nimber[X] // ∀ k, p.coeff k < x}, p.val.roots.toFinset
 
-private instance (x : Nimber.{u}) : Small.{u} x.rootSet :=
-  small_iUnion _
+private instance (x : Nimber.{u}) : Small.{u} x.rootSet := small_iUnion _
 
 /-- Returns the smallest `IsAlgClosed` that's at least `x`. -/
-def algClosure (x : Nimber) : Nimber :=
-  sSup (succ '' rootSet x.fieldClosure)
+def algClosure (x : Nimber) : Nimber := sSup (succ '' rootSet x.fieldClosure)
 
 mutual
 
-private theorem isAlgebraic_of_not_isField {x y : Nimber} (h : y ≤ algClosure x)
-    (hyf : ¬IsField y) : IsAlgebraic (IsField.fieldClosure x).toSubfield y := by
+private theorem isAlgebraic_of_not_isField {x y : Nimber} (h : y ≤ algClosure x) (hyf : ¬ IsField y)
+    : IsAlgebraic (IsField.fieldClosure x).toSubfield y := by
   obtain rfl | hy0 := eq_or_ne y 0
   · exact isAlgebraic_zero
   obtain rfl | hy1 := eq_or_ne y 1
@@ -538,8 +559,9 @@ private theorem isAlgebraic_of_not_isField {x y : Nimber} (h : y ≤ algClosure 
   exact inv_inv y ▸ (isAlgebraic_of_lt (hy.trans_le h)).inv
 termination_by (y, 0)
 
-private theorem isAlgebraic_of_leastNoRoots {x y : Nimber} (h : y ≤ x.algClosure)
-    (ht : leastNoRoots y ≠ ⊤) : IsAlgebraic (IsField.fieldClosure x).toSubfield y := by
+private theorem isAlgebraic_of_leastNoRoots
+    {x y : Nimber} (h : y ≤ x.algClosure) (ht : leastNoRoots y ≠ ⊤)
+    : IsAlgebraic (IsField.fieldClosure x).toSubfield y := by
   by_cases! hyf : ¬y.IsField
   · exact isAlgebraic_of_not_isField h hyf
   by_cases! hxy : y < x.fieldClosure
@@ -549,8 +571,10 @@ private theorem isAlgebraic_of_leastNoRoots {x y : Nimber} (h : y ≤ x.algClosu
     (Subfield.inclusion (Iio_subset_Iio hxy)).toAlgebra
   have tower : IsScalarTower hcf.toSubfield hyf.toSubfield Nimber := ⟨fun _ _ _ => mul_assoc ..⟩
   have int : Algebra.IsAlgebraic hcf.toSubfield hyf.toSubfield :=
-    ⟨fun z => have hz := z.prop; (isAlgebraic_of_lt (hz.trans_le h)).of_ringHom_of_comp_eq
-      (RingHom.id _) (algebraMap _ _) Function.surjective_id (RingHom.injective _) rfl⟩
+    ⟨fun z =>
+      have hz := z.prop
+      (isAlgebraic_of_lt (hz.trans_le h)).of_ringHom_of_comp_eq (RingHom.id _) (algebraMap _ _)
+        Function.surjective_id (RingHom.injective _) rfl⟩
   refine IsAlgebraic.restrictScalars _
     ⟨hyf.embed (y.leastNoRoots.untop ht) (coeff_leastNoRoots_lt ht), ?_, ?_⟩
   · exact ne_of_apply_ne (Polynomial.map (Subfield.subtype _)) (by simp)
@@ -558,8 +582,8 @@ private theorem isAlgebraic_of_leastNoRoots {x y : Nimber} (h : y ≤ x.algClosu
     exact hyf.isRoot_leastNoRoots ht
 termination_by (y, 1)
 
-private theorem isAlgebraic_of_lt {x y : Nimber} (h : y < algClosure x) :
-    IsAlgebraic (IsField.fieldClosure x).toSubfield y := by
+private theorem isAlgebraic_of_lt {x y : Nimber} (h : y < algClosure x)
+    : IsAlgebraic (IsField.fieldClosure x).toSubfield y := by
   by_cases! hyf : ¬y.IsField
   · exact isAlgebraic_of_not_isField h.le hyf
   by_cases! hxy : y < x.fieldClosure
@@ -569,13 +593,15 @@ private theorem isAlgebraic_of_lt {x y : Nimber} (h : y < algClosure x) :
   rw [rootSet, mem_iUnion] at hc
   obtain ⟨⟨p, hp⟩, hc⟩ := hc
   rw [SetLike.mem_coe, Multiset.mem_toFinset, mem_roots', IsRoot.def] at hc
-  have int : IsIntegral hyf.toSubfield c := IsAlgebraic.isIntegral
-    ⟨hyf.embed p fun k => (hp k).trans_le hxy,
+  have int : IsIntegral hyf.toSubfield c :=
+    IsAlgebraic.isIntegral ⟨
+      hyf.embed p fun k => (hp k).trans_le hxy,
       ne_of_apply_ne (Polynomial.map (Subfield.subtype _)) (by simp [hc.1]),
-      by simp [aeval_def, Subfield.algebraMap_ofSubfield, eval₂_eq_eval_map, hc.2]⟩
+      by simp [aeval_def, Subfield.algebraMap_ofSubfield, eval₂_eq_eval_map, hc.2]
+    ⟩
   have ht : leastNoRoots y ≤ (minpoly hyf.toSubfield c).map (Subfield.subtype _) :=
     leastNoRoots_le_of_not_isRoot (by simp [minpoly.degree_pos int]) (by simp) fun r hr => by
-      change ¬Polynomial.IsRoot _ (hyf.toSubfield.subtype ⟨r, hr⟩)
+      change ¬ Polynomial.IsRoot _ (hyf.toSubfield.subtype ⟨r, hr⟩)
       rw [isRoot_map_iff (RingHom.injective _)]
       apply (minpoly.irreducible int).not_isRoot_of_natDegree_ne_one
       simp [minpoly.natDegree_eq_one_iff, Subfield.algebraMap_ofSubfield,
@@ -585,48 +611,55 @@ termination_by (y, 2)
 
 end
 
-theorem lt_algClosure_iff_isAlgebraic {x y : Nimber} :
-    y < algClosure x ↔ IsAlgebraic (IsField.fieldClosure x).toSubfield y := by
-  induction y using WellFoundedLT.induction with | ind y ih =>
-  refine ⟨isAlgebraic_of_lt, fun h => ?_⟩
-  obtain ⟨p, hp0, hpr⟩ := h
-  refine lt_csSup_of_lt (bddAbove_of_small _) (mem_image_of_mem _ ?_) (lt_succ y)
-  apply mem_iUnion_of_mem ⟨p.map (Subfield.subtype _), by simp⟩
-  simp [hp0, ← Subfield.algebraMap_ofSubfield, hpr]
+theorem lt_algClosure_iff_isAlgebraic {x y : Nimber}
+    : y < algClosure x ↔ IsAlgebraic (IsField.fieldClosure x).toSubfield y := by
+  induction y using WellFoundedLT.induction with
+  | ind y ih =>
+    refine ⟨isAlgebraic_of_lt, fun h => ?_⟩
+    obtain ⟨p, hp0, hpr⟩ := h
+    refine lt_csSup_of_lt (bddAbove_of_small _) (mem_image_of_mem _ ?_) (lt_succ y)
+    apply mem_iUnion_of_mem ⟨p.map (Subfield.subtype _), by simp⟩
+    simp [hp0, ← Subfield.algebraMap_ofSubfield, hpr]
 
-theorem IsField.lt_algClosure_iff_isAlgebraic {x y : Nimber} (hx : IsField x) :
-    y < algClosure x ↔ IsAlgebraic hx.toSubfield y := by
+theorem IsField.lt_algClosure_iff_isAlgebraic {x y : Nimber} (hx : IsField x)
+    : y < algClosure x ↔ IsAlgebraic hx.toSubfield y := by
   rw [Nimber.lt_algClosure_iff_isAlgebraic]
   rw! [hx.fieldClosure_eq]
   rfl
 
 @[simp]
 theorem le_algClosure (x : Nimber) : x ≤ algClosure x :=
-  le_of_forall_lt fun c hc => lt_algClosure_iff_isAlgebraic.2 <|
-    isAlgebraic_algebraMap (R := IsField.toSubfield _) ⟨c, hc.trans_le (le_fieldClosure x)⟩
+  le_of_forall_lt fun c hc =>
+    lt_algClosure_iff_isAlgebraic.2 <|
+      isAlgebraic_algebraMap (R := IsField.toSubfield _) ⟨c, hc.trans_le (le_fieldClosure x)⟩
 
 @[simp]
 protected theorem IsAlgClosed.algClosure (x : Nimber) : (algClosure x).IsAlgClosed where
-  __ := Classical.byContradiction fun h => lt_irrefl x.algClosure
-    (lt_algClosure_iff_isAlgebraic.2 (isAlgebraic_of_not_isField le_rfl h))
+  __ :=
+    Classical.byContradiction fun h =>
+      lt_irrefl x.algClosure (lt_algClosure_iff_isAlgebraic.2 (isAlgebraic_of_not_isField le_rfl h))
   exists_root' p hd hp := by
     by_contra! hpr
     have ht : leastNoRoots x.algClosure ≤ p := leastNoRoots_le_of_not_isRoot hd hp hpr
-    exact lt_irrefl x.algClosure (lt_algClosure_iff_isAlgebraic.2
-      (isAlgebraic_of_leastNoRoots le_rfl (ne_of_lt (ht.trans_lt (WithTop.coe_lt_top _)))))
+    exact lt_irrefl x.algClosure
+      (lt_algClosure_iff_isAlgebraic.2 (isAlgebraic_of_leastNoRoots le_rfl
+        (ne_of_lt (ht.trans_lt (WithTop.coe_lt_top _)))))
 
-theorem IsAlgClosed.algClosure_le_iff {x y : Nimber} (h : IsAlgClosed x) :
-    y.algClosure ≤ x ↔ y ≤ x where
+theorem IsAlgClosed.algClosure_le_iff {x y : Nimber} (h : IsAlgClosed x)
+    : y.algClosure ≤ x ↔ y ≤ x where
   mp := le_trans (le_algClosure y)
-  mpr hyx := le_of_forall_lt fun c hc => by
-    obtain ⟨p, hp0, hp⟩ := lt_algClosure_iff_isAlgebraic.1 hc
-    rw [aeval_def, eval₂_eq_eval_map] at hp
-    exact h.toIsField.root_lt ((WithTop.coe_lt_top _).trans_eq h.leastNoRoots_eq_top.symm)
-      (fun k => lt_of_lt_of_le (by simp [Subfield.algebraMap_ofSubfield])
-        (h.toIsField.fieldClosure_le_iff.2 hyx)) ((mem_roots (by simp [hp0])).2 hp)
+  mpr hyx :=
+    le_of_forall_lt fun c hc => by
+      obtain ⟨p, hp0, hp⟩ := lt_algClosure_iff_isAlgebraic.1 hc
+      rw [aeval_def, eval₂_eq_eval_map] at hp
+      exact h.toIsField.root_lt ((WithTop.coe_lt_top _).trans_eq h.leastNoRoots_eq_top.symm)
+        (fun k =>
+          lt_of_lt_of_le (by simp [Subfield.algebraMap_ofSubfield])
+            (h.toIsField.fieldClosure_le_iff.2 hyx))
+        ((mem_roots (by simp [hp0])).2 hp)
 
-theorem IsAlgClosed.lt_algClosure_iff {x y : Nimber} (h : IsAlgClosed x) :
-    x < y.algClosure ↔ x < y :=
+theorem IsAlgClosed.lt_algClosure_iff {x y : Nimber} (h : IsAlgClosed x)
+    : x < y.algClosure ↔ x < y :=
   le_iff_le_iff_lt_iff_lt.1 h.algClosure_le_iff
 
 @[simp]
@@ -645,7 +678,7 @@ theorem leftOrdContinuous_algClosure : LeftOrdContinuous algClosure := by
   have hbdd := algClosure_monotone.map_bddAbove hs.bddAbove
   have Hs := IsAlgClosed.sSup (by simp) (by simpa) hbdd
   refine ⟨algClosure_monotone.mem_upperBounds_image hs.1, fun y hy ↦ (csSup_le' hy).trans' ?_⟩
-  rw [Hs.algClosure_le_iff, ← hs.csSup_eq hs₀]
+  rw [Hs.algClosure_le_iff, ← hs.sSup_eq]
   exact csSup_le' fun z hz ↦ (le_algClosure _).trans <| le_csSup hbdd (mem_image_of_mem _ hz)
 
 @[simp]
@@ -679,38 +712,40 @@ theorem algClosure_groupClosure (x : Nimber) : algClosure (groupClosure x) = alg
 /-- The nimbers are an algebraically closed field. -/
 instance : _root_.IsAlgClosed Nimber := by
   refine .of_exists_root Nimber fun p _ hp ↦ ?_
-  have hk (k : ℕ) : p.coeff k < algClosure (succ (p.support.sup p.coeff)) := Classical.byCases
-    (fun hk => (lt_succ_iff.2 (Finset.le_sup hk)).trans_le (le_algClosure _))
-    (fun hk => (notMem_support_iff.1 hk).trans_lt (IsAlgClosed.algClosure _).pos)
+  have hk (k : ℕ) : p.coeff k < algClosure (succ (p.support.sup p.coeff)) :=
+    Classical.byCases
+      (fun hk => (lt_succ_iff.2 (Finset.le_sup hk)).trans_le (le_algClosure _))
+      (fun hk => (notMem_support_iff.1 hk).trans_lt (IsAlgClosed.algClosure _).pos)
   obtain ⟨r, -, hr⟩ := (IsAlgClosed.algClosure _).exists_root hp.degree_pos.ne' hk
   exact ⟨r, hr⟩
 
 theorem isClub_ofPred_isAlgClosed : IsClub (ofPred IsAlgClosed) where
   isCofinal a := ⟨_, .algClosure _, le_algClosure a⟩
   dirSupClosed s hs hs₀ _ a ha := by
-    rw [← ha.csSup_eq hs₀]
+    rw [← ha.sSup_eq]
     exact IsAlgClosed.sSup hs hs₀ ha.bddAbove
 
-theorem exists_isAlgClosed_between {x : Nimber} (hx : algClosure 0 ≤ x) :
-    ∃ l, IsAlgClosed l ∧ ∃ u, IsAlgClosed u ∧ l ≤ x ∧ x < u ∧ ∀ z, IsAlgClosed z → l < z → u ≤ z :=
+theorem exists_isAlgClosed_between {x : Nimber} (hx : algClosure 0 ≤ x)
+    : ∃ l,
+      IsAlgClosed l ∧ ∃ u, IsAlgClosed u ∧ l ≤ x ∧ x < u ∧ ∀ z, IsAlgClosed z → l < z → u ≤ z :=
   isClub_ofPred_isAlgClosed.exists_between ⟨_, IsAlgClosed.algClosure 0, hx⟩
 
-theorem exists_isAlgClosed_between' {x : Nimber} (hx : algClosure 0 ≤ x) :
-    ∃ l, IsAlgClosed l ∧ l ≤ x ∧ x < algClosure (Order.succ l) :=
-  isClub_ofPred_isAlgClosed.exists_between_closure ⟨_, IsAlgClosed.algClosure 0, hx⟩
-    le_algClosure IsAlgClosed.algClosure
+theorem exists_isAlgClosed_between' {x : Nimber} (hx : algClosure 0 ≤ x)
+    : ∃ l, IsAlgClosed l ∧ l ≤ x ∧ x < algClosure (Order.succ l) :=
+  isClub_ofPred_isAlgClosed.exists_between_closure ⟨_, IsAlgClosed.algClosure 0, hx⟩ le_algClosure
+    IsAlgClosed.algClosure
 
 /-- The normal enumerator function for algebraically closed fields. -/
 def enumAlgClosed : Ordinal ↪o Nimber :=
   .ofStrictMono (fun x ↦ Order.enum _ isClub_ofPred_isAlgClosed.isCofinal (of x)) fun _ ↦ by simp
 
-theorem enumAlgClosed_def (x : Ordinal) :
-    enumAlgClosed x = Order.enum _ isClub_ofPred_isAlgClosed.isCofinal (of x) :=
+theorem enumAlgClosed_def (x : Ordinal)
+    : enumAlgClosed x = Order.enum _ isClub_ofPred_isAlgClosed.isCofinal (of x) :=
   (rfl)
 
-theorem enumAlgClosed_def' (x : Ordinal) :
-    enumAlgClosed x = of (Order.enum {x | IsAlgClosed (∗x)}
-      (by exact isClub_ofPred_isAlgClosed.isCofinal) x) :=
+theorem enumAlgClosed_def' (x : Ordinal)
+    : enumAlgClosed x
+      = of (Order.enum {x | IsAlgClosed (∗x)} (by exact isClub_ofPred_isAlgClosed.isCofinal) x) :=
   (rfl)
 
 @[simp]
@@ -742,8 +777,8 @@ theorem enumRing_le_enumAlgClosed (x : Ordinal) : enumRing x ≤ enumAlgClosed x
 theorem enumGroup_le_enumAlgClosed (x : Ordinal) : enumGroup x ≤ enumAlgClosed x :=
   (enumGroup_le_enumField x).trans (enumField_le_enumAlgClosed x)
 
-theorem enumAlgClosed_add_one (x : Ordinal) :
-    enumAlgClosed (x + 1) = algClosure (succ (enumAlgClosed x)) := by
+theorem enumAlgClosed_add_one (x : Ordinal)
+    : enumAlgClosed (x + 1) = algClosure (succ (enumAlgClosed x)) := by
   apply le_antisymm
   · rw [enumAlgClosed_def, ← succ_of]
     apply Order.enum_succ_le_of_lt (IsAlgClosed.algClosure _)
@@ -755,13 +790,13 @@ theorem enumAlgClosed_add_one (x : Ordinal) :
 corollary. -/
 proof_wanted algClosure_zero : algClosure 0 = ∗(ω ^ ω ^ ω)
 
-/-! ### Square roots -/
+/-! ## Square roots -/
 
 /-- The square root of a nimber `x` is the unique value with `(√x)^2 = x`. -/
-def sqrt : Nimber ≃+* Nimber :=
-  (frobeniusEquiv _ 2).symm
+def sqrt : Nimber ≃+* Nimber := (frobeniusEquiv _ 2).symm
 
-@[inherit_doc] scoped prefix:max "√" => sqrt
+@[inherit_doc]
+scoped prefix:max "√" => sqrt
 recommended_spelling "sqrt" for "√" in [sqrt, «term√_»]
 
 theorem sqrt_zero : √0 = 0 := map_zero _
@@ -770,19 +805,25 @@ theorem sqrt_add (x y : Nimber) : √(x + y) = √x + √y := map_add ..
 theorem sqrt_mul (x y : Nimber) : √(x * y) = √x * √y := map_mul ..
 theorem sqrt_inj {x y : Nimber} : √x = √y ↔ x = y := sqrt.apply_eq_iff_eq
 
-@[simp] theorem sqrt_sq (x : Nimber) : √(x ^ 2) = x := by simp [sqrt]
-@[simp] theorem sq_sqrt (x : Nimber) : √x ^ 2 = x := by simp [sqrt]
-@[simp] theorem sqrt_self_mul_self (x : Nimber) : √(x * x) = x := by rw [← pow_two, sqrt_sq]
-@[simp] theorem sqrt_mul_sqrt_self (x : Nimber) : √x * √x = x := by rw [← pow_two, sq_sqrt]
-@[simp] theorem sqrt_symm_apply (x : Nimber) : sqrt.symm x = x ^ 2 := by rfl
+@[simp]
+theorem sqrt_sq (x : Nimber) : √(x ^ 2) = x := by simp [sqrt]
+@[simp]
+theorem sq_sqrt (x : Nimber) : √x ^ 2 = x := by simp [sqrt]
+@[simp]
+theorem sqrt_self_mul_self (x : Nimber) : √(x * x) = x := by rw [← pow_two, sqrt_sq]
+@[simp]
+theorem sqrt_mul_sqrt_self (x : Nimber) : √x * √x = x := by rw [← pow_two, sq_sqrt]
+@[simp]
+theorem sqrt_symm_apply (x : Nimber) : sqrt.symm x = x ^ 2 := by rfl
 
 theorem sqrt_eq_iff {x y : Nimber} : √y = x ↔ x ^ 2 = y := by
   conv_rhs => rw [← sq_sqrt y, CharTwo.sq_inj, eq_comm]
 
 alias ⟨_, sqrt_eq⟩ := sqrt_eq_iff
 
-theorem IsField.sqrt_lt {x y : Nimber} (h : IsField x) (hy : y < x)
-    (hx : .some (X ^ 2 + C y) < leastNoRoots x) : √y < x := by
+theorem IsField.sqrt_lt
+    {x y : Nimber} (h : IsField x) (hy : y < x) (hx : .some (X ^ 2 + C y) < leastNoRoots x)
+    : √y < x := by
   apply h.root_lt hx
   · aesop
   · rw [mem_roots]
@@ -790,8 +831,9 @@ theorem IsField.sqrt_lt {x y : Nimber} (h : IsField x) (hy : y < x)
     · apply_fun (AddMonoidAlgebra.coeff · 2)
       simp
 
-theorem IsField.sqrt_lt' {x y : Nimber} (h : IsField x) (hy : y < x)
-    (hx : PerfectField h.toSubfield) : √y < x := by
+theorem IsField.sqrt_lt'
+    {x y : Nimber} (h : IsField x) (hy : y < x) (hx : PerfectField h.toSubfield)
+    : √y < x := by
   let yx : h.toSubfield := ⟨y, hy⟩
   obtain ⟨⟨c, hcx⟩, hc⟩ := (frobeniusEquiv h.toSubfield 2).surjective yx
   simp_rw [frobeniusEquiv_def, Subtype.ext_iff, SubmonoidClass.coe_pow, yx] at hc
@@ -802,8 +844,9 @@ theorem IsAlgClosed.sqrt_lt {x y : Nimber} (h : IsAlgClosed x) (hy : y < x) : �
   rw [h.leastNoRoots_eq_top]
   exact WithTop.coe_lt_top _
 
-theorem IsField.X_sq_add_C_le_leastNoRoots {x : Nimber} (h : IsField x) (y : Nimber)
-    (hy : ∀ z < y, √z < x) : .some (X ^ 2 + C y) ≤ leastNoRoots x := by
+theorem IsField.X_sq_add_C_le_leastNoRoots
+    {x : Nimber} (h : IsField x) (y : Nimber) (hy : ∀ z < y, √z < x)
+    : .some (X ^ 2 + C y) ≤ leastNoRoots x := by
   apply h.le_leastNoRoots_of_exists_isRoot
   rw [show X ^ 2 + C y = C 1 * X ^ 2 + C 0 * X + C y by simp, Lex.forall_lt_quadratic]
   refine ⟨fun c hc hc' _ ↦ ⟨_, hy c hc, ?_⟩, fun _ ↦ not_lt_zero.elim, fun a ha b c hd hc ↦ ?_⟩
@@ -812,8 +855,8 @@ theorem IsField.X_sq_add_C_le_leastNoRoots {x : Nimber} (h : IsField x) (y : Nim
     contrapose! hd
     simpa using degree_linear_le
 
-theorem IsField.perfectField_iff_leastNoRoots {x : Nimber} (h : IsField x) :
-    PerfectField h.toSubfield ↔ .some (X ^ 2 + X) ≤ leastNoRoots x := by
+theorem IsField.perfectField_iff_leastNoRoots {x : Nimber} (h : IsField x)
+    : PerfectField h.toSubfield ↔ .some (X ^ 2 + X) ≤ leastNoRoots x := by
   constructor
   · intro perf
     apply h.le_leastNoRoots_of_exists_isRoot
@@ -835,9 +878,10 @@ theorem IsField.perfectField_iff_leastNoRoots {x : Nimber} (h : IsField x) :
     rw [Lex.exists_lt_quadratic]
     exact .inr (.inl ⟨0, zero_lt_one, c, by simp⟩)
 
-theorem IsField.perfectField_of_btwn {x y : Nimber} (hx : IsField x) (hy : IsField y)
-    (perf : PerfectField hx.toSubfield) (hxy : x ≤ y) (hyx : y ≤ algClosure x) :
-    PerfectField hy.toSubfield :=
+theorem IsField.perfectField_of_btwn
+    {x y : Nimber} (hx : IsField x) (hy : IsField y) (perf : PerfectField hx.toSubfield)
+    (hxy : x ≤ y) (hyx : y ≤ algClosure x)
+    : PerfectField hy.toSubfield :=
   let : Algebra hx.toSubfield hy.toSubfield :=
     (Subfield.inclusion ((IsField.toSubfield_le_toSubfield hx hy).mpr hxy)).toAlgebra
   have : IsScalarTower hx.toSubfield hy.toSubfield Nimber := ⟨fun _ _ _ => mul_assoc _ _ _⟩
@@ -850,15 +894,17 @@ theorem IsField.perfectField_of_btwn {x y : Nimber} (hx : IsField x) (hy : IsFie
     exact c.prop.trans_le hyx
   Algebra.IsAlgebraic.perfectField hx.toSubfield
 
-theorem IsField.perfectField_of_le_algClosure_zero {x : Nimber} (h : IsField x)
-    (hx : x ≤ algClosure 0) : PerfectField h.toSubfield := by
+theorem IsField.perfectField_of_le_algClosure_zero
+    {x : Nimber} (h : IsField x) (hx : x ≤ algClosure 0)
+    : PerfectField h.toSubfield := by
   refine IsField.perfectField_of_btwn IsField.two h ?_ h.two_le ?_
   · rw [← subfieldBot_eq]
     infer_instance
   · rwa [← fieldClosure_zero, algClosure_fieldClosure]
 
-theorem IsField.leastNoRoots_eq_of_not_perfectField {x : Nimber} (hx : IsField x)
-    (perf : ¬PerfectField hx.toSubfield) : leastNoRoots x = .some (X ^ 2 + C (x ^ 2)) := by
+theorem IsField.leastNoRoots_eq_of_not_perfectField
+    {x : Nimber} (hx : IsField x) (perf : ¬ PerfectField hx.toSubfield)
+    : leastNoRoots x = .some (X ^ 2 + C (x ^ 2)) := by
   rw [hx.perfectField_iff_leastNoRoots, not_le] at perf
   have ht : leastNoRoots x ≠ ⊤ := ne_top_of_lt perf
   have hc := coeff_leastNoRoots_lt ht
@@ -871,25 +917,29 @@ theorem IsField.leastNoRoots_eq_of_not_perfectField {x : Nimber} (hx : IsField x
   rw [show (X : Nimber[X]) ^ 2 + X = C 1 * X ^ 2 + C 1 * X + C 0 by simp, Lex.forall_lt_quadratic]
   aesop (add simp [CharTwo.add_eq_zero, degree_linear_le])
 
-theorem IsField.sq_lt_self_of_not_perfectField {x : Nimber} (hx : IsField x)
-    (perf : ¬PerfectField hx.toSubfield) : x ^ 2 < x := by
+theorem IsField.sq_lt_self_of_not_perfectField
+    {x : Nimber} (hx : IsField x) (perf : ¬ PerfectField hx.toSubfield)
+    : x ^ 2 < x := by
   have hl := hx.leastNoRoots_eq_of_not_perfectField perf
   have hc := coeff_leastNoRoots_lt (hl.trans_ne WithTop.coe_ne_top) 0
   rw! [hl] at hc
   rw [WithTop.untop_coe, coeff_add, coeff_X_pow, coeff_C] at hc
   simpa using hc
 
-theorem IsField.sqrt_lt_of_not_perfectField {x y : Nimber} (hx : IsField x)
-    (perf : ¬PerfectField hx.toSubfield) (hy : y < x ^ 2) : √y < x := by
+theorem IsField.sqrt_lt_of_not_perfectField
+    {x y : Nimber} (hx : IsField x) (perf : ¬ PerfectField hx.toSubfield) (hy : y < x ^ 2)
+    : √y < x := by
   apply hx.sqrt_lt (hy.trans (hx.sq_lt_self_of_not_perfectField perf))
   rw [hx.leastNoRoots_eq_of_not_perfectField perf, WithTop.coe_lt_coe]
   use 0
   generalize x ^ 2 = c at hy ⊢
   aesop
 
-theorem IsField.sqrt_le_of_not_perfectField {x y : Nimber} (hx : IsField x)
-    (perf : ¬PerfectField hx.toSubfield) (hy : y ≤ x ^ 2) : √y ≤ x := by
-  obtain rfl | hy := hy.eq_or_lt; · simp
+theorem IsField.sqrt_le_of_not_perfectField
+    {x y : Nimber} (hx : IsField x) (perf : ¬ PerfectField hx.toSubfield) (hy : y ≤ x ^ 2)
+    : √y ≤ x := by
+  obtain rfl | hy := hy.eq_or_lt
+  · simp
   exact (hx.sqrt_lt_of_not_perfectField perf hy).le
 
 end Nimber
