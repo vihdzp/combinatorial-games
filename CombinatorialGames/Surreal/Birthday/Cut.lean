@@ -919,4 +919,14 @@ theorem exists_leftGame_rightGame_eq_birthday_le_of_le
     exact Order.le_add_one x.birthday
 
 end Surreal.Cut
+
+/-! ## Canonical forms -/
+
+namespace IGame
+
+theorem IsUnreversed.gameBirthday_eq {x : IGame} [Numeric x] (hx : IsUnreversed x)
+    : Game.birthday (.mk x) = x.birthday := by
+  rw [← Surreal.toGame_mk x, Surreal.birthday_toGame, hx.surrealBirthday_eq]
+
+end IGame
 end
