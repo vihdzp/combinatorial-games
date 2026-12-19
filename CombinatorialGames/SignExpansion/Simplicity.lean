@@ -178,10 +178,15 @@ instance : NoTopOrder Simplicity where
       apply eq_of_ge_of_length_le hs
       simp
 
+<<<<<<< HEAD
 theorem length_strictMono : StrictMono fun x : Simplicity ↦ x.val.length := fun _ _ h ↦
   (eq_or_length_lt_of_le h.le).resolve_left h.ne
 
 theorem length_monotone : Monotone fun x : Simplicity ↦ x.val.length := length_strictMono.monotone
+=======
+instance : WellFoundedLT Simplicity :=
+  Subrelation.wf @length_strictMono (InvImage.wf _ wellFounded_lt)
+>>>>>>> update2
 
 /-! ## Infimum -/
 
@@ -376,9 +381,6 @@ where finally
     cases H'.choose_spec.2 this
   · contrapose hb
     exact isUpperSet_preimage_singleton_zero _ h hb
-
-@[simp]
-theorem sSup_empty : sSup ∅ = (⊥ : Simplicity) := by ext; simp [sSup]
 
 private theorem sSup_apply_of_mem
     {x : Simplicity} {s : Set Simplicity} (hs : IsChain (· ≤ ·) s) (hx : x ∈ s)
