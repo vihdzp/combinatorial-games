@@ -477,8 +477,7 @@ theorem leftGame_ne_bot (x : Game) : leftGame x ≠ ⊥ := by
   refine ⟨-(x.birthday + 1), fun h ↦ ?_⟩
   simpa [zero_lt_one.not_ge] using (Game.neg_toGame_birthday_le x).trans h
 @[simp]
-theorem bot_lt_leftGame (x : Game) : ⊥ < leftGame x :=
-  (leftGame_ne_bot x).bot_lt
+theorem bot_lt_leftGame (x : Game) : ⊥ < leftGame x := (leftGame_ne_bot x).bot_lt
 
 @[simp]
 theorem leftGame_ne_top (x : Game) : leftGame x ≠ ⊤ := by
@@ -486,31 +485,27 @@ theorem leftGame_ne_top (x : Game) : leftGame x ≠ ⊤ := by
   rw [right_top, Set.ne_empty_iff_nonempty, right_leftGame]
   exact ⟨x.birthday, Game.le_toGame_birthday x⟩
 @[simp]
-theorem leftGame_lt_top (x : Game) : leftGame x < ⊤ :=
-  (leftGame_ne_top x).lt_top
+theorem leftGame_lt_top (x : Game) : leftGame x < ⊤ := (leftGame_ne_top x).lt_top
 
 @[simp]
 theorem rightGame_ne_bot (x : Game) : rightGame x ≠ ⊥ := by
   rw [ne_eq, ← neg_inj, ← leftGame_neg, neg_bot]
   exact leftGame_ne_top _
 @[simp]
-theorem bot_lt_rightGame (x : Game) : ⊥ < rightGame x :=
-  (rightGame_ne_bot x).bot_lt
+theorem bot_lt_rightGame (x : Game) : ⊥ < rightGame x := (rightGame_ne_bot x).bot_lt
 
 @[simp]
 theorem rightGame_ne_top (x : Game) : rightGame x ≠ ⊤ := by
   rw [ne_eq, ← neg_inj, ← leftGame_neg, neg_top]
   exact leftGame_ne_bot _
 @[simp]
-theorem rightGame_lt_top (x : Game) : rightGame x < ⊤ :=
-  (rightGame_ne_top x).lt_top
+theorem rightGame_lt_top (x : Game) : rightGame x < ⊤ := (rightGame_ne_top x).lt_top
 
 @[simp]
 theorem leftSurreal_ne_bot (x : Surreal) : leftSurreal x ≠ ⊥ := by
   simpa using leftGame_ne_bot x.toGame
 @[simp]
-theorem bot_lt_leftSurreal (x : Surreal) : ⊥ < leftSurreal x :=
-  (leftSurreal_ne_bot x).bot_lt
+theorem bot_lt_leftSurreal (x : Surreal) : ⊥ < leftSurreal x := (leftSurreal_ne_bot x).bot_lt
 
 @[simp]
 theorem leftSurreal_ne_top (x : Surreal) : leftSurreal x ≠ ⊤ := by
@@ -526,8 +521,7 @@ theorem bot_lt_rightSurreal (x : Surreal) : ⊥ < rightSurreal x := by simp
 theorem rightSurreal_ne_top (x : Surreal) : rightSurreal x ≠ ⊤ := by
   simpa using rightGame_ne_top x.toGame
 @[simp]
-theorem rightSurreal_lt_top (x : Surreal) : rightSurreal x < ⊤ :=
-  (rightSurreal_ne_top x).lt_top
+theorem rightSurreal_lt_top (x : Surreal) : rightSurreal x < ⊤ := (rightSurreal_ne_top x).lt_top
 
 theorem sInf_leftSurreal_right (x : Cut) : sInf (leftSurreal '' x.right) = x := by
   ext y

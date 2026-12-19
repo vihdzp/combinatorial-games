@@ -41,20 +41,20 @@ theorem small_image_iff {α β} {f : α → β} {s : Set α} (hf : InjOn f s)
 namespace WithTop
 variable {α : Type*}
 
-theorem not_isMax_coe {x : α} [Preorder α] : ¬ IsMax (x : WithTop α) :=
-  fun hx ↦ hx.not_lt (WithTop.coe_lt_top x)
+theorem not_isMax_coe {x : α} [Preorder α] : ¬ IsMax (x : WithTop α) := fun hx ↦
+  hx.not_lt (WithTop.coe_lt_top x)
 
 @[simp]
-theorem some_add_one_le_iff {x : α} {y : WithTop α}
-    [Add α] [One α] [PartialOrder α] [SuccAddOrder α] [NoMaxOrder α] :
-    (x : WithTop α) + 1 ≤ y ↔ x < y := by
+theorem some_add_one_le_iff
+    {x : α} {y : WithTop α} [Add α] [One α] [PartialOrder α] [SuccAddOrder α] [NoMaxOrder α]
+    : (x : WithTop α) + 1 ≤ y ↔ x < y := by
   classical
   exact Order.add_one_le_iff_of_not_isMax not_isMax_coe
 
 @[simp]
-theorem natCast_add_one_le_iff {n : ℕ} {y : WithTop α}
-    [AddMonoidWithOne α] [PartialOrder α] [SuccAddOrder α] [NoMaxOrder α] :
-    (n : WithTop α) + 1 ≤ y ↔ n < y :=
+theorem natCast_add_one_le_iff
+    {n : ℕ} {y : WithTop α} [AddMonoidWithOne α] [PartialOrder α] [SuccAddOrder α] [NoMaxOrder α]
+    : (n : WithTop α) + 1 ≤ y ↔ n < y :=
   WithTop.some_add_one_le_iff
 
 end WithTop
