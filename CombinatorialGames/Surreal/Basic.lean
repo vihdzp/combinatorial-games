@@ -80,7 +80,7 @@ theorem Fits.congr {x y z : IGame} (h : x ≈ y) (hx : x.Fits z) : y.Fits z := b
 
 theorem fits_congr {x y z : IGame} (h : x ≈ y) : x.Fits z ↔ y.Fits z := ⟨.congr h, .congr h.symm⟩
 
-/-- A variant of the **simplicity theorem** with hypotheses that are easier to show. -/
+/-- A variant of the *simplicity theorem* with hypotheses that are easier to show. -/
 theorem Fits.equiv_of_forall_mem_moves
     {x y : IGame} (hx : x.Fits y) (H : ∀ p, ∀ z ∈ x.moves p, ∃ w ∈ y.moves p, p.LE z w)
     : x ≈ y := ⟨
@@ -89,7 +89,7 @@ theorem Fits.equiv_of_forall_mem_moves
 ⟩
 
 /--
-A variant of the **simplicity theorem** which replaces one of the games by another whose moves
+A variant of the *simplicity theorem* which replaces one of the games by another whose moves
 are easier to enumerate.
 -/
 theorem Fits.equiv_of_forall_mem_moves_of_equiv
