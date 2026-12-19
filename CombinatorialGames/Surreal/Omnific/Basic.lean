@@ -69,7 +69,8 @@ theorem birthday_round_le {x y r : Surreal} (h : y ∈ Ioo (x - r) (x + r))
   have hr : 0 < r := by simpa using nonempty_Ioo.1 ⟨y, h⟩
   cases h
   rw [round_of_pos hr]
-  apply birthday_ofSets_le_of_btwn <;> simp_all
+  apply birthday_ofSets_le_of_btwn
+  simp_all
 
 theorem birthday_round_lt {x y r : Surreal} (h : y ∈ Ioo (x - r) (x + r)) (hy : x.round r ≠ y)
     : (x.round r).birthday < y.birthday := by
@@ -87,8 +88,7 @@ theorem round_eq_of_forall_birthday_le
   | intro hl
   rw [round_of_pos hr]
   apply ofSets_eq_of_forall_birthday_le
-  · simpa using hl
-  · simpa
+  · simp_all
   · simpa using hz
 
 theorem round_of_zero_mem {x r : Surreal} (h : 0 ∈ Ioo (x - r) (x + r)) : x.round r = 0 := by
