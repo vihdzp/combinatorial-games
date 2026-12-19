@@ -144,6 +144,36 @@ instance : OrderBot Simplicity where
 instance : WellFoundedLT Simplicity :=
   Subrelation.wf @length_strictMono (InvImage.wf _ wellFounded_lt)
 
+/-- Negation is strict *monotone*, not strict antitone! -/
+theorem of_neg_val_strictMono : StrictMono fun x : Simplicity ↦ of (-x.val) := by
+  intro x y h
+  rw [lt_iff_le_and_ne, le_def] at h ⊢
+  constructor
+  · dsimp
+    rw [trunc_neg, length_neg, h.1]
+  · simpa using h.2
+
+@[simp]
+theorem of_neg_le_of_neg_iff {x y : SignExpansion} : of (-x) ≤ of (-y) ↔ of x ≤ of y := by
+  rw [← val_of x, ← val_of y]
+  constructor <;> intro h <;> simpa using of_neg_val_strictMono.monotone h
+
+@[simp]
+theorem of_neg_lt_of_neg_iff {x y : SignExpansion} : of (-x) < of (-y) ↔ of x < of y := by
+  simp [lt_iff_le_and_ne]
+
+theorem of_neg_le_iff {x y : SignExpansion} : of (-x) ≤ of y ↔ of x ≤ of (-y) := by
+  rw [← of_neg_le_of_neg_iff, neg_neg]
+
+theorem of_neg_lt_iff {x y : SignExpansion} : of (-x) < of y ↔ of x < of (-y) := by
+  rw [← of_neg_lt_of_neg_iff, neg_neg]
+
+@[simp]
+theorem of_one_le_iff {x : Simplicity} : of 1 ≤ x ↔ x.val 0 = 1 := by simp [le_def]
+
+@[simp]
+theorem of_neg_one_le_iff {x : Simplicity} : of (-1) ≤ x ↔ x.val 0 = -1 := by simp [le_def]
+
 /-! ## Infimum -/
 
 open Classical in
@@ -330,3 +360,16 @@ theorem of_toSignExpansion_lt_iff : Simplicity.of a < Simplicity.of b ↔ a < b 
   of_toSignExpansion_strictMono.lt_iff_lt
 
 end NatOrdinal
+
+namespace SignExpansion
+variable {m n : ℕ}
+
+@[simp]
+theorem of_natCast_le_iff : Simplicity.of m ≤ Simplicity.of n ↔ m ≤ n := by
+  simpa using NatOrdinal.of_toSignExpansion_le_iff (a := m) (b := n)
+
+@[simp]
+theorem of_natCast_lt_iff : Simplicity.of m < Simplicity.of n ↔ m < n := by
+  simpa using NatOrdinal.of_toSignExpansion_lt_iff (a := m) (b := n)
+
+end SignExpansion
