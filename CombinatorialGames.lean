@@ -38,7 +38,8 @@ public import CombinatorialGames.NatOrdinal.Pow
 public import CombinatorialGames.Nimber.Basic
 public import CombinatorialGames.Nimber.Field
 public import CombinatorialGames.Nimber.Nat
-public import CombinatorialGames.Nimber.NatOrdinal
+public import CombinatorialGames.Nimber.NatOrdinal.Addition
+public import CombinatorialGames.Nimber.NatOrdinal.Multiplication
 public import CombinatorialGames.Nimber.Omega
 public import CombinatorialGames.Nimber.SimplestExtension.Algebraic
 public import CombinatorialGames.Nimber.SimplestExtension.Basic
@@ -53,7 +54,8 @@ public import CombinatorialGames.Surreal.Basic
 public import CombinatorialGames.Surreal.Birthday.Basic
 public import CombinatorialGames.Surreal.Birthday.Cut
 public import CombinatorialGames.Surreal.Birthday.Dyadic
-public import CombinatorialGames.Surreal.Cut
+public import CombinatorialGames.Surreal.Cut.Basic
+public import CombinatorialGames.Surreal.Cut.Infty
 public import CombinatorialGames.Surreal.Division
 public import CombinatorialGames.Surreal.Dyadic
 public import CombinatorialGames.Surreal.HahnSeries.Basic

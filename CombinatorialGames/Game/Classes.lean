@@ -66,12 +66,13 @@ def Hereditarily (P : IGame → Prop) (x : IGame) : Prop :=
 termination_by x
 decreasing_by igame_wf
 
-theorem hereditarily_def {P : IGame → Prop} {x : IGame} :
-    Hereditarily P x ↔ P x ∧ ∀ p, ∀ y ∈ x.moves p, Hereditarily P y := by
+theorem hereditarily_def {P : IGame → Prop} {x : IGame}
+    : Hereditarily P x ↔ P x ∧ ∀ p, ∀ y ∈ x.moves p, Hereditarily P y := by
   rw [Hereditarily]
 
-theorem iff_hereditarily {P Q : IGame → Prop} {x : IGame}
-    (hQ : ∀ x, Q x ↔ P x ∧ ∀ p, ∀ y ∈ x.moves p, Q y) : Q x ↔ Hereditarily P x := by
+theorem iff_hereditarily
+    {P Q : IGame → Prop} {x : IGame} (hQ : ∀ x, Q x ↔ P x ∧ ∀ p, ∀ y ∈ x.moves p, Q y)
+    : Q x ↔ Hereditarily P x := by
   rw [hQ, hereditarily_def]
   congr! 4
   exact iff_hereditarily hQ
@@ -81,8 +82,8 @@ decreasing_by igame_wf
 namespace Hereditarily
 variable {P : IGame → Prop} {x y : IGame}
 
-protected theorem mk (hx : P x) (H : ∀ p, ∀ y ∈ x.moves p, Hereditarily P y) :
-    Hereditarily P x := by
+protected theorem mk (hx : P x) (H : ∀ p, ∀ y ∈ x.moves p, Hereditarily P y)
+    : Hereditarily P x := by
   rw [hereditarily_def]
   exact ⟨hx, H⟩
 
@@ -90,37 +91,39 @@ protected theorem prop (hx : Hereditarily P x) : P x := by
   rw [hereditarily_def] at hx
   exact hx.1
 
-protected theorem of_mem_moves {p : Player} (hy : y ∈ x.moves p) (hx : Hereditarily P x) :
-    Hereditarily P y := by
+protected theorem of_mem_moves {p : Player} (hy : y ∈ x.moves p) (hx : Hereditarily P x)
+    : Hereditarily P y := by
   rw [hereditarily_def] at hx
   exact hx.2 _ _ hy
 
-protected theorem subposition (h : Subposition y x) (hx : Hereditarily P x) :
-    Hereditarily P y := by
-  induction x using moveRecOn with | ind x IH
+protected theorem subposition (h : Subposition y x) (hx : Hereditarily P x) : Hereditarily P y := by
+  induction x using moveRecOn with
+  | ind x IH
   obtain ⟨p, z, hz, hy⟩ := subposition_iff_exists.1 h
   obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 hy
   · exact .of_mem_moves hz hx
   · exact IH p z hz hy (hx.of_mem_moves hz)
 
-protected theorem wsubposition (h : WSubposition y x) (hx : Hereditarily P x) :
-    Hereditarily P y := by
+protected theorem wsubposition (h : WSubposition y x) (hx : Hereditarily P x)
+    : Hereditarily P y := by
   obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 h
   · exact hx
   · exact hx.subposition hy
 
-protected theorem imp {x : IGame} {Q : IGame → Prop}
-    (hPQ : ∀ x, P x → Q x) (hx : Hereditarily P x) : Hereditarily Q x :=
+protected theorem imp {x : IGame} {Q : IGame → Prop} (hPQ : ∀ x, P x → Q x) (hx : Hereditarily P x)
+    : Hereditarily Q x :=
   .mk (hPQ x hx.prop) fun p y hy ↦ .imp hPQ (hx.of_mem_moves hy)
 termination_by x
 decreasing_by igame_wf
 
 end Hereditarily
 
-theorem hereditarily_iff_forall_wsubposition {P : IGame → Prop} {x : IGame} :
-    Hereditarily P x ↔ ∀ y, WSubposition y x → P y := by
-  refine ⟨fun hx y hy ↦ (hx.wsubposition hy).prop,
-    fun H ↦ .mk (H _ (WSubposition.refl x)) fun p y hy ↦ ?_⟩
+theorem hereditarily_iff_forall_wsubposition {P : IGame → Prop} {x : IGame}
+    : Hereditarily P x ↔ ∀ y, WSubposition y x → P y := by
+  refine ⟨
+    fun hx y hy ↦ (hx.wsubposition hy).prop,
+    fun H ↦ .mk (H _ (WSubposition.refl x)) fun p y hy ↦ ?_
+  ⟩
   rw [hereditarily_iff_forall_wsubposition]
   exact fun z hz ↦ H _ <| hz.trans (.of_mem_moves hy)
 termination_by x
@@ -131,8 +134,8 @@ theorem hereditarily_zero_iff {P : IGame → Prop} : Hereditarily P 0 ↔ P 0 :=
   rw [hereditarily_iff_forall_wsubposition]
   simp
 
-theorem hereditarily_neg_iff {P : IGame → Prop} {x : IGame} (hP : ∀ x, P (-x) ↔ P x) :
-    Hereditarily P (-x) ↔ Hereditarily P x := by
+theorem hereditarily_neg_iff {P : IGame → Prop} {x : IGame} (hP : ∀ x, P (-x) ↔ P x)
+    : Hereditarily P (-x) ↔ Hereditarily P x := by
   simp_rw [hereditarily_iff_forall_wsubposition]
   rw [(Equiv.neg _).forall_congr_left]
   simp [hP]
@@ -167,8 +170,7 @@ protected theorem wsubposition [hx : Dicotic x] (h : WSubposition y x) : Dicotic
 
 /-- `dicotic` eagerly adds all possible `Dicotic` hypotheses. -/
 elab "dicotic" : tactic =>
-  addInstances <| .mk
-    [``Dicotic.of_mem_moves, ``Dicotic.subposition, ``Dicotic.wsubposition]
+  addInstances <| .mk [``Dicotic.of_mem_moves, ``Dicotic.subposition, ``Dicotic.wsubposition]
 
 theorem eq_zero_iff [Dicotic x] : x = 0 ↔ ∃ p, x.moves p = ∅ := by
   have := (Dicotic.hereditarily x).prop
@@ -181,8 +183,7 @@ theorem moves_eq_empty_iff [Dicotic x] : ∀ p q, x.moves p = ∅ ↔ x.moves q 
   Player.const_of_left_eq_right' (Dicotic.hereditarily x).prop
 
 @[simp]
-protected instance zero : Dicotic 0 := by
-  apply Dicotic.mk <;> simp
+protected instance zero : Dicotic 0 := by apply Dicotic.mk <;> simp
 
 protected instance neg (x : IGame) [Dicotic x] : Dicotic (-x) := by
   rwa [dicotic_def, hereditarily_neg_iff, ← dicotic_def]
@@ -205,8 +206,7 @@ protected instance add (x y : IGame) [Dicotic x] [Dicotic y] : Dicotic (x + y) :
 termination_by (x, y)
 decreasing_by igame_wf
 
-protected instance sub (x y : IGame) [Dicotic x] [Dicotic y] : Dicotic (x + y) :=
-  .add ..
+protected instance sub (x y : IGame) [Dicotic x] [Dicotic y] : Dicotic (x + y) := .add ..
 
 protected instance nsmul (n : ℕ) (x : IGame) [Dicotic x] : Dicotic (n • x) := by
   induction n with
@@ -220,10 +220,12 @@ protected instance zsmul (n : ℤ) (x : IGame) [Dicotic x] : Dicotic (n • x) :
 
 end Dicotic
 
-/-! ### Self-negative games -/
+/-! ## Self-negative games -/
 
-/-- An auxiliary typeclass for games which are equivalent to their own negative. This allows us to
-generalize results about impartial games. -/
+/--
+An auxiliary typeclass for games which are equivalent to their own negative. This allows us to
+generalize results about impartial games.
+-/
 @[mk_iff]
 class NegSelfEquiv (x : IGame) : Prop where
   neg_equiv (x) : -x ≈ x
@@ -232,12 +234,13 @@ namespace NegSelfEquiv
 variable {x y : IGame} [hx : NegSelfEquiv x] [hy : NegSelfEquiv y]
 
 attribute [simp] neg_equiv
-@[simp] theorem equiv_neg (x : IGame) [NegSelfEquiv x] : x ≈ -x := (neg_equiv _).symm
+@[simp]
+theorem equiv_neg (x : IGame) [NegSelfEquiv x] : x ≈ -x := (neg_equiv _).symm
 
-@[simp] protected instance zero : NegSelfEquiv 0 := ⟨by simp⟩
+@[simp]
+protected instance zero : NegSelfEquiv 0 := ⟨by simp⟩
 
-theorem sub_equiv (x y : IGame) [NegSelfEquiv y] : x - y ≈ x + y :=
-  add_congr_right (neg_equiv y)
+theorem sub_equiv (x y : IGame) [NegSelfEquiv y] : x - y ≈ x + y := add_congr_right (neg_equiv y)
 
 theorem add_self_equiv (x : IGame) [NegSelfEquiv x] : x + x ≈ 0 := by
   nth_grw 2 [← neg_equiv x]
@@ -260,12 +263,18 @@ theorem le_comm : x ≤ y ↔ y ≤ x := by
   rw [← IGame.neg_le_neg_iff, (neg_equiv y).le_congr (neg_equiv x)]
 
 @[simp]
-theorem not_lt (x y : IGame) [NegSelfEquiv x] [NegSelfEquiv y] : ¬x < y := by
+theorem not_lt (x y : IGame) [NegSelfEquiv x] [NegSelfEquiv y] : ¬ x < y := by
   apply (lt_asymm · ?_)
   rwa [← IGame.neg_lt_neg_iff, (neg_equiv x).lt_congr (neg_equiv y)]
 
-/-- By setting `y = 0`, we find that in a self-negative game, either the first player always wins,
-or the second player always wins. -/
+@[simp]
+theorem not_playerLT (x y : IGame) [NegSelfEquiv x] [NegSelfEquiv y] (p : Player) : ¬ p.LT x y := by
+  cases p <;> simp
+
+/--
+By setting `y = 0`, we find that in a self-negative game, either the first player always wins,
+or the second player always wins.
+-/
 theorem equiv_or_fuzzy (x y : IGame) [NegSelfEquiv x] [NegSelfEquiv y] : x ≈ y ∨ x ‖ y := by
   obtain (h | h | h | h) := lt_or_antisymmRel_or_gt_or_incompRel x y
   · cases not_lt x y h
@@ -274,19 +283,22 @@ theorem equiv_or_fuzzy (x y : IGame) [NegSelfEquiv x] [NegSelfEquiv y] : x ≈ y
   · exact .inr h
 
 @[simp]
-theorem not_equiv_iff : ¬x ≈ y ↔ x ‖ y :=
+theorem not_equiv_iff : ¬ x ≈ y ↔ x ‖ y :=
   ⟨(equiv_or_fuzzy x y).resolve_left, IncompRel.not_antisymmRel⟩
 
 @[simp]
-theorem not_fuzzy_iff : ¬x ‖ y ↔ x ≈ y :=
-  not_iff_comm.1 not_equiv_iff
+theorem not_fuzzy_iff : ¬ x ‖ y ↔ x ≈ y := not_iff_comm.1 not_equiv_iff
 
 @[simp]
-theorem le_iff_equiv : x ≤ y ↔ x ≈ y :=
-  ⟨fun h ↦ ⟨h, le_comm.1 h⟩, And.left⟩
+theorem le_iff_equiv : x ≤ y ↔ x ≈ y := ⟨fun h ↦ ⟨h, le_comm.1 h⟩, And.left⟩
 
-theorem ge_iff_equiv : y ≤ x ↔ x ≈ y :=
-  le_iff_equiv.trans antisymmRel_comm
+theorem ge_iff_equiv : y ≤ x ↔ x ≈ y := le_iff_equiv.trans antisymmRel_comm
+
+@[simp]
+theorem playerLE_iff_equiv {p : Player} : p.LE x y ↔ x ≈ y := by
+  cases p with
+  | left => exact le_iff_equiv
+  | right => exact ge_iff_equiv
 
 theorem lf_iff_fuzzy : x ⧏ y ↔ x ‖ y := by simp [comm]
 theorem gf_iff_fuzzy : y ⧏ x ↔ x ‖ y := by simp
@@ -313,18 +325,20 @@ theorem fuzzy_iff_add_fuzzy_zero' : x ‖ y ↔ x + y ‖ 0 := by
 
 end NegSelfEquiv
 
-/-! ### "Weakly" impartial games -/
+/-! ## "Weakly" impartial games -/
 
-/-- A weakly impartial game is one that's hereditarily *equivalent* to its negative.
+/--
+A weakly impartial game is one that's hereditarily *equivalent* to its negative.
 
 This is more general than `Impartial`, since we don't require `x = -x`. Despite this, the
 Sprague-Grundy theorem still holds: see `IGame.nim_grundy_equiv`.
 
-In such a game, both players have the same payoffs at any subposition. -/
+In such a game, both players have the same payoffs at any subposition.
+-/
 @[mk_iff weaklyImpartial_def']
 class inductive WeaklyImpartial : IGame → Prop where
-  | protected mk {x : IGame} :
-      -x ≈ x → (∀ p, ∀ y ∈ x.moves p, WeaklyImpartial y) → WeaklyImpartial x
+  | protected mk {x : IGame}
+    : -x ≈ x → (∀ p, ∀ y ∈ x.moves p, WeaklyImpartial y) → WeaklyImpartial x
 
 theorem weaklyImpartial_def {x : IGame} : x.WeaklyImpartial ↔ Hereditarily (fun y ↦ -y ≈ y) x :=
   iff_hereditarily weaklyImpartial_def'
@@ -336,18 +350,18 @@ protected theorem hereditarily (x : IGame) [WeaklyImpartial x] : Hereditarily (f
   weaklyImpartial_def.1 ‹_›
 
 @[aesop unsafe 50% apply]
-protected theorem of_mem_moves {p : Player} [hx : WeaklyImpartial x] (h : y ∈ x.moves p) :
-    WeaklyImpartial y := by
+protected theorem of_mem_moves {p : Player} [hx : WeaklyImpartial x] (h : y ∈ x.moves p)
+    : WeaklyImpartial y := by
   rw [weaklyImpartial_def] at hx ⊢
   exact hx.of_mem_moves h
 
-protected theorem subposition [hx : WeaklyImpartial x] (h : Subposition y x) :
-    WeaklyImpartial y := by
+protected theorem subposition [hx : WeaklyImpartial x] (h : Subposition y x)
+    : WeaklyImpartial y := by
   rw [weaklyImpartial_def] at hx ⊢
   exact hx.subposition h
 
-protected theorem wsubposition [hx : WeaklyImpartial x] (h : WSubposition y x) :
-    WeaklyImpartial y := by
+protected theorem wsubposition [hx : WeaklyImpartial x] (h : WSubposition y x)
+    : WeaklyImpartial y := by
   rw [weaklyImpartial_def] at hx ⊢
   exact hx.wsubposition h
 
@@ -359,7 +373,8 @@ elab "weakly_impartial" : tactic =>
 instance toNegSelfEquiv (x : IGame) [WeaklyImpartial x] : NegSelfEquiv x where
   neg_equiv := (WeaklyImpartial.hereditarily x).prop
 
-@[simp] protected instance zero : WeaklyImpartial 0 := by rw [weaklyImpartial_def]; simp
+@[simp]
+protected instance zero : WeaklyImpartial 0 := by rw [weaklyImpartial_def]; simp
 
 protected instance neg (x : IGame) [WeaklyImpartial x] : WeaklyImpartial (-x) := by
   rwa [weaklyImpartial_def, hereditarily_neg_iff, ← weaklyImpartial_def]
@@ -369,8 +384,8 @@ protected instance neg (x : IGame) [WeaklyImpartial x] : WeaklyImpartial (-x) :=
 protected theorem neg_iff : WeaklyImpartial (-x) ↔ WeaklyImpartial x :=
   ⟨fun _ ↦ by simpa using WeaklyImpartial.neg (-x), fun _ ↦ .neg x⟩
 
-protected instance add (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y] :
-    WeaklyImpartial (x + y) := by
+protected instance add (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y]
+    : WeaklyImpartial (x + y) := by
   apply WeaklyImpartial.mk
   · rw [neg_add]
     exact add_congr (NegSelfEquiv.neg_equiv x) (NegSelfEquiv.neg_equiv y)
@@ -381,8 +396,8 @@ protected instance add (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y] :
 termination_by (x, y)
 decreasing_by igame_wf
 
-protected instance sub (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y] :
-    WeaklyImpartial (x - y) :=
+protected instance sub (x y : IGame) [WeaklyImpartial x] [WeaklyImpartial y]
+    : WeaklyImpartial (x - y) :=
   .add x (-y)
 
 /- The product instance is proven in `Game.Impartial.Multiplication`. -/
@@ -393,14 +408,14 @@ theorem fuzzy_of_mem_moves [WeaklyImpartial x] {p : Player} (hy : y ∈ x.moves 
   | left => symm; simpa using left_lf hy
   | right => simpa using lf_right hy
 
-private theorem equiv_iff_forall_fuzzy' [WeaklyImpartial x] [WeaklyImpartial y] :
-    x ≈ y ↔ (∀ z ∈ xᴸ, z ‖ y) ∧ (∀ z ∈ yᴿ, x ‖ z) := by
+private theorem equiv_iff_forall_fuzzy' [WeaklyImpartial x] [WeaklyImpartial y]
+    : x ≈ y ↔ (∀ z ∈ xᴸ, z ‖ y) ∧ (∀ z ∈ yᴿ, x ‖ z) := by
   rw [← NegSelfEquiv.le_iff_equiv, le_iff_forall_lf]
   congr! with z hz z hz
   all_goals weakly_impartial; simp [incompRel_comm]
 
-theorem equiv_iff_forall_fuzzy [WeaklyImpartial x] [WeaklyImpartial y] (p : Player) :
-    x ≈ y ↔ (∀ z ∈ x.moves p, z ‖ y) ∧ (∀ z ∈ y.moves (-p), x ‖ z) := by
+theorem equiv_iff_forall_fuzzy [WeaklyImpartial x] [WeaklyImpartial y] (p : Player)
+    : x ≈ y ↔ (∀ z ∈ x.moves p, z ‖ y) ∧ (∀ z ∈ y.moves (-p), x ‖ z) := by
   cases p with
   | left => exact equiv_iff_forall_fuzzy' ..
   | right =>
@@ -408,25 +423,27 @@ theorem equiv_iff_forall_fuzzy [WeaklyImpartial x] [WeaklyImpartial y] (p : Play
     simp_rw [incompRel_comm]
     rfl
 
-theorem fuzzy_iff_exists_equiv [WeaklyImpartial x] [WeaklyImpartial y] (p : Player) :
-    x ‖ y ↔ (∃ z ∈ x.moves p, z ≈ y) ∨ (∃ z ∈ y.moves (-p), x ≈ z) := by
+theorem fuzzy_iff_exists_equiv [WeaklyImpartial x] [WeaklyImpartial y] (p : Player)
+    : x ‖ y ↔ (∃ z ∈ x.moves p, z ≈ y) ∨ (∃ z ∈ y.moves (-p), x ≈ z) := by
   rw [← NegSelfEquiv.not_equiv_iff, equiv_iff_forall_fuzzy p, not_and_or]
   simp_rw [not_forall, ← exists_prop]
   congr! with _ h _ h
   all_goals weakly_impartial; exact NegSelfEquiv.not_fuzzy_iff
 
-theorem equiv_zero [WeaklyImpartial x] (p : Player) :
-    x ≈ 0 ↔ ∀ y ∈ x.moves p, y ‖ 0 := by
+theorem equiv_zero [WeaklyImpartial x] (p : Player) : x ≈ 0 ↔ ∀ y ∈ x.moves p, y ‖ 0 := by
   rw [equiv_iff_forall_fuzzy p]; simp
 
-theorem fuzzy_zero [WeaklyImpartial x] (p : Player) :
-    x ‖ 0 ↔ ∃ y ∈ x.moves p, y ≈ 0 := by
+theorem fuzzy_zero [WeaklyImpartial x] (p : Player) : x ‖ 0 ↔ ∃ y ∈ x.moves p, y ≈ 0 := by
   rw [fuzzy_iff_exists_equiv p]; simp
 
-/-- A **strategy stealing** argument. If there's a move in `x`, such that any immediate move could
-have also been reached in the first turn, then `x` is won by the first player. -/
-theorem fuzzy_zero_of_forall_exists [WeaklyImpartial x] {p : Player} (hy : y ∈ x.moves p)
-    (H : ∀ z ∈ y.moves p, ∃ w ∈ x.moves p, z ≈ w) : x ‖ 0 := by
+/--
+A **strategy stealing** argument. If there's a move in `x`, such that any immediate move could
+have also been reached in the first turn, then `x` is won by the first player.
+-/
+theorem fuzzy_zero_of_forall_exists
+    [WeaklyImpartial x]
+    {p : Player} (hy : y ∈ x.moves p) (H : ∀ z ∈ y.moves p, ∃ w ∈ x.moves p, z ≈ w)
+    : x ‖ 0 := by
   apply (NegSelfEquiv.equiv_or_fuzzy _ _).resolve_left fun hx ↦ ?_
   weakly_impartial
   rw [equiv_zero] at hx
@@ -436,13 +453,14 @@ theorem fuzzy_zero_of_forall_exists [WeaklyImpartial x] {p : Player} (hy : y ∈
 
 end WeaklyImpartial
 
-/-! ### Impartial games -/
+/-! ## Impartial games -/
 
 /--
 An impartial game is one that's hereditarily *equal* to its negative.
 
 Note that many theorems about impartial games hold under the `WeaklyImpartial` assumption, or the
-even weaker `NegSelfEquiv` assumption. -/
+even weaker `NegSelfEquiv` assumption.
+-/
 @[mk_iff impartial_def']
 class inductive Impartial : IGame → Prop where
   | protected mk {x : IGame} : -x = x → (∀ p, ∀ y ∈ x.moves p, Impartial y) → Impartial x
@@ -457,33 +475,32 @@ protected theorem hereditarily (x : IGame) [Impartial x] : Hereditarily (fun y �
   impartial_def.1 ‹_›
 
 @[aesop unsafe 50% apply]
-protected theorem of_mem_moves {p : Player} [hx : Impartial x] (h : y ∈ x.moves p) :
-    Impartial y := by
+protected theorem of_mem_moves {p : Player} [hx : Impartial x] (h : y ∈ x.moves p)
+    : Impartial y := by
   rw [impartial_def] at hx ⊢
   exact hx.of_mem_moves h
 
-protected theorem subposition [hx : Impartial x] (h : Subposition y x) :
-    Impartial y := by
+protected theorem subposition [hx : Impartial x] (h : Subposition y x) : Impartial y := by
   rw [impartial_def] at hx ⊢
   exact hx.subposition h
 
-protected theorem wsubposition [hx : Impartial x] (h : WSubposition y x) :
-    Impartial y := by
+protected theorem wsubposition [hx : Impartial x] (h : WSubposition y x) : Impartial y := by
   rw [impartial_def] at hx ⊢
   exact hx.wsubposition h
 
 /-- `impartial` eagerly adds all possible `Impartial` hypotheses. -/
 elab "impartial" : tactic =>
-  addInstances <| .mk
-    [``Impartial.of_mem_moves, ``Impartial.subposition, ``Impartial.wsubposition]
+  addInstances <| .mk [``Impartial.of_mem_moves, ``Impartial.subposition, ``Impartial.wsubposition]
 
-@[simp, game_cmp] theorem neg_eq (x : IGame) [hx : Impartial x] : -x = x := hx.hereditarily.prop
+@[simp, game_cmp]
+theorem neg_eq (x : IGame) [hx : Impartial x] : -x = x := hx.hereditarily.prop
 
 instance toWeaklyImpartial (x : IGame) [Impartial x] : WeaklyImpartial x := by
   rw [weaklyImpartial_def]
   exact (Impartial.hereditarily _).imp fun y hy ↦ hy.antisymmRel
 
-@[simp] protected instance zero : Impartial 0 := by rw [impartial_def]; simp
+@[simp]
+protected instance zero : Impartial 0 := by rw [impartial_def]; simp
 
 protected instance neg (x : IGame) [Impartial x] : Impartial (-x) := by
   rwa [impartial_def, hereditarily_neg_iff, ← impartial_def]
@@ -503,8 +520,7 @@ protected instance add (x y : IGame) [Impartial x] [Impartial y] : Impartial (x 
 termination_by (x, y)
 decreasing_by igame_wf
 
-protected instance sub (x y : IGame) [Impartial x] [Impartial y] : Impartial (x - y) :=
-  .add x (-y)
+protected instance sub (x y : IGame) [Impartial x] [Impartial y] : Impartial (x - y) := .add x (-y)
 
 protected instance mul (x y : IGame) [Impartial x] : Impartial (x * y) := by
   apply Impartial.mk
@@ -523,21 +539,21 @@ protected instance mul' (x y : IGame) [Impartial y] : Impartial (x * y) := by
   rw [mul_comm]
   infer_instance
 
-protected instance mulOption (x y a b : IGame)
-    [Impartial x] [Impartial a] : Impartial (mulOption x y a b) :=
+protected instance mulOption (x y a b : IGame) [Impartial x] [Impartial a]
+    : Impartial (mulOption x y a b) :=
   .sub ..
 
-protected instance mulOption' (x y a b : IGame)
-    [Impartial y] [Impartial b] : Impartial (mulOption x y a b) :=
+protected instance mulOption' (x y a b : IGame) [Impartial y] [Impartial b]
+    : Impartial (mulOption x y a b) :=
   .sub ..
 
-protected instance mulOption'' (x y a b : IGame)
-    [Impartial a] [Impartial b] : Impartial (mulOption x y a b) :=
+protected instance mulOption'' (x y a b : IGame) [Impartial a] [Impartial b]
+    : Impartial (mulOption x y a b) :=
   .sub ..
 
 open Pointwise in
 @[simp]
-theorem neg_moves (x : IGame) [Impartial x] (p : Player) : -x.moves p = x.moves p := by
+theorem neg_moves (x : IGame) [Impartial x] (p : Player) : - x.moves p = x.moves p := by
   ext y
   constructor <;> intro hy
   · rw [Set.mem_neg] at hy
@@ -563,16 +579,18 @@ decreasing_by igame_wf
 
 end Impartial
 
-/-! ### Numeric games -/
+/-! ## Numeric games -/
 
-/-- A game `!{s | t}` is numeric if everything in `s` is less than everything in `t`, and if this
+/--
+A game `!{s | t}` is numeric if everything in `s` is less than everything in `t`, and if this
 property is satisfied hereditarily.
 
-The `Surreal` numbers are built as the quotient of numeric games under equivalence. -/
+The `Surreal` numbers are built as the quotient of numeric games under equivalence.
+-/
 @[mk_iff numeric_def']
 class inductive Numeric : IGame → Prop where
-  | protected mk {x : IGame} :
-      (∀ y ∈ xᴸ, ∀ z ∈ xᴿ, y < z) → (∀ p, ∀ y ∈ x.moves p, Numeric y) → Numeric x
+  | protected mk {x : IGame}
+    : (∀ y ∈ xᴸ, ∀ z ∈ xᴿ, y < z) → (∀ p, ∀ y ∈ x.moves p, Numeric y) → Numeric x
 
 theorem numeric_def {x : IGame} : Numeric x ↔ Hereditarily (fun w ↦ ∀ y ∈ wᴸ, ∀ z ∈ wᴿ, y < z) x :=
   iff_hereditarily numeric_def'
@@ -580,41 +598,35 @@ theorem numeric_def {x : IGame} : Numeric x ↔ Hereditarily (fun w ↦ ∀ y �
 namespace Numeric
 variable {x y z : IGame}
 
-protected theorem hereditarily (x : IGame) [Numeric x] :
-    Hereditarily (fun w ↦ ∀ y ∈ wᴸ, ∀ z ∈ wᴿ, y < z) x :=
+protected theorem hereditarily (x : IGame) [Numeric x]
+    : Hereditarily (fun w ↦ ∀ y ∈ wᴸ, ∀ z ∈ wᴿ, y < z) x :=
   numeric_def.1 ‹_›
 
 @[aesop unsafe 50% apply]
-protected theorem of_mem_moves {p : Player} [hx : Numeric x] (h : y ∈ x.moves p) :
-    Numeric y := by
+protected theorem of_mem_moves {p : Player} [hx : Numeric x] (h : y ∈ x.moves p) : Numeric y := by
   rw [numeric_def] at hx ⊢
   exact hx.of_mem_moves h
 
-protected theorem subposition [hx : Numeric x] (h : Subposition y x) :
-    Numeric y := by
+protected theorem subposition [hx : Numeric x] (h : Subposition y x) : Numeric y := by
   rw [numeric_def] at hx ⊢
   exact hx.subposition h
 
-protected theorem wsubposition [hx : Numeric x] (h : WSubposition y x) :
-    Numeric y := by
+protected theorem wsubposition [hx : Numeric x] (h : WSubposition y x) : Numeric y := by
   rw [numeric_def] at hx ⊢
   exact hx.wsubposition h
 
 /-- `numeric` eagerly adds all possible `Numeric` hypotheses. -/
 elab "numeric" : tactic =>
-  addInstances <| .mk
-    [``Numeric.of_mem_moves, ``Numeric.subposition, ``Numeric.wsubposition]
+  addInstances <| .mk [``Numeric.of_mem_moves, ``Numeric.subposition, ``Numeric.wsubposition]
 
 theorem left_lt_right [Numeric x] (hy : y ∈ xᴸ) (hz : z ∈ xᴿ) : y < z :=
   (Numeric.hereditarily x).prop y hy z hz
 
 @[simp]
-protected instance zero : Numeric 0 := by
-  rw [numeric_def]; simp
+protected instance zero : Numeric 0 := by rw [numeric_def]; simp
 
 @[simp]
-protected instance one : Numeric 1 := by
-  rw [numeric_def']; simp
+protected instance one : Numeric 1 := by rw [numeric_def']; simp
 
 protected instance subtype (x : Subtype Numeric) : Numeric x := x.prop
 protected instance moves {x : IGame} [Numeric x] {p : Player} (y : x.moves p) : Numeric y :=
@@ -644,8 +656,7 @@ protected theorem not_le [Numeric x] [Numeric y] : ¬ x ≤ y ↔ y < x :=
   ⟨Numeric.lt_of_not_ge, not_le_of_gt⟩
 
 @[simp]
-protected theorem not_lt [Numeric x] [Numeric y] : ¬ x < y ↔ y ≤ x :=
-  not_iff_comm.1 Numeric.not_le
+protected theorem not_lt [Numeric x] [Numeric y] : ¬ x < y ↔ y ≤ x := not_iff_comm.1 Numeric.not_le
 
 protected theorem le_or_gt (x y : IGame) [Numeric x] [Numeric y] : x ≤ y ∨ y < x := by
   rw [← Numeric.not_le]
@@ -661,26 +672,26 @@ theorem not_fuzzy (x y : IGame) [Numeric x] [Numeric y] : ¬ x ‖ y := by
 theorem lt_or_equiv_or_gt (x y : IGame) [Numeric x] [Numeric y] : x < y ∨ x ≈ y ∨ y < x := by
   simp_rw [← Numeric.not_le]; tauto
 
-/-- To prove a game is numeric, it suffices to show the left options are less or fuzzy
-to the right options. -/
-theorem mk_of_lf (h₁ : ∀ y ∈ xᴸ, ∀ z ∈ xᴿ, y ⧏ z) (h₂ : ∀ p, ∀ y ∈ x.moves p, Numeric y) :
-    Numeric x :=
+/--
+To prove a game is numeric, it suffices to show the left options are less or fuzzy
+to the right options.
+-/
+theorem mk_of_lf (h₁ : ∀ y ∈ xᴸ, ∀ z ∈ xᴿ, y ⧏ z) (h₂ : ∀ p, ∀ y ∈ x.moves p, Numeric y)
+    : Numeric x :=
   .mk (fun y hy z hz ↦ (@Numeric.not_le z y (h₂ _ z hz) (h₂ _ y hy)).1 (h₁ y hy z hz)) h₂
 
-theorem le_iff_forall_lt [Numeric x] [Numeric y] :
-    x ≤ y ↔ (∀ z ∈ xᴸ, z < y) ∧ (∀ z ∈ yᴿ, x < z) := by
+theorem le_iff_forall_lt [Numeric x] [Numeric y]
+    : x ≤ y ↔ (∀ z ∈ xᴸ, z < y) ∧ (∀ z ∈ yᴿ, x < z) := by
   rw [le_iff_forall_lf]
   congr! with z hz z hz <;> numeric <;> rw [Numeric.not_le]
 
-theorem lt_iff_exists_le [Numeric x] [Numeric y] :
-    x < y ↔ (∃ z ∈ yᴸ, x ≤ z) ∨ (∃ z ∈ xᴿ, z ≤ y) := by
+theorem lt_iff_exists_le [Numeric x] [Numeric y]
+    : x < y ↔ (∃ z ∈ yᴸ, x ≤ z) ∨ (∃ z ∈ xᴿ, z ≤ y) := by
   rw [← Numeric.not_le, lf_iff_exists_le]
 
-theorem left_lt [Numeric x] (h : y ∈ xᴸ) : y < x := by
-  numeric; simpa using left_lf h
+theorem left_lt [Numeric x] (h : y ∈ xᴸ) : y < x := by numeric; simpa using left_lf h
 
-theorem lt_right [Numeric x] (h : y ∈ xᴿ) : x < y := by
-  numeric; simpa using lf_right h
+theorem lt_right [Numeric x] (h : y ∈ xᴿ) : x < y := by numeric; simpa using lf_right h
 
 protected instance neg (x : IGame) [Numeric x] : Numeric (-x) := by
   rwa [numeric_def, hereditarily_neg_iff, ← numeric_def]
@@ -703,8 +714,7 @@ protected instance add (x y : IGame) [Numeric x] [Numeric y] : Numeric (x + y) :
 termination_by (x, y)
 decreasing_by igame_wf
 
-protected instance sub (x y : IGame) [Numeric x] [Numeric y] : Numeric (x - y) :=
-  .add ..
+protected instance sub (x y : IGame) [Numeric x] [Numeric y] : Numeric (x - y) := .add ..
 
 protected instance nsmul (n : ℕ) (x : IGame) [Numeric x] : Numeric (n • x) := by
   induction n with
@@ -716,11 +726,9 @@ protected instance zsmul (n : ℤ) (x : IGame) [Numeric x] : Numeric (n • x) :
   | nat n => rw [natCast_zsmul]; infer_instance
   | neg _ n => rw [neg_zsmul]; infer_instance
 
-protected instance natCast (n : ℕ) : Numeric n := by
-  simpa using Numeric.nsmul n 1
+protected instance natCast (n : ℕ) : Numeric n := by simpa using Numeric.nsmul n 1
 
-protected instance ofNat (n : ℕ) [n.AtLeastTwo] : Numeric ofNat(n) :=
-  inferInstanceAs (Numeric n)
+protected instance ofNat (n : ℕ) [n.AtLeastTwo] : Numeric ofNat(n) := inferInstanceAs (Numeric n)
 
 protected instance intCast : ∀ n : ℤ, Numeric n
   | .ofNat n => inferInstanceAs (Numeric n)
@@ -728,14 +736,16 @@ protected instance intCast : ∀ n : ℤ, Numeric n
 
 end Numeric
 
-/-! ### Short games -/
+/-! ## Short games -/
 
-/-- A short game is one with finitely many subpositions. That is, the left and right sets are
-finite, and the same is true for every subposition. -/
+/--
+A short game is one with finitely many subpositions. That is, the left and right sets are
+finite, and the same is true for every subposition.
+-/
 @[mk_iff short_def']
 class inductive Short : IGame → Prop where
-  | protected mk' {x : IGame} :
-      (∀ p, (x.moves p).Finite) → (∀ p, ∀ y ∈ x.moves p, Short y) → Short x
+  | protected mk' {x : IGame}
+    : (∀ p, (x.moves p).Finite) → (∀ p, ∀ y ∈ x.moves p, Short y) → Short x
 
 theorem short_def {x : IGame} : Short x ↔ Hereditarily (fun y ↦ ∀ p, (y.moves p).Finite) x :=
   iff_hereditarily short_def'
@@ -743,34 +753,30 @@ theorem short_def {x : IGame} : Short x ↔ Hereditarily (fun y ↦ ∀ p, (y.mo
 namespace Short
 variable {x y : IGame}
 
-protected theorem mk {x : IGame}
-    (H : ∀ p, (x.moves p).Finite ∧ ∀ y ∈ x.moves p, Short y) : Short x :=
+protected theorem mk {x : IGame} (H : ∀ p, (x.moves p).Finite ∧ ∀ y ∈ x.moves p, Short y)
+    : Short x :=
   .mk' (fun p ↦ (H p).1) (fun p ↦ (H p).2)
 
-protected theorem hereditarily (x : IGame) [Short x] :
-    Hereditarily (fun y ↦ ∀ p, (y.moves p).Finite) x :=
+protected theorem hereditarily (x : IGame) [Short x]
+    : Hereditarily (fun y ↦ ∀ p, (y.moves p).Finite) x :=
   short_def.1 ‹_›
 
 @[aesop unsafe 50% apply]
-protected theorem of_mem_moves {p : Player} [hx : Short x] (h : y ∈ x.moves p) :
-    Short y := by
+protected theorem of_mem_moves {p : Player} [hx : Short x] (h : y ∈ x.moves p) : Short y := by
   rw [short_def] at hx ⊢
   exact hx.of_mem_moves h
 
-protected theorem subposition [hx : Short x] (h : Subposition y x) :
-    Short y := by
+protected theorem subposition [hx : Short x] (h : Subposition y x) : Short y := by
   rw [short_def] at hx ⊢
   exact hx.subposition h
 
-protected theorem wsubposition [hx : Short x] (h : WSubposition y x) :
-    Short y := by
+protected theorem wsubposition [hx : Short x] (h : WSubposition y x) : Short y := by
   rw [short_def] at hx ⊢
   exact hx.wsubposition h
 
 /-- `short` eagerly adds all possible `Short` hypotheses. -/
 elab "short" : tactic =>
-  addInstances <| .mk
-    [``Short.of_mem_moves, ``Short.subposition, ``Short.wsubposition]
+  addInstances <| .mk [``Short.of_mem_moves, ``Short.subposition, ``Short.wsubposition]
 
 theorem finite_moves (p : Player) (x : IGame) [Short x] : (x.moves p).Finite :=
   (Short.hereditarily x).prop p
@@ -779,7 +785,8 @@ instance (p : Player) (x : IGame) [Short x] : Finite (x.moves p) :=
   (Short.finite_moves _ x).to_subtype
 
 theorem finite_setOfPred_subposition (x : IGame) [Short x] : {y | Subposition y x}.Finite := by
-  induction x using IGame.moveRecOn generalizing ‹x.Short› with | ind x ih
+  induction x using IGame.moveRecOn generalizing ‹x.Short› with
+  | ind x ih
   convert Set.finite_iUnion fun p => (finite_moves p x).biUnion fun y hy ↦
     (@ih p y hy (.of_mem_moves hy)).insert y
   rw [Set.mem_eq_mem, subposition_iff_exists]
@@ -788,8 +795,8 @@ theorem finite_setOfPred_subposition (x : IGame) [Short x] : {y | Subposition y 
 instance (x : IGame) [Short x] : Finite {y | Subposition y x} :=
   (Short.finite_setOfPred_subposition x).to_subtype
 
-theorem _root_.IGame.short_iff_finite_setOfPred_subposition {x : IGame} :
-    Short x ↔ {y | Subposition y x}.Finite := by
+theorem _root_.IGame.short_iff_finite_setOfPred_subposition {x : IGame}
+    : Short x ↔ {y | Subposition y x}.Finite := by
   refine ⟨@finite_setOfPred_subposition x, fun h ↦ .mk fun p ↦ ⟨?_, ?_⟩⟩
   on_goal 1 => refine h.subset fun y hy ↦ ?_
   on_goal 2 => refine fun y hy ↦ short_iff_finite_setOfPred_subposition.2 <| h.subset fun z hz ↦ ?_
@@ -798,12 +805,10 @@ termination_by x
 decreasing_by igame_wf
 
 @[simp]
-protected instance zero : Short 0 := by
-  rw [short_def]; simp
+protected instance zero : Short 0 := by rw [short_def]; simp
 
 @[simp]
-protected instance one : Short 1 := by
-  rw [short_def']; simp
+protected instance one : Short 1 := by rw [short_def']; simp
 
 protected instance neg (x : IGame) [Short x] : Short (-x) := by
   rwa [short_def, hereditarily_neg_iff, ← short_def]
@@ -822,15 +827,13 @@ protected instance add (x y : IGame) [Short x] [Short y] : Short (x + y) := by
 termination_by (x, y)
 decreasing_by igame_wf
 
-protected instance sub (x y : IGame) [Short x] [Short y] : Short (x - y) :=
-  .add ..
+protected instance sub (x y : IGame) [Short x] [Short y] : Short (x - y) := .add ..
 
 protected instance natCast : ∀ n : ℕ, Short n
   | 0 => inferInstanceAs (Short 0)
   | n + 1 => have := Short.natCast n; inferInstanceAs (Short (n + 1))
 
-protected instance ofNat (n : ℕ) [n.AtLeastTwo] : Short ofNat(n) :=
-  inferInstanceAs (Short n)
+protected instance ofNat (n : ℕ) [n.AtLeastTwo] : Short ofNat(n) := inferInstanceAs (Short n)
 
 protected instance intCast : ∀ n : ℤ, Short n
   | .ofNat n => inferInstanceAs (Short n)
@@ -838,21 +841,24 @@ protected instance intCast : ∀ n : ℤ, Short n
 
 protected instance mul (x y : IGame) [Short x] [Short y] : Short (x * y) := by
   refine .mk fun p ↦ ⟨?_, ?_⟩
-  · simpa [Set.image_union] using
-      ⟨(finite_moves _ x).image2 _ (finite_moves _ y),
-        (finite_moves _ x).image2 _ (finite_moves _ y)⟩
+  · simpa [Set.image_union] using ⟨
+      (finite_moves _ x).image2 _ (finite_moves _ y),
+      (finite_moves _ x).image2 _ (finite_moves _ y)
+    ⟩
   · rw [forall_mem_moves_mul]
     intro p' a ha b hb
     replace ha := Short.of_mem_moves ha
     replace hb := Short.of_mem_moves hb
-    have := Short.mul a y; have := Short.mul x b; have := Short.mul a b
+    have := Short.mul a y
+    have := Short.mul x b
+    have := Short.mul a b
     rw [mulOption]
     infer_instance
 termination_by (x, y)
 decreasing_by igame_wf
 
-protected instance mulOption (x y a b : IGame) [Short x] [Short y] [Short a] [Short b] :
-    Short (mulOption x y a b) :=
+protected instance mulOption (x y a b : IGame) [Short x] [Short y] [Short a] [Short b]
+    : Short (mulOption x y a b) :=
   .sub ..
 
 end Short
