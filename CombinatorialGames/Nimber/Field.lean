@@ -49,8 +49,7 @@ private theorem two_zsmul (x : Nimber) : (2 : ℤ) • x = 0 := by
   rw [_root_.two_zsmul]
   exact add_self x
 
-private theorem add_eq_iff_eq_add : a + b = c ↔ a = c + b :=
-  sub_eq_iff_eq_add
+private theorem add_eq_iff_eq_add : a + b = c ↔ a = c + b := sub_eq_iff_eq_add
 
 -- We write the binders like this so that the termination checker works.
 private def mul (a b : Nimber.{u}) : Nimber.{u} :=
@@ -58,29 +57,30 @@ private def mul (a b : Nimber.{u}) : Nimber.{u} :=
     Nimber.mul a' b + Nimber.mul a b' + Nimber.mul a' b' = x}ᶜ
 termination_by (a, b)
 
-/-- Nimber multiplication is recursively defined so that `a * b` is the smallest nimber not equal to
-`a' * b + a * b' + a' * b'` for `a' < a` and `b' < b`. -/
+/--
+Nimber multiplication is recursively defined so that `a * b` is the smallest nimber not equal to
+`a' * b + a * b' + a' * b'` for `a' < a` and `b' < b`.
+-/
 @[no_expose]
-instance : Mul Nimber :=
-  ⟨Nimber.mul⟩
+instance : Mul Nimber := ⟨Nimber.mul⟩
 
-theorem mul_def (a b : Nimber) :
-    a * b = sInf {x | ∃ a' < a, ∃ b' < b, a' * b + a * b' + a' * b' = x}ᶜ := by
+theorem mul_def (a b : Nimber)
+    : a * b = sInf {x | ∃ a' < a, ∃ b' < b, a' * b + a * b' + a' * b' = x}ᶜ := by
   change Nimber.mul a b = _
   rw [Nimber.mul]
   simp_rw [exists_prop]
   rfl
 
-theorem mul_def' (a b : Nimber) :
-    a * b = sInf ((fun x ↦ x.1 * b + a * x.2 + x.1 * x.2) '' Iio a ×ˢ Iio b)ᶜ := by
+theorem mul_def' (a b : Nimber)
+    : a * b = sInf ((fun x ↦ x.1 * b + a * x.2 + x.1 * x.2) '' Iio a ×ˢ Iio b)ᶜ := by
   rw [mul_def]
   congr! with x
   simp_rw [mem_eq_mem, mem_image, mem_prod, mem_Iio, Prod.exists]
   tauto
 
 /-- The set in the definition of `Nimber.mul` is nonempty. -/
-private theorem mul_nonempty (a b : Nimber.{u}) :
-    ((fun x ↦ x.1 * b + a * x.2 + x.1 * x.2) '' Iio a ×ˢ Iio b)ᶜ.Nonempty :=
+private theorem mul_nonempty (a b : Nimber.{u})
+    : ((fun x ↦ x.1 * b + a * x.2 + x.1 * x.2) '' Iio a ×ˢ Iio b)ᶜ.Nonempty :=
   nonempty_of_not_bddAbove <| not_bddAbove_compl_of_small _
 
 theorem exists_of_lt_mul (h : c < a * b) : ∃ a' < a, ∃ b' < b, a' * b + a * b' + a' * b' = c := by
@@ -88,8 +88,8 @@ theorem exists_of_lt_mul (h : c < a * b) : ∃ a' < a, ∃ b' < b, a' * b + a * 
   have := notMem_of_lt_csInf' h
   rwa [notMem_compl_iff] at this
 
-theorem mul_le_of_forall_ne (h : ∀ a' < a, ∀ b' < b, a' * b + a * b' + a' * b' ≠ c) :
-    a * b ≤ c := by
+theorem mul_le_of_forall_ne (h : ∀ a' < a, ∀ b' < b, a' * b + a * b' + a' * b' ≠ c)
+    : a * b ≤ c := by
   by_contra! h'
   have := exists_of_lt_mul h'
   tauto
@@ -102,8 +102,8 @@ instance : MulZeroClass Nimber where
     rw [← nonpos_iff_eq_zero]
     exact mul_le_of_forall_ne fun _ h ↦ (not_lt_zero h).elim
 
-private theorem mul_ne_of_lt {a' : Nimber} (ha : a' < a) {b' : Nimber} (hb : b' < b) :
-    a' * b + a * b' + a' * b' ≠ a * b := by
+private theorem mul_ne_of_lt {a' : Nimber} (ha : a' < a) {b' : Nimber} (hb : b' < b)
+    : a' * b + a * b' + a' * b' ≠ a * b := by
   revert b' a'
   have H := csInf_mem (mul_nonempty a b)
   rw [← mul_def'] at H
@@ -126,8 +126,8 @@ termination_by (a, b)
 private theorem mul_add (a b c : Nimber) : a * (b + c) = a * b + a * c := by
   apply le_antisymm
   · refine mul_le_of_forall_ne fun a' ha x hx ↦ ?_
-    obtain (⟨b', h, rfl⟩ | ⟨c', h, rfl⟩) := exists_of_lt_add hx <;>
-      rw [Nimber.mul_add a', Nimber.mul_add a, Nimber.mul_add a']
+    obtain (⟨b', h, rfl⟩ | ⟨c', h, rfl⟩) := exists_of_lt_add hx
+      <;> rw [Nimber.mul_add a', Nimber.mul_add a, Nimber.mul_add a']
     on_goal 1 => rw [← add_ne_add_left (a * c)]
     on_goal 2 => rw [← add_ne_add_left (a * b)]
     all_goals
@@ -135,8 +135,7 @@ private theorem mul_add (a b c : Nimber) : a * (b + c) = a * b + a * c := by
       simp only [two_zsmul, zero_add]
       rw [← add_assoc]
       exact mul_ne_of_lt ha h
-  · apply add_le_of_forall_ne <;>
-      (intro x' hx'; obtain ⟨x, hx, y, hy, rfl⟩ := exists_of_lt_mul hx')
+  · apply add_le_of_forall_ne <;> (intro x' hx'; obtain ⟨x, hx, y, hy, rfl⟩ := exists_of_lt_mul hx')
     · obtain h | h | h := lt_trichotomy (y + c) (b + c)
       · have H := mul_ne_of_lt hx h
         rw [Nimber.mul_add x, Nimber.mul_add a, Nimber.mul_add x] at H
@@ -229,21 +228,22 @@ instance : CommRing Nimber where
 
 instance : IsDomain Nimber where
 
-theorem mul_ne_of_ne {a' b' : Nimber} (ha : a' ≠ a) (hb : b' ≠ b) :
-    a' * b + a * b' + a' * b' ≠ a * b := by
+theorem mul_ne_of_ne {a' b' : Nimber} (ha : a' ≠ a) (hb : b' ≠ b)
+    : a' * b + a * b' + a' * b' ≠ a * b := by
   rw [ne_eq, ← add_eq_zero] at ha hb
   rw [ne_eq, ← add_left_inj (a * b), add_self]
   convert mul_ne_zero ha hb using 2
   ring
 
 -- TODO: upstream
-theorem _root_.Fin.comp_cons_apply {α β} {n : ℕ}
-    (g : α → β) (a : α) (f : Fin n → α) (i : Fin (n + 1)) :
-    g (Fin.cons (α := fun _ ↦ α) a f i) = Fin.cons (α := fun _ ↦ β) (g a) (g ∘ f) i :=
+theorem _root_.Fin.comp_cons_apply
+    {α β} {n : ℕ} (g : α → β) (a : α) (f : Fin n → α) (i : Fin (n + 1))
+    : g (Fin.cons (α := fun _ ↦ α) a f i) = Fin.cons (α := fun _ ↦ β) (g a) (g ∘ f) i :=
   congrFun (Fin.comp_cons g a f) i
 
-theorem pow_le_of_forall_ne {a b : Nimber} {n : ℕ}
-    (H : ∀ f : Fin n → Iio a, a ^ n + ∏ i, (a + f i) ≠ b) : a ^ n ≤ b := by
+theorem pow_le_of_forall_ne
+    {a b : Nimber} {n : ℕ} (H : ∀ f : Fin n → Iio a, a ^ n + ∏ i, (a + f i) ≠ b)
+    : a ^ n ≤ b := by
   induction n generalizing b with
   | zero => simpa [eq_comm] using H nofun
   | succ n IH =>
@@ -260,10 +260,13 @@ theorem pow_le_of_forall_ne {a b : Nimber} {n : ℕ}
     rw [CharTwo.two_eq_zero, mul_zero, add_zero]
 
 protected theorem sq_eq_one_iff {x : Nimber} : x ^ 2 = 1 ↔ x = 1 := by simp
-@[simp] protected theorem one_eq_sq_iff {x : Nimber} : 1 = x ^ 2 ↔ 1 = x := by simp [eq_comm]
+@[simp]
+protected theorem one_eq_sq_iff {x : Nimber} : 1 = x ^ 2 ↔ 1 = x := by simp [eq_comm]
 
-@[simp] protected theorem mul_self_eq_one_iff {x : Nimber} : x * x = 1 ↔ x = 1 := by simp [← sq]
-@[simp] protected theorem one_eq_mul_self_iff {x : Nimber} : 1 = x * x ↔ 1 = x := by simp [← sq]
+@[simp]
+protected theorem mul_self_eq_one_iff {x : Nimber} : x * x = 1 ↔ x = 1 := by simp [← sq]
+@[simp]
+protected theorem one_eq_mul_self_iff {x : Nimber} : 1 = x * x ↔ 1 = x := by simp [← sq]
 
 @[simp]
 theorem two_mul_two : ∗2 * ∗2 = ∗3 := by
@@ -274,8 +277,7 @@ theorem two_mul_two : ∗2 * ∗2 = ∗3 := by
     simp [lt_three_iff]
 
 @[simp]
-theorem two_sq : (∗2) ^ 2 = ∗3 := by
-  simp [sq]
+theorem two_sq : (∗2) ^ 2 = ∗3 := by simp [sq]
 
 @[simp]
 theorem two_mul_three : ∗2 * ∗3 = 1 := by
@@ -286,8 +288,7 @@ theorem two_mul_three : ∗2 * ∗3 = 1 := by
     simp
 
 @[simp]
-theorem three_mul_two : ∗3 * ∗2 = 1 := by
-  rw [mul_comm, two_mul_three]
+theorem three_mul_two : ∗3 * ∗2 = 1 := by rw [mul_comm, two_mul_three]
 
 @[simp]
 theorem three_mul_three : ∗3 * ∗3 = ∗2 := by
@@ -298,29 +299,27 @@ theorem three_mul_three : ∗3 * ∗3 = ∗2 := by
     simp [lt_two_iff]
 
 @[simp]
-theorem three_sq : (∗3) ^ 2 = ∗2 := by
-  simp [sq]
+theorem three_sq : (∗3) ^ 2 = ∗2 := by simp [sq]
 
 @[simp]
-theorem two_pow_three : (∗2) ^ 3 = 1 := by
-  simp [pow_succ]
+theorem two_pow_three : (∗2) ^ 3 = 1 := by simp [pow_succ]
 
 @[simp]
-theorem three_pow_three : (∗3) ^ 3 = 1 := by
-  simp [pow_succ]
+theorem three_pow_three : (∗3) ^ 3 = 1 := by simp [pow_succ]
 
 /-! ## Nimber division -/
 
 mutual
 
-/-- The nimber inverse `a⁻¹` is mutually recursively defined as the smallest nimber not in the set
+/--
+The nimber inverse `a⁻¹` is mutually recursively defined as the smallest nimber not in the set
 `s = invSet a`, which itself is defined as the smallest set with `0 ∈ s` and
 `(1 + (a + a') * b) / a' ∈ s` for `0 < a' < a` and `b ∈ s`.
 
 This preliminary definition "accidentally" satisfies `invAux 0 = 1`, which the real inverse
-corrects. The lemma `inv_eq_invAux` can be used to transfer between the two. -/
-private def invAux (a : Nimber) : Nimber :=
-  sInf (invSet a)ᶜ
+corrects. The lemma `inv_eq_invAux` can be used to transfer between the two.
+-/
+private def invAux (a : Nimber) : Nimber := sInf (invSet a)ᶜ
 termination_by (a, 1)
 
 /-- The set in the definition of `invAux a`. -/
@@ -335,16 +334,19 @@ private theorem zero_mem_invSet (a : Nimber) : 0 ∈ invSet a := by
   exact mem_sInter.2 fun _ hs ↦ hs.1
 
 /-- "cons" is our operation `(1 + (a + a') * b) / a'` in the definition of the inverse. -/
-private theorem cons_mem_invSet {a' : Nimber} (ha₀ : a' ≠ 0) (ha : a' < a) (hb : b ∈ invSet a) :
-    invAux a' * (1 + (a + a') * b) ∈ invSet a := by
+private theorem cons_mem_invSet {a' : Nimber} (ha₀ : a' ≠ 0) (ha : a' < a) (hb : b ∈ invSet a)
+    : invAux a' * (1 + (a + a') * b) ∈ invSet a := by
   rw [invSet] at hb ⊢
   exact mem_sInter.2 fun _ hs ↦ hs.2 _ ha ha₀ _ (mem_sInter.1 hb _ hs)
 
 /-- A recursion principle for `invSet`. -/
 @[elab_as_elim]
-private theorem invSet_recOn {p : Nimber → Prop} (a : Nimber) (h0 : p 0)
-    (hi : ∀ a' < a, a' ≠ 0 → ∀ b, p b → p (invAux a' * (1 + (a + a') * b))) (x : Nimber)
-    (hx : x ∈ invSet a) : p x := by
+private theorem invSet_recOn
+    {p : Nimber → Prop}
+    (a : Nimber)
+    (h0 : p 0) (hi : ∀ a' < a, a' ≠ 0 → ∀ b, p b → p (invAux a' * (1 + (a + a') * b)))
+    (x : Nimber) (hx : x ∈ invSet a)
+    : p x := by
   revert x
   rw [invSet]
   exact sInter_subset_of_mem ⟨h0, hi⟩
@@ -379,10 +381,12 @@ private theorem invAux_notMem_invSet (a : Nimber) : invAux a ∉ invSet a := by
   rw [invAux]
   exact csInf_mem (invSet_nonempty a)
 
-/-- We set up a simultaneous induction to prove that `invAux a` is the inverse of `a`, and no
-element in its defining set `invSet a` is. -/
-private theorem mul_inv_cancel_aux (a : Nimber) :
-    (∀ b ∈ invSet a, a * b ≠ 1) ∧ (a ≠ 0 → a * invAux a = 1) := by
+/--
+We set up a simultaneous induction to prove that `invAux a` is the inverse of `a`, and no
+element in its defining set `invSet a` is.
+-/
+private theorem mul_inv_cancel_aux (a : Nimber)
+    : (∀ b ∈ invSet a, a * b ≠ 1) ∧ (a ≠ 0 → a * invAux a = 1) := by
   have H₁ : ∀ b ∈ invSet a, a * b ≠ 1 := by
     refine fun b hb ↦ invSet_recOn a ?_ ?_ b hb
     · rw [mul_zero]
@@ -401,7 +405,8 @@ private theorem mul_inv_cancel_aux (a : Nimber) :
     · rw [zero_mul, add_zero, ← add_eq_iff_eq_add, zero_add] at H
       exact H₁ _ hb H
     · rw [← mul_right_inj' (invAux_ne_zero a'), ← mul_assoc, mul_comm _ a',
-        (mul_inv_cancel_aux a').2 ha', one_mul] at H
+          (mul_inv_cancel_aux a').2 ha', one_mul]
+        at H
       exact invAux_notMem_invSet a (H ▸ cons_mem_invSet ha' ha hb)
   · rw [one_le_iff_ne_zero, mul_ne_zero_iff]
     exact ⟨ha₀, invAux_ne_zero a⟩
@@ -411,8 +416,7 @@ termination_by a
 instance : Inv Nimber where
   inv a := if a = 0 then 0 else invAux a
 
-private theorem inv_eq_invAux (ha : a ≠ 0) : a⁻¹ = invAux a :=
-  dite_eq_right ha
+private theorem inv_eq_invAux (ha : a ≠ 0) : a⁻¹ = invAux a := dite_eq_right ha
 
 instance : Field Nimber where
   mul_inv_cancel a ha := by rw [inv_eq_invAux ha, (mul_inv_cancel_aux a).2 ha]
@@ -421,27 +425,23 @@ instance : Field Nimber where
   qsmul := _
 
 @[simp]
-theorem inv_two : (∗2)⁻¹ = ∗3 :=
-  inv_eq_of_mul_eq_one_left three_mul_two
+theorem inv_two : (∗2)⁻¹ = ∗3 := inv_eq_of_mul_eq_one_left three_mul_two
 
 @[simp]
-theorem inv_three : (∗3)⁻¹ = ∗2 :=
-  inv_eq_of_mul_eq_one_left two_mul_three
+theorem inv_three : (∗3)⁻¹ = ∗2 := inv_eq_of_mul_eq_one_left two_mul_three
 
 -- TODO: PR this
 section Mathlib
 
 @[simp]
-theorem inv_natCast (n : ℕ) : (n : Nimber)⁻¹ = n := by
-  grind [CharTwo.natCast_eq_ite]
+theorem inv_natCast (n : ℕ) : (n : Nimber)⁻¹ = n := by grind [CharTwo.natCast_eq_ite]
 
 @[simp]
-theorem inv_intCast (n : ℤ) : (n : Nimber)⁻¹ = n := by
-  grind [CharTwo.intCast_eq_ite]
+theorem inv_intCast (n : ℤ) : (n : Nimber)⁻¹ = n := by grind [CharTwo.intCast_eq_ite]
 
 theorem ratCast_eq_if (q : ℚ) : (q : Nimber) = if Odd q.num ∧ Odd q.den then 1 else 0 := by
-  rw [Field.ratCast_def, div_eq_mul_inv, inv_natCast,
-    CharTwo.natCast_eq_ite, CharTwo.intCast_eq_ite]
+  rw [Field.ratCast_def, div_eq_mul_inv, inv_natCast, CharTwo.natCast_eq_ite,
+    CharTwo.intCast_eq_ite]
   grind
 
 @[simp]

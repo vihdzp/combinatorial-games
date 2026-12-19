@@ -39,12 +39,14 @@ open Set IGame
 /-! ## Lemmas to upstream -/
 
 @[simp]
-theorem OrderEmbedding.antisymmRel_iff_antisymmRel {α β : Type*} [Preorder α] [Preorder β]
-    {a b : α} (f : α ↪o β) : f a ≈ f b ↔ a ≈ b := by
+theorem OrderEmbedding.antisymmRel_iff_antisymmRel
+    {α β : Type*} [Preorder α] [Preorder β] {a b : α} (f : α ↪o β)
+    : f a ≈ f b ↔ a ≈ b := by
   simp [AntisymmRel]
 
-theorem OrderEmbedding.antisymmRel_iff_eq {α β : Type*} [Preorder α] [PartialOrder β]
-    {a b : α} (f : α ↪o β) : f a ≈ f b ↔ a = b := by
+theorem OrderEmbedding.antisymmRel_iff_eq
+    {α β : Type*} [Preorder α] [PartialOrder β] {a b : α} (f : α ↪o β)
+    : f a ≈ f b ↔ a = b := by
   simp
 
 namespace NatOrdinal
@@ -68,73 +70,69 @@ private theorem moves_right_toIGame' (o : NatOrdinal) : o.toIGame'ᴿ = ∅ := b
 private theorem toIGame'_strictMono : StrictMono toIGame' := by
   refine fun a b h ↦ lt_of_le_not_ge ?_ (left_lf ?_)
   · rw [le_iff_forall_lf]
-    simpa [moves_left_toIGame', moves_right_toIGame'] using
-      fun c hc ↦ (toIGame'_strictMono (hc.trans h)).not_ge
+    simpa [moves_left_toIGame', moves_right_toIGame'] using fun c hc ↦
+      (toIGame'_strictMono (hc.trans h)).not_ge
   · rw [moves_left_toIGame']
     exact ⟨a, h, rfl⟩
 termination_by a => a
 
 /-- The canonical map from {name}`NatOrdinal` to {name}`IGame`, sending `o` to `{Iio o | ∅}`. -/
 @[no_expose]
-def toIGame : NatOrdinal.{u} ↪o IGame.{u} :=
-  .ofStrictMono NatOrdinal.toIGame' toIGame'_strictMono
+def toIGame : NatOrdinal.{u} ↪o IGame.{u} := .ofStrictMono NatOrdinal.toIGame' toIGame'_strictMono
 
 instance : Coe NatOrdinal IGame where
   coe x := toIGame x
 
-theorem toIGame_def (o : NatOrdinal) : o.toIGame = !{toIGame '' Iio o | ∅} :=
-  toIGame'_def o
+theorem toIGame_def (o : NatOrdinal) : o.toIGame = !{toIGame '' Iio o | ∅} := toIGame'_def o
 
 @[simp]
-theorem moves_left_toIGame (o : NatOrdinal) : o.toIGameᴸ = toIGame '' Iio o :=
-  moves_left_toIGame' o
+theorem moves_left_toIGame (o : NatOrdinal) : o.toIGameᴸ = toIGame '' Iio o := moves_left_toIGame' o
 
 @[simp, game_cmp]
-theorem moves_right_toIGame (o : NatOrdinal) : o.toIGameᴿ = ∅ :=
-  moves_right_toIGame' o
+theorem moves_right_toIGame (o : NatOrdinal) : o.toIGameᴿ = ∅ := moves_right_toIGame' o
 
-theorem forall_mem_moves_left_toIGame {P : IGame → Prop} {o : NatOrdinal} :
-    (∀ x ∈ (toIGame o)ᴸ, P x) ↔ ∀ a < o, P (toIGame a) := by
+theorem forall_mem_moves_left_toIGame {P : IGame → Prop} {o : NatOrdinal}
+    : (∀ x ∈ (toIGame o)ᴸ, P x) ↔ ∀ a < o, P (toIGame a) := by
   simp
 
-theorem exists_mem_moves_left_toIGame {P : IGame → Prop} {o : NatOrdinal} :
-    (∃ x ∈ (toIGame o)ᴸ, P x) ↔ ∃ a < o, P (toIGame a) := by
-  simp
-
-@[game_cmp]
-theorem forall_mem_moves_left_toIGame_natCast {P : IGame → Prop} {n : ℕ} :
-    (∀ x ∈ (toIGame n)ᴸ, P x) ↔ ∀ m < n, P (toIGame m) := by
+theorem exists_mem_moves_left_toIGame {P : IGame → Prop} {o : NatOrdinal}
+    : (∃ x ∈ (toIGame o)ᴸ, P x) ↔ ∃ a < o, P (toIGame a) := by
   simp
 
 @[game_cmp]
-theorem exists_mem_moves_left_toIGame_natCast {P : IGame → Prop} {n : ℕ} :
-    (∃ x ∈ (toIGame n)ᴸ, P x) ↔ (∃ m < n, P (toIGame m)) := by
+theorem forall_mem_moves_left_toIGame_natCast {P : IGame → Prop} {n : ℕ}
+    : (∀ x ∈ (toIGame n)ᴸ, P x) ↔ ∀ m < n, P (toIGame m) := by
   simp
 
 @[game_cmp]
-theorem forall_mem_moves_left_toIGame_ofNat {P : IGame → Prop} {n : ℕ} [n.AtLeastTwo] :
-    (∀ x ∈ (toIGame ofNat(n))ᴸ, P x) ↔ ∀ m < n, P (toIGame m) :=
+theorem exists_mem_moves_left_toIGame_natCast {P : IGame → Prop} {n : ℕ}
+    : (∃ x ∈ (toIGame n)ᴸ, P x) ↔ (∃ m < n, P (toIGame m)) := by
+  simp
+
+@[game_cmp]
+theorem forall_mem_moves_left_toIGame_ofNat {P : IGame → Prop} {n : ℕ} [n.AtLeastTwo]
+    : (∀ x ∈ (toIGame ofNat(n))ᴸ, P x) ↔ ∀ m < n, P (toIGame m) :=
   forall_mem_moves_left_toIGame_natCast
 
 @[game_cmp]
-theorem exists_mem_moves_left_toIGame_ofNat {P : IGame → Prop} {n : ℕ} [n.AtLeastTwo] :
-    (∃ x ∈ (toIGame ofNat(n))ᴸ, P x) ↔ ∃ m < n, P (toIGame m) :=
+theorem exists_mem_moves_left_toIGame_ofNat {P : IGame → Prop} {n : ℕ} [n.AtLeastTwo]
+    : (∃ x ∈ (toIGame ofNat(n))ᴸ, P x) ↔ ∃ m < n, P (toIGame m) :=
   exists_mem_moves_left_toIGame_natCast
 
-theorem mem_moves_left_toIGame_of_lt {a b : NatOrdinal} (h : a < b) :
-    a.toIGame ∈ b.toIGameᴸ := by
+theorem mem_moves_left_toIGame_of_lt {a b : NatOrdinal} (h : a < b) : a.toIGame ∈ b.toIGameᴸ := by
   simpa
 
-@[simp, game_cmp] theorem toIGame_zero : toIGame 0 = 0 := by ext p; cases p <;> simp
-@[simp, game_cmp] theorem toIGame_one : toIGame 1 = 1 := by ext p; cases p <;> simp
+@[simp, game_cmp]
+theorem toIGame_zero : toIGame 0 = 0 := by ext p; cases p <;> simp
+@[simp, game_cmp]
+theorem toIGame_one : toIGame 1 = 1 := by ext p; cases p <;> simp
 
 @[simp]
 theorem not_toIGame_fuzzy (a b : NatOrdinal) : ¬ toIGame a ‖ toIGame b := by
   simpa [IncompRel] using le_of_lt
 
 @[simp]
-theorem toIGame_nonneg (a : NatOrdinal) : 0 ≤ a.toIGame := by
-  simpa using toIGame.monotone zero_le
+theorem toIGame_nonneg (a : NatOrdinal) : 0 ≤ a.toIGame := by simpa using toIGame.monotone zero_le
 
 /-! ## `NatOrdinal` to {name}`Game` -/
 
@@ -145,22 +143,23 @@ noncomputable def toGame : NatOrdinal.{u} ↪o Game.{u} :=
 instance : Coe NatOrdinal Game where
   coe x := toGame x
 
-@[simp] theorem _root_.Game.mk_natOrdinal_toIGame (o : NatOrdinal) : .mk o.toIGame = o.toGame := rfl
+@[simp]
+theorem _root_.Game.mk_natOrdinal_toIGame (o : NatOrdinal) : .mk o.toIGame = o.toGame := rfl
 
 theorem toGame_def (o : NatOrdinal) : o.toGame = !{toGame '' Iio o | ∅} := by
   rw [← Game.mk_natOrdinal_toIGame, toIGame_def]
   simp [image_image]
 
-@[simp] theorem toGame_zero : toGame 0 = 0 := by simp [← Game.mk_natOrdinal_toIGame]
-@[simp] theorem toGame_one : toGame 1 = 1 := by simp [← Game.mk_natOrdinal_toIGame]
+@[simp]
+theorem toGame_zero : toGame 0 = 0 := by simp [← Game.mk_natOrdinal_toIGame]
+@[simp]
+theorem toGame_one : toGame 1 = 1 := by simp [← Game.mk_natOrdinal_toIGame]
 
 @[simp]
-theorem not_toGame_fuzzy (a b : NatOrdinal) : ¬ toGame a ‖ toGame b :=
-  not_toIGame_fuzzy a b
+theorem not_toGame_fuzzy (a b : NatOrdinal) : ¬ toGame a ‖ toGame b := not_toIGame_fuzzy a b
 
 @[simp]
-theorem toGame_nonneg (a : NatOrdinal) : 0 ≤ a.toGame :=
-  toIGame_nonneg a
+theorem toGame_nonneg (a : NatOrdinal) : 0 ≤ a.toGame := toIGame_nonneg a
 
 /-- The natural addition of ordinals corresponds to their sum as games. -/
 theorem toIGame_add (a b : NatOrdinal) : (a + b).toIGame ≈ a.toIGame + b.toIGame := by
@@ -169,10 +168,10 @@ theorem toIGame_add (a b : NatOrdinal) : (a + b).toIGame ≈ a.toIGame + b.toIGa
   refine ⟨?_, ⟨fun _ ↦ ?_, fun _ ↦ ?_⟩⟩
   · rintro c (⟨d, _, hd⟩ | ⟨d, _, hd⟩)
     all_goals
-    · rw [← toIGame.le_iff_le] at hd
-      apply (hd.trans_lt _).not_ge
-      grw [toIGame_add]
-      simpa
+      · rw [← toIGame.le_iff_le] at hd
+        apply (hd.trans_lt _).not_ge
+        grw [toIGame_add]
+        simpa
   all_goals
     grw [← toIGame_add]
     simp
@@ -191,8 +190,8 @@ theorem toIGame_mul (a b : NatOrdinal) : (a * b).toIGame ≈ a.toIGame * b.toIGa
     rw [← add_le_add_iff_right (toIGame (c * d))]
     apply mt he.trans'
     grw [toIGame_mul, toIGame_mul, toIGame_mul, ← IGame.le_sub_iff_add_le]
-    exact left_lf <| mulOption_mem_moves_mul
-      (mem_moves_left_toIGame_of_lt hc) (mem_moves_left_toIGame_of_lt hd)
+    exact left_lf <|
+      mulOption_mem_moves_mul (mem_moves_left_toIGame_of_lt hc) (mem_moves_left_toIGame_of_lt hd)
   · grw [← sub_eq_add_neg, IGame.le_sub_iff_add_le, ← toIGame_mul, ← toIGame_mul, ← toIGame_mul,
       ← toIGame_add, ← toIGame_add, toIGame.le_iff_le, not_le]
     exact mul_add_lt hc hd
@@ -213,12 +212,10 @@ def toGameAddHom : NatOrdinal →+o Game where
 /-! ## {name}`NatCast` properties -/
 
 @[simp]
-theorem toGame_natCast : ∀ n : ℕ, toGame n = n :=
-  map_natCast' toGameAddHom toGame_one
+theorem toGame_natCast : ∀ n : ℕ, toGame n = n := map_natCast' toGameAddHom toGame_one
 
 /-- Note that the equality doesn't hold, as e.g. `↑2 = {1 | }`, while `toIGame 2 = {0, 1 | }`. -/
-theorem toIGame_natCast_equiv (n : ℕ) : toIGame n ≈ n :=
-  Game.mk_eq_mk.1 (by simp)
+theorem toIGame_natCast_equiv (n : ℕ) : toIGame n ≈ n := Game.mk_eq_mk.1 (by simp)
 
 end NatOrdinal
 

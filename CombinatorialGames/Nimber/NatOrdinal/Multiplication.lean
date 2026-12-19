@@ -25,8 +25,8 @@ open Ordinal
 
 universe u
 
-private theorem Ordinal.isPrincipal_mul_opow_omega0 {x : Ordinal} (hx : 1 < x) :
-    IsPrincipal (· * ·) (x ^ ω) := by
+private theorem Ordinal.isPrincipal_mul_opow_omega0 {x : Ordinal} (hx : 1 < x)
+    : IsPrincipal (· * ·) (x ^ ω) := by
   intro a b ha hb
   simp_rw [(isNormal_opow hx).lt_iff_exists_lt isSuccLimit_omega0, lt_omega0] at ha hb
   obtain ⟨_, ⟨m, rfl⟩, hm⟩ := ha
@@ -41,27 +41,25 @@ private theorem exists_of_natCast_mul_eq (m n : ℕ) : ∃ k : ℕ, ∗m * ∗n 
   simp_rw [← val_eq_iff, ← lt_omega0]
   apply IsField.omega0.mul_lt <;> simp
 
-private theorem two_opow_log_lt {a : Ordinal} (ha : a % 2 ^ log 2 a ≠ 0) :
-    2 ^ log 2 a < a := by
+private theorem two_opow_log_lt {a : Ordinal} (ha : a % 2 ^ log 2 a ≠ 0) : 2 ^ log 2 a < a := by
   have ha₀ : a ≠ 0 := by rintro rfl; simp at ha
   conv_rhs => rw [← Ordinal.two_opow_log_add ha₀]
   rwa [lt_add_iff_pos_right, pos_iff_ne_zero]
 
-private theorem natCast_mul_natCast_le_nmul (m n : ℕ) :
-    Nimber.val.{u} (∗m * ∗n) ≤ m * n := by
+private theorem natCast_mul_natCast_le_nmul (m n : ℕ) : Nimber.val.{u} (∗m * ∗n) ≤ m * n := by
   rw [mul_def', val_sInf, Set.preimage_compl, ← natCast_mul, ← card_le_nat,
     ← Cardinal.lift_le.{u + 1}, Cardinal.lift_natCast]
   grw [Ordinal.lift_card_sInf_compl_le, of_preimage, Cardinal.mk_image_le, Cardinal.mk_image_le]
   simp
 
-private theorem mul_natCast_le_nmul (x : Ordinal) (n : ℕ) :
-    (∗x * ∗n).val ≤ (NatOrdinal.of x * n).val := by
-  obtain rfl | hx₀ := eq_or_ne x 0; · simp
+private theorem mul_natCast_le_nmul (x : Ordinal) (n : ℕ)
+    : (∗x * ∗n).val ≤ (NatOrdinal.of x * n).val := by
+  obtain rfl | hx₀ := eq_or_ne x 0
+  · simp
   obtain ⟨m, hm⟩ := Ordinal.lt_omega0.1 (div_opow_log_lt x one_lt_omega0)
   have hx' := mod_lt x (opow_ne_zero (log ω x) omega0_ne_zero)
-  rw [← div_add_mod x (ω ^ log ω x), hm,
-    of_omega0_opow_mul_natCast_add hx', NatOrdinal.of_omega0_opow_mul_natCast_add' hx',
-    add_mul, add_mul, val_le_iff]
+  rw [← div_add_mod x (ω ^ log ω x), hm, of_omega0_opow_mul_natCast_add hx',
+    NatOrdinal.of_omega0_opow_mul_natCast_add' hx', add_mul, add_mul, val_le_iff]
   apply (add_le_nadd ..).trans
   rw [of.le_iff_le, NatOrdinal.val.le_iff_le, ← NatOrdinal.of_omega0_opow]
   apply add_le_add <;> rw [NatOrdinal.of_le_iff]
@@ -79,8 +77,10 @@ termination_by x
 /-- A version of `mul_le_nmul` stated in terms of {name}`Ordinal`. -/
 theorem mul_le_nmul' (a b : Ordinal) : (∗a * ∗b).val ≤ (NatOrdinal.of a * NatOrdinal.of b).val := by
   -- `a = 0` or `b = 0` are trivial.
-  obtain rfl | ha₀ := eq_or_ne a 0; · simp
-  obtain rfl | hb₀ := eq_or_ne b 0; · simp
+  obtain rfl | ha₀ := eq_or_ne a 0
+  · simp
+  obtain rfl | hb₀ := eq_or_ne b 0
+  · simp
   -- By the inductive hypothesis, we can assume `a`, `b` are powers of `2`.
   by_cases! ha : a % 2 ^ log 2 a ≠ 0
   · rw [← two_opow_log_add ha₀, ← NatOrdinal.two_opow_log_add ha₀]
@@ -98,8 +98,8 @@ theorem mul_le_nmul' (a b : Ordinal) : (∗a * ∗b).val ≤ (NatOrdinal.of a * 
     have := two_opow_log_lt hb
     have := mod_opow_log_lt_self 2 hb₀
     apply add_le_add <;> exact mul_le_nmul' ..
-  rw [← two_opow_log_add ha₀, ← NatOrdinal.two_opow_log_add ha₀,
-    ← two_opow_log_add hb₀, ← NatOrdinal.two_opow_log_add hb₀]
+  rw [← two_opow_log_add ha₀, ← NatOrdinal.two_opow_log_add ha₀, ← two_opow_log_add hb₀,
+    ← NatOrdinal.two_opow_log_add hb₀]
   simp_rw [ha, hb, of_zero, NatOrdinal.of_zero, add_zero]
   -- Using `mul_le_nmul_natCast`, we can in fact assume `a`, `b` are powers of `ω`.
   obtain ⟨m, hm⟩ := Ordinal.lt_omega0.1 (mod_lt (log 2 a) omega0_ne_zero)
@@ -123,8 +123,10 @@ theorem mul_le_nmul' (a b : Ordinal) : (∗a * ∗b).val ≤ (NatOrdinal.of a * 
     -- closed under natural multiplication.
     apply mul_le_of_forall_ne
     intro c hc d hd
-    cases c with | of c
-    cases d with | of d
+    cases c with
+    | of c
+    cases d with
+    | of d
     rw [of.lt_iff_lt] at hc hd
     have H₁ := hc.trans_le IHa
     have H₂ := hd.trans_le IHb
@@ -140,12 +142,12 @@ theorem mul_le_nmul' (a b : Ordinal) : (∗a * ∗b).val ≤ (NatOrdinal.of a * 
       rw [NatOrdinal.val_wpow, of.lt_iff_lt, NatOrdinal.val_lt_iff]
       apply NatOrdinal.add_lt_wpow
       all_goals
-      · rw [NatOrdinal.of_lt_iff]
-        apply (mul_le_nmul' ..).trans_lt
-        rw [NatOrdinal.val.lt_iff_lt, NatOrdinal.wpow_add, NatOrdinal.of_omega0_opow]
-        first | rw [mul_lt_mul_iff_left₀] | rw [mul_lt_mul_iff_right₀]
-        · rwa [← NatOrdinal.of_omega0_opow, NatOrdinal.of.lt_iff_lt]
-        · exact NatOrdinal.wpow_pos _
+        · rw [NatOrdinal.of_lt_iff]
+          apply (mul_le_nmul' ..).trans_lt
+          rw [NatOrdinal.val.lt_iff_lt, NatOrdinal.wpow_add, NatOrdinal.of_omega0_opow]
+          first | rw [mul_lt_mul_iff_left₀] | rw [mul_lt_mul_iff_right₀]
+          · rwa [← NatOrdinal.of_omega0_opow, NatOrdinal.of.lt_iff_lt]
+          · exact NatOrdinal.wpow_pos _
     · rw [NatOrdinal.of_lt_iff]
       apply (mul_le_nmul' ..).trans_lt
       rw [NatOrdinal.val.lt_iff_lt, NatOrdinal.wpow_add]
@@ -169,8 +171,8 @@ theorem IsRing.omega0_omega0_opow (x : Ordinal) : IsRing (∗(ω ^ ω ^ x)) wher
   __ := IsGroup.omega0_opow _
 
 theorem IsRing.opow_omega0 {x : Ordinal} (hx : 1 < x) : IsRing (∗(x ^ ω)) := by
-  obtain (hx' | ⟨y, hy⟩) := isPrincipal_mul_iff_le_two_or_omega0_opow_opow.1 <|
-    isPrincipal_mul_opow_omega0 hx
+  obtain (hx' | ⟨y, hy⟩) :=
+    isPrincipal_mul_iff_le_two_or_omega0_opow_opow.1 <| isPrincipal_mul_opow_omega0 hx
   · absurd hx'.not_gt
     apply (natCast_lt_omega0 2).trans_le
     conv_lhs => rw [← natCast_opow_omega0 one_lt_two]
