@@ -178,15 +178,13 @@ instance : NoTopOrder Simplicity where
       apply eq_of_ge_of_length_le hs
       simp
 
-<<<<<<< HEAD
 theorem length_strictMono : StrictMono fun x : Simplicity ↦ x.val.length := fun _ _ h ↦
   (eq_or_length_lt_of_le h.le).resolve_left h.ne
 
 theorem length_monotone : Monotone fun x : Simplicity ↦ x.val.length := length_strictMono.monotone
-=======
+
 instance : WellFoundedLT Simplicity :=
   Subrelation.wf @length_strictMono (InvImage.wf _ wellFounded_lt)
->>>>>>> update2
 
 /-! ## Infimum -/
 
