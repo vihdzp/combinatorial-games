@@ -16,90 +16,81 @@ import Mathlib.Data.Set.Finite.Lattice
 # Birthdays of games
 
 There are two related but distinct notions of a birthday within combinatorial game theory. One is
-the birthday of an `IGame`, which represents the "step" at which it is constructed. We define it
-recursively as the least ordinal larger than the birthdays of its left and right options. On the
-other hand, the birthday of a `Game` is the smallest birthday among all `IGame`s that quotient to
-it.
+the birthday of an {name}`IGame`, which represents the "step" at which it is constructed. We define
+it recursively as the least ordinal larger than the birthdays of its left and right options. On the
+other hand, the birthday of a {name}`Game` is the smallest birthday among all {name}`IGame`s that
+quotient to it.
 
-The birthday of an `IGame` can be understood as representing the depth of its game tree. Meanwhile,
-the birthday of a `Game` more closely matches Conway's original description. The lemma
-`Game.birthday_eq_iGameBirthday` links both definitions together.
+The birthday of an {name}`IGame` can be understood as representing the depth of its game tree.
+Meanwhile, the birthday of a {name}`Game` more closely matches Conway's original description. The
+lemma `Game.birthday_eq_iGameBirthday` links both definitions together.
 -/
 
 universe u
 
 open NatOrdinal Order Set
 
-/-! ### Stuff for Mathlib -/
-
-theorem ciSup_eq_bot {α : Type*} {ι : Sort*} [ConditionallyCompleteLinearOrderBot α] {f : ι → α}
-    (hf : BddAbove (range f)) : ⨆ i, f i = ⊥ ↔ ∀ i, f i = ⊥ := by
-  simpa using ciSup_le_iff' hf (a := ⊥)
-
-instance {α : Type*} [ConditionallyCompleteLinearOrderBot α] : OrderSupSet α where
-  isLUB_sSup_of_isLUB _ _ ha := isLUB_csSup' ha.bddAbove
-
-/-! ### `IGame` birthday -/
+/-! ## {name}`IGame` birthday -/
 
 public noncomputable section
 
 namespace IGame
 
-/-- The birthday of an `IGame` is inductively defined as the least strict upper bound of the
-birthdays of its options. It may be thought as the "step" in which a certain game is constructed. -/
-def birthday (x : IGame.{u}) : NatOrdinal.{u} :=
-  ⨆ p, ⨆ y : x.moves p, birthday y + 1
+/--
+The birthday of an {name}`IGame` is inductively defined as the least strict upper bound of the
+birthdays of its options. It may be thought as the "step" in which a certain game is constructed.
+-/
+def birthday (x : IGame.{u}) : NatOrdinal.{u} := ⨆ p, ⨆ y : x.moves p, birthday y + 1
 termination_by x
 decreasing_by igame_wf
 
-theorem lt_birthday_iff {x : IGame} {o : NatOrdinal} : o < x.birthday ↔
-    ∃ p y, y ∈ x.moves p ∧ o ≤ y.birthday := by
+theorem lt_birthday_iff {x : IGame} {o : NatOrdinal}
+    : o < x.birthday ↔ ∃ p y, y ∈ x.moves p ∧ o ≤ y.birthday := by
   rw [birthday]
   simp [NatOrdinal.lt_iSup_iff]
 
-theorem birthday_le_iff {x : IGame} {o : NatOrdinal} : x.birthday ≤ o ↔
-    ∀ p, ∀ y ∈ x.moves p, y.birthday < o := by
+theorem birthday_le_iff {x : IGame} {o : NatOrdinal}
+    : x.birthday ≤ o ↔ ∀ p, ∀ y ∈ x.moves p, y.birthday < o := by
   simpa using lt_birthday_iff.not
 
-theorem birthday_eq_max (x : IGame) : birthday x =
-    max (⨆ y : xᴸ, y.val.birthday + 1) (⨆ y : xᴿ, y.val.birthday + 1) := by
+theorem birthday_eq_max (x : IGame)
+    : birthday x = max (⨆ y : xᴸ, y.val.birthday + 1) (⨆ y : xᴿ, y.val.birthday + 1) := by
   apply eq_of_forall_lt_iff
   simp [lt_birthday_iff, NatOrdinal.lt_iSup_iff]
 
 @[aesop apply unsafe]
-theorem birthday_lt_of_mem_moves {p : Player} {x y : IGame} (hy : y ∈ x.moves p) :
-    y.birthday < x.birthday :=
+theorem birthday_lt_of_mem_moves {p : Player} {x y : IGame} (hy : y ∈ x.moves p)
+    : y.birthday < x.birthday :=
   lt_birthday_iff.2 ⟨p, y, hy, le_rfl⟩
 
-theorem birthday_lt_of_subposition {x y : IGame} (hy : Subposition y x) :
-    y.birthday < x.birthday := by
-  induction x using moveRecOn with | ind x ih
+theorem birthday_lt_of_subposition {x y : IGame} (hy : Subposition y x)
+    : y.birthday < x.birthday := by
+  induction x using moveRecOn with
+  | ind x ih
   obtain ⟨p, z, hz, hy⟩ := subposition_iff_exists.1 hy
   obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 hy
   · exact birthday_lt_of_mem_moves hz
   · exact (ih p z hz hy).trans (birthday_lt_of_mem_moves hz)
 
-theorem birthday_le_of_wsubposition {x y : IGame} (hy : WSubposition y x) :
-    y.birthday ≤ x.birthday := by
+theorem birthday_le_of_wsubposition {x y : IGame} (hy : WSubposition y x)
+    : y.birthday ≤ x.birthday := by
   obtain rfl | hy := wsubposition_iff_eq_or_subposition.1 hy
   · rfl
   · exact (birthday_lt_of_subposition hy).le
 
-theorem birthday_ofSets (s t : Set IGame.{u}) [Small.{u} s] [Small.{u} t] :
-    birthday !{s | t} =
-      max (sSup ((fun x => birthday x + 1) '' s)) (sSup ((fun x => birthday x + 1) '' t)) := by
+theorem birthday_ofSets (s t : Set IGame.{u}) [Small.{u} s] [Small.{u} t]
+    : birthday !{s | t}
+      = max (sSup ((fun x => birthday x + 1) '' s)) (sSup ((fun x => birthday x + 1) '' t)) := by
   rw [birthday_eq_max, moves_left_ofSets, moves_right_ofSets]
   simp [iSup, image_eq_range]
 
-theorem birthday_ofSets' (st : Player → Set IGame.{u})
-    [Small.{u} (st .left)] [Small.{u} (st .right)] :
-    birthday !{st} = sSup ((fun x => birthday x + 1) '' iUnion st) := by
-  rw [ofSets_eq_ofSets_cases, birthday_ofSets, Set.image_iUnion,
-    ← Set.sUnion_range, Player.range_eq, sUnion_pair,
-    csSup_union' (bddAbove_of_small _) (bddAbove_of_small _)]
+theorem birthday_ofSets' (st : Player → Set IGame.{u}) [∀ p, Small.{u} (st p)]
+    : birthday !{st} = sSup ((fun x => birthday x + 1) '' iUnion st) := by
+  rw [ofSets_eq_ofSets_cases, birthday_ofSets, Set.image_iUnion, ← Set.sUnion_range,
+    Player.range_eq, sUnion_pair, csSup_union' (bddAbove_of_small _) (bddAbove_of_small _)]
 
-theorem birthday_ofSets_const (s : Set IGame.{u}) [Small.{u} s] :
-    birthday !{fun _ ↦ s} = sSup ((fun x => birthday x + 1) '' s) := by
+theorem birthday_ofSets_const (s : Set IGame.{u}) [Small.{u} s]
+    : birthday !{fun _ ↦ s} = sSup ((fun x => birthday x + 1) '' s) := by
   rw [ofSets_eq_ofSets_cases, birthday_ofSets, max_self]
 
 @[simp]
@@ -107,9 +98,12 @@ theorem birthday_eq_zero {x : IGame} : birthday x = 0 ↔ x = 0 := by
   rw [birthday]
   simp [iSup_eq_zero_iff, IGame.ext_iff, eq_empty_iff_forall_notMem]
 
-@[simp] theorem birthday_zero : birthday 0 = 0 := by simp
-@[simp] theorem birthday_one : birthday 1 = 1 := by rw [one_def, birthday_ofSets]; simp
-@[simp] theorem birthday_star : birthday ⋆ = 1 := by rw [star, birthday_ofSets_const]; simp
+@[simp]
+theorem birthday_zero : birthday 0 = 0 := by simp
+@[simp]
+theorem birthday_one : birthday 1 = 1 := by rw [one_def, birthday_ofSets]; simp
+@[simp]
+theorem birthday_star : birthday ⋆ = 1 := by rw [star, birthday_ofSets_const]; simp
 
 @[simp]
 theorem birthday_half : birthday ½ = 2 := by
@@ -133,7 +127,8 @@ theorem birthday_neg (x : IGame) : (-x).birthday = x.birthday := by
   rw [or_comm]
   congr! 3
   all_goals
-    dsimp; rw [and_congr_right]
+    dsimp
+    rw [and_congr_right]
     intro h
     rw [birthday_neg]
 termination_by x
@@ -160,8 +155,7 @@ theorem neg_toIGame_birthday_le (x : IGame) : -x.birthday.toIGame ≤ x := by
   simpa [IGame.neg_le] using le_toIGame_birthday (-x)
 
 /-- A game without right options is equivalent to an ordinal. -/
-theorem equiv_ordinal_of_right_eq_empty {x : IGame} (hx : xᴿ = ∅) :
-    ∃ o : NatOrdinal, x ≈ o := by
+theorem equiv_ordinal_of_right_eq_empty {x : IGame} (hx : xᴿ = ∅) : ∃ o : NatOrdinal, x ≈ o := by
   obtain ⟨o, ho, ho'⟩ := wellFounded_lt.has_min {o : NatOrdinal | x ≤ o} ⟨_, x.le_toIGame_birthday⟩
   use o
   apply equiv_of_forall_lf
@@ -172,8 +166,8 @@ theorem equiv_ordinal_of_right_eq_empty {x : IGame} (hx : xᴿ = ∅) :
   · simp
 
 /-- A game without left options is equivalent to the negative of an ordinal. -/
-theorem equiv_neg_ordinal_of_left_eq_empty {x : IGame} (hx : xᴸ = ∅) :
-    ∃ o : NatOrdinal, x ≈ -o := by
+theorem equiv_neg_ordinal_of_left_eq_empty {x : IGame} (hx : xᴸ = ∅)
+    : ∃ o : NatOrdinal, x ≈ -o := by
   simpa [hx, ← IGame.neg_equiv] using equiv_ordinal_of_right_eq_empty (x := -x)
 
 @[simp]
@@ -205,8 +199,7 @@ theorem birthday_natCast : ∀ n : ℕ, birthday n = n
   | n + 1 => by simp_rw [Nat.cast_add_one, birthday_add, birthday_natCast, birthday_one]
 
 @[simp]
-theorem birthday_ofNat (n : ℕ) [n.AtLeastTwo] : birthday ofNat(n) = n :=
-  birthday_natCast n
+theorem birthday_ofNat (n : ℕ) [n.AtLeastTwo] : birthday ofNat(n) = n := birthday_natCast n
 
 @[simp, norm_cast]
 theorem birthday_intCast (n : ℤ) : birthday n = n.natAbs := by
@@ -227,11 +220,12 @@ instance small_setOfPred_birthday_lt (o : NatOrdinal.{u}) : Small.{u} {x | birth
   induction o using SuccOrder.prelimitRecOn with
   | succ o _ ih =>
     apply small_subset
-      (s := range fun s : Set {x | birthday x < o} × Set {x | birthday x < o} ↦
-        (!{s.1 | ↑s.2} : IGame))
+      (s :=
+        range fun s : Set {x | birthday x < o} × Set {x | birthday x < o} ↦ (!{s.1 | ↑s.2} : IGame))
     refine fun x hx ↦ ⟨((↑) ⁻¹' xᴸ, (↑) ⁻¹' xᴿ), ?_⟩
     simp_rw [lt_succ_iff, birthday_le_iff] at hx
-    ext p; cases p <;> simp_all
+    ext p
+    cases p <;> simp_all
   | isSuccPrelimit o ho ih =>
     convert @small_biUnion _ _ (Iio o) _ (fun i _ => {x : IGame.{u} | x.birthday < i}) ih with x
     rw [Set.mem_eq_mem, mem_ofPred_eq, ho.lt_iff_nonempty_Ioo, Set.Nonempty]
@@ -241,35 +235,39 @@ instance small_setOfPred_birthday_lt (o : NatOrdinal.{u}) : Small.{u} {x | birth
 instance small_setOfPred_birthday_le (o : NatOrdinal.{u}) : Small.{u} {x | birthday x ≤ o} := by
   simpa using small_setOfPred_birthday_lt (o + 1)
 
-/-! #### Short games -/
+/-! ### Short games -/
 
 /-- The finset of all games with birthday ≤ n. -/
 noncomputable def birthdayFinset : ℕ → Finset IGame.{u}
   | 0 => {0}
-  | n + 1 => ((birthdayFinset n).powerset ×ˢ (birthdayFinset n).powerset).map
-    ⟨fun a => !{a.1 | a.2}, fun a b hab => by aesop⟩
+  | n + 1 =>
+    ((birthdayFinset n).powerset ×ˢ (birthdayFinset n).powerset).map
+      ⟨fun a => !{a.1 | a.2}, fun a b hab => by aesop⟩
 
-@[simp] theorem birthdayFinset_zero : birthdayFinset 0 = {0} := (rfl)
+@[simp]
+theorem birthdayFinset_zero : birthdayFinset 0 = {0} := (rfl)
 
-theorem mem_birthdayFinset_succ {x : IGame} {n : ℕ} : x ∈ birthdayFinset (n + 1) ↔
-    ∃ l r, (l ⊆ birthdayFinset n ∧ r ⊆ birthdayFinset n) ∧ !{l | r} = x := by
+theorem mem_birthdayFinset_succ {x : IGame} {n : ℕ}
+    : x ∈ birthdayFinset (n + 1)
+      ↔ ∃ l r, (l ⊆ birthdayFinset n ∧ r ⊆ birthdayFinset n) ∧ !{l | r} = x := by
   simp [birthdayFinset]
   rfl
 
-theorem birthdayFinset_one :
-    birthdayFinset 1 = ⟨[0, 1, -1, ⋆], by aesop (add simp [IGame.ext_iff])⟩ := by
+theorem birthdayFinset_one
+    : birthdayFinset 1 = ⟨[0, 1, -1, ⋆], by aesop (add simp [IGame.ext_iff])⟩ := by
   ext
   rw [mem_birthdayFinset_succ]
   aesop (add simp [IGame.ext_iff])
 
 @[simp]
-theorem card_birthdayFinset (n : ℕ) :
-    (birthdayFinset.{u} (n + 1)).card = 4 ^ (birthdayFinset.{u} n).card := by
+theorem card_birthdayFinset (n : ℕ)
+    : (birthdayFinset.{u} (n + 1)).card = 4 ^ (birthdayFinset.{u} n).card := by
   rw [birthdayFinset, Finset.card_map, Finset.card_product, Finset.card_powerset, ← mul_pow]
   rfl
 
-theorem mem_birthdayFinset_of_mem_moves {p : Player} {x y : IGame}
-    {n : ℕ} (hnx : x ∈ birthdayFinset (n + 1)) (hy : y ∈ x.moves p) : y ∈ birthdayFinset n := by
+theorem mem_birthdayFinset_of_mem_moves
+    {p : Player} {x y : IGame} {n : ℕ} (hnx : x ∈ birthdayFinset (n + 1)) (hy : y ∈ x.moves p)
+    : y ∈ birthdayFinset n := by
   rw [mem_birthdayFinset_succ] at hnx
   aesop
 
@@ -327,30 +325,28 @@ theorem birthday_eq_one {x : IGame} : x.birthday = 1 ↔ x = 1 ∨ x = -1 ∨ x 
 
 end IGame
 
-/-! ### `Game` birthday -/
+/-! ## {name}`Game` birthday -/
 
 namespace Game
 
-/-- The birthday of a game is defined as the least birthday among all pre-games that define it. -/
-noncomputable def birthday (x : Game.{u}) : NatOrdinal.{u} :=
-  sInf (IGame.birthday '' (mk ⁻¹' {x}))
+/-- The birthday of a game is defined as the least birthday among all game forms that define it. -/
+noncomputable def birthday (x : Game.{u}) : NatOrdinal.{u} := sInf (IGame.birthday '' (mk ⁻¹' {x}))
 
-theorem birthday_eq_iGameBirthday (x : Game) :
-    ∃ y : IGame, Game.mk y = x ∧ y.birthday = birthday x := by
+theorem birthday_eq_iGameBirthday (x : Game)
+    : ∃ y : IGame, Game.mk y = x ∧ y.birthday = birthday x := by
   refine csInf_mem (s := IGame.birthday '' (mk ⁻¹' {x})) (image_nonempty.2 ?_)
   exact ⟨_, x.out_eq⟩
 
-theorem birthday_mk_le (x : IGame) : birthday (mk x) ≤ x.birthday :=
-  csInf_le' ⟨x, rfl, rfl⟩
+theorem birthday_mk_le (x : IGame) : birthday (mk x) ≤ x.birthday := csInf_le' ⟨x, rfl, rfl⟩
 
-theorem le_birthday_iff {x : Game} {o : NatOrdinal} :
-    o ≤ x.birthday ↔ ∀ y, mk y = x → o ≤ y.birthday :=
-  ⟨fun hx y hy => hx.trans (hy ▸ (birthday_mk_le y)),
-    fun h => (birthday_eq_iGameBirthday x).elim fun y hy => (h y hy.1).trans_eq hy.2⟩
+theorem le_birthday_iff {x : Game} {o : NatOrdinal}
+    : o ≤ x.birthday ↔ ∀ y, mk y = x → o ≤ y.birthday := ⟨
+  fun hx y hy => hx.trans (hy ▸ (birthday_mk_le y)),
+  fun h => (birthday_eq_iGameBirthday x).elim fun y hy => (h y hy.1).trans_eq hy.2
+⟩
 
 @[simp]
-theorem birthday_zero : birthday 0 = 0 := by
-  simpa using birthday_mk_le 0
+theorem birthday_zero : birthday 0 = 0 := by simpa using birthday_mk_le 0
 
 @[simp]
 theorem birthday_eq_zero {x : Game} : birthday x = 0 ↔ x = 0 := by
@@ -383,12 +379,10 @@ theorem birthday_toGame (o : NatOrdinal) : birthday o.toGame = o := by
   · simpa using o.toGame.le_toGame_birthday
 
 @[simp, norm_cast]
-theorem birthday_natCast (n : ℕ) : birthday n = n := by
-  simpa using birthday_toGame n
+theorem birthday_natCast (n : ℕ) : birthday n = n := by simpa using birthday_toGame n
 
 @[simp]
-theorem birthday_ofNat (n : ℕ) [n.AtLeastTwo] : birthday ofNat(n) = n :=
-  birthday_natCast n
+theorem birthday_ofNat (n : ℕ) [n.AtLeastTwo] : birthday ofNat(n) = n := birthday_natCast n
 
 @[simp, norm_cast]
 theorem birthday_intCast (n : ℤ) : birthday n = n.natAbs := by
@@ -397,8 +391,7 @@ theorem birthday_intCast (n : ℤ) : birthday n = n.natAbs := by
   | neg ih n => rw [Int.cast_neg, birthday_neg, Int.natAbs_neg, ih]
 
 @[simp]
-theorem birthday_one : birthday 1 = 1 := by
-  simpa using birthday_natCast 1
+theorem birthday_one : birthday 1 = 1 := by simpa using birthday_natCast 1
 
 theorem birthday_star : birthday (Game.mk ⋆) = 1 := by
   apply le_antisymm
@@ -406,18 +399,17 @@ theorem birthday_star : birthday (Game.mk ⋆) = 1 := by
   · rw [one_le_iff_ne_zero, birthday_eq_zero.ne]
     exact IncompRel.ne (r := (· ≤ ·)) IGame.star_fuzzy_zero
 
-theorem birthday_ofSets_le' {st : Player → Set Game.{u}}
-    [Small.{u} (st .left)] [Small.{u} (st .right)] :
-    birthday !{st} ≤ sSup ((fun x => birthday x + 1) '' iUnion st) := by
+theorem birthday_ofSets_le' {st : Player → Set Game.{u}} [∀ p, Small.{u} (st p)]
+    : birthday !{st} ≤ sSup ((fun x => birthday x + 1) '' iUnion st) := by
   choose f hf hfb using birthday_eq_iGameBirthday
   calc
     _ = _ := by simp_rw [mk_ofSets', image_image, hf, Set.image_id']
     _ ≤ _ := birthday_mk_le !{fun p => f '' st p}
     _ = _ := by simp_rw [IGame.birthday_ofSets', Set.image_iUnion, Set.image_image, hfb]
 
-theorem birthday_ofSets_le {s t : Set Game.{u}} [Small.{u} s] [Small.{u} t] :
-    birthday !{s | t} ≤
-      max (sSup ((fun x => birthday x + 1) '' s)) (sSup ((fun x => birthday x + 1) '' t)) := by
+theorem birthday_ofSets_le {s t : Set Game.{u}} [Small.{u} s] [Small.{u} t]
+    : birthday !{s | t}
+      ≤ max (sSup ((fun x => birthday x + 1) '' s)) (sSup ((fun x => birthday x + 1) '' t)) := by
   grw [birthday_ofSets_le']
   rw [← sUnion_range, Player.range_cases, sUnion_pair, Set.image_union,
     csSup_union' (bddAbove_of_small _) (bddAbove_of_small _)]
@@ -431,8 +423,8 @@ theorem birthday_add_le (x y : Game) : (x + y).birthday ≤ x.birthday + y.birth
 theorem birthday_sub_le (x y : Game) : (x - y).birthday ≤ x.birthday + y.birthday := by
   simpa [sub_eq_add_neg] using birthday_add_le x (-y)
 
-theorem mk_ofPred_birthday_lt (o : NatOrdinal) :
-    mk '' {x | x.birthday < o} = {x | x.birthday < o} := by
+theorem mk_ofPred_birthday_lt (o : NatOrdinal)
+    : mk '' {x | x.birthday < o} = {x | x.birthday < o} := by
   ext x
   constructor
   · revert x
@@ -442,8 +434,8 @@ theorem mk_ofPred_birthday_lt (o : NatOrdinal) :
     refine ⟨x, ?_, rfl⟩
     rwa [mem_ofPred, hxb]
 
-theorem mk_ofPred_birthday_le (o : NatOrdinal) :
-    mk '' {x | x.birthday ≤ o} = {x | x.birthday ≤ o} := by
+theorem mk_ofPred_birthday_le (o : NatOrdinal)
+    : mk '' {x | x.birthday ≤ o} = {x | x.birthday ≤ o} := by
   simpa using mk_ofPred_birthday_lt (o + 1)
 
 theorem birthday_le_one {x : Game} : birthday x ≤ 1 ↔ x = 0 ∨ x = 1 ∨ x = -1 ∨ x = mk ⋆ := by

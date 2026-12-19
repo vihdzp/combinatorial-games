@@ -17,7 +17,7 @@ import CombinatorialGames.Tactic.Register
 import Mathlib.Logic.Hydra
 
 /-!
-# Combinatorial (pre-)games
+# Combinatorial game forms
 
 The basic theory of combinatorial games, following Conway's book `On Numbers and Games`.
 
@@ -33,7 +33,7 @@ to express this on their own. See the docstring on `GameFunctor` for more inform
 We are also interested in further quotients of `IGame`. The quotient of games under equivalence
 `x ≈ y ↔ x ≤ y ∧ y ≤ x`, which in the literature is often what is meant by a "combinatorial game",
 is defined as `Game` in `CombinatorialGames.Game.Basic`. The surreal numbers `Surreal` are defined
-as a quotient (of a subtype) of games in `CombinatorialGames.Surreal.Basic`.
+as a quotient (of a subtype) of games in {module -checked}`CombinatorialGames.Surreal.Basic`.
 
 ## Conway induction
 
@@ -47,10 +47,10 @@ the explicit recursion principles `IGame.ofSetsRecOn` or `IGame.moveRecOn`.
 
 ## Order properties
 
-Pregames have both a `≤` and a `<` relation, satisfying the properties of a `Preorder`. The relation
-`0 < x` means that `x` can always be won by Left, while `0 ≤ x` means that `x` can be won by Left as
-the second player. Likewise, `x < 0` means that `x` can always be won by Right, while `x ≤ 0` means
-that `x` can be won by Right as the second player.
+Pregames have both a `≤` and a `<` relation, satisfying the properties of a {name}`Preorder`. The
+relation `0 < x` means that `x` can always be won by Left, while `0 ≤ x` means that `x` can be won
+by Left as the second player. Likewise, `x < 0` means that `x` can always be won by Right, while
+`x ≤ 0` means that `x` can be won by Right as the second player.
 
 Note that we don't actually prove these characterizations. Indeed, in Conway's setup, combinatorial
 game theory can be done entirely without the concept of a strategy. For instance, `IGame.zero_le`
@@ -71,19 +71,20 @@ Most of the usual arithmetic operations can be defined for games. Addition is de
 defined by `-!{s | t} = !{-t | -s}`.
 
 The order structures interact in the expected way with arithmetic. In particular, `Game` is an
-`OrderedAddCommGroup`. Meanwhile, `IGame` satisfies the slightly weaker axioms of a
-`SubtractionCommMonoid`, since the equation `x - x = 0` is only true up to equivalence.
+ordered commutative group ({name}`AddCommGroup` + {name}`IsOrderedAddMonoid`). Meanwhile, `IGame`
+satisfies the slightly weaker axioms of a commutative subtraction monoid
+({name}`SubtractionCommMonoid`), since the equation `x - x = 0` is only true up to equivalence.
 -/
 
-public theorem Relation.transGen_iff_exists {α : Type*} {r : α → α → Prop} {x y : α} :
-    Relation.TransGen r x y ↔ ∃ z, r z y ∧ (x = z ∨ TransGen r x z) := by
+public theorem Relation.transGen_iff_exists {α : Type*} {r : α → α → Prop} {x y : α}
+    : Relation.TransGen r x y ↔ ∃ z, r z y ∧ (x = z ∨ TransGen r x z) := by
   rw [transGen_iff]
   simp [and_or_left, exists_or, and_comm]
 
 open Pointwise in
 @[simp]
-theorem subsingleton_neg {α : Type*} [InvolutiveNeg α] {s : Set α} :
-    (-s).Subsingleton ↔ s.Subsingleton := by
+theorem subsingleton_neg {α : Type*} [InvolutiveNeg α] {s : Set α}
+    : (-s).Subsingleton ↔ s.Subsingleton := by
   rw [← Set.image_neg_eq_neg, Set.subsingleton_image_iff]
   simp
 
@@ -94,37 +95,40 @@ open Set Pointwise
 -- Computations can be performed through the `game_cmp` tactic.
 public noncomputable section
 
-/-! ### Game moves -/
+/-! ## Game moves -/
 
-/-- Well-founded games up to identity.
+/--
+Well-founded games up to identity.
 
-`IGame` uses the set-theoretic notion of equality on games, meaning that two `IGame`s are equal
-exactly when their left and right sets of options are.
+{name}`IGame` uses the set-theoretic notion of equality on games, meaning that two {name}`IGame`s
+are equal exactly when their left and right sets of options are.
 
 This is not the same equivalence as used broadly in combinatorial game theory literature, as a game
 like `{0, 1 | 0}` is not *identical* to `{1 | 0}`, despite being equivalent. However, many theorems
 can be proven over the 'identical' equivalence relation, and the literature may occasionally
 specifically use the 'identical' equivalence relation for this reason. The quotient `Game` of games
-up to equality is defined in `CombinatorialGames.Game.Basic`.
+up to equality is defined in {module -checked}`CombinatorialGames.Game.Basic`.
 
-More precisely, `IGame` is the inductive type for the single constructor
+More precisely, {name}`IGame` is the inductive type for the single constructor
 
 ```
   | ofSets (s t : Set IGame.{u}) [Small.{u} s] [Small.{u} t] : IGame.{u}
 ```
 
 (though for technical reasons it's not literally defined as such). A consequence of this is that
-there is no infinite line of play. See `LGame` for a definition of loopy games. -/
-def IGame : Type (u + 1) :=
-  QPF.Fix GameFunctor
+there is no infinite line of play. See `LGame` for a definition of loopy games.
+-/
+def IGame : Type (u + 1) := QPF.Fix GameFunctor
 
 namespace IGame
 export Player (left right)
 
-/-- Construct an `IGame` from its left and right sets.
+/--
+Construct an {name}`IGame` from its left and right sets.
 
 This function is regrettably noncomputable. Among other issues, sets simply do not carry data in
-Lean. To perform computations on `IGame` we can instead make use of the `game_cmp` tactic. -/
+Lean. To perform computations on {name}`IGame` we can instead make use of the `game_cmp` tactic.
+-/
 @[no_expose]
 instance : OfSets IGame fun _ ↦ True where
   ofSets st _ := QPF.Fix.mk ⟨st, by rintro (_ | _) <;> assumption⟩
@@ -141,8 +145,8 @@ scoped notation:max x:max "ᴿ" => moves right x
 instance (p : Player) (x : IGame.{u}) : Small.{u} (x.moves p) := x.dest.prop p
 
 @[simp, game_cmp]
-theorem moves_ofSets (p) (st : Player → Set IGame) [Small.{u} (st left)] [Small.{u} (st right)] :
-    !{st}.moves p = st p := by
+theorem moves_ofSets (p) (st : Player → Set IGame) [Small.{u} (st left)] [Small.{u} (st right)]
+    : !{st}.moves p = st p := by
   dsimp [ofSets, moves]
   -- TODO: avoid `erw`
   erw [QPF.Fix.dest_mk]
@@ -162,37 +166,40 @@ theorem moves_left_ofSets (s t : Set IGame) [Small.{u} s] [Small.{u} t] : !{s | 
 theorem moves_right_ofSets (s t : Set IGame) [Small.{u} s] [Small.{u} t] : !{s | t}ᴿ = t :=
   moves_ofSets ..
 
-/-- Two `IGame`s are equal when their move sets are.
+/--
+Two {name}`IGame`s are equal when their move sets are.
 
-For the weaker but more common notion of equivalence where `x = y` if `x ≤ y` and `y ≤ x`,
-use `Game`. -/
+For the weaker but more common notion of equivalence where `x = y` if `x ≤ y` and `y ≤ x`, use
+`Game`.
+-/
 @[ext]
-theorem ext {x y : IGame.{u}} (h : ∀ p, x.moves p = y.moves p) :
-    x = y := by
+theorem ext {x y : IGame.{u}} (h : ∀ p, x.moves p = y.moves p) : x = y := by
   rw [← ofSets_moves x, ← ofSets_moves y]
   simp_rw [funext h]
 
 @[simp]
-theorem ofSets_inj' {st₁ st₂ : Player → Set IGame}
-    [Small (st₁ left)] [Small (st₁ right)] [Small (st₂ left)] [Small (st₂ right)] :
-    !{st₁} = !{st₂} ↔ st₁ = st₂ := by
+theorem ofSets_inj'
+    {st₁ st₂ : Player → Set IGame}
+    [Small (st₁ left)] [Small (st₁ right)] [Small (st₂ left)] [Small (st₂ right)]
+    : !{st₁} = !{st₂} ↔ st₁ = st₂ := by
   simp_rw [IGame.ext_iff, moves_ofSets, funext_iff]
 
-theorem ofSets_inj {s₁ s₂ t₁ t₂ : Set IGame} [Small s₁] [Small s₂] [Small t₁] [Small t₂] :
-    !{s₁ | t₁} = !{s₂ | t₂} ↔ s₁ = s₂ ∧ t₁ = t₂ := by
+theorem ofSets_inj {s₁ s₂ t₁ t₂ : Set IGame} [Small s₁] [Small s₂] [Small t₁] [Small t₂]
+    : !{s₁ | t₁} = !{s₂ | t₂} ↔ s₁ = s₂ ∧ t₁ = t₂ := by
   simp
 
-/-- A (proper) subposition is any game reachable a nonempty sequence of
-(not necessarily alternating) left and right moves. -/
-def Subposition : IGame → IGame → Prop :=
-  Relation.TransGen fun x y => x ∈ ⋃ p, y.moves p
+/--
+A (proper) subposition is any game reachable a nonempty sequence of
+(not necessarily alternating) left and right moves.
+-/
+def Subposition : IGame → IGame → Prop := Relation.TransGen fun x y => x ∈ ⋃ p, y.moves p
 
 @[aesop unsafe apply 50%]
 theorem Subposition.of_mem_moves {p} {x y : IGame} (h : x ∈ y.moves p) : Subposition x y :=
   Relation.TransGen.single (Set.mem_iUnion_of_mem p h)
 
-theorem Subposition.trans {x y z : IGame} (h₁ : Subposition x y) (h₂ : Subposition y z) :
-    Subposition x z :=
+theorem Subposition.trans {x y z : IGame} (h₁ : Subposition x y) (h₂ : Subposition y z)
+    : Subposition x z :=
   Relation.TransGen.trans h₁ h₂
 
 instance : IsTrans _ Subposition := inferInstanceAs (IsTrans _ (Relation.TransGen _))
@@ -213,25 +220,28 @@ instance wellFounded_subposition : WellFounded Subposition := by
   obtain ⟨_, ⟨_, h⟩, _, rfl⟩ := hy
   exact h
 
--- We make no use of `IGame`'s definition from a `QPF` after this point.
+-- We make no use of {name}`IGame`'s definition from a `QPF` after this point.
 attribute [irreducible] IGame
 
 instance : WellFoundedRelation IGame := ⟨Subposition, wellFounded_subposition⟩
 
-theorem Subposition.irrefl (x : IGame) : ¬Subposition x x := _root_.irrefl x
+theorem Subposition.irrefl (x : IGame) : ¬ Subposition x x := _root_.irrefl x
 
-theorem self_notMem_moves (p : Player) (x : IGame) : x ∉ x.moves p :=
-  fun hx ↦ Subposition.irrefl x (.of_mem_moves hx)
+theorem self_notMem_moves (p : Player) (x : IGame) : x ∉ x.moves p := fun hx ↦
+  Subposition.irrefl x (.of_mem_moves hx)
 
-/-- `WSubposition x y` means that `x` is reachable from `y` by a sequence of moves.
-It is the non-strict version of `Subposition`. -/
+/--
+`WSubposition x y` means that `x` is reachable from `y` by a sequence of moves.
+It is the non-strict version of `Subposition`.
+-/
 def WSubposition (x y : IGame) : Prop := x = y ∨ Subposition x y
 
-theorem wsubposition_iff_eq_or_subposition {x y : IGame} :
-    WSubposition x y ↔ x = y ∨ Subposition x y := .rfl
+theorem wsubposition_iff_eq_or_subposition {x y : IGame}
+    : WSubposition x y ↔ x = y ∨ Subposition x y :=
+  .rfl
 
-theorem subposition_iff_exists {x y : IGame} : Subposition x y ↔
-    ∃ p, ∃ z ∈ y.moves p, WSubposition x z := by
+theorem subposition_iff_exists {x y : IGame}
+    : Subposition x y ↔ ∃ p, ∃ z ∈ y.moves p, WSubposition x z := by
   unfold WSubposition Subposition
   rw [Relation.transGen_iff_exists]
   simp_rw [mem_iUnion, ← exists_and_right, and_or_left]
@@ -241,23 +251,25 @@ theorem subposition_iff_exists {x y : IGame} : Subposition x y ↔
 instance small_setOfPred_wsubposition (x : IGame.{u}) : Small.{u} {y | WSubposition y x} :=
   small_insert x {y | Subposition y x}
 
-@[simp, refl] theorem WSubposition.refl (x : IGame) : WSubposition x x := .inl rfl
+@[simp, refl]
+theorem WSubposition.refl (x : IGame) : WSubposition x x := .inl rfl
 theorem WSubposition.rfl {x : IGame} : WSubposition x x := .refl x
 theorem wsubposition_of_eq {x y : IGame} (hxy : x = y) : WSubposition x y := hxy ▸ .rfl
 
-theorem wsubposition_of_subposition {x y : IGame} (h : Subposition x y) :
-    WSubposition x y := .inr h
+theorem wsubposition_of_subposition {x y : IGame} (h : Subposition x y) : WSubposition x y := .inr h
 
 alias Subposition.wsubposition := wsubposition_of_subposition
 
-theorem subposition_of_wsubposition_of_subposition {x y z : IGame}
-    (hxy : WSubposition x y) (hyz : Subposition y z) : Subposition x z := by
+theorem subposition_of_wsubposition_of_subposition
+    {x y z : IGame} (hxy : WSubposition x y) (hyz : Subposition y z)
+    : Subposition x z := by
   obtain rfl | hxy := hxy
   · exact hyz
   · exact hxy.trans hyz
 
-theorem subposition_of_subposition_of_wsubposition {x y z : IGame}
-    (hxy : Subposition x y) (hyz : WSubposition y z) : Subposition x z := by
+theorem subposition_of_subposition_of_wsubposition
+    {x y z : IGame} (hxy : Subposition x y) (hyz : WSubposition y z)
+    : Subposition x z := by
   obtain rfl | hyz := hyz
   · exact hxy
   · exact hxy.trans hyz
@@ -267,8 +279,9 @@ alias Subposition.trans_wsubposition' := subposition_of_wsubposition_of_subposit
 alias Subposition.trans_wsubposition := subposition_of_subposition_of_wsubposition
 alias WSubposition.trans_subposition' := subposition_of_subposition_of_wsubposition
 
-@[trans] theorem wsubposition_trans {x y z : IGame}
-    (hxy : WSubposition x y) (hyz : WSubposition y z) : WSubposition x z := by
+@[trans]
+theorem wsubposition_trans {x y z : IGame} (hxy : WSubposition x y) (hyz : WSubposition y z)
+    : WSubposition x z := by
   obtain rfl | hyz := hyz
   · exact hxy
   · exact (hxy.trans_subposition hyz).wsubposition
@@ -280,17 +293,19 @@ instance : Trans WSubposition Subposition Subposition := ⟨WSubposition.trans_s
 instance : Trans Subposition WSubposition Subposition := ⟨Subposition.trans_wsubposition⟩
 instance : Trans WSubposition WSubposition WSubposition := ⟨WSubposition.trans⟩
 
-theorem not_subposition_of_wsubposition {x y : IGame} (hxy : WSubposition x y) :
-    ¬Subposition y x := fun hyx => Subposition.irrefl x (hxy.trans_subposition hyx)
+theorem not_subposition_of_wsubposition {x y : IGame} (hxy : WSubposition x y)
+    : ¬ Subposition y x := fun hyx =>
+  Subposition.irrefl x (hxy.trans_subposition hyx)
 
-theorem not_wsubposition_of_subposition {x y : IGame} (hxy : Subposition x y) :
-    ¬WSubposition y x := fun hyx => Subposition.irrefl x (hxy.trans_wsubposition hyx)
+theorem not_wsubposition_of_subposition {x y : IGame} (hxy : Subposition x y)
+    : ¬ WSubposition y x := fun hyx =>
+  Subposition.irrefl x (hxy.trans_wsubposition hyx)
 
 alias WSubposition.not_subposition := not_subposition_of_wsubposition
 alias Subposition.not_wsubposition := not_wsubposition_of_subposition
 
-theorem wsubposition_antisymm {x y : IGame}
-    (hxy : WSubposition x y) (hyx : WSubposition y x) : x = y :=
+theorem wsubposition_antisymm {x y : IGame} (hxy : WSubposition x y) (hyx : WSubposition y x)
+    : x = y :=
   hxy.resolve_right fun h => Subposition.irrefl x (h.trans_wsubposition hyx)
 
 alias WSubposition.antisymm := wsubposition_antisymm
@@ -298,71 +313,90 @@ alias WSubposition.antisymm := wsubposition_antisymm
 theorem wsubposition_antisymm_iff {x y : IGame} : x = y ↔ WSubposition x y ∧ WSubposition y x :=
   ⟨fun h => h ▸ ⟨.rfl, .rfl⟩, fun h => h.1.antisymm h.2⟩
 
-theorem subposition_of_wsubposition_of_ne {x y : IGame} (hw : WSubposition x y) (hne : x ≠ y) :
-    Subposition x y := hw.resolve_left hne
+theorem subposition_of_wsubposition_of_ne {x y : IGame} (hw : WSubposition x y) (hne : x ≠ y)
+    : Subposition x y :=
+  hw.resolve_left hne
 
-theorem subposition_of_wsubposition_not_wsubposition {x y : IGame}
-    (hxy : WSubposition x y) (hyx : ¬WSubposition y x) : Subposition x y :=
+theorem subposition_of_wsubposition_not_wsubposition
+    {x y : IGame} (hxy : WSubposition x y) (hyx : ¬ WSubposition y x)
+    : Subposition x y :=
   hxy.resolve_left fun h => hyx (wsubposition_of_eq h.symm)
 
-theorem subposition_iff_wsubposition_not_wsubposition {x y : IGame} :
-    Subposition x y ↔ WSubposition x y ∧ ¬WSubposition y x :=
-  ⟨fun hxy => ⟨hxy.wsubposition, hxy.not_wsubposition⟩,
-    fun h => subposition_of_wsubposition_not_wsubposition h.1 h.2⟩
+theorem subposition_iff_wsubposition_not_wsubposition {x y : IGame}
+    : Subposition x y ↔ WSubposition x y ∧ ¬ WSubposition y x := ⟨
+  fun hxy => ⟨hxy.wsubposition, hxy.not_wsubposition⟩,
+  fun h => subposition_of_wsubposition_not_wsubposition h.1 h.2
+⟩
 
-theorem WSubposition.of_mem_moves {p : Player} {x y : IGame} (hxy : x ∈ y.moves p) :
-    WSubposition x y := (Subposition.of_mem_moves hxy).wsubposition
+theorem WSubposition.of_mem_moves {p : Player} {x y : IGame} (hxy : x ∈ y.moves p)
+    : WSubposition x y :=
+  (Subposition.of_mem_moves hxy).wsubposition
 
-/-- **Conway recursion**: build data for a game by recursively building it on its
+/--
+*Conway recursion*: build data for a game by recursively building it on its
 left and right sets. You rarely need to use this explicitly, as the termination checker will handle
 things for you.
 
-See `ofSetsRecOn` for an alternate form. -/
+See `ofSetsRecOn` for an alternate form.
+-/
 @[elab_as_elim]
-def moveRecOn {motive : IGame → Sort*} (x)
-    (ind : Π x, (Π p, Π y ∈ x.moves p, motive y) → motive x) :
-    motive x :=
-  wellFounded_subposition.recursion x fun x IH ↦ ind x (fun _ _ h ↦ IH _ (.of_mem_moves h))
+def moveRecOn {motive : IGame → Sort*} (x) (ind : Π x, (Π p, Π y ∈ x.moves p, motive y) → motive x)
+    : motive x :=
+  wellFounded_subposition.fix (fun x IH ↦ ind x (fun _ _ h ↦ IH _ (.of_mem_moves h))) x
 
-theorem moveRecOn_eq {motive : IGame → Sort*} (x)
-    (ind : Π x, (Π p, Π y ∈ x.moves p, motive y) → motive x) :
-    moveRecOn x ind = ind x (fun _ y _ ↦ moveRecOn y ind) :=
+theorem moveRecOn_eq
+    {motive : IGame → Sort*} (x) (ind : Π x, (Π p, Π y ∈ x.moves p, motive y) → motive x)
+    : moveRecOn x ind = ind x (fun _ y _ ↦ moveRecOn y ind) :=
   wellFounded_subposition.fix_eq ..
 
-/-- **Conway recursion**: build data for a game by recursively building it on its
+/--
+*Conway recursion*: build data for a game by recursively building it on its
 left and right sets. You rarely need to use this explicitly, as the termination checker will handle
 things for you.
 
-See `moveRecOn` for an alternate form. -/
+See `moveRecOn` for an alternate form.
+-/
 @[elab_as_elim]
-def ofSetsRecOn {motive : IGame.{u} → Sort*} (x)
-    (ofSets : Π (s t : Set IGame) [Small s] [Small t],
-      (Π x ∈ s, motive x) → (Π x ∈ t, motive x) → motive !{s | t}) :
-    motive x :=
-  cast (by simp) <| moveRecOn (motive := fun x ↦ motive !{xᴸ | xᴿ}) x
-    fun x IH ↦ ofSets _ _
-      (fun y hy ↦ cast (by simp) (IH left y hy)) (fun y hy ↦ cast (by simp) (IH right y hy))
+def ofSetsRecOn
+    {motive : IGame.{u} → Sort*} (x)
+    (ofSets
+      : Π (s t : Set IGame) [Small s] [Small t],
+        (Π x ∈ s, motive x) → (Π x ∈ t, motive x) → motive !{s | t})
+    : motive x :=
+  cast (by simp) <| moveRecOn
+    (motive := fun x ↦ motive !{xᴸ | xᴿ})
+    x
+    fun x IH ↦
+      ofSets _ _
+        (fun y hy ↦ cast (by simp) (IH left y hy))
+        (fun y hy ↦ cast (by simp) (IH right y hy))
 
 @[simp]
-theorem ofSetsRecOn_ofSets {motive : IGame.{u} → Sort*}
+theorem ofSetsRecOn_ofSets
+    {motive : IGame.{u} → Sort*}
     (s t : Set IGame) [Small.{u} s] [Small.{u} t]
-    (ofSets : Π (s t : Set IGame) [Small s] [Small t],
-      (Π x ∈ s, motive x) → (Π x ∈ t, motive x) → motive !{s | t}) :
-    ofSetsRecOn !{s | t} ofSets =
-      ofSets _ _ (fun y _ ↦ ofSetsRecOn y ofSets) (fun y _ ↦ ofSetsRecOn y ofSets) := by
+    (ofSets
+      : Π (s t : Set IGame) [Small s] [Small t],
+        (Π x ∈ s, motive x) → (Π x ∈ t, motive x) → motive !{s | t})
+    : ofSetsRecOn !{s | t} ofSets
+      = ofSets _ _ (fun y _ ↦ ofSetsRecOn y ofSets) (fun y _ ↦ ofSetsRecOn y ofSets) := by
   rw [ofSetsRecOn, cast_eq_iff_heq, moveRecOn_eq]
   simp_rw [ofSetsRecOn]
   congr! <;> simp_all
 
-/-- Discharges proof obligations of the form `⊢ Subposition ..` arising in termination proofs
-of definitions using well-founded recursion on `IGame`. -/
+/--
+Discharges proof obligations of the form `⊢ Subposition ..` arising in termination proofs
+of definitions using well-founded recursion on {name}`IGame`.
+-/
 macro "igame_wf" config:Lean.Parser.Tactic.optConfig : tactic =>
   `(tactic| all_goals solve_by_elim $config
     [Prod.Lex.left, Prod.Lex.right, PSigma.Lex.left, PSigma.Lex.right,
     Subposition.of_mem_moves, Subposition.trans, Subtype.prop] )
 
-theorem forall_wsubposition {P : IGame → Prop} {x y : IGame} (hx : P x) (hy : WSubposition y x)
-    (H : ∀ x p, P x → ∀ y ∈ moves p x, P y) : P y := by
+theorem forall_wsubposition
+    {P : IGame → Prop} {x y : IGame}
+    (hx : P x) (hy : WSubposition y x) (H : ∀ x p, P x → ∀ y ∈ moves p x, P y)
+    : P y := by
   rw [wsubposition_iff_eq_or_subposition, subposition_iff_exists] at hy
   obtain rfl | ⟨p, z, hz, hxz⟩ := hy
   · exact hx
@@ -370,14 +404,15 @@ theorem forall_wsubposition {P : IGame → Prop} {x y : IGame} (hx : P x) (hy : 
 termination_by x
 decreasing_by igame_wf
 
-/-! ### Basic games -/
+/-! ## Basic games -/
 
 /-- The game `0 = !{∅ | ∅}`. -/
 instance : Zero IGame := ⟨!{fun _ ↦ ∅}⟩
 
 theorem zero_def : (0 : IGame) = !{fun _ ↦ ∅} := rfl
 
-@[simp, game_cmp] theorem moves_zero (p : Player) : moves p 0 = ∅ := moves_ofSets ..
+@[simp, game_cmp]
+theorem moves_zero (p : Player) : moves p 0 = ∅ := moves_ofSets ..
 
 instance : Inhabited IGame := ⟨0⟩
 
@@ -386,69 +421,76 @@ instance : One IGame := ⟨!{{0} | ∅}⟩
 
 theorem one_def : (1 : IGame) = !{{0} | ∅} := rfl
 
-@[simp, game_cmp] theorem moves_left_one : 1ᴸ = {0} := moves_left_ofSets ..
-@[simp, game_cmp] theorem moves_right_one : 1ᴿ = ∅ := moves_right_ofSets ..
+@[simp, game_cmp]
+theorem moves_left_one : 1ᴸ = {0} := moves_left_ofSets ..
+@[simp, game_cmp]
+theorem moves_right_one : 1ᴿ = ∅ := moves_right_ofSets ..
 
-/-! ### Order relations -/
+/-! ## Order relations -/
 
-/-- The less or equal relation on games.
+/--
+The less or equal relation on games.
 
-If `0 ≤ x`, then Left can win `x` as the second player. `x ≤ y` means that `0 ≤ y - x`. -/
+If `0 ≤ x`, then Left can win `x` as the second player. `x ≤ y` means that `0 ≤ y - x`.
+-/
 @[no_expose]
 instance : LE IGame where
-  le := Sym2.GameAdd.recursion wellFounded_subposition fun x y le ↦
-    (∀ z (h : z ∈ xᴸ), ¬le y z (Sym2.GameAdd.snd_fst (.of_mem_moves h))) ∧
-    (∀ z (h : z ∈ yᴿ), ¬le z x (Sym2.GameAdd.fst_snd (.of_mem_moves h)))
+  le :=
+    Sym2.GameAdd.recursion wellFounded_subposition fun x y le ↦
+      (∀ z (h : z ∈ xᴸ), ¬ le y z (Sym2.GameAdd.snd_fst (.of_mem_moves h)))
+        ∧ (∀ z (h : z ∈ yᴿ), ¬ le z x (Sym2.GameAdd.fst_snd (.of_mem_moves h)))
 
-/-- The less or fuzzy relation on games. `x ⧏ y` is notation for `¬ y ≤ x`.
+/--
+The less or fuzzy relation on games. `x ⧏ y` is notation for `¬ y ≤ x`.
 
-If `0 ⧏ x`, then Left can win `x` as the first player. `x ⧏ y` means that `0 ⧏ y - x`. -/
+If `0 ⧏ x`, then Left can win `x` as the first player. `x ⧏ y` means that `0 ⧏ y - x`.
+-/
 notation:50 x:50 " ⧏ " y:50 => ¬ y ≤ x
 recommended_spelling "lf" for "⧏" in [«term_⧏_»]
 
 /-- Definition of `x ≤ y` on games, in terms of `⧏`. -/
-theorem le_iff_forall_lf {x y : IGame} :
-    x ≤ y ↔ (∀ z ∈ xᴸ, z ⧏ y) ∧ (∀ z ∈ yᴿ, x ⧏ z) :=
+theorem le_iff_forall_lf {x y : IGame} : x ≤ y ↔ (∀ z ∈ xᴸ, z ⧏ y) ∧ (∀ z ∈ yᴿ, x ⧏ z) :=
   propext_iff.1 <| Sym2.GameAdd.recursion_eq ..
 
 /-- Definition of `x ⧏ y` on games, in terms of `≤`. -/
-theorem lf_iff_exists_le {x y : IGame} :
-    x ⧏ y ↔ (∃ z ∈ yᴸ, x ≤ z) ∨ (∃ z ∈ xᴿ, z ≤ y) := by
+theorem lf_iff_exists_le {x y : IGame} : x ⧏ y ↔ (∃ z ∈ yᴸ, x ≤ z) ∨ (∃ z ∈ xᴿ, z ≤ y) := by
   simpa [not_and_or, -not_and] using le_iff_forall_lf.not
 
 /-- The definition of `0 ≤ x` on games, in terms of `0 ⧏`. -/
-theorem zero_le {x : IGame} : 0 ≤ x ↔ ∀ y ∈ xᴿ, 0 ⧏ y := by
-  rw [le_iff_forall_lf]; simp
+theorem zero_le {x : IGame} : 0 ≤ x ↔ ∀ y ∈ xᴿ, 0 ⧏ y := by rw [le_iff_forall_lf]; simp
 
 /-- The definition of `x ≤ 0` on games, in terms of `⧏ 0`. -/
-theorem le_zero {x : IGame} : x ≤ 0 ↔ ∀ y ∈ xᴸ, y ⧏ 0 := by
-  rw [le_iff_forall_lf]; simp
+theorem le_zero {x : IGame} : x ≤ 0 ↔ ∀ y ∈ xᴸ, y ⧏ 0 := by rw [le_iff_forall_lf]; simp
 
 /-- The definition of `0 ⧏ x` on games, in terms of `0 ≤`. -/
-theorem zero_lf {x : IGame} : 0 ⧏ x ↔ ∃ y ∈ xᴸ, 0 ≤ y := by
-  rw [lf_iff_exists_le]; simp
+theorem zero_lf {x : IGame} : 0 ⧏ x ↔ ∃ y ∈ xᴸ, 0 ≤ y := by rw [lf_iff_exists_le]; simp
 
 /-- The definition of `x ⧏ 0` on games, in terms of `≤ 0`. -/
-theorem lf_zero {x : IGame} : x ⧏ 0 ↔ ∃ y ∈ xᴿ, y ≤ 0 := by
-  rw [lf_iff_exists_le]; simp
+theorem lf_zero {x : IGame} : x ⧏ 0 ↔ ∃ y ∈ xᴿ, y ≤ 0 := by rw [lf_iff_exists_le]; simp
 
-/-- The definition of `x ≤ y` on games, in terms of `≤` two moves later.
+/--
+The definition of `x ≤ y` on games, in terms of `≤` two moves later.
 
 Note that it's often more convenient to use `le_iff_forall_lf`, which only unfolds the definition by
-one step. -/
-theorem le_def {x y : IGame} : x ≤ y ↔
-    (∀ a ∈ xᴸ, (∃ b ∈ yᴸ, a ≤ b) ∨ (∃ b ∈ aᴿ, b ≤ y)) ∧
-    (∀ a ∈ yᴿ, (∃ b ∈ aᴸ, x ≤ b) ∨ (∃ b ∈ xᴿ, b ≤ a)) := by
+one step.
+-/
+theorem le_def {x y : IGame}
+    : x ≤ y
+      ↔ (∀ a ∈ xᴸ, (∃ b ∈ yᴸ, a ≤ b) ∨ (∃ b ∈ aᴿ, b ≤ y))
+        ∧ (∀ a ∈ yᴿ, (∃ b ∈ aᴸ, x ≤ b) ∨ (∃ b ∈ xᴿ, b ≤ a)) := by
   rw [le_iff_forall_lf]
   congr! 2 <;> rw [lf_iff_exists_le]
 
-/-- The definition of `x ⧏ y` on games, in terms of `⧏` two moves later.
+/--
+The definition of `x ⧏ y` on games, in terms of `⧏` two moves later.
 
 Note that it's often more convenient to use `lf_iff_exists_le`, which only unfolds the definition by
-one step. -/
-theorem lf_def {x y : IGame} : x ⧏ y ↔
-    (∃ a ∈ yᴸ, (∀ b ∈ xᴸ, b ⧏ a) ∧ (∀ b ∈ aᴿ, x ⧏ b)) ∨
-    (∃ a ∈ xᴿ, (∀ b ∈ aᴸ, b ⧏ y) ∧ (∀ b ∈ yᴿ, a ⧏ b)) := by
+one step.
+-/
+theorem lf_def {x y : IGame}
+    : x ⧏ y
+      ↔ (∃ a ∈ yᴸ, (∀ b ∈ xᴸ, b ⧏ a) ∧ (∀ b ∈ aᴿ, x ⧏ b))
+        ∨ (∃ a ∈ xᴿ, (∀ b ∈ aᴸ, b ⧏ y) ∧ (∀ b ∈ yᴿ, a ⧏ b)) := by
   rw [lf_iff_exists_le]
   congr! <;> rw [le_iff_forall_lf]
 
@@ -485,31 +527,35 @@ instance : Preorder IGame where
   le_refl _ := private le_rfl'
   le_trans x y z := private le_trans'
 
-theorem left_lf {x y : IGame} (h : y ∈ xᴸ) : y ⧏ x :=
-  lf_of_le_left le_rfl h
+theorem left_lf {x y : IGame} (h : y ∈ xᴸ) : y ⧏ x := lf_of_le_left le_rfl h
 
-theorem lf_right {x y : IGame} (h : y ∈ xᴿ) : x ⧏ y :=
-  lf_of_right_le le_rfl h
+theorem lf_right {x y : IGame} (h : y ∈ xᴿ) : x ⧏ y := lf_of_right_le le_rfl h
 
-theorem le_of_forall_mem_moves_right_lf {x y : IGame}
-    (hx : ∀ z ∈ yᴿ, x ⧏ z) (hl : ∀ z ∈ xᴸ, ∃ w ∈ yᴸ, z ≤ w) : x ≤ y := by
+theorem le_of_forall_mem_moves_right_lf
+    {x y : IGame} (hx : ∀ z ∈ yᴿ, x ⧏ z) (hl : ∀ z ∈ xᴸ, ∃ w ∈ yᴸ, z ≤ w)
+    : x ≤ y := by
   refine le_iff_forall_lf.2 ⟨fun z hz ↦ ?_, hx⟩
   obtain ⟨w, hw, hw'⟩ := hl z hz
   exact mt hw'.trans' (left_lf hw)
 
-theorem le_of_forall_mem_moves_left_lf {x y : IGame}
-    (hx : ∀ z ∈ yᴸ, z ⧏ x) (hr : ∀ z ∈ xᴿ, ∃ w ∈ yᴿ, w ≤ z) : y ≤ x := by
+theorem le_of_forall_mem_moves_left_lf
+    {x y : IGame} (hx : ∀ z ∈ yᴸ, z ⧏ x) (hr : ∀ z ∈ xᴿ, ∃ w ∈ yᴿ, w ≤ z)
+    : y ≤ x := by
   refine le_iff_forall_lf.2 ⟨hx, fun z hz ↦ ?_⟩
   obtain ⟨w, hw, hw'⟩ := hr z hz
   exact mt hw'.trans (lf_right hw)
 
-/-- The equivalence relation `x ≈ y` means that `x ≤ y` and `y ≤ x`. This is notation for
-`AntisymmRel (⬝ ≤ ⬝) x y`. -/
+/--
+The equivalence relation `x ≈ y` means that `x ≤ y` and `y ≤ x`. This is notation for
+`AntisymmRel (⬝ ≤ ⬝) x y`.
+-/
 infix:50 " ≈ " => AntisymmRel (· ≤ ·)
 recommended_spelling "equiv" for "≈" in [«term_≈_»]
 
-/-- The "fuzzy" relation `x ‖ y` means that `x ⧏ y` and `y ⧏ x`. This is notation for
-`IncompRel (⬝ ≤ ⬝) x y`. -/
+/--
+The "fuzzy" relation `x ‖ y` means that `x ⧏ y` and `y ⧏ x`. This is notation for
+`IncompRel (⬝ ≤ ⬝) x y`.
+-/
 notation:50 x:50 " ‖ " y:50 => IncompRel (· ≤ ·) x y
 recommended_spelling "fuzzy" for "‖" in [«term_‖_»]
 
@@ -518,7 +564,8 @@ open Lean PrettyPrinter Delaborator SubExpr Qq in
 @[delab app.AntisymmRel]
 meta def delabEquiv : Delab := do
   try
-    let_expr f@AntisymmRel α r _ _ := ← getExpr | failure
+    let_expr f@AntisymmRel α r _ _ := ← getExpr
+      | failure
     have u := f.constLevels![0]!
     have α : Q(Type u) := α
     have r : Q($α → $α → Prop) := r
@@ -532,14 +579,16 @@ meta def delabEquiv : Delab := do
         raw := Lean.Syntax.node3 info ``IGame.«term_≈_» x.raw (Lean.Syntax.atom info "≈") y.raw
       }
     annotateGoToSyntaxDef stx
-  catch _ => failure -- fail over to the default delaborator
+  catch _ =>
+    failure -- fail over to the default delaborator
 
 open Lean PrettyPrinter Delaborator SubExpr Qq in
 /-- Delaborates `IncompRel (· ≤ ·) x y` into `x ‖ y`. -/
 @[delab app.IncompRel]
 meta def delabFuzzy : Delab := do
   try
-    let_expr f@IncompRel α r _ _ := ← getExpr | failure
+    let_expr f@IncompRel α r _ _ := ← getExpr
+      | failure
     have u := f.constLevels![0]!
     have α : Q(Type u) := α
     have r : Q($α → $α → Prop) := r
@@ -553,21 +602,25 @@ meta def delabFuzzy : Delab := do
         raw := Lean.Syntax.node3 info ``IGame.«term_‖_» x.raw (Lean.Syntax.atom info "‖") y.raw
       }
     annotateGoToSyntaxDef stx
-  catch _ => failure -- fail over to the default delaborator
+  catch _ =>
+    failure -- fail over to the default delaborator
 
-theorem equiv_of_forall_lf {x y : IGame}
-    (hl₁ : ∀ a ∈ xᴸ, a ⧏ y) (hr₁ : ∀ a ∈ xᴿ, y ⧏ a)
-    (hl₂ : ∀ b ∈ yᴸ, b ⧏ x) (hr₂ : ∀ b ∈ yᴿ, x ⧏ b) : x ≈ y := by
+theorem equiv_of_forall_lf
+    {x y : IGame}
+    (hl₁ : ∀ a ∈ xᴸ, a ⧏ y) (hr₁ : ∀ a ∈ xᴿ, y ⧏ a) (hl₂ : ∀ b ∈ yᴸ, b ⧏ x) (hr₂ : ∀ b ∈ yᴿ, x ⧏ b)
+    : x ≈ y := by
   constructor <;> refine le_iff_forall_lf.2 ⟨?_, ?_⟩ <;> assumption
 
-theorem equiv_of_exists_le {x y : IGame}
-    (hl₁ : ∀ a ∈ xᴸ, ∃ b ∈ yᴸ, a ≤ b) (hr₁ : ∀ a ∈ xᴿ, ∃ b ∈ yᴿ, b ≤ a)
-    (hl₂ : ∀ b ∈ yᴸ, ∃ a ∈ xᴸ, b ≤ a) (hr₂ : ∀ b ∈ yᴿ, ∃ a ∈ xᴿ, a ≤ b) : x ≈ y := by
+theorem equiv_of_exists_le
+    {x y : IGame} (hl₁ : ∀ a ∈ xᴸ, ∃ b ∈ yᴸ, a ≤ b) (hr₁ : ∀ a ∈ xᴿ, ∃ b ∈ yᴿ, b ≤ a)
+    (hl₂ : ∀ b ∈ yᴸ, ∃ a ∈ xᴸ, b ≤ a) (hr₂ : ∀ b ∈ yᴿ, ∃ a ∈ xᴿ, a ≤ b)
+    : x ≈ y := by
   apply equiv_of_forall_lf <;> simp +contextual [hl₁, hl₂, hr₁, hr₂, lf_iff_exists_le]
 
-theorem equiv_of_exists {x y : IGame}
-    (hl₁ : ∀ a ∈ xᴸ, ∃ b ∈ yᴸ, a ≈ b) (hr₁ : ∀ a ∈ xᴿ, ∃ b ∈ yᴿ, a ≈ b)
-    (hl₂ : ∀ b ∈ yᴸ, ∃ a ∈ xᴸ, a ≈ b) (hr₂ : ∀ b ∈ yᴿ, ∃ a ∈ xᴿ, a ≈ b) : x ≈ y := by
+theorem equiv_of_exists
+    {x y : IGame} (hl₁ : ∀ a ∈ xᴸ, ∃ b ∈ yᴸ, a ≈ b) (hr₁ : ∀ a ∈ xᴿ, ∃ b ∈ yᴿ, a ≈ b)
+    (hl₂ : ∀ b ∈ yᴸ, ∃ a ∈ xᴸ, a ≈ b) (hr₂ : ∀ b ∈ yᴿ, ∃ a ∈ xᴿ, a ≈ b)
+    : x ≈ y := by
   apply equiv_of_exists_le <;> grind [AntisymmRel]
 
 @[simp]
@@ -578,10 +631,9 @@ protected theorem zero_lt_one : (0 : IGame) < 1 := by
 instance : ZeroLEOneClass IGame where
   zero_le_one := IGame.zero_lt_one.le
 
-/-! ### Negation -/
+/-! ## Negation -/
 
-private def neg' (x : IGame) : IGame :=
-  !{range fun y : xᴿ ↦ neg' y | range fun y : xᴸ ↦ neg' y}
+private def neg' (x : IGame) : IGame := !{fun p ↦ range fun y : x.moves (-p) ↦ neg' y}
 termination_by x
 decreasing_by igame_wf
 
@@ -590,60 +642,60 @@ decreasing_by igame_wf
 instance : Neg IGame where
   neg := neg'
 
-private theorem neg_ofSets'' (s t : Set IGame) [Small s] [Small t] :
-    -!{s | t} = !{Neg.neg '' t | Neg.neg '' s} := by
+private theorem neg_ofSets'' (st : Player → Set IGame) [∀ p, Small (st p)]
+    : - !{st} = !{fun p ↦ Neg.neg '' (st (-p))} := by
   change neg' _ = _
   rw [neg']
-  simp [Neg.neg, Set.ext_iff]
+  simp [Neg.neg, funext_iff, Set.ext_iff]
 
 instance : InvolutiveNeg IGame where
   neg_neg x := by
-    induction x using ofSetsRecOn with | ofSets s t ihs iht
-    rw [neg_ofSets'', neg_ofSets'']
-    simp [Set.ext_iff]
+    induction x using moveRecOn with
+    | ind x IH
+    rw [← ofSets_moves x, neg_ofSets'', neg_ofSets'']
+    ext
+    simp
     grind
 
-@[simp]
-theorem neg_ofSets (s t : Set IGame) [Small s] [Small t] : -!{s | t} = !{-t | -s} := by
+theorem neg_ofSets' (st : Player → Set IGame) [∀ p, Small (st p)]
+    : - !{st} = !{fun p ↦ -st (-p)} := by
   simp_rw [neg_ofSets'', Set.image_neg_eq_neg]
 
-theorem neg_ofSets' (st : Player → Set IGame) [Small (st left)] [Small (st right)] :
-    -!{st} = !{fun p ↦ -st (-p)} := by
-  rw [ofSets_eq_ofSets_cases, ofSets_eq_ofSets_cases fun _ ↦ -_, neg_ofSets]
-  rfl
+@[simp]
+theorem neg_ofSets (s t : Set IGame.{u}) [Small s] [Small t] : - !{s | t} = !{-t | -s} := by
+  rw [neg_ofSets']
+  grind
 
 @[simp]
-theorem neg_ofSets_const (s : Set IGame) [Small s] :
-    -!{fun _ ↦ s} = !{fun _ ↦ -s} := by
+theorem neg_ofSets_const (s : Set IGame) [Small s] : - !{fun _ ↦ s} = !{fun _ ↦ -s} := by
   simp [neg_ofSets']
 
 instance : NegZeroClass IGame where
   neg_zero := by simp [zero_def]
 
-theorem neg_eq (x : IGame) : -x = !{-xᴿ | -xᴸ} := by
-  rw [← neg_ofSets, ofSets_moves']
+theorem neg_eq (x : IGame) : -x = !{-xᴿ | -xᴸ} := by rw [← neg_ofSets, ofSets_moves']
 
 theorem neg_eq' (x : IGame) : -x = !{fun p ↦ -x.moves (-p)} := by
   rw [neg_eq, ofSets_eq_ofSets_cases (fun _ ↦ -_)]; rfl
 
 @[simp]
-theorem moves_neg (p : Player) (x : IGame) :
-    (-x).moves p = -x.moves (-p) := by
+theorem moves_neg (p : Player) (x : IGame) : (-x).moves p = - x.moves (-p) := by
   rw [neg_eq', moves_ofSets]
 
 @[game_cmp]
-theorem forall_mem_moves_neg {P : IGame → Prop} {p : Player} {x : IGame} :
-    (∀ y ∈ (-x).moves p, P y) ↔ (∀ y ∈ x.moves (-p), P (-y)) := by
+theorem forall_mem_moves_neg {P : IGame → Prop} {p : Player} {x : IGame}
+    : (∀ y ∈ (-x).moves p, P y) ↔ (∀ y ∈ x.moves (-p), P (-y)) := by
   simp
 
 @[game_cmp]
-theorem exists_mem_moves_neg {P : IGame → Prop} {p : Player} {x : IGame} :
-    (∃ y ∈ (-x).moves p, P y) ↔ (∃ y ∈ x.moves (-p), P (-y)) := by
+theorem exists_mem_moves_neg {P : IGame → Prop} {p : Player} {x : IGame}
+    : (∃ y ∈ (-x).moves p, P y) ↔ (∃ y ∈ x.moves (-p), P (-y)) := by
   simp
 
 @[simp]
 protected theorem neg_le_neg_iff {x y : IGame} : -x ≤ -y ↔ y ≤ x := by
-  induction x, y using Sym2.GameAdd.recursion wellFounded_subposition with | _ x y IH
+  induction x, y using Sym2.GameAdd.recursion wellFounded_subposition with
+  | _ x y IH
   rw [le_iff_forall_lf, le_iff_forall_lf, and_comm, forall_mem_moves_neg, forall_mem_moves_neg]
   dsimp
   congr! 3 with z hz z hz
@@ -656,8 +708,7 @@ protected theorem le_neg {x y : IGame} : x ≤ -y ↔ y ≤ -x := by
   simpa using @IGame.neg_le_neg_iff (-x) y
 
 @[simp]
-protected theorem neg_lt_neg_iff {x y : IGame} : -x < -y ↔ y < x := by
-  simp [lt_iff_le_not_ge]
+protected theorem neg_lt_neg_iff {x y : IGame} : -x < -y ↔ y < x := by simp [lt_iff_le_not_ge]
 
 protected theorem neg_lt {x y : IGame} : -x < y ↔ -y < x := by
   simpa using @IGame.neg_lt_neg_iff x (-y)
@@ -673,37 +724,37 @@ protected theorem neg_playerLT_neg_iff {p : Player} {x y : IGame} : p.LT (-x) (-
   cases p <;> exact IGame.neg_lt_neg_iff
 
 @[simp]
-theorem neg_equiv_neg_iff {x y : IGame} : -x ≈ -y ↔ x ≈ y := by
-  simp [AntisymmRel, and_comm]
+theorem neg_equiv_neg_iff {x y : IGame} : -x ≈ -y ↔ x ≈ y := by simp [AntisymmRel, and_comm]
 
-theorem neg_equiv {x y : IGame} : -x ≈ y ↔ x ≈ -y := by
-  simpa using @neg_equiv_neg_iff x (-y)
+theorem neg_equiv {x y : IGame} : -x ≈ y ↔ x ≈ -y := by simpa using @neg_equiv_neg_iff x (-y)
 
 @[gcongr] alias ⟨_, neg_congr⟩ := neg_equiv_neg_iff
 
 @[simp]
-theorem neg_fuzzy_neg_iff {x y : IGame} : -x ‖ -y ↔ x ‖ y := by
-  simp [IncompRel, and_comm]
+theorem neg_fuzzy_neg_iff {x y : IGame} : -x ‖ -y ↔ x ‖ y := by simp [IncompRel, and_comm]
 
-theorem neg_fuzzy {x y : IGame} : -x ‖ y ↔ x ‖ -y := by
-  simpa using @neg_fuzzy_neg_iff x (-y)
+theorem neg_fuzzy {x y : IGame} : -x ‖ y ↔ x ‖ -y := by simpa using @neg_fuzzy_neg_iff x (-y)
 
-@[simp] theorem neg_le_zero {x : IGame} : -x ≤ 0 ↔ 0 ≤ x := by simpa using @IGame.neg_le x 0
-@[simp] theorem zero_le_neg {x : IGame} : 0 ≤ -x ↔ x ≤ 0 := by simpa using @IGame.le_neg 0 x
-@[simp] theorem neg_lt_zero {x : IGame} : -x < 0 ↔ 0 < x := by simpa using @IGame.neg_lt x 0
-@[simp] theorem zero_lt_neg {x : IGame} : 0 < -x ↔ x < 0 := by simpa using @IGame.lt_neg 0 x
+@[simp]
+theorem neg_le_zero {x : IGame} : -x ≤ 0 ↔ 0 ≤ x := by simpa using @IGame.neg_le x 0
+@[simp]
+theorem zero_le_neg {x : IGame} : 0 ≤ -x ↔ x ≤ 0 := by simpa using @IGame.le_neg 0 x
+@[simp]
+theorem neg_lt_zero {x : IGame} : -x < 0 ↔ 0 < x := by simpa using @IGame.neg_lt x 0
+@[simp]
+theorem zero_lt_neg {x : IGame} : 0 < -x ↔ x < 0 := by simpa using @IGame.lt_neg 0 x
 
-@[simp] theorem neg_equiv_zero {x : IGame} : -x ≈ 0 ↔ x ≈ 0 := by
-  simpa using @IGame.neg_equiv_neg_iff x 0
-@[simp] theorem zero_equiv_neg {x : IGame} : 0 ≈ -x ↔ 0 ≈ x := by
-  simpa using @IGame.neg_equiv_neg_iff 0 x
+@[simp]
+theorem neg_equiv_zero {x : IGame} : -x ≈ 0 ↔ x ≈ 0 := by simpa using @IGame.neg_equiv_neg_iff x 0
+@[simp]
+theorem zero_equiv_neg {x : IGame} : 0 ≈ -x ↔ 0 ≈ x := by simpa using @IGame.neg_equiv_neg_iff 0 x
 
-@[simp] theorem neg_fuzzy_zero {x : IGame} : -x ‖ 0 ↔ x ‖ 0 := by
-  simpa using @IGame.neg_fuzzy_neg_iff x 0
-@[simp] theorem zero_fuzzy_neg {x : IGame} : 0 ‖ -x ↔ 0 ‖ x := by
-  simpa using @IGame.neg_fuzzy_neg_iff 0 x
+@[simp]
+theorem neg_fuzzy_zero {x : IGame} : -x ‖ 0 ↔ x ‖ 0 := by simpa using @IGame.neg_fuzzy_neg_iff x 0
+@[simp]
+theorem zero_fuzzy_neg {x : IGame} : 0 ‖ -x ↔ 0 ‖ x := by simpa using @IGame.neg_fuzzy_neg_iff 0 x
 
-/-! ### Addition and subtraction -/
+/-! ## Addition and subtraction -/
 
 private def add' (x y : IGame) : IGame :=
   !{(range fun z : xᴸ ↦ add' z y) ∪ (range fun z : yᴸ ↦ add' x z) |
@@ -716,54 +767,50 @@ decreasing_by igame_wf
 instance : Add IGame where
   add := add'
 
-theorem add_eq (x y : IGame) : x + y =
-    !{(· + y) '' xᴸ ∪ (x + ·) '' yᴸ | (· + y) '' xᴿ ∪ (x + ·) '' yᴿ} := by
+theorem add_eq (x y : IGame)
+    : x + y = !{(· + y) '' xᴸ ∪ (x + ·) '' yᴸ | (· + y) '' xᴿ ∪ (x + ·) '' yᴿ} := by
   change add' _ _ = _
   rw [add']
   simp [HAdd.hAdd, Add.add, Set.ext_iff]
 
-theorem add_eq' (x y : IGame) : x + y =
-    !{fun p ↦ (· + y) '' x.moves p ∪ (x + ·) '' y.moves p} := by
+theorem add_eq' (x y : IGame) : x + y = !{fun p ↦ (· + y) '' x.moves p ∪ (x + ·) '' y.moves p} := by
   rw [add_eq, ofSets_eq_ofSets_cases (fun _ ↦ _ ∪ _)]
 
-theorem ofSets_add_ofSets
-    (s₁ t₁ s₂ t₂ : Set IGame) [Small s₁] [Small t₁] [Small s₂] [Small t₂] :
-    !{s₁ | t₁} + !{s₂ | t₂} =
-      !{(· + !{s₂ | t₂}) '' s₁ ∪ (!{s₁ | t₁} + ·) '' s₂ |
-        (· + !{s₂ | t₂}) '' t₁ ∪ (!{s₁ | t₁} + ·) '' t₂} := by
+theorem ofSets_add_ofSets (s₁ t₁ s₂ t₂ : Set IGame) [Small s₁] [Small t₁] [Small s₂] [Small t₂]
+    : !{s₁ | t₁} + !{s₂ | t₂}
+      = !{(· + !{s₂ | t₂}) '' s₁ ∪ (!{s₁ | t₁} + ·) '' s₂ |
+          (· + !{s₂ | t₂}) '' t₁ ∪ (!{s₁ | t₁} + ·) '' t₂} := by
   rw [add_eq]
   simp
 
-theorem ofSets_add_ofSets' (st₁ st₂ : Player → Set IGame)
-    [Small (st₁ left)] [Small (st₂ left)] [Small (st₁ right)] [Small (st₂ right)] :
-    !{st₁} + !{st₂} =
-      !{fun p ↦ (· + !{st₂}) '' st₁ p ∪ (!{st₁} + ·) '' st₂ p} := by
+theorem ofSets_add_ofSets' (st₁ st₂ : Player → Set IGame) [∀ p, Small (st₁ p)] [∀ p, Small (st₂ p)]
+    : !{st₁} + !{st₂} = !{fun p ↦ (· + !{st₂}) '' st₁ p ∪ (!{st₁} + ·) '' st₂ p} := by
   rw [ofSets_eq_ofSets_cases, ofSets_eq_ofSets_cases st₂, ofSets_eq_ofSets_cases (fun _ ↦ _ ∪ _),
     ofSets_add_ofSets]
 
 @[simp]
-theorem moves_add (p : Player) (x y : IGame) :
-    (x + y).moves p = (· + y) '' x.moves p ∪ (x + ·) '' y.moves p := by
+theorem moves_add (p : Player) (x y : IGame)
+    : (x + y).moves p = (· + y) '' x.moves p ∪ (x + ·) '' y.moves p := by
   rw [add_eq', moves_ofSets]
 
-theorem add_left_mem_moves_add {p : Player} {x y : IGame} (h : x ∈ y.moves p) (z : IGame) :
-    z + x ∈ (z + y).moves p := by
+theorem add_left_mem_moves_add {p : Player} {x y : IGame} (h : x ∈ y.moves p) (z : IGame)
+    : z + x ∈ (z + y).moves p := by
   rw [moves_add]; right; use x
 
-theorem add_right_mem_moves_add {p : Player} {x y : IGame} (h : x ∈ y.moves p) (z : IGame) :
-    x + z ∈ (y + z).moves p := by
+theorem add_right_mem_moves_add {p : Player} {x y : IGame} (h : x ∈ y.moves p) (z : IGame)
+    : x + z ∈ (y + z).moves p := by
   rw [moves_add]; left; use x
 
 @[game_cmp]
-theorem forall_mem_moves_add {p : Player} {P : IGame → Prop} {x y : IGame} :
-    (∀ a ∈ (x + y).moves p, P a) ↔
-      (∀ a ∈ x.moves p, P (a + y)) ∧ (∀ b ∈ y.moves p, P (x + b)) := by
+theorem forall_mem_moves_add {p : Player} {P : IGame → Prop} {x y : IGame}
+    : (∀ a ∈ (x + y).moves p, P a)
+      ↔ (∀ a ∈ x.moves p, P (a + y)) ∧ (∀ b ∈ y.moves p, P (x + b)) := by
   rw [moves_add, Set.forall_mem_union, Set.forall_mem_image, Set.forall_mem_image]
 
 @[game_cmp]
-theorem exists_mem_moves_add {p : Player} {P : IGame → Prop} {x y : IGame} :
-    (∃ a ∈ (x + y).moves p, P a) ↔
-      (∃ a ∈ x.moves p, P (a + y)) ∨ (∃ b ∈ y.moves p, P (x + b)) := by
+theorem exists_mem_moves_add {p : Player} {P : IGame → Prop} {x y : IGame}
+    : (∃ a ∈ (x + y).moves p, P a)
+      ↔ (∃ a ∈ x.moves p, P (a + y)) ∨ (∃ b ∈ y.moves p, P (x + b)) := by
   rw [moves_add, Set.exists_mem_union, Set.exists_mem_image, Set.exists_mem_image]
 
 @[simp]
@@ -771,26 +818,27 @@ theorem add_eq_zero_iff {x y : IGame} : x + y = 0 ↔ x = 0 ∧ y = 0 := by
   constructor <;> simp_all [IGame.ext_iff]
 
 private theorem add_zero' (x : IGame) : x + 0 = x := by
-  induction x using moveRecOn with | ind x ih
+  induction x using moveRecOn with
+  | ind x ih
   rw [add_eq', ← ofSets_moves x, ofSets_inj']
   simp [Set.image_congr (ih _)]
 
 private theorem add_comm' (x y : IGame) : x + y = y + x := by
   ext
   simp only [moves_add, mem_union, mem_image, or_comm]
-  congr! 3 <;>
-  · refine and_congr_right_iff.2 fun h ↦ ?_
-    rw [add_comm']
+  congr! 3
+    <;> · refine and_congr_right_iff.2 fun h ↦ ?_
+          rw [add_comm']
 termination_by (x, y)
 decreasing_by igame_wf
 
 private theorem add_assoc' (x y z : IGame) : x + y + z = x + (y + z) := by
   ext1
   simp only [moves_add, image_union, image_image, union_assoc]
-  refine congrArg₂ _ ?_ (congrArg₂ _ ?_ ?_) <;>
-  · ext
-    congr! 2
-    rw [add_assoc']
+  refine congrArg₂ _ ?_ (congrArg₂ _ ?_ ?_)
+    <;> · ext
+          congr! 2
+          rw [add_assoc']
 termination_by (x, y, z)
 decreasing_by igame_wf
 
@@ -807,12 +855,12 @@ instance : SubNegMonoid IGame where
   zsmul := zsmulRec
 
 @[simp]
-theorem moves_sub (p : Player) (x y : IGame) :
-    (x - y).moves p = (· - y) '' x.moves p ∪ (x + ·) '' (-y.moves (-p)) := by
+theorem moves_sub (p : Player) (x y : IGame)
+    : (x - y).moves p = (· - y) '' x.moves p ∪ (x + ·) '' (- y.moves (-p)) := by
   simp [sub_eq_add_neg]
 
-theorem moves_succ_nsmul (p : Player) (n : Nat) (x : IGame) :
-    ((n + 1) • x).moves p = (n • x + ·) '' x.moves p := by
+theorem moves_succ_nsmul (p : Player) (n : Nat) (x : IGame)
+    : ((n + 1) • x).moves p = (n • x + ·) '' x.moves p := by
   induction n with
   | zero => simp
   | succ n IH =>
@@ -821,24 +869,24 @@ theorem moves_succ_nsmul (p : Player) (n : Nat) (x : IGame) :
     refine fun y hy ↦ ⟨y, hy, ?_⟩
     rw [succ_nsmul, add_right_comm]
 
-theorem sub_left_mem_moves_sub {p : Player} {x y : IGame} (h : x ∈ y.moves p) (z : IGame) :
-    z - x ∈ (z - y).moves (-p) := by
+theorem sub_left_mem_moves_sub {p : Player} {x y : IGame} (h : x ∈ y.moves p) (z : IGame)
+    : z - x ∈ (z - y).moves (-p) := by
   apply add_left_mem_moves_add; simpa
 
-theorem sub_left_mem_moves_sub_neg {p : Player} {x y : IGame} (h : x ∈ y.moves (-p)) (z : IGame) :
-    z - x ∈ (z - y).moves p := by
+theorem sub_left_mem_moves_sub_neg {p : Player} {x y : IGame} (h : x ∈ y.moves (-p)) (z : IGame)
+    : z - x ∈ (z - y).moves p := by
   apply add_left_mem_moves_add; simpa
 
-theorem sub_right_mem_moves_sub {p : Player} {x y : IGame} (h : x ∈ y.moves p) (z : IGame) :
-    x - z ∈ (y - z).moves p :=
+theorem sub_right_mem_moves_sub {p : Player} {x y : IGame} (h : x ∈ y.moves p) (z : IGame)
+    : x - z ∈ (y - z).moves p :=
   add_right_mem_moves_add h _
 
 private theorem neg_add' (x y : IGame) : -(x + y) = -x + -y := by
   ext
   simp only [moves_neg, moves_add, union_neg, mem_union, mem_neg, mem_image, exists_neg_mem]
-  congr! 3 <;>
-  · refine and_congr_right_iff.2 fun _ ↦ ?_
-    rw [← neg_inj, neg_add', neg_neg]
+  congr! 3
+    <;> · refine and_congr_right_iff.2 fun _ ↦ ?_
+          rw [← neg_inj, neg_add', neg_neg]
 termination_by (x, y)
 decreasing_by igame_wf
 
@@ -869,9 +917,12 @@ theorem neg_add_equiv (x : IGame) : -x + x ≈ 0 := by
   simpa [add_comm, sub_eq_add_neg] using sub_self_equiv x
 
 private theorem add_le_add_left' {x y : IGame} (h : x ≤ y) (z : IGame) : z + x ≤ z + y := by
-  induction x using wellFounded_subposition.induction generalizing y z with | _ x ihx
-  induction y using wellFounded_subposition.induction generalizing z with | _ y ihy
-  induction z using IGame.moveRecOn with | ind z ihz
+  induction x using wellFounded_subposition.induction generalizing y z with
+  | _ x ihx
+  induction y using wellFounded_subposition.induction generalizing z with
+  | _ y ihy
+  induction z using IGame.moveRecOn with
+  | ind z ihz
   rw [le_iff_forall_lf, moves_add, moves_add]
   refine ⟨?_, ?_⟩ <;> rintro a (⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩)
   · exact lf_of_le_left (ihz left a ha) (add_right_mem_moves_add ha y)
@@ -900,8 +951,7 @@ instance : AddLeftReflectLE IGame where
     rw [← add_assoc]
     exact add_le_add_left (neg_add_equiv x).le z
 
-instance : AddRightReflectLE IGame :=
-  addRightReflectLE_of_addLeftReflectLE _
+instance : AddRightReflectLE IGame := addRightReflectLE_of_addLeftReflectLE _
 
 instance : AddLeftStrictMono IGame where
   elim x y z h := by
@@ -909,15 +959,13 @@ instance : AddLeftStrictMono IGame where
     contrapose h
     exact (le_of_add_le_add_left h).not_gt
 
-instance : AddRightStrictMono IGame :=
-  addRightStrictMono_of_addLeftStrictMono _
+instance : AddRightStrictMono IGame := addRightStrictMono_of_addLeftStrictMono _
 
 -- TODO: [AddLeftMono α] [AddLeftReflectLE α] → AddLeftReflectLT α
 instance : AddLeftReflectLT IGame where
   elim _ := by simp [lt_iff_le_not_ge]
 
-instance : AddRightReflectLT IGame :=
-  addRightReflectLT_of_addLeftReflectLT _
+instance : AddRightReflectLT IGame := addRightReflectLT_of_addLeftReflectLT _
 
 -- TODO: add the general versions of this to Mathlib
 
@@ -925,19 +973,15 @@ instance : AddRightReflectLT IGame :=
 theorem add_congr {a b : IGame} (h₁ : a ≈ b) {c d : IGame} (h₂ : c ≈ d) : a + c ≈ b + d :=
   ⟨add_le_add h₁.1 h₂.1, add_le_add h₁.2 h₂.2⟩
 
-theorem add_congr_left {a b c : IGame} (h : a ≈ b) : a + c ≈ b + c :=
-  add_congr h .rfl
+theorem add_congr_left {a b c : IGame} (h : a ≈ b) : a + c ≈ b + c := add_congr h .rfl
 
-theorem add_congr_right {a b c : IGame} (h : a ≈ b) : c + a ≈ c + b :=
-  add_congr .rfl h
+theorem add_congr_right {a b c : IGame} (h : a ≈ b) : c + a ≈ c + b := add_congr .rfl h
 
 @[simp]
-theorem add_equiv_add_iff_left {a b c : IGame} : a + b ≈ a + c ↔ b ≈ c := by
-  simp [AntisymmRel]
+theorem add_equiv_add_iff_left {a b c : IGame} : a + b ≈ a + c ↔ b ≈ c := by simp [AntisymmRel]
 
 @[simp]
-theorem add_equiv_add_iff_right {a b c : IGame} : b + a ≈ c + a ↔ b ≈ c := by
-  simp [AntisymmRel]
+theorem add_equiv_add_iff_right {a b c : IGame} : b + a ≈ c + a ↔ b ≈ c := by simp [AntisymmRel]
 
 @[simp]
 theorem add_equiv_left_iff {a b : IGame} : a + b ≈ a ↔ b ≈ 0 := by
@@ -948,22 +992,18 @@ theorem add_equiv_right_iff {a b : IGame} : a + b ≈ b ↔ a ≈ 0 := by
   simpa using @add_equiv_add_iff_right b a 0
 
 @[simp]
-theorem add_fuzzy_add_iff_left {a b c : IGame} : a + b ‖ a + c ↔ b ‖ c := by
-  simp [IncompRel]
+theorem add_fuzzy_add_iff_left {a b c : IGame} : a + b ‖ a + c ↔ b ‖ c := by simp [IncompRel]
 
 @[simp]
-theorem add_fuzzy_add_iff_right {a b c : IGame} : b + a ‖ c + a ↔ b ‖ c := by
-  simp [IncompRel]
+theorem add_fuzzy_add_iff_right {a b c : IGame} : b + a ‖ c + a ↔ b ‖ c := by simp [IncompRel]
 
 @[gcongr]
 theorem sub_congr {a b : IGame} (h₁ : a ≈ b) {c d : IGame} (h₂ : c ≈ d) : a - c ≈ b - d :=
   add_congr h₁ (neg_congr h₂)
 
-theorem sub_congr_left {a b c : IGame} (h : a ≈ b) : a - c ≈ b - c :=
-  sub_congr h .rfl
+theorem sub_congr_left {a b c : IGame} (h : a ≈ b) : a - c ≈ b - c := sub_congr h .rfl
 
-theorem sub_congr_right {a b c : IGame} (h : a ≈ b) : c - a ≈ c - b :=
-  sub_congr .rfl h
+theorem sub_congr_right {a b c : IGame} (h : a ≈ b) : c - a ≈ c - b := sub_congr .rfl h
 
 theorem nsmul_congr {n : Nat} {a b : IGame} (h : a ≈ b) : n • a ≈ n • b := by
   induction n with
@@ -981,10 +1021,12 @@ theorem zsmul_congr {n : Int} {a b : IGame} (h : a ≈ b) : n • a ≈ n • b 
     rw [neg_zsmul, neg_zsmul]
     exact neg_congr (ih n)
 
-/-- We define the `NatCast` instance as `↑0 = 0` and `↑(n + 1) = !{{↑n} | ∅}`.
+/--
+We define the `NatCast` instance as `↑0 = 0` and `↑(n + 1) = !{{↑n} | ∅}`.
 
 Note that this is equivalent, but not identical, to the more common definition `↑n = !{Iio n | ∅}`.
-For that, use `NatOrdinal.toIGame`. -/
+For that, use `NatOrdinal.toIGame`.
+-/
 instance : AddCommMonoidWithOne IGame where
   natCast := Nat.unaryCast
 
@@ -997,8 +1039,7 @@ theorem moves_left_natCast_succ' : ∀ n : ℕ, n.succᴸ = {(n : IGame)}
     simp
 
 @[simp 1100] -- This should trigger before `moves_left_add`.
-theorem moves_left_natCast_succ (n : ℕ) : (n + 1)ᴸ = {(n : IGame)} :=
-  moves_left_natCast_succ' n
+theorem moves_left_natCast_succ (n : ℕ) : (n + 1)ᴸ = {(n : IGame)} := moves_left_natCast_succ' n
 
 @[simp 1100, game_cmp] -- This should trigger before `moves_right_add`.
 theorem moves_right_natCast : ∀ n : ℕ, nᴿ = ∅
@@ -1014,8 +1055,7 @@ theorem moves_left_ofNat (n : ℕ) [n.AtLeastTwo] : ofNat(n)ᴸ = {((n - 1 : ℕ
   simp
 
 @[simp 1100, game_cmp]
-theorem moves_right_ofNat (n : ℕ) [n.AtLeastTwo] : ofNat(n)ᴿ = ∅ :=
-  moves_right_natCast n
+theorem moves_right_ofNat (n : ℕ) [n.AtLeastTwo] : ofNat(n)ᴿ = ∅ := moves_right_natCast n
 
 theorem natCast_succ_eq (n : ℕ) : (n + 1 : IGame) = !{{(n : IGame)} | ∅} := by
   ext p; cases p <;> simp
@@ -1025,8 +1065,8 @@ theorem subsingleton_moves_natCast {n : ℕ} {p : Player} : (moves p n).Subsingl
   cases n <;> cases p <;> simp
 
 /-- Every (left) option of a natural number is equal to a smaller natural number. -/
-theorem eq_natCast_of_mem_moves_natCast {n : ℕ} {p : Player} {x : IGame} (hx : x ∈ moves p n) :
-    ∃ m : ℕ, m < n ∧ m = x := by
+theorem eq_natCast_of_mem_moves_natCast {n : ℕ} {p : Player} {x : IGame} (hx : x ∈ moves p n)
+    : ∃ m : ℕ, m < n ∧ m = x := by
   cases p with
   | right => simp at hx
   | left =>
@@ -1038,15 +1078,20 @@ theorem eq_natCast_of_mem_moves_natCast {n : ℕ} {p : Player} {x : IGame} (hx :
 
 instance : IntCast IGame where
   intCast
-  | .ofNat n => n
-  | .negSucc n => -(n + 1)
+    | .ofNat n => n
+    | .negSucc n => -(n + 1)
 
-@[simp, game_cmp, norm_cast] theorem intCast_nat (n : ℕ) : ((n : ℤ) : IGame) = n := rfl
-@[simp, game_cmp] theorem intCast_ofNat (n : ℕ) : ((ofNat(n) : ℤ) : IGame) = n := rfl
-@[simp] theorem intCast_negSucc (n : ℕ) : (Int.negSucc n : IGame) = -(n + 1) := rfl
+@[simp, game_cmp, norm_cast]
+theorem intCast_nat (n : ℕ) : ((n : ℤ) : IGame) = n := rfl
+@[simp, game_cmp]
+theorem intCast_ofNat (n : ℕ) : ((ofNat(n) : ℤ) : IGame) = n := rfl
+@[simp]
+theorem intCast_negSucc (n : ℕ) : (Int.negSucc n : IGame) = -(n + 1) := rfl
 
-@[game_cmp, norm_cast] theorem intCast_zero : ((0 : ℤ) : IGame) = 0 := rfl
-@[game_cmp, norm_cast] theorem intCast_one : ((1 : ℤ) : IGame) = 1 := by simp
+@[game_cmp, norm_cast]
+theorem intCast_zero : ((0 : ℤ) : IGame) = 0 := rfl
+@[game_cmp, norm_cast]
+theorem intCast_one : ((1 : ℤ) : IGame) = 1 := by simp
 
 @[simp, game_cmp, norm_cast]
 theorem intCast_neg (n : ℤ) : ((-n : ℤ) : IGame) = -(n : IGame) := by
@@ -1061,8 +1106,8 @@ theorem intCast_neg (n : ℤ) : ((-n : ℤ) : IGame) = -(n : IGame) := by
 theorem subsingleton_moves_intCast {n : ℤ} {p : Player} : (moves p n).Subsingleton := by
   obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg <;> simp
 
-theorem eq_sub_one_of_mem_moves_left_intCast {n : ℤ} {x : IGame} (hx : x ∈ nᴸ) :
-    x = (n - 1 : ℤ) := by
+theorem eq_sub_one_of_mem_moves_left_intCast {n : ℤ} {x : IGame} (hx : x ∈ nᴸ)
+    : x = (n - 1 : ℤ) := by
   obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg
   · cases n
     · simp at hx
@@ -1070,26 +1115,26 @@ theorem eq_sub_one_of_mem_moves_left_intCast {n : ℤ} {x : IGame} (hx : x ∈ n
       simp_all
   · simp at hx
 
-theorem eq_add_one_of_mem_moves_right_intCast {n : ℤ} {x : IGame} (hx : x ∈ nᴿ) :
-    x = (n + 1 : ℤ) := by
+theorem eq_add_one_of_mem_moves_right_intCast {n : ℤ} {x : IGame} (hx : x ∈ nᴿ)
+    : x = (n + 1 : ℤ) := by
   have : -x ∈ (-n : ℤ)ᴸ := by simpa
   rw [← neg_inj]
   simpa [← IGame.intCast_neg, add_comm, sub_eq_add_neg] using
     eq_sub_one_of_mem_moves_left_intCast this
 
 /-- Every left option of an integer is equal to a smaller integer. -/
-theorem eq_intCast_of_mem_moves_left_intCast {n : ℤ} {x : IGame} (hx : x ∈ nᴸ) :
-    ∃ m : ℤ, m < n ∧ m = x := by
+theorem eq_intCast_of_mem_moves_left_intCast {n : ℤ} {x : IGame} (hx : x ∈ nᴸ)
+    : ∃ m : ℤ, m < n ∧ m = x := by
   use n - 1
   simp [eq_sub_one_of_mem_moves_left_intCast hx]
 
 /-- Every right option of an integer is equal to a larger integer. -/
-theorem eq_intCast_of_mem_moves_right_intCast {n : ℤ} {x : IGame} (hx : x ∈ nᴿ) :
-    ∃ m : ℤ, n < m ∧ m = x := by
+theorem eq_intCast_of_mem_moves_right_intCast {n : ℤ} {x : IGame} (hx : x ∈ nᴿ)
+    : ∃ m : ℤ, n < m ∧ m = x := by
   use n + 1
   simp [eq_add_one_of_mem_moves_right_intCast hx]
 
-/-! ### Multiplication -/
+/-! ## Multiplication -/
 
 -- TODO: upstream
 attribute [aesop apply unsafe 50%] Prod.Lex.left Prod.Lex.right
@@ -1102,93 +1147,101 @@ private def mul' (x y : IGame) : IGame :=
 termination_by (x, y)
 decreasing_by all_goals aesop
 
-/-- The product of `x = !{s₁ | t₁}` and `y = !{s₂ | t₂}` is
+/--
+The product of `x = !{s₁ | t₁}` and `y = !{s₂ | t₂}` is
 `!{a₁ * y + x * b₁ - a₁ * b₁ | a₂ * y + x * b₂ - a₂ * b₂}`, where `(a₁, b₁) ∈ s₁ ×ˢ s₂ ∪ t₁ ×ˢ t₂`
 and `(a₂, b₂) ∈ s₁ ×ˢ t₂ ∪ t₁ ×ˢ s₂`.
 
 Using `IGame.mulOption`, this can alternatively be written as
-`x * y = !{mulOption x y a₁ b₁ | mulOption x y a₂ b₂}`. -/
+`x * y = !{mulOption x y a₁ b₁ | mulOption x y a₂ b₂}`.
+-/
 @[no_expose]
 instance : Mul IGame where
   mul := mul'
 
-/-- The general option of `x * y` looks like `a * y + x * b - a * b`, for `a` and `b` options of
-`x` and `y`, respectively. -/
+/--
+The general option of `x * y` looks like `a * y + x * b - a * b`, for `a` and `b` options of
+`x` and `y`, respectively.
+-/
 @[pp_nodot, game_cmp, expose]
-def mulOption (x y a b : IGame) : IGame :=
-  a * y + x * b - a * b
+def mulOption (x y a b : IGame) : IGame := a * y + x * b - a * b
 
-theorem mul_eq (x y : IGame) : x * y =
-    !{(fun a ↦ mulOption x y a.1 a.2) '' (xᴸ ×ˢ yᴸ ∪ xᴿ ×ˢ yᴿ) |
-    (fun a ↦ mulOption x y a.1 a.2) '' (xᴸ ×ˢ yᴿ ∪ xᴿ ×ˢ yᴸ)} := by
+theorem mul_eq (x y : IGame)
+    : x * y
+      = !{(fun a ↦ mulOption x y a.1 a.2) '' (xᴸ ×ˢ yᴸ ∪ xᴿ ×ˢ yᴿ) |
+        (fun a ↦ mulOption x y a.1 a.2) '' (xᴸ ×ˢ yᴿ ∪ xᴿ ×ˢ yᴸ)} := by
   change mul' _ _ = _
   rw [mul']
   simp [mulOption, HMul.hMul, Mul.mul, Set.ext_iff]
 
-theorem mul_eq' (x y : IGame) : x * y =
-    !{fun p ↦ (fun a ↦ mulOption x y a.1 a.2) ''
-      (xᴸ ×ˢ y.moves p ∪ xᴿ ×ˢ y.moves (-p))} := by
+theorem mul_eq' (x y : IGame)
+    : x * y
+      = !{fun p ↦ (fun a ↦ mulOption x y a.1 a.2) ''
+          (xᴸ ×ˢ y.moves p ∪ xᴿ ×ˢ y.moves (-p))} := by
   rw [mul_eq, ofSets_eq_ofSets_cases (fun _ ↦ _ '' _)]; rfl
 
-theorem ofSets_mul_ofSets (s₁ t₁ s₂ t₂ : Set IGame) [Small s₁] [Small t₁] [Small s₂] [Small t₂] :
-    !{s₁ | t₁} * !{s₂ | t₂} =
-      !{(fun a ↦ mulOption !{s₁ | t₁} !{s₂ | t₂} a.1 a.2) '' (s₁ ×ˢ s₂ ∪ t₁ ×ˢ t₂) |
-      (fun a ↦ mulOption !{s₁ | t₁} !{s₂ | t₂} a.1 a.2) '' (s₁ ×ˢ t₂ ∪ t₁ ×ˢ s₂)} := by
+theorem ofSets_mul_ofSets (s₁ t₁ s₂ t₂ : Set IGame) [Small s₁] [Small t₁] [Small s₂] [Small t₂]
+    : !{s₁ | t₁} * !{s₂ | t₂}
+      = !{(fun a ↦ mulOption !{s₁ | t₁} !{s₂ | t₂} a.1 a.2) '' (s₁ ×ˢ s₂ ∪ t₁ ×ˢ t₂) |
+        (fun a ↦ mulOption !{s₁ | t₁} !{s₂ | t₂} a.1 a.2) '' (s₁ ×ˢ t₂ ∪ t₁ ×ˢ s₂)} := by
   rw [mul_eq]
   simp
 
 @[simp]
-theorem moves_mul (p : Player) (x y : IGame) :
-    (x * y).moves p = (fun a ↦ mulOption x y a.1 a.2) ''
-      (xᴸ ×ˢ y.moves p ∪ xᴿ ×ˢ y.moves (-p)) := by
+theorem moves_mul (p : Player) (x y : IGame)
+    : (x * y).moves p
+      = (fun a ↦ mulOption x y a.1 a.2) '' (xᴸ ×ˢ y.moves p ∪ xᴿ ×ˢ y.moves (-p)) := by
   rw [mul_eq', moves_ofSets]
 
 @[simp]
-theorem moves_mulOption (p : Player) (x y a b : IGame) :
-    (mulOption x y a b).moves p = (a * y + x * b - a * b).moves p :=
+theorem moves_mulOption (p : Player) (x y a b : IGame)
+    : (mulOption x y a b).moves p = (a * y + x * b - a * b).moves p :=
   rfl
 
-theorem mulOption_mem_moves_mul {px py : Player} {x y a b : IGame}
-    (h₁ : a ∈ x.moves px) (h₂ : b ∈ y.moves py) : mulOption x y a b ∈ (x * y).moves (px * py) := by
+theorem mulOption_mem_moves_mul
+    {px py : Player} {x y a b : IGame} (h₁ : a ∈ x.moves px) (h₂ : b ∈ y.moves py)
+    : mulOption x y a b ∈ (x * y).moves (px * py) := by
   rw [moves_mul]; use (a, b); cases px <;> cases py <;> simp_all
 
 @[game_cmp]
-theorem forall_mem_moves_mul {p : Player} {P : IGame → Prop} {x y : IGame} :
-    (∀ a ∈ (x * y).moves p, P a) ↔
-      (∀ p', ∀ a ∈ x.moves p', ∀ b ∈ y.moves (p' * p), P (mulOption x y a b)) := by
+theorem forall_mem_moves_mul {p : Player} {P : IGame → Prop} {x y : IGame}
+    : (∀ a ∈ (x * y).moves p, P a)
+      ↔ (∀ p', ∀ a ∈ x.moves p', ∀ b ∈ y.moves (p' * p), P (mulOption x y a b)) := by
   rw [moves_mul, forall_mem_image, forall_mem_union]
   simp
   grind only
 
 @[game_cmp]
-theorem exists_mem_moves_mul {p : Player} {P : IGame → Prop} {x y : IGame} :
-    (∃ a ∈ (x * y).moves p, P a) ↔
-      (∃ p', ∃ a ∈ x.moves p', ∃ b ∈ y.moves (p' * p), P (mulOption x y a b)) := by
+theorem exists_mem_moves_mul {p : Player} {P : IGame → Prop} {x y : IGame}
+    : (∃ a ∈ (x * y).moves p, P a)
+      ↔ (∃ p', ∃ a ∈ x.moves p', ∃ b ∈ y.moves (p' * p), P (mulOption x y a b)) := by
   rw [moves_mul, exists_mem_image, exists_mem_union]
   simp
   grind only
 
-private theorem zero_mul' (x : IGame) : 0 * x = 0 := by
-  ext p; cases p <;> simp
+private theorem zero_mul' (x : IGame) : 0 * x = 0 := by ext p; cases p <;> simp
 
 private theorem one_mul' (x : IGame) : 1 * x = x := by
-  induction x using moveRecOn with | ind x ih
+  induction x using moveRecOn with
+  | ind x ih
   rw [mul_eq]
   simp [mulOption, Set.singleton_prod, Set.image_image, zero_mul', Set.image_congr (ih _)]
 
 private theorem mul_comm' (x y : IGame) : x * y = y * x := by
-  induction x using moveRecOn generalizing y with | ind x ihx
-  induction y using moveRecOn with | ind y ihy
+  induction x using moveRecOn generalizing y with
+  | ind x ihx
+  induction y using moveRecOn with
+  | ind y ihy
   rw [mul_eq x y, mul_eq y x, ofSets_inj]
   simp_rw [Set.image_union,
     ← Set.image_swap_prod (x.moves _) (y.moves _),
     Set.image_image, Set.union_comm (_ '' IGame.moves left _ ×ˢ _) (_ '' IGame.moves right _ ×ˢ _),
     Prod.fst_swap, Prod.snd_swap]
-  constructor <;> refine congrArg₂ (α := Set IGame) (· ∪ ·) ?_ ?_ <;> apply Set.image_congr <;>
-  · simp_rw [Prod.forall, Set.mem_prod, and_imp, mulOption]
-    intro a b ha hb
-    rw [ihx _ _ ha, ihx _ _ ha, ihy _ _ hb]
-    ac_rfl
+  constructor <;> refine congrArg₂ (α := Set IGame) (· ∪ ·) ?_ ?_ <;> apply Set.image_congr
+    <;> · simp_rw [Prod.forall, Set.mem_prod, and_imp, mulOption]
+          intro a b ha hb
+          rw [ihx _ _ ha, ihx _ _ ha, ihy _ _ hb]
+          ac_rfl
 
 instance : CommMagma IGame where
   mul_comm := private mul_comm'
@@ -1223,51 +1276,52 @@ instance : HasDistribNeg IGame where
   neg_mul := private neg_mul'
   mul_neg _ _ := by rw [mul_comm, neg_mul', mul_comm]
 
-theorem mulOption_neg_left (x y a b : IGame) : mulOption (-x) y a b = -mulOption x y (-a) b := by
+theorem mulOption_neg_left (x y a b : IGame) : mulOption (-x) y a b = - mulOption x y (-a) b := by
   simp [mulOption, sub_eq_neg_add, add_comm]
 
-theorem mulOption_neg_right (x y a b : IGame) : mulOption x (-y) a b = -mulOption x y a (-b) := by
+theorem mulOption_neg_right (x y a b : IGame) : mulOption x (-y) a b = - mulOption x y a (-b) := by
   simp [mulOption, sub_eq_neg_add, add_comm]
 
 theorem mulOption_neg (x y a b : IGame) : mulOption (-x) (-y) a b = mulOption x y (-a) (-b) := by
   simp [mulOption, sub_eq_neg_add, add_comm]
 
 @[simp]
-theorem mulOption_zero_left (x y a : IGame) : mulOption x y 0 a = x * a := by
-  simp [mulOption]
+theorem mulOption_zero_left (x y a : IGame) : mulOption x y 0 a = x * a := by simp [mulOption]
 
 @[simp]
-theorem mulOption_zero_right (x y a : IGame) : mulOption x y a 0 = a * y := by
-  simp [mulOption]
+theorem mulOption_zero_right (x y a : IGame) : mulOption x y a 0 = a * y := by simp [mulOption]
 
-/-! Distributivity and associativity only hold up to equivalence; we prove this in
-`CombinatorialGames.Game.Basic`. -/
+/-!
+Distributivity and associativity only hold up to equivalence; we prove this in
+`CombinatorialGames.Game.Basic`.
+-/
 
-/-! ### Division -/
+/-! ## Division -/
 
 /-- An auxiliary inductive type to enumerate the options of `IGame.inv`. -/
 private inductive InvTy (lr : Player → Type u) : Player → Type u
   | zero : InvTy lr left
   | mk (p₁ p₂) : (lr (-(p₁ * p₂))) → InvTy lr p₁ → InvTy lr p₂
 
-private def InvTy.val' {x : IGame}
-    (IH : ∀ p, Shrink {y ∈ x.moves p | 0 < y} → IGame) (b : Player) :
-    InvTy (fun p ↦ Shrink {y ∈ x.moves p | 0 < y}) b → IGame
+private def InvTy.val' {x : IGame} (IH : ∀ p, Shrink {y ∈ x.moves p | 0 < y} → IGame) (b : Player)
+    : InvTy (fun p ↦ Shrink {y ∈ x.moves p | 0 < y}) b → IGame
   | zero => 0
   | mk _ _ i j => (1 + ((equivShrink _).symm i - x) * val' IH _ j) * IH _ i
 
 private def inv' (x : IGame.{u}) : IGame.{u} :=
-  let IH (p) : Shrink {y ∈ x.moves p | 0 < y} → IGame :=
-    fun x ↦ inv' (Subtype.val <| (equivShrink _).symm x)
+  let IH (p) : Shrink {y ∈ x.moves p | 0 < y} → IGame := fun x ↦
+    inv' (Subtype.val <| (equivShrink _).symm x)
   !{.range (InvTy.val' IH left) | .range (InvTy.val' IH right)}
 termination_by x
 decreasing_by exact .of_mem_moves ((equivShrink _).symm x).prop.1
 
-private abbrev InvTy.val (x : IGame) (b : Player)
-    (i : InvTy (fun p ↦ Shrink {y ∈ x.moves p | 0 < y}) b) : IGame :=
+private abbrev InvTy.val
+    (x : IGame) (b : Player) (i : InvTy (fun p ↦ Shrink {y ∈ x.moves p | 0 < y}) b)
+    : IGame :=
   i.val' (fun _ ↦ inv' ∘ Subtype.val ∘ (equivShrink _).symm) b
 
-/-- The inverse of a positive game `x = !{s | t}` is `!{s' | t'}`, where `s'` and `t'` are the
+/--
+The inverse of a positive game `x = !{s | t}` is `!{s' | t'}`, where `s'` and `t'` are the
 smallest sets such that `0 ∈ s'`, and such that `(1 + (z - x) * a) / z, (1 + (y - x) * b) / y ∈ s'`
 and `(1 + (y - x) * a) / y, (1 + (z - x) * b) / z ∈ t'` for `y ∈ s` positive, `z ∈ t`, `a ∈ s'`, and
 `b ∈ t'`.
@@ -1275,26 +1329,40 @@ and `(1 + (y - x) * a) / y, (1 + (z - x) * b) / z ∈ t'` for `y ∈ s` positive
 If `x` is negative, we define `x⁻¹ = -(-x)⁻¹`. For any other game, we set `x⁻¹ = 0`.
 
 If `x` is a non-zero numeric game, then `x * x⁻¹ ≈ 1`. The value of this function on any non-numeric
-game should be treated as a junk value. -/
+game should be treated as a junk value.
+-/
 @[no_expose]
 instance : Inv IGame where
-  inv x := by classical exact if 0 < x then inv' x else if x < 0 then -inv' (-x) else 0
+  inv x := by
+    classical
+    exact
+      if 0 < x then
+        inv' x
+      else if x < 0 then
+        - inv' (-x)
+      else
+        0
 
 instance : Div IGame where
   div x y := x * y⁻¹
 
 open Classical in
-private theorem inv_eq'' {x : IGame} :
-    x⁻¹ = if 0 < x then inv' x else if x < 0 then -inv' (-x) else 0 :=
+private theorem inv_eq'' {x : IGame}
+    : x⁻¹
+      = if 0 < x then
+          inv' x
+        else if x < 0 then
+          - inv' (-x)
+        else
+          0 :=
   rfl
 
-private theorem inv_eq {x : IGame.{u}} (hx : 0 < x) :
-    x⁻¹ = !{.range (InvTy.val x left) | .range (InvTy.val x right)} := by
+private theorem inv_eq {x : IGame.{u}} (hx : 0 < x)
+    : x⁻¹ = !{.range (InvTy.val x left) | .range (InvTy.val x right)} := by
   rw [inv_eq'', ite_eq_left hx, inv']
   rfl
 
-private theorem inv_eq' {x : IGame.{u}} (hx : 0 < x) :
-    x⁻¹ = !{fun p ↦ .range (InvTy.val x p)} := by
+private theorem inv_eq' {x : IGame.{u}} (hx : 0 < x) : x⁻¹ = !{fun p ↦ .range (InvTy.val x p)} := by
   rw [inv_eq hx, ofSets_eq_ofSets_cases fun _ ↦ range _]
 
 protected theorem div_eq_mul_inv (x y : IGame) : x / y = x * y⁻¹ := rfl
@@ -1302,9 +1370,12 @@ protected theorem div_eq_mul_inv (x y : IGame) : x / y = x * y⁻¹ := rfl
 theorem inv_of_equiv_zero {x : IGame} (h : x ≈ 0) : x⁻¹ = 0 := by
   simp [inv_eq'', h.not_lt, h.not_gt]
 
-@[simp] protected theorem inv_zero : (0 : IGame)⁻¹ = 0 := inv_of_equiv_zero .rfl
-@[simp] protected theorem zero_div (x : IGame) : 0 / x = 0 := zero_mul _
-@[simp] protected theorem neg_div (x y : IGame) : -x / y = -(x / y) := neg_mul ..
+@[simp]
+protected theorem inv_zero : (0 : IGame)⁻¹ = 0 := inv_of_equiv_zero .rfl
+@[simp]
+protected theorem zero_div (x : IGame) : 0 / x = 0 := zero_mul _
+@[simp]
+protected theorem neg_div (x y : IGame) : -x / y = -(x / y) := neg_mul ..
 
 @[simp]
 protected theorem inv_neg (x : IGame) : (-x)⁻¹ = -x⁻¹ := by
@@ -1314,38 +1385,39 @@ protected theorem inv_neg (x : IGame) : (-x)⁻¹ = -x⁻¹ := by
     simp [h, h.asymm]
     simp [h.not_lt, h.not_gt]
 
-/-- The general option of `x⁻¹` looks like `(1 + (y - x) * a) / y`, for `y` an option of `x`, and
-`a` some other "earlier" option of `x⁻¹`. -/
+/--
+The general option of `x⁻¹` looks like `(1 + (y - x) * a) / y`, for `y` an option of `x`, and
+`a` some other "earlier" option of `x⁻¹`.
+-/
 @[pp_nodot, expose]
-def invOption (x y a : IGame) : IGame :=
-  (1 + (y - x) * a) / y
+def invOption (x y a : IGame) : IGame := (1 + (y - x) * a) / y
 
-private theorem invOption_eq {x y a : IGame} (hy : 0 < y) :
-    invOption x y a = (1 + (y - x) * a) * inv' y := by
+private theorem invOption_eq {x y a : IGame} (hy : 0 < y)
+    : invOption x y a = (1 + (y - x) * a) * inv' y := by
   rw [invOption, IGame.div_eq_mul_inv, inv_eq'', ite_eq_left hy]
 
 theorem zero_mem_moves_left_inv {x : IGame} (hx : 0 < x) : 0 ∈ x⁻¹ᴸ := by
   rw [inv_eq hx, moves_left_ofSets]
   exact ⟨InvTy.zero, rfl⟩
 
-theorem inv_nonneg {x : IGame} (hx : 0 < x) : 0 ⧏ x⁻¹ :=
-  left_lf (zero_mem_moves_left_inv hx)
+theorem inv_nonneg {x : IGame} (hx : 0 < x) : 0 ⧏ x⁻¹ := left_lf (zero_mem_moves_left_inv hx)
 
 set_option backward.isDefEq.respectTransparency false in
-theorem invOption_mem_moves_inv {x y a : IGame} {p₁ p₂} (hx : 0 < x) (hy : 0 < y)
-    (hyx : y ∈ x.moves (-(p₁ * p₂))) (ha : a ∈ x⁻¹.moves p₁) :
-    invOption x y a ∈ x⁻¹.moves p₂ := by
+theorem invOption_mem_moves_inv
+    {x y a : IGame} {p₁ p₂}
+    (hx : 0 < x) (hy : 0 < y) (hyx : y ∈ x.moves (-(p₁ * p₂))) (ha : a ∈ x⁻¹.moves p₁)
+    : invOption x y a ∈ x⁻¹.moves p₂ := by
   rw [inv_eq' hx, moves_ofSets] at *
   obtain ⟨i, rfl⟩ := ha
   use InvTy.mk _ _ (equivShrink _ ⟨_, (by simpa [mul_left_comm p₂]), hy⟩) i
   simp [InvTy.val, InvTy.val', invOption_eq hy]
 
-private theorem invRec' {x : IGame.{u}} (hx : 0 < x)
-    {P : ∀ p, ∀ y ∈ x⁻¹.moves p, Prop}
-    (zero : P left 0 (zero_mem_moves_left_inv hx))
+private theorem invRec'
+    {x : IGame.{u}} (hx : 0 < x)
+    {P : ∀ p, ∀ y ∈ x⁻¹.moves p, Prop} (zero : P left 0 (zero_mem_moves_left_inv hx))
     (mk : ∀ p₁ p₂, ∀ y (hy : 0 < y) (hyx : y ∈ x.moves (-(p₁ * p₂))), ∀ a (ha : a ∈ x⁻¹.moves p₁),
-      P p₁ a ha → P p₂ _ (invOption_eq hy ▸ invOption_mem_moves_inv hx hy hyx ha)) :
-    (∀ p y (hy : y ∈ x⁻¹.moves p), P p y hy) := by
+      P p₁ a ha → P p₂ _ (invOption_eq hy ▸ invOption_mem_moves_inv hx hy hyx ha))
+    : (∀ p y (hy : y ∈ x⁻¹.moves p), P p y hy) := by
   suffices ∀ p : Player, ∀ i, P p (InvTy.val x p i) (by cases p <;> simp [inv_eq hx]) by
     intro p y hy
     rw [inv_eq' hx, moves_ofSets] at hy
@@ -1360,12 +1432,12 @@ private theorem invRec' {x : IGame.{u}} (hx : 0 < x)
     · assumption
 
 /-- An induction principle on left and right moves of `x⁻¹`. -/
-theorem invRec {x : IGame} (hx : 0 < x)
-    {P : ∀ p, ∀ y ∈ x⁻¹.moves p, Prop}
-    (zero : P left 0 (zero_mem_moves_left_inv hx))
+theorem invRec
+    {x : IGame} (hx : 0 < x)
+    {P : ∀ p, ∀ y ∈ x⁻¹.moves p, Prop} (zero : P left 0 (zero_mem_moves_left_inv hx))
     (mk : ∀ p₁ p₂, ∀ y (hy : 0 < y) (hyx : y ∈ x.moves (-(p₁ * p₂))), ∀ a (ha : a ∈ x⁻¹.moves p₁),
-      P p₁ a ha → P p₂ _ (invOption_mem_moves_inv hx hy hyx ha)) :
-    (∀ p y (hy : y ∈ x⁻¹.moves p), P p y hy) := by
+      P p₁ a ha → P p₂ _ (invOption_mem_moves_inv hx hy hyx ha))
+    : (∀ p y (hy : y ∈ x⁻¹.moves p), P p y hy) := by
   apply invRec' hx zero
   convert mk using 8 with _ _ _ ha
   simp_rw [invOption_eq ha]
@@ -1375,8 +1447,10 @@ instance : RatCast IGame where
 
 theorem ratCast_def (q : ℚ) : (q : IGame) = q.num / q.den := rfl
 
-@[simp] theorem ratCast_zero : ((0 : ℚ) : IGame) = 0 := by simp [ratCast_def]
-@[simp] theorem ratCast_neg (q : ℚ) : ((-q : ℚ) : IGame) = -(q : IGame) := by simp [ratCast_def]
+@[simp]
+theorem ratCast_zero : ((0 : ℚ) : IGame) = 0 := by simp [ratCast_def]
+@[simp]
+theorem ratCast_neg (q : ℚ) : ((-q : ℚ) : IGame) = -(q : IGame) := by simp [ratCast_def]
 
 end IGame
 end
