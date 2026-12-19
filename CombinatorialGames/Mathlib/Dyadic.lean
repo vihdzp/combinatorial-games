@@ -16,6 +16,8 @@ import Mathlib.Data.EReal.Operations
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.MetricSpace.Bounded
 
+set_option doc.verso.suggestions true
+
 /-!
 # Dyadic numbers
 
@@ -24,10 +26,10 @@ This file contains auxiliary theorems for dyadic numbers, which should get upstr
 
 @[expose] public section
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
-theorem Nat.pow_log_eq_self_iff {b n : ℕ} (hb : b ≠ 0) :
-    b ^ Nat.log b n = n ↔ n ∈ Set.range (b ^ ·) := by
+theorem Nat.pow_log_eq_self_iff {b n : ℕ} (hb : b ≠ 0)
+    : b ^ Nat.log b n = n ↔ n ∈ Set.range (b ^ ·) := by
   refine ⟨fun hx ↦ ⟨_, hx⟩, ?_⟩
   rintro ⟨n, rfl⟩
   rw [← Nat.one_le_iff_ne_zero, le_iff_eq_or_lt] at hb
@@ -42,8 +44,9 @@ theorem pos_of_mem_powers {n : ℕ} (h : n ∈ Submonoid.powers 2) : 0 < n := by
 theorem ne_zero_of_mem_powers {n : ℕ} (h : n ∈ Submonoid.powers 2) : n ≠ 0 :=
   (pos_of_mem_powers h).ne'
 
-theorem dvd_iff_le_of_mem_powers {m n : ℕ}
-    (hm : m ∈ Submonoid.powers 2) (hn : n ∈ Submonoid.powers 2) : m ∣ n ↔ m ≤ n := by
+theorem dvd_iff_le_of_mem_powers
+    {m n : ℕ} (hm : m ∈ Submonoid.powers 2) (hn : n ∈ Submonoid.powers 2)
+    : m ∣ n ↔ m ≤ n := by
   obtain ⟨m, rfl⟩ := hm
   obtain ⟨n, rfl⟩ := hn
   simp_all [pow_dvd_pow_iff, pow_le_pow_iff_right₀]
@@ -61,11 +64,11 @@ theorem one_le_den (x : Dyadic) : 1 ≤ x.den := x.den_pos
 theorem den_mem_powers (x : Dyadic) : x.den ∈ Submonoid.powers 2 := by
   fun_cases toRat x with
   | case1 -- zero
-  | case3 => exact one_mem _ -- integer
+  | case3 =>
+    exact one_mem _ -- integer
   | case2 => apply pow_mem; exact Submonoid.mem_powers 2 -- dyadic rational
 
-theorem den_eq_two_pow_toNat_precision (x : Dyadic) :
-    x.den = 2 ^ (x.precision.getD 0).toNat := by
+theorem den_eq_two_pow_toNat_precision (x : Dyadic) : x.den = 2 ^ (x.precision.getD 0).toNat := by
   cases x with
   | zero => rfl
   | ofOdd n k hn =>
@@ -73,14 +76,13 @@ theorem den_eq_two_pow_toNat_precision (x : Dyadic) :
     | ofNat k => rfl
     | negSucc k => rfl
 
-theorem precision_eq_none {x : Dyadic} : x.precision = none ↔ x = 0 := by
-  cases x <;> simp
+theorem precision_eq_none {x : Dyadic} : x.precision = none ↔ x = 0 := by cases x <;> simp
 
 theorem isSome_precision_eq_true {x : Dyadic} : x.precision.isSome = true ↔ x ≠ 0 :=
   Option.isSome_iff_ne_none.trans Dyadic.precision_eq_none.not
 
-theorem isSome_precision_eq_true_of_den_ne_one {x : Dyadic} (hx : x.den ≠ 1) :
-    x.precision.isSome = true :=
+theorem isSome_precision_eq_true_of_den_ne_one {x : Dyadic} (hx : x.den ≠ 1)
+    : x.precision.isSome = true :=
   x.isSome_precision_eq_true.mpr (mt (by rintro rfl; rfl) hx)
 
 @[simp]
@@ -94,99 +96,127 @@ theorem one_lt_den_iff_ne_one {x : Dyadic} : 1 < x.den ↔ x.den ≠ 1 := by
 theorem den_ne_one_of_den_lt {x y : Dyadic} (h : x.den < y.den) : y.den ≠ 1 := by
   simpa using (one_le_den x).trans_lt h
 
-@[ext] theorem ext {x y : Dyadic} (h : (x : ℚ) = y) : x = y := toRat_inj.1 h
+@[ext]
+theorem ext {x y : Dyadic} (h : (x : ℚ) = y) : x = y := toRat_inj.1 h
 
-@[simp, norm_cast] theorem num_natCast (n : ℕ) : (n : Dyadic).num = n :=
-  congrArg Rat.num (toRat_natCast n)
-@[simp, norm_cast] theorem den_natCast (n : ℕ) : (n : Dyadic).den = 1 :=
-  congrArg Rat.den (toRat_natCast n)
+@[simp, norm_cast]
+theorem num_natCast (n : ℕ) : (n : Dyadic).num = n := congrArg Rat.num (toRat_natCast n)
+@[simp, norm_cast]
+theorem den_natCast (n : ℕ) : (n : Dyadic).den = 1 := congrArg Rat.den (toRat_natCast n)
 
-@[simp] theorem num_ofNat (n : ℕ) : (ofNat(n) : Dyadic).num = n :=
-  num_natCast n
-@[simp] theorem den_ofNat (n : ℕ) : (ofNat(n) : Dyadic).den = 1 :=
-  den_natCast n
+@[simp]
+theorem num_ofNat (n : ℕ) : (ofNat(n) : Dyadic).num = n := num_natCast n
+@[simp]
+theorem den_ofNat (n : ℕ) : (ofNat(n) : Dyadic).den = 1 := den_natCast n
 
-@[simp] theorem natCast_lt_toRat {x : ℕ} {y : Dyadic} : x < y.toRat ↔ x < y := by norm_cast
-@[simp] theorem natCast_le_toRat {x : ℕ} {y : Dyadic} : x ≤ y.toRat ↔ x ≤ y := by norm_cast
-@[simp] theorem toRat_lt_natCast {x : Dyadic} {y : ℕ} : x.toRat < y ↔ x < y := by norm_cast
-@[simp] theorem toRat_le_natCast {x : Dyadic} {y : ℕ} : x.toRat ≤ y ↔ x ≤ y := by norm_cast
+@[simp]
+theorem natCast_lt_toRat {x : ℕ} {y : Dyadic} : x < y.toRat ↔ x < y := by norm_cast
+@[simp]
+theorem natCast_le_toRat {x : ℕ} {y : Dyadic} : x ≤ y.toRat ↔ x ≤ y := by norm_cast
+@[simp]
+theorem toRat_lt_natCast {x : Dyadic} {y : ℕ} : x.toRat < y ↔ x < y := by norm_cast
+@[simp]
+theorem toRat_le_natCast {x : Dyadic} {y : ℕ} : x.toRat ≤ y ↔ x ≤ y := by norm_cast
 
-@[simp, norm_cast] theorem toRat_eq_natCast {x : Dyadic} {y : ℕ} : x.toRat = y ↔ x = y := by
+@[simp, norm_cast]
+theorem toRat_eq_natCast {x : Dyadic} {y : ℕ} : x.toRat = y ↔ x = y := by
   rw [← toRat_natCast, toRat_inj]
-@[simp, norm_cast] theorem natCast_eq_toRat {x : ℕ} {y : Dyadic} : x = y.toRat ↔ x = y := by
+@[simp, norm_cast]
+theorem natCast_eq_toRat {x : ℕ} {y : Dyadic} : x = y.toRat ↔ x = y := by
   rw [← toRat_natCast, toRat_inj]
 
 @[norm_cast] alias coe_intCast := toRat_intCast
-@[simp, norm_cast] theorem num_intCast (n : ℤ) : (n : Dyadic).num = n :=
-  congrArg Rat.num (toRat_intCast n)
-@[simp, norm_cast] theorem den_intCast (n : ℤ) : (n : Dyadic).den = 1 :=
-  congrArg Rat.den (toRat_intCast n)
+@[simp, norm_cast]
+theorem num_intCast (n : ℤ) : (n : Dyadic).num = n := congrArg Rat.num (toRat_intCast n)
+@[simp, norm_cast]
+theorem den_intCast (n : ℤ) : (n : Dyadic).den = 1 := congrArg Rat.den (toRat_intCast n)
 
-@[simp] theorem intCast_lt_toRat {x : ℤ} {y : Dyadic} : x < y.toRat ↔ x < y := by norm_cast
-@[simp] theorem intCast_le_toRat {x : ℤ} {y : Dyadic} : x ≤ y.toRat ↔ x ≤ y := by norm_cast
-@[simp] theorem toRat_lt_intCast {x : Dyadic} {y : ℤ} : x.toRat < y ↔ x < y := by norm_cast
-@[simp] theorem toRat_le_intCast {x : Dyadic} {y : ℤ} : x.toRat ≤ y ↔ x ≤ y := by norm_cast
-@[simp] theorem toRat_eq_intCast {x : Dyadic} {y : ℤ} : x.toRat = y ↔ x = y := by norm_cast
-@[simp] theorem intCast_eq_toRat {x : ℤ} {y : Dyadic} : x = y.toRat ↔ x = y := by norm_cast
+@[simp]
+theorem intCast_lt_toRat {x : ℤ} {y : Dyadic} : x < y.toRat ↔ x < y := by norm_cast
+@[simp]
+theorem intCast_le_toRat {x : ℤ} {y : Dyadic} : x ≤ y.toRat ↔ x ≤ y := by norm_cast
+@[simp]
+theorem toRat_lt_intCast {x : Dyadic} {y : ℤ} : x.toRat < y ↔ x < y := by norm_cast
+@[simp]
+theorem toRat_le_intCast {x : Dyadic} {y : ℤ} : x.toRat ≤ y ↔ x ≤ y := by norm_cast
+@[simp]
+theorem toRat_eq_intCast {x : Dyadic} {y : ℤ} : x.toRat = y ↔ x = y := by norm_cast
+@[simp]
+theorem intCast_eq_toRat {x : ℤ} {y : Dyadic} : x = y.toRat ↔ x = y := by norm_cast
 
-@[simp] theorem num_zero : (0 : Dyadic).num = 0 := rfl
-@[simp] theorem den_zero : (0 : Dyadic).den = 1 := rfl
+@[simp]
+theorem num_zero : (0 : Dyadic).num = 0 := rfl
+@[simp]
+theorem den_zero : (0 : Dyadic).den = 1 := rfl
 
-@[simp] theorem zero_lt_toRat {x : Dyadic} : 0 < x.toRat ↔ 0 < x := by norm_cast
-@[simp] theorem zero_le_toRat {x : Dyadic} : 0 ≤ x.toRat ↔ 0 ≤ x := by norm_cast
-@[simp] theorem toRat_lt_zero {x : Dyadic} : x.toRat < 0 ↔ x < 0 := by norm_cast
-@[simp] theorem toRat_le_zero {x : Dyadic} : x.toRat ≤ 0 ↔ x ≤ 0 := by norm_cast
+@[simp]
+theorem zero_lt_toRat {x : Dyadic} : 0 < x.toRat ↔ 0 < x := by norm_cast
+@[simp]
+theorem zero_le_toRat {x : Dyadic} : 0 ≤ x.toRat ↔ 0 ≤ x := by norm_cast
+@[simp]
+theorem toRat_lt_zero {x : Dyadic} : x.toRat < 0 ↔ x < 0 := by norm_cast
+@[simp]
+theorem toRat_le_zero {x : Dyadic} : x.toRat ≤ 0 ↔ x ≤ 0 := by norm_cast
 alias toRat_eq_zero := toRat_eq_zero_iff
-@[simp] theorem zero_eq_toRat {x : Dyadic} : 0 = x.toRat ↔ 0 = x := by norm_cast
+@[simp]
+theorem zero_eq_toRat {x : Dyadic} : 0 = x.toRat ↔ 0 = x := by norm_cast
 
-@[simp] theorem num_one : (1 : Dyadic).num = 1 := rfl
-@[simp] theorem den_one : (1 : Dyadic).den = 1 := rfl
+@[simp]
+theorem num_one : (1 : Dyadic).num = 1 := rfl
+@[simp]
+theorem den_one : (1 : Dyadic).den = 1 := rfl
 
 attribute [norm_cast] toRat_one
 
-@[simp] theorem one_lt_toRat {x : Dyadic} : 1 < x.toRat ↔ 1 < x := by norm_cast
-@[simp] theorem one_le_toRat {x : Dyadic} : 1 ≤ x.toRat ↔ 1 ≤ x := by norm_cast
-@[simp] theorem toRat_lt_one {x : Dyadic} : x.toRat < 1 ↔ x < 1 := by norm_cast
-@[simp] theorem toRat_le_one {x : Dyadic} : x.toRat ≤ 1 ↔ x ≤ 1 := by norm_cast
-@[simp] theorem toRat_eq_one {x : Dyadic} : x.toRat = 1 ↔ x = 1 := by norm_cast
-@[simp] theorem one_eq_toRat {x : Dyadic} : 1 = x.toRat ↔ 1 = x := by norm_cast
+@[simp]
+theorem one_lt_toRat {x : Dyadic} : 1 < x.toRat ↔ 1 < x := by norm_cast
+@[simp]
+theorem one_le_toRat {x : Dyadic} : 1 ≤ x.toRat ↔ 1 ≤ x := by norm_cast
+@[simp]
+theorem toRat_lt_one {x : Dyadic} : x.toRat < 1 ↔ x < 1 := by norm_cast
+@[simp]
+theorem toRat_le_one {x : Dyadic} : x.toRat ≤ 1 ↔ x ≤ 1 := by norm_cast
+@[simp]
+theorem toRat_eq_one {x : Dyadic} : x.toRat = 1 ↔ x = 1 := by norm_cast
+@[simp]
+theorem one_eq_toRat {x : Dyadic} : 1 = x.toRat ↔ 1 = x := by norm_cast
 
-@[simp] theorem num_neg (x : Dyadic) : (-x).num = -x.num := congrArg Rat.num (toRat_neg x)
-@[simp] theorem den_neg (x : Dyadic) : (-x).den = x.den := (congrArg Rat.den (toRat_neg x) :)
-
-@[norm_cast] theorem toRat_nsmul (x : ℕ) (y : Dyadic) : (x • y).toRat = x • y.toRat :=
-  (toRat_mul x y).trans (by simp)
-
-@[norm_cast] theorem toRat_zsmul (x : ℤ) (y : Dyadic) : (x • y).toRat = x • y.toRat :=
-  (toRat_mul x y).trans (by simp)
+@[simp]
+theorem num_neg (x : Dyadic) : (-x).num = -x.num := congrArg Rat.num (toRat_neg x)
+@[simp]
+theorem den_neg (x : Dyadic) : (-x).den = x.den := (congrArg Rat.den (toRat_neg x) :)
 
 /-- The dyadic number ½. -/
 def half : Dyadic := (1 : Dyadic) >>> 1
 
-@[simp, norm_cast] theorem toRat_half : half.toRat = 2⁻¹ := (Rat.inv_def 2).symm
-@[simp] theorem num_half : half.num = 1 := rfl
-@[simp] theorem num_den : half.den = 2 := rfl
+@[simp, norm_cast]
+theorem toRat_half : half.toRat = 2⁻¹ := (Rat.inv_def 2).symm
+@[simp]
+theorem num_half : half.num = 1 := rfl
+@[simp]
+theorem num_den : half.den = 2 := rfl
 
-/-- Constructor for the fraction `m / n`. -/
+/-- Constructor for the fraction {lit}`m / n`. -/
 protected def mkRat (m : ℤ) {n : ℕ} (h : n ∈ Submonoid.powers 2) : Dyadic :=
   ofIntWithPrec m (Submonoid.log ⟨n, h⟩)
 
 @[simp, norm_cast]
-theorem toRat_mkRat (m : ℤ) {n : ℕ} (h : n ∈ Submonoid.powers 2) :
-    (Dyadic.mkRat m h).toRat = mkRat m n := by
-  rw [Dyadic.mkRat, toRat_ofIntWithPrec_eq_mul_two_pow, zpow_neg,
-    ← Nat.cast_two, zpow_natCast, ← Nat.cast_pow, ← Submonoid.pow_coe,
-    Submonoid.pow_log_eq_self, Rat.mkRat_eq_div, div_eq_mul_inv]
+theorem toRat_mkRat (m : ℤ) {n : ℕ} (h : n ∈ Submonoid.powers 2)
+    : (Dyadic.mkRat m h).toRat = mkRat m n := by
+  rw [Dyadic.mkRat, toRat_ofIntWithPrec_eq_mul_two_pow, zpow_neg, ← Nat.cast_two, zpow_natCast,
+    ← Nat.cast_pow, ← Submonoid.pow_coe, Submonoid.pow_log_eq_self, Rat.mkRat_eq_div,
+    div_eq_mul_inv]
 
-@[simp] theorem mkRat_self (x : Dyadic) : Dyadic.mkRat x.num x.den_mem_powers = x := by ext; simp
+@[simp]
+theorem mkRat_self (x : Dyadic) : Dyadic.mkRat x.num x.den_mem_powers = x := by ext; simp
 
 @[simp]
 theorem mkRat_one (m : ℤ) (h : 1 ∈ Submonoid.powers 2) : Dyadic.mkRat m h = m := by
   ext; simp [Rat.mkRat_one]
 
 @[simp]
-theorem mkRat_lt_mkRat {m n : ℤ} {k : ℕ} (h : k ∈ Submonoid.powers 2) :
-    Dyadic.mkRat m h < Dyadic.mkRat n h ↔ m < n := by
+theorem mkRat_lt_mkRat {m n : ℤ} {k : ℕ} (h : k ∈ Submonoid.powers 2)
+    : Dyadic.mkRat m h < Dyadic.mkRat n h ↔ m < n := by
   have hk : 0 < (k : ℚ) := by
     rw [Rat.natCast_pos, Nat.pos_iff_ne_zero]
     obtain ⟨n, rfl⟩ := h
@@ -195,12 +225,12 @@ theorem mkRat_lt_mkRat {m n : ℤ} {k : ℕ} (h : k ∈ Submonoid.powers 2) :
   simp [Rat.mkRat_eq_div, div_lt_div_iff_of_pos_right hk]
 
 @[simp]
-theorem mkRat_le_mkRat {m n : ℤ} {k : ℕ} (h : k ∈ Submonoid.powers 2) :
-    Dyadic.mkRat m h ≤ Dyadic.mkRat n h ↔ m ≤ n :=
+theorem mkRat_le_mkRat {m n : ℤ} {k : ℕ} (h : k ∈ Submonoid.powers 2)
+    : Dyadic.mkRat m h ≤ Dyadic.mkRat n h ↔ m ≤ n :=
   le_iff_le_iff_lt_iff_lt.2 (mkRat_lt_mkRat h)
 
-theorem mkRat_add_mkRat_self {m n : ℤ} {k : ℕ} (h : k ∈ Submonoid.powers 2) :
-    Dyadic.mkRat m h + Dyadic.mkRat n h = .mkRat (m + n) h := by
+theorem mkRat_add_mkRat_self {m n : ℤ} {k : ℕ} (h : k ∈ Submonoid.powers 2)
+    : Dyadic.mkRat m h + Dyadic.mkRat n h = .mkRat (m + n) h := by
   ext; simp [Rat.mkRat_eq_div, add_div]
 
 theorem mem_range_toRat {x : ℚ} : x ∈ Set.range toRat ↔ x.den ∈ Submonoid.powers 2 := by
@@ -211,8 +241,8 @@ theorem mem_range_toRat {x : ℚ} : x ∈ Set.range toRat ↔ x.den ∈ Submonoi
     simp
 
 -- #47269
-instance : DecidablePred (· ∈ Set.range toRat) :=
-  fun x ↦ decidable_of_iff (2 ^ Nat.log 2 x.den = x.den) <| by
+instance : DecidablePred (· ∈ Set.range toRat) := fun x ↦
+  decidable_of_iff (2 ^ Nat.log 2 x.den = x.den) <| by
     dsimp
     rw [mem_range_toRat, Submonoid.mem_powers_iff, Nat.pow_log_eq_self_iff two_ne_zero,
       Set.mem_range]
@@ -259,8 +289,8 @@ theorem den_mkRat_le (x : ℤ) {n : ℕ} (hn : n ≠ 0) : (mkRat x n).den ≤ n 
   rw [← Rat.normalize_eq_mkRat hn, Rat.normalize_eq hn]
   exact Nat.div_le_self n _
 
-theorem den_mkRat_lt {x : Dyadic} {n : ℤ} (hn : 2 ∣ n) (hd : x.den ≠ 1) :
-    (mkRat n x.den).den < x.den := by
+theorem den_mkRat_lt {x : Dyadic} {n : ℤ} (hn : 2 ∣ n) (hd : x.den ≠ 1)
+    : (mkRat n x.den).den < x.den := by
   rw [← Rat.normalize_eq_mkRat x.den_ne_zero, Rat.normalize_eq]
   apply Nat.div_lt_self x.den_pos
   apply Nat.le_of_dvd (Nat.gcd_pos_of_pos_right _ x.den_pos) (Nat.dvd_gcd _ (even_den hd).two_dvd)
@@ -273,8 +303,8 @@ theorem den_add_self_lt {x : Dyadic} (hx : x.den ≠ 1) : (x + x).den < x.den :=
   ext
   simp [Rat.mkRat_eq_div, Rat.num_div_den, mul_div_assoc, ← two_mul]
 
-theorem eq_mkRat_of_den_le {x : Dyadic} {n : ℕ} (h : x.den ≤ n) (hn : n ∈ Submonoid.powers 2) :
-    ∃ m, x = .mkRat m hn := by
+theorem eq_mkRat_of_den_le {x : Dyadic} {n : ℕ} (h : x.den ≤ n) (hn : n ∈ Submonoid.powers 2)
+    : ∃ m, x = .mkRat m hn := by
   use x.num * (n / x.den)
   ext
   rw [← x.mkRat_self, toRat_mkRat, toRat_mkRat,
@@ -291,7 +321,7 @@ theorem den_add_le_den_right {x y : Dyadic} (h : x.den ≤ y.den) : (x + y).den 
   rw [den, Dyadic.toRat_mkRat]
   exact den_mkRat_le _ y.den_ne_zero
 
-/-- Coercion as a `RingHom`. -/
+/-- Coercion as a {name}`RingHom`. -/
 @[simps]
 def toRatRingHom : Dyadic →+* ℚ where
   toFun := Dyadic.toRat
