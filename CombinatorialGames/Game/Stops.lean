@@ -12,13 +12,15 @@ import CombinatorialGames.Surreal.Birthday.Cut
 import CombinatorialGames.Surreal.Birthday.Dyadic
 import Mathlib.Analysis.Normed.Group.Basic
 
+set_option doc.verso.suggestions true
+
 /-!
 # Left and right stops
 
-The functions `Surreal.Cut.leftGame` and `Surreal.Cut.rightGame`, defined in `Surreal.Cut`, define
-the left and right stops of a game as cuts. Whenever the game is short, these cuts are always
-numeric, and their endpoints are dyadic rationals. This file defines the `Dyadic`-valued versions of
-these functions.
+The functions {name}`Surreal.Cut.leftGame` and {name}`Surreal.Cut.rightGame`, defined in
+{module}`CombinatorialGames.Surreal.Cut.Basic`, define the left and right stops of a game as cuts.
+Whenever the game is short, these cuts are always numeric, and their endpoints are dyadic rationals.
+This file defines the {lean}`Dyadic`-valued versions of these functions.
 -/
 
 public section
@@ -26,43 +28,48 @@ public section
 namespace IGame
 open Ordinal Surreal.Cut
 
-private theorem stop_aux₁ {x : Surreal.Cut} [x.Numeric] (hx : x.birthday < NatOrdinal.of ω) :
-    x.toSurreal ∈ Set.range ((↑) : Dyadic → _) := by
+private theorem stop_aux₁ {x : Surreal.Cut} [x.Numeric] (hx : x.birthday < NatOrdinal.of ω)
+    : x.toSurreal ∈ Set.range ((↑) : Dyadic → _) := by
   rw [← Surreal.birthday_lt_omega0_iff]
   apply (lt_add_one _).trans
   rwa [← WithTop.coe_lt_coe, WithTop.coe_add, WithTop.coe_one, ← birthday_of_numeric]
 
-private theorem stop_aux₂ (x : IGame) [Short x] :
-    ((Game.mk x).birthday : WithTop NatOrdinal) + 1 < NatOrdinal.of ω := by
+private theorem stop_aux₂ (x : IGame) [Short x]
+    : ((Game.mk x).birthday : WithTop NatOrdinal) + 1 < NatOrdinal.of ω := by
   have ⟨n, hn⟩ := (NatOrdinal.lt_omega0 (o := (Game.mk x).birthday)).1 ?_
   · rw [hn, WithTop.coe_natCast, ← Nat.cast_add_one, ← WithTop.coe_natCast, WithTop.coe_lt_coe]
     exact NatOrdinal.natCast_lt_omega0 _
   · grw [Game.birthday_mk_le, Short.birthday_lt_omega0]
 
-/-- The left stop of a short game is the dyadic number which defines `leftGame (mk x)`.
+/--
+The left stop of a short game is the dyadic number which defines {lean}`leftGame (.mk x)`.
 
-Every surreal `y` with `leftStop x < y` satisfies `x < y` (`lt_of_lt_rightStop`), and every surreal
-`y` with `y < leftStop x` satisfies `y ⧏ x` (`lf_of_lt_leftStop`). -/
+Every surreal {given}`y` with {lean}`leftStop x < y` satisfies {lean}`x < y`, and
+every surreal {name}`y` with {lean}`y < leftStop x` satisfies {lean}`y ⧏ x`.
+-/
 noncomputable def leftStop (x : IGame) [Short x] : Dyadic :=
   Classical.choose (stop_aux₁ ((birthday_leftGame_le _).trans_lt (stop_aux₂ x)))
 
-/-- The right stop of a short game is the dyadic number which defines `rightGame (mk x)`.
+/--
+The right stop of a short game is the dyadic number which defines {lean}`rightGame (.mk x)`.
 
-Every surreal `y` with `y < rightStop x` satisfies `y < x` (`lt_of_leftStop_lt`), and every surreal
-`y` with `rightStop x < y` satisfies `x ⧏ y` (`lf_of_rightStop_lt`). -/
+
+Every surreal {given}`y` with {lean}`y < rightStop x` satisfies {lean}`y < x`, and
+every surreal {name}`y` with {lean}`rightStop x < y` satisfies {lean}`x ⧏ y`.
+-/
 noncomputable def rightStop (x : IGame) [Short x] : Dyadic :=
   Classical.choose (stop_aux₁ ((birthday_rightGame_le _).trans_lt (stop_aux₂ x)))
 
 @[simp]
-theorem toSurreal_leftGame_mk_of_short (x : IGame) [Short x] :
-    (leftGame (.mk x)).toSurreal = leftStop x := by
+theorem toSurreal_leftGame_mk_of_short (x : IGame) [Short x]
+    : (leftGame (.mk x)).toSurreal = leftStop x := by
   unfold leftStop
   generalize_proofs _ H
   exact (Classical.choose_spec H).symm
 
 @[simp]
-theorem toSurreal_rightGame_mk_of_short (x : IGame) [Short x] :
-    (rightGame (.mk x)).toSurreal = rightStop x := by
+theorem toSurreal_rightGame_mk_of_short (x : IGame) [Short x]
+    : (rightGame (.mk x)).toSurreal = rightStop x := by
   unfold rightStop
   generalize_proofs _ H
   exact (Classical.choose_spec H).symm
@@ -107,21 +114,20 @@ theorem lf_of_rightStop_lt {x y : IGame} [Short x] [Numeric y] (h : rightStop x 
   simpa [← Surreal.mk_lt_mk] using h
 
 @[simp]
-theorem leftStop_neg (x : IGame) [Short x] : leftStop (-x) = -rightStop x := by
+theorem leftStop_neg (x : IGame) [Short x] : leftStop (-x) = - rightStop x := by
   simpa [← Rat.cast_neg, ← Dyadic.toRat_neg] using (toSurreal_leftGame_mk_of_short (-x)).symm
 
 @[simp]
-theorem rightStop_neg (x : IGame) [Short x] : rightStop (-x) = -leftStop x := by
+theorem rightStop_neg (x : IGame) [Short x] : rightStop (-x) = - leftStop x := by
   simpa [neg_eq_iff_eq_neg] using (leftStop_neg (-x)).symm
 
-theorem leftStop_congr {x y : IGame} [Short x] [Short y] (h : x ≈ y) :
-    leftStop x = leftStop y := by
+theorem leftStop_congr {x y : IGame} [Short x] [Short y] (h : x ≈ y) : leftStop x = leftStop y := by
   rw! [← Dyadic.toRat_inj, ← Rat.cast_inj (α := Surreal),
     ← toSurreal_leftGame_mk_of_short, Game.mk_eq h, toSurreal_leftGame_mk_of_short]
   rfl
 
-theorem rightStop_congr {x y : IGame} [Short x] [Short y] (h : x ≈ y) :
-    rightStop x = rightStop y := by
+theorem rightStop_congr {x y : IGame} [Short x] [Short y] (h : x ≈ y)
+    : rightStop x = rightStop y := by
   simpa using leftStop_congr (IGame.neg_congr h)
 
 theorem rightStop_le_leftStop (x : IGame) [Short x] : rightStop x ≤ leftStop x := by
