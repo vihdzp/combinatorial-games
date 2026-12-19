@@ -9,6 +9,7 @@ public import CombinatorialGames.SignExpansion.Basic
 public import CombinatorialGames.Surreal.Birthday.Basic
 
 import CombinatorialGames.Surreal.Cut.Basic
+import Mathlib.Algebra.Order.Group.OrderIso
 
 /-!
 # Sign expansions
@@ -47,6 +48,8 @@ theorem sign_sub_lt_of_mem_Icc
 
 open Surreal IGame SignExpansion
 namespace Surreal
+
+/-! ## "Truncate" a surreal -/
 
 /--
 The truncation of a surreal to an ordinal `o` is the unique surreal `trunc o x`
@@ -181,6 +184,30 @@ theorem trunc_trunc {x : Surreal.{u}} {o₁ o₂ : NatOrdinal.{u}}
     rw [lt_trunc_iff_lt (hz.trans_le (min_le_right o₁ o₂)),
       lt_trunc_iff_lt (hz.trans_le (min_le_left o₁ o₂))]
 
+@[simp]
+theorem trunc_neg (o : NatOrdinal) (x : Surreal) : trunc o (-x) = - trunc o x := by
+  apply trunc_eq_of_birthday_le_of_forall_le_ge_iff
+  · simp
+  · intro z hz
+    rw [neg_le, le_trunc_iff_le (by simpa), neg_le]
+  · intro z hz
+    rw [le_neg, trunc_le_iff_le (by simpa), le_neg]
+
+@[simp]
+theorem trunc_natOrdinal (o a : NatOrdinal) : trunc o a = min o a := by
+  apply trunc_eq_of_birthday_le_of_forall_le_ge_iff
+  · rw [birthday_toSurreal]
+    exact min_le_left ..
+  · simp_rw [map_inf, min_le_iff, or_iff_right_iff_imp]
+    intro z hzo hoz
+    contrapose! hzo
+    grw [← NatOrdinal.toSurreal.le_iff_le, hoz, le_toSurreal_birthday z]
+  · simp_rw [map_inf, le_inf_iff, and_iff_right_iff_imp]
+    intro z hzo hza
+    grw [le_toSurreal_birthday z, hzo]
+
+/-! ## Surreals to sign expansions -/
+
 /--
 To every surreal is associated a unique sign expansion, which can be seen as
 a sequence of directions along an ordinal-depth complete binary tree.
@@ -262,6 +289,33 @@ theorem toSignExpansion_trunc {x : Surreal.{u}} {o : NatOrdinal.{u}}
 theorem small_toSignExpansion (x : Surreal) : (toSignExpansion x).Small :=
   small_iff_length_lt_top.2 (by simp)
 
+@[simp]
+theorem toSignExpansion_neg (x : Surreal) : toSignExpansion (-x) = - toSignExpansion x := by
+  ext o
+  rw [neg_apply, toSignExpansion_apply, toSignExpansion_apply, ← neg_add', Left.sign_neg]
+  simp [sub_eq_add_neg]
+
+@[simp]
+theorem toSignExpansion_natOrdinal (o : NatOrdinal) : toSignExpansion o = o := by
+  ext a
+  rw [toSignExpansion_apply]
+  aesop
+
+@[simp]
+theorem toSignExpansion_natCast (n : ℕ) : toSignExpansion n = n := by
+  simpa using toSignExpansion_natOrdinal n
+
+@[simp]
+theorem toSignExpansion_intCast (n : ℤ) : toSignExpansion n = n := by
+  obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg <;> simp
+
+@[simp]
+theorem toSignExpansion_zero : toSignExpansion 0 = 0 := by simpa using toSignExpansion_natCast 0
+
+@[simp]
+theorem toSignExpansion_one : toSignExpansion 1 = 1 := by simpa using toSignExpansion_natCast 1
+
+-- TODO: reprove this by giving an explicit inverse function.
 theorem range_toSignExpansion : Set.range toSignExpansion.{u} = .ofPred SignExpansion.Small := by
   apply subset_antisymm
   · simp [Set.range_subset_iff]
