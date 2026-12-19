@@ -88,7 +88,6 @@ theorem trunc_eq_self {x : Surreal.{u}} {o : NatOrdinal.{u}} : x.trunc o = x ↔
 
 @[simp] alias ⟨_, trunc_of_birthday_le⟩ := trunc_eq_self
 
-@[simp]
 theorem trunc_birthday_self {x : Surreal.{u}} : x.trunc x.birthday = x := by simp
 
 private theorem trunc_lt_of_lt
