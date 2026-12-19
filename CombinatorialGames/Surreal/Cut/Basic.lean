@@ -25,7 +25,7 @@ A surreal cut is defined as consisting of two sets of surreals with the followin
 This construction resembles the construction of the surreals themselves, but yields a "bigger"
 structure, which can embed the surreals, but is also a complete linear order.
 
-Note that surreal cuts are **not** the same as the Dedekind completion of the surreals. Whereas the
+Note that surreal cuts are *not* the same as the Dedekind completion of the surreals. Whereas the
 Dedekind completion maps every element of the original order to a unique Dedekind cut, every surreal
 number `x` actually corresponds to two cuts `(Iio x, Ici x)` and `(Iic x, Ioi x)`, which we call the
 left and right cut, respectively.
@@ -50,7 +50,7 @@ abbrev Cut := Concept Surreal Surreal (· < ·)
 
 namespace Cut
 
-/-! ### Basic definitions -/
+/-! ## Basic definitions -/
 
 /-- The left set in a cut. This is an alias for `Concept.extent`. -/
 def left (x : Cut) := x.extent
@@ -228,7 +228,7 @@ protected theorem neg_lt_neg_iff {x y : Cut} : -x < -y ↔ y < x := by simp [←
 protected theorem neg_lt {x y : Cut} : -x < y ↔ -y < x := by simpa using @Cut.neg_lt_neg_iff x (-y)
 protected theorem lt_neg {x y : Cut} : x < -y ↔ y < -x := by simpa using @Cut.neg_lt_neg_iff (-x) y
 
-/-! ### Cuts from games -/
+/-! ## Cuts from games -/
 
 /--
 The left stop $L(x)$ of a game `x` is such that its right set consists of surreals
@@ -371,11 +371,11 @@ theorem neg_rightGame_image (s : Set Game) : - rightGame '' s = leftGame '' (-s)
   simp
 
 @[simp]
-theorem neg_leftSurreal (x : Surreal) : - leftSurreal x = rightSurreal (-x) := by ext; simp [le_neg]
+theorem leftSurreal_neg (x : Surreal) : leftSurreal (-x) = - rightSurreal x := by ext; simp [lt_neg]
 
 @[simp]
-theorem neg_rightSurreal (x : Surreal) : - rightSurreal x = leftSurreal (-x) := by
-  ext; simp [lt_neg]
+theorem rightSurreal_neg (x : Surreal) : rightSurreal (-x) = - leftSurreal x := by
+  ext; simp [le_neg]
 
 @[simp]
 theorem neg_leftSurreal_image (s : Set Surreal) : - leftSurreal '' s = rightSurreal '' (-s) := by
@@ -386,6 +386,14 @@ theorem neg_leftSurreal_image (s : Set Surreal) : - leftSurreal '' s = rightSurr
 theorem neg_rightSurreal_image (s : Set Surreal) : - rightSurreal '' s = leftSurreal '' (-s) := by
   rw [← image_neg_of_apply_neg_eq_neg]
   simp
+
+@[simp]
+theorem neg_leftSurreal_zero : - leftSurreal 0 = rightSurreal 0 := by
+  rw [← rightSurreal_neg, neg_zero]
+
+@[simp]
+theorem neg_rightSurreal_zero : - rightSurreal 0 = leftSurreal 0 := by
+  rw [← leftSurreal_neg, neg_zero]
 
 @[simp]
 theorem le_leftSurreal_iff {x : Cut} {y : Surreal} : x ≤ leftSurreal y ↔ y ∈ x.right := by
@@ -404,11 +412,11 @@ theorem leftSurreal_lt_iff {x : Surreal} {y : Cut} : leftSurreal x < y ↔ x ∈
 
 @[simp]
 theorem rightSurreal_le_iff {x : Surreal} {y : Cut} : rightSurreal x ≤ y ↔ x ∈ y.left := by
-  simpa [← neg_rightSurreal] using @le_leftSurreal_iff (-y) (-x)
+  simpa using @le_leftSurreal_iff (-y) (-x)
 
 @[simp]
 theorem lt_rightSurreal_iff {x : Cut} {y : Surreal} : x < rightSurreal y ↔ y ∈ x.right := by
-  simpa [← neg_rightSurreal] using @leftSurreal_lt_iff (-y) (-x)
+  simpa using @leftSurreal_lt_iff (-y) (-x)
 
 theorem leftSurreal_lt_rightSurreal (x : Surreal) : leftSurreal x < rightSurreal x := by simp
 
@@ -528,7 +536,7 @@ theorem rightSurreal_mem_of_sInf_eq
     use y
     simp_all
   choose f hf using this
-  suffices rightSurreal !{{x} | range f} ≤ sInf s by
+  suffices rightSurreal (!{{x} | range f}'(by aesop)) ≤ sInf s by
     apply this.not_gt
     simp_all [lt_ofSets_of_mem_left]
   simp_rw [le_sInf_iff, rightSurreal_le_iff, ← leftSurreal_lt_iff]
@@ -538,13 +546,13 @@ theorem rightSurreal_mem_of_sInf_eq
 
 theorem rightSurreal_mem_of_sSup_eq {s : Set Cut} {x : Surreal}
     : sSup s = rightSurreal x → rightSurreal x ∈ s := by
-  simpa [← neg_sSup, ← neg_rightSurreal] using @leftSurreal_mem_of_sInf_eq (-s) (-x)
+  simpa [← neg_sSup] using @leftSurreal_mem_of_sInf_eq (-s) (-x)
 
 theorem leftSurreal_mem_of_sSup_eq {s : Set Cut.{u}} {x : Surreal} [Small.{u} s]
     : sSup s = leftSurreal x → leftSurreal x ∈ s := by
-  simpa [← neg_sSup, ← neg_leftSurreal] using @rightSurreal_mem_of_sInf_eq (-s) (-x)
+  simpa [← neg_sSup] using @rightSurreal_mem_of_sInf_eq (-s) (-x)
 
-/-! ### Group action by translation -/
+/-! ## Group action by translation -/
 
 noncomputable instance : VAdd Surreal Cut where
   vadd a x := {
@@ -621,7 +629,7 @@ theorem vadd_sSup (a : Surreal) (s : Set Cut) : a +ᵥ sSup s = sSup (a +ᵥ s) 
   rw [sSup_eq_iSup', vadd_iSup]
   exact sSup_image'.symm
 
-/-! ### Calculating cuts -/
+/-! ## Calculating cuts -/
 
 /--
 The supremum $L'(x)$ of all right cuts of left options of `x`.
@@ -794,7 +802,7 @@ theorem le_rightGame_of_eq_empty {x : IGame} (hx : xᴿ = ∅)
   obtain ⟨o, ho⟩ := equiv_ordinal_of_right_eq_empty hx
   simp [Game.mk_eq ho]
 
-/-! ### Some explicit calculations with cuts -/
+/-! ## Some explicit calculations with cuts -/
 
 @[simp, grind =]
 theorem supLeft_star : supLeft ⋆ = rightSurreal 0 := by simp [supLeft]
@@ -859,7 +867,7 @@ theorem rightGame_switch_of_numeric {x : IGame} (h : 0 ≤ x) [x.Numeric]
   rw [rightGame_eq_infRight_of_le (infRight_switch_le_supLeft_switch h)]
   simp
 
-/-! ### Numeric cuts -/
+/-! ## Numeric cuts -/
 
 /-- We say that a cut is numeric when it's either a left or right cut from a surreal. -/
 @[mk_iff numeric_def']
@@ -875,7 +883,10 @@ namespace Numeric
 
 attribute [simp, instance] Numeric.leftSurreal Numeric.rightSurreal
 
-instance (x : Cut) [hx : x.Numeric] : (-x).Numeric := by cases hx <;> simp
+instance (x : Cut) [hx : x.Numeric] : (-x).Numeric := by
+  cases hx with
+  | leftSurreal => rw [← rightSurreal_neg]; exact .rightSurreal _
+  | rightSurreal => rw [← leftSurreal_neg]; exact .leftSurreal _
 
 instance (x : Surreal) (y : Cut) [hy : y.Numeric] : (x +ᵥ y).Numeric := by cases hy <;> simp
 
@@ -1008,7 +1019,9 @@ theorem mem_right_of_toSurreal_lt (x : Cut) [hx : x.Numeric] {y : Surreal} (h : 
 
 @[simp]
 theorem toSurreal_neg (x : Cut) [hx : x.Numeric] : (-x).toSurreal = -x.toSurreal := by
-  cases hx <;> simp
+  cases hx with
+  | leftSurreal => simp [← rightSurreal_neg]
+  | rightSurreal => simp [← leftSurreal_neg]
 
 end Cut
 end Surreal
