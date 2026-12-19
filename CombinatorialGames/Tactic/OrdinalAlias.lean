@@ -8,12 +8,12 @@ module -- shake: keep-all
 public import Mathlib.SetTheory.Ordinal.Family
 
 /-!
-# Declare type aliases of `Ordinal`
+# Declare type aliases of {name}`Ordinal`
 
-This repository contains two type aliases of `Ordinal`, each preserving the order structure but with
-distinct arithmetic defined on it, namely `NatOrdinal` and `Nimber`. We define a `ordinal_alias!`
-macro which contains all the boilerplate required to set up these types. This also ensures that the
-API between both stays consistent.
+This repository contains two type aliases of {name}`Ordinal`, each preserving the order structure
+but with distinct arithmetic defined on it, namely `NatOrdinal` and `Nimber`. We define a
+`ordinal_alias!` macro which contains all the boilerplate required to set up these types. This also
+ensures that the API between both stays consistent.
 -/
 
 -- We don't make aliases of these, since the preferred spelling of `of (Nat.cast n)` is not the same
@@ -62,7 +62,7 @@ end
 
 open Lean
 
-/-! ### Auxiliary defs -/
+/-! ## Auxiliary defs -/
 
 /-- `Alias.of` -/
 meta def mkOf (Alias : TSyntax `ident) : TSyntax `ident :=
@@ -72,10 +72,10 @@ meta def mkOf (Alias : TSyntax `ident) : TSyntax `ident :=
 meta def mkVal (Alias : TSyntax `ident) : TSyntax `ident :=
   .mk <| mkIdent (Alias.getId ++ `val)
 
-/-! ### Macros -/
+/-! ## Macros -/
 
 set_option linter.style.whitespace false in
-/-- Declare a type alias of either `Ordinal` or `Nat`, preserving the order structure. -/
+/-- Declare a type alias of either {name}`Ordinal` or `Nat`, preserving the order structure. -/
 macro "alias!" doc:docComment Alias:ident Source:ident : command => `(
 @[expose] public section
 
@@ -213,7 +213,7 @@ end
 )
 
 set_option linter.style.whitespace false in
-/-- Declare a type alias of `Ordinal`, preserving the order structure. -/
+/-- Declare a type alias of {name}`Ordinal`, preserving the order structure. -/
 macro "ordinal_alias!" doc:docComment Alias:ident : command => `(
 
 alias! $doc $Alias Ordinal
