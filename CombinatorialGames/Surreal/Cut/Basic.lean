@@ -995,7 +995,7 @@ end Numeric
 
 /-- Returns the surreal defining the cut. -/
 noncomputable def toSurreal (x : Cut) [x.Numeric] : Surreal :=
-  Numeric.recOn' x (fun y ↦ y) (fun y ↦ y)
+  Numeric.recOn' x id id
 
 @[simp]
 theorem toSurreal_leftSurreal (x : Surreal) : toSurreal (leftSurreal x) = x :=
