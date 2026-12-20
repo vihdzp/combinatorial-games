@@ -83,14 +83,13 @@ theorem trunc_eq_self_iff {x : Surreal.{u}} {o : NatOrdinal.{u}}
   · refine le_of_not_gt fun ho => ne_of_lt ?_ (congrArg birthday h)
     exact (x.birthday_trunc_le o).trans_lt ho
   · rw [trunc, OrderHom.coe_mk]
-    apply Surreal.ofSets_eq_of_forall_birthday_le'
+    apply Surreal.ofSets_eq_of_forall_birthday_le
     · simp
-    · simp
-    · intro z hzl hzr
+    · intro z hz
       by_contra! hbb
       obtain hzx | hxz := lt_or_gt_of_ne (ne_of_apply_ne birthday hbb.ne)
-      · exact (hzl z ⟨hbb.trans_le h, hzx⟩).false
-      · exact (hzr z ⟨hbb.trans_le h, hxz⟩).false
+      · exact (hz left z ⟨hbb.trans_le h, hzx⟩).false
+      · exact (hz right z ⟨hbb.trans_le h, hxz⟩).false
 
 @[simp]
 theorem trunc_birthday_self {x : Surreal.{u}} : x.trunc x.birthday = x := by simp
@@ -138,16 +137,16 @@ theorem trunc_eq_of_birthday_le_of_forall_lt_gt_iff
     (hlt : ∀ z, z.birthday < o → (y < z ↔ x < z)) (hgt : ∀ z, z.birthday < o → (z < y ↔ z < x))
     : x.trunc o = y := by
   rw [trunc, OrderHom.coe_mk]
-  apply ofSets_eq_of_forall_birthday_le'
+  apply ofSets_eq_of_forall_birthday_le
+  · intro p z hz
+    cases p with
+    | left => exact (hgt z hz.1).2 hz.2
+    | right => exact (hlt z hz.1).2 hz.2
   · intro z hz
-    exact (hgt z hz.1).2 hz.2
-  · intro z hz
-    exact (hlt z hz.1).2 hz.2
-  · intro z hzl hzr
     by_contra! hzb
     obtain hzy | hyz := lt_or_gt_of_ne (ne_of_apply_ne birthday hzb.ne)
-    · exact (hzl z ⟨hzb.trans_le hy, (hgt z (hzb.trans_le hy)).1 hzy⟩).false
-    · exact (hzr z ⟨hzb.trans_le hy, (hlt z (hzb.trans_le hy)).1 hyz⟩).false
+    · exact (hz left z ⟨hzb.trans_le hy, (hgt z (hzb.trans_le hy)).1 hzy⟩).false
+    · exact (hz right z ⟨hzb.trans_le hy, (hlt z (hzb.trans_le hy)).1 hyz⟩).false
 
 theorem trunc_eq_of_birthday_le_of_forall_le_ge_iff
     {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday ≤ o)
