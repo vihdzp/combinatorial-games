@@ -793,6 +793,7 @@ theorem infRight_le_supLeft_iff {x : IGame}
     : infRight x ≤ supLeft x ↔ .mk x ∉ range Surreal.toGame := by
   simpa using supLeft_lt_infRight_iff.not
 
+-- TODO: we should override the autoformatting for consistency.
 theorem leftGame_le_of_eq_empty {x : IGame} (hx : xᴸ = ∅) : leftGame (.mk x) ≤ leftSurreal 0 := by
   obtain ⟨o, ho⟩ := equiv_neg_ordinal_of_left_eq_empty hx
   simp [Game.mk_eq ho]
