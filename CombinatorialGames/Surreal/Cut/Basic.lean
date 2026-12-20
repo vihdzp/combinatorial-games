@@ -813,7 +813,6 @@ theorem infRight_star : infRight ⋆ = leftSurreal 0 := by simp [infRight]
 @[simp, grind =]
 theorem leftGame_star : leftGame (.mk ⋆) = rightSurreal 0 := by
   rw [leftGame_eq_supLeft_of_le (by simp), supLeft_star]
-
 @[simp, grind =]
 theorem rightGame_star : rightGame (.mk ⋆) = leftSurreal 0 := by
   rw [rightGame_eq_infRight_of_le (by simp), infRight_star]
@@ -826,7 +825,6 @@ theorem infRight_up : infRight ↑ = rightSurreal 0 := by simp [infRight]
 @[simp, grind =]
 theorem leftGame_up : leftGame (.mk ↑) = rightSurreal 0 := by
   rw [leftGame_eq_supLeft_of_le (by simp), supLeft_up]
-
 @[simp, grind =]
 theorem rightGame_up : rightGame (.mk ↑) = rightSurreal 0 := by
   rw [rightGame_eq_infRight_of_le (by simp), infRight_up]
@@ -839,14 +837,12 @@ theorem infRight_down : infRight ↓ = leftSurreal 0 := by simp [infRight]
 @[simp, grind =]
 theorem leftGame_down : leftGame (.mk ↓) = leftSurreal 0 := by
   rw [leftGame_eq_supLeft_of_le (by simp), supLeft_down]
-
 @[simp, grind =]
 theorem rightGame_down : rightGame (.mk ↓) = leftSurreal 0 := by
   rw [rightGame_eq_infRight_of_le (by simp), infRight_down]
 
 @[simp, grind =]
 theorem supLeft_switch (x : IGame) : supLeft (±x) = rightGame (.mk x) := by simp [supLeft]
-
 @[simp, grind =]
 theorem infRight_switch (x : IGame) : infRight (±x) = - rightGame (.mk x) := by
   rw [← IGame.neg_switch, infRight_neg, supLeft_switch]
@@ -862,7 +858,6 @@ theorem leftGame_switch_of_numeric {x : IGame} (h : 0 ≤ x) [x.Numeric]
     : leftGame (.mk (±x)) = rightSurreal (.mk x) := by
   rw [leftGame_eq_supLeft_of_le (infRight_switch_le_supLeft_switch h)]
   simp
-
 theorem rightGame_switch_of_numeric {x : IGame} (h : 0 ≤ x) [x.Numeric]
     : rightGame (.mk (±x)) = - rightSurreal (.mk x) := by
   rw [rightGame_eq_infRight_of_le (infRight_switch_le_supLeft_switch h)]
