@@ -200,7 +200,7 @@ def toSignExpansion : Surreal.{u} ↪o SignExpansion :=
     })
     fun x y hxy => by
       have cxy : Cut.leftSurreal x < Cut.rightSurreal y := by simpa using hxy.le
-      let c := Cut.simplestBtwn cxy
+      let c := Cut.simplestBtwn (Cut.leftSurreal x) (Cut.rightSurreal y)
       have hc : c ∈ Set.Icc x y := Cut.fits_simplestBtwn cxy
       have hdcc (d : Surreal) (hd : d.birthday < c.birthday) : d ∉ Set.Icc x y := by
         contrapose! hd

@@ -236,8 +236,8 @@ theorem birthday_sSup_le (s : Set Cut) : (sSup s).birthday ≤ sSup (birthday ''
   rw [sSup_eq_iSup', sSup_image']
   exact birthday_iSup_le _
 
-theorem birthday_simplestBtwn_le {x y : Cut.{u}} (h : x < y) :
-    (simplestBtwn x y).birthday ≤ max x.birthday y.birthday := by
+theorem birthday_simplestBtwn_le {x y : Cut.{u}} (h : x < y)
+    : (simplestBtwn x y).birthday ≤ max x.birthday y.birthday := by
   obtain ⟨s, rfl | rfl, hx⟩ := birthday_eq_sSup_birthday x
   · simp_rw [sInf_lt_iff, mem_image, exists_exists_and_eq_and, leftSurreal_lt_iff] at h
     obtain ⟨a, ha, hay⟩ := h
@@ -644,7 +644,7 @@ theorem exists_max_or_player_iSup_eq_right
   push Not
   intro h
   choose s hs using h
-  suffices hc : ⨆ i, f i = ⨆ i, .rightSurreal (simplestBtwn (hs i)) by
+  suffices hc : ⨆ i, f i = ⨆ i, .rightSurreal (simplestBtwn (f i) (f (s i))) by
     simp_rw [hc, player_iSup_rightSurreal]
   apply le_antisymm
   · refine iSup_le fun i => le_iSup_of_le i ?_
@@ -700,7 +700,7 @@ theorem birthday_rightGame_lt_of_notMem_of_player_eq
   · simpa [← Player.eq_neg] using hx
 
 theorem birthday_simplestBtwn_lt_left {x y : Cut} [x.Small] (hx : x.player = .left) (h : x < y)
-    : (simplestBtwn h).birthday < x.birthday := by
+    : (simplestBtwn x y).birthday < x.birthday := by
   obtain ⟨s, hs, hsb⟩ := x.birthday_eq_sSup_birthday
   have hbs : Small s := by
     rw [← sSup_birthday_lt_top_iff, hsb]
@@ -714,7 +714,7 @@ theorem birthday_simplestBtwn_lt_left {x y : Cut} [x.Small] (hx : x.player = .le
   exact ⟨right_subset_right_iff.2 (sInf_le (mem_image_of_mem _ hcs)) (by simp), by simpa using hcy⟩
 
 theorem birthday_simplestBtwn_lt_right {x y : Cut} [y.Small] (hy : y.player = .right) (h : x < y)
-    : (simplestBtwn h).birthday < y.birthday := by
+    : (simplestBtwn x y).birthday < y.birthday := by
   obtain ⟨t, ht, htb⟩ := y.birthday_eq_sSup_birthday
   have hbt : Small t := by
     rw [← sSup_birthday_lt_top_iff, htb]
@@ -729,7 +729,7 @@ theorem birthday_simplestBtwn_lt_right {x y : Cut} [y.Small] (hy : y.player = .r
 
 theorem birthday_simplestBtwn_lt_min
     {x y : Cut} [x.Small] [y.Small] (hx : x.player = .left) (hy : y.player = .right) (h : x < y)
-    : (simplestBtwn h).birthday < min x.birthday y.birthday :=
+    : (simplestBtwn x y).birthday < min x.birthday y.birthday :=
   lt_min (birthday_simplestBtwn_lt_left hx h) (birthday_simplestBtwn_lt_right hy h)
 
 /--
@@ -779,15 +779,16 @@ theorem exists_leftGame_rightGame_eq_birthday_eq_of_le_of_player_eq_right_right
     (hxp : x.player = .right) (hyp : y.player = .right) (hyb : y ≠ ⊥) (h : y ≤ x)
     : ∃ g : Game,
       leftGame g = x ∧ rightGame g = y ∧ g.birthday = max x.birthday (y.birthday + 1) := by
+  rw [← bot_lt_iff_ne_bot] at hyb
   choose f nf hf hfb using birthday_eq_iGameBirthday
   obtain ⟨s, hbs, rfl, hs⟩ := exists_of_player_eq_right hxp
-  obtain ⟨sr, rfl, -, hyb⟩ :=
+  obtain ⟨sr, rfl, -, hy⟩ :=
     exists_leftGame_rightGame_eq_birthday_eq_of_le_of_player_eq_right_left hyp
-      (player_leftSurreal (simplestBtwn hyb.bot_lt))
-      ((leftSurreal_le_rightSurreal _).trans (rightSurreal_le_iff.2 (fits_simplestBtwn _).2))
+      (player_leftSurreal (simplestBtwn ⊥ y))
+      ((leftSurreal_le_rightSurreal _).trans (rightSurreal_le_iff.2 (fits_simplestBtwn hyb).2))
   rw [birthday_leftSurreal,
-      max_eq_left (Order.add_one_le_of_lt (birthday_simplestBtwn_lt_right hyp _))]
-    at hyb
+      max_eq_left (Order.add_one_le_of_lt (birthday_simplestBtwn_lt_right hyp hyb))]
+    at hy
   obtain ⟨sr, rfl, hsrb⟩ := sr.birthday_eq_iGameBirthday
   let up := !{f '' s | {sr}}
   have hul : supLeft up = sSup (rightSurreal '' s) := by
@@ -807,7 +808,7 @@ theorem exists_leftGame_rightGame_eq_birthday_eq_of_le_of_player_eq_right_right
     rwa [hul, hur]
   have hgs : Game.mk up ∉ Set.range Surreal.toGame := by rwa [← rightGame_le_leftGame_iff, hgr, hgl]
   refine ⟨Game.mk up, hgl, hgr, le_antisymm ?_ ?_⟩
-  · grw [Game.birthday_mk_le, IGame.birthday_ofSets, ← hs, ← hyb, ← hsrb]
+  · grw [Game.birthday_mk_le, IGame.birthday_ofSets, ← hs, ← hy, ← hsrb]
     simp_rw [WithTop.coe_max, WithTop.coe_sSup' (NatOrdinal.bddAbove_of_small _),
       Set.image_image, hfb, WithTop.coe_add_one, Set.image_singleton, sSup_singleton]
     rfl
@@ -843,21 +844,23 @@ theorem exists_leftGame_rightGame_eq_birthday_eq_of_le_of_player_eq_left_right
     (hxp : x.player = .left) (hyp : y.player = .right) (hxt : x ≠ ⊤) (hyb : y ≠ ⊥) (h : y ≤ x)
     : ∃ g : Game,
       leftGame g = x ∧ rightGame g = y ∧ g.birthday = max x.birthday y.birthday + 1 := by
-  obtain ⟨srl, -, rfl, hxb⟩ :=
+  rw [← lt_top_iff_ne_top] at hxt
+  rw [← bot_lt_iff_ne_bot] at hyb
+  obtain ⟨srl, -, rfl, hx⟩ :=
     exists_leftGame_rightGame_eq_birthday_eq_of_le_of_player_eq_right_left
-      (player_rightSurreal (simplestBtwn (lt_top_iff_ne_top.2 hxt))) hxp
-      ((le_leftSurreal_iff.2 (fits_simplestBtwn _).1).trans (leftSurreal_le_rightSurreal _))
+      (player_rightSurreal (simplestBtwn x ⊤)) hxp
+      ((le_leftSurreal_iff.2 (fits_simplestBtwn hxt).1).trans (leftSurreal_le_rightSurreal _))
   rw [birthday_rightSurreal,
-      max_eq_right (Order.add_one_le_of_lt (birthday_simplestBtwn_lt_left hxp _))]
-    at hxb
+      max_eq_right (Order.add_one_le_of_lt (birthday_simplestBtwn_lt_left hxp hxt))]
+    at hx
   obtain ⟨srl, rfl, hsrlb⟩ := srl.birthday_eq_iGameBirthday
-  obtain ⟨srr, rfl, -, hyb⟩ :=
+  obtain ⟨srr, rfl, -, hy⟩ :=
     exists_leftGame_rightGame_eq_birthday_eq_of_le_of_player_eq_right_left hyp
-      (player_leftSurreal (simplestBtwn (bot_lt_iff_ne_bot.2 hyb)))
-      ((leftSurreal_le_rightSurreal _).trans (rightSurreal_le_iff.2 (fits_simplestBtwn _).2))
+      (player_leftSurreal (simplestBtwn ⊥ y))
+      ((leftSurreal_le_rightSurreal _).trans (rightSurreal_le_iff.2 (fits_simplestBtwn hyb).2))
   rw [birthday_leftSurreal,
-      max_eq_left (Order.add_one_le_of_lt (birthday_simplestBtwn_lt_right hyp _))]
-    at hyb
+      max_eq_left (Order.add_one_le_of_lt (birthday_simplestBtwn_lt_right hyp hyb))]
+    at hy
   obtain ⟨srr, rfl, hsrrb⟩ := srr.birthday_eq_iGameBirthday
   let zr := !{{srl} | {srr}}
   have hzl : supLeft zr = rightGame (.mk srl) := by
@@ -876,7 +879,7 @@ theorem exists_leftGame_rightGame_eq_birthday_eq_of_le_of_player_eq_left_right
     rwa [hzl, hzr]
   have hgs : Game.mk zr ∉ Set.range Surreal.toGame := by rwa [← rightGame_le_leftGame_iff, hgr, hgl]
   refine ⟨Game.mk zr, hgl, hgr, le_antisymm ?_ (Order.add_one_le_of_lt ?_)⟩
-  · grw [Game.birthday_mk_le, IGame.birthday_ofSets, ← hxb, ← hyb, ← hsrlb, ← hsrrb]
+  · grw [Game.birthday_mk_le, IGame.birthday_ofSets, ← hx, ← hy, ← hsrlb, ← hsrrb]
     simp_rw [WithTop.coe_max, WithTop.coe_sSup' (NatOrdinal.bddAbove_of_small _),
       Set.image_singleton, WithTop.coe_add_one, sSup_singleton, max_add]
     rfl
