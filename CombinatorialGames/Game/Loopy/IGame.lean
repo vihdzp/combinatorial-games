@@ -8,11 +8,13 @@ module
 public import CombinatorialGames.Game.IGame
 public import CombinatorialGames.Game.Loopy.Basic
 
+set_option doc.verso.suggestions true
+
 /-!
 # Well-founded games to loopy games
 
-We define the embedding `IGame ↪ LGame`, and prove that it behaves in the expected ways with
-arithmetic.
+We define the canonical embedding {lean}`IGame ↪ LGame`, and prove that it behaves in the expected
+ways with arithmetic.
 -/
 
 open Set
@@ -26,20 +28,19 @@ private def toLGame' (x : IGame) : LGame :=
 termination_by x
 decreasing_by igame_wf
 
-private theorem toLGame'_def (x : IGame) :
-    x.toLGame' = !{toLGame' '' xᴸ | toLGame' '' xᴿ} := by
+private theorem toLGame'_def (x : IGame) : x.toLGame' = !{toLGame' '' xᴸ | toLGame' '' xᴿ} := by
   rw [toLGame']
   simp_rw [image_eq_range]
 
-private theorem toLGame'_def' (x : IGame) :
-    x.toLGame' = !{fun p ↦ toLGame' '' x.moves p} := by
+private theorem toLGame'_def' (x : IGame) : x.toLGame' = !{fun p ↦ toLGame' '' x.moves p} := by
   rw [toLGame'_def, ofSets_eq_ofSets_cases (fun _ ↦ _ '' _)]
 
 private theorem toLGame'_inj {x y : IGame} (h : x.toLGame' = y.toLGame') : x = y := by
   rw [toLGame'_def', toLGame'_def'] at h
   have h (p) := congrArg (LGame.moves p) h
   simp_rw [LGame.moves_ofSets] at h
-  ext p; constructor <;> (intro hz; obtain ⟨w, hw, hw'⟩ := h _ ▸ mem_image_of_mem _ hz)
+  ext p
+  constructor <;> (intro hz; obtain ⟨w, hw, hw'⟩ := h _ ▸ mem_image_of_mem _ hz)
   · obtain rfl := toLGame'_inj hw'.symm
     exact hw
   · obtain rfl := toLGame'_inj hw'
@@ -47,24 +48,22 @@ private theorem toLGame'_inj {x y : IGame} (h : x.toLGame' = y.toLGame') : x = y
 termination_by (x, y)
 decreasing_by igame_wf
 
-#adaptation_note /-- noncomputable is now needed -/ in
 /-- The inclusion map from well-founded games into loopy games. -/
-noncomputable def toLGame : IGame ↪ LGame where
+def toLGame : IGame ↪ LGame where
   toFun := toLGame'
   inj' _ _ := toLGame'_inj
 
 instance : Coe IGame LGame := ⟨toLGame⟩
 
-theorem toLGame_def (x : IGame) :
-    x.toLGame = !{toLGame '' xᴸ | toLGame '' xᴿ} :=
-  toLGame'_def x
+theorem toLGame_def (x : IGame) : x.toLGame = !{toLGame '' xᴸ | toLGame '' xᴿ} := toLGame'_def x
 
 @[simp]
 theorem moves_toLGame (p : Player) (x : IGame) : x.toLGame.moves p = toLGame '' x.moves p := by
   rw [toLGame_def, LGame.moves_ofSets]; cases p <;> rfl
 
 theorem acc_toLGame (x : IGame) : Acc LGame.Subposition x.toLGame := by
-  induction x using moveRecOn with | ind x ihx
+  induction x using moveRecOn with
+  | ind x ihx
   refine Acc.intro x.toLGame fun y hy => ?_
   induction y, hy using LGame.Subposition.head_induction with
   | of_mem_moves p y hy =>
@@ -73,17 +72,17 @@ theorem acc_toLGame (x : IGame) : Acc LGame.Subposition x.toLGame := by
     exact ihx p y hy
   | trans p y z hy hz ihy => exact ihy.inv (.of_mem_moves hy)
 
-theorem mem_range_toLGame_iff_acc {x : LGame} : x ∈ range toLGame ↔
-    Acc LGame.Subposition x where
+theorem mem_range_toLGame_iff_acc {x : LGame} : x ∈ range toLGame ↔ Acc LGame.Subposition x where
   mp := by rintro ⟨x, rfl⟩; exact x.acc_toLGame
-  mpr h := h.rec fun x _ ih ↦ by
-    choose f hf using ih
-    use !{fun p ↦ range fun y : x.moves p ↦ f y (by aesop)}
-    ext1
-    simp only [moves_toLGame, moves_ofSets, ← range_comp]
-    convert Subtype.range_val
-    ext1
-    apply hf
+  mpr h :=
+    h.rec fun x _ ih ↦ by
+      choose f hf using ih
+      use !{fun p ↦ range fun y : x.moves p ↦ f y (by aesop)}
+      ext1
+      simp only [moves_toLGame, moves_ofSets, ← range_comp]
+      convert Subtype.range_val
+      ext1
+      apply hf
 
 @[simp]
 theorem stopper_toLGame (x : IGame) : LGame.Stopper x := by
@@ -95,15 +94,13 @@ termination_by x
 decreasing_by igame_wf
 
 @[simp]
-theorem toLGame_zero : toLGame 0 = 0 := by
-  ext p; cases p <;> simp
+theorem toLGame_zero : toLGame 0 = 0 := by ext p; cases p <;> simp
 
 @[simp]
-theorem toLGame_one : toLGame 1 = 1 := by
-  ext p; cases p <;> simp
+theorem toLGame_one : toLGame 1 = 1 := by ext p; cases p <;> simp
 
 @[simp]
-theorem toLGame_neg (x : IGame) : toLGame (-x) = -toLGame x := by
+theorem toLGame_neg (x : IGame) : toLGame (-x) = - toLGame x := by
   ext y
   rw [moves_toLGame, moves_neg, LGame.moves_neg, moves_toLGame]
   constructor
@@ -153,14 +150,13 @@ theorem toLGame_mul (x y : IGame) : toLGame (x * y) = toLGame x * toLGame y := b
     on_goal 2 => refine ⟨_, ⟨_, .inr H, rfl⟩, ?_⟩
   all_goals
     dsimp
-    rw [LGame.mulOption, mulOption, toLGame_sub, toLGame_add,
-      toLGame_mul, toLGame_mul, toLGame_mul]
+    rw [LGame.mulOption, mulOption, toLGame_sub, toLGame_add, toLGame_mul, toLGame_mul, toLGame_mul]
 termination_by (x, y)
 decreasing_by igame_wf
 
 @[simp]
-theorem toLGame_mulOption (x y a b : IGame) :
-    toLGame (mulOption x y a b) = LGame.mulOption x y a b := by
+theorem toLGame_mulOption (x y a b : IGame)
+    : toLGame (mulOption x y a b) = LGame.mulOption x y a b := by
   simp [mulOption, LGame.mulOption]
 
 end IGame

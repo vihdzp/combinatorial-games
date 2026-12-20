@@ -12,19 +12,19 @@ public import Mathlib.Algebra.Order.Ring.Unbundled.Rat
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Ring.RingNF
 
 /-!
 # Surreal division
 
 In this file, we prove that if `x` is a positive numeric game, then `x⁻¹` (defined in
 `Mathlib.SetTheory.Game.IGame`) is a number and is a multiplicative inverse for `x`. We use that
-to define the field structure on `Surreal`.
+to define the field structure on {name}`Surreal`.
 
-This is Theorem 1.10 in ONAG, and we follow the broad strokes of the proof. We prove
-by simultaneous induction that if `x` is positive and numeric, then (ii) `x⁻¹` is numeric, and (iv)
-`x * x⁻¹ ≈ 1`. We do this by showing the inductive hypothesis implies that (i) `x * y < 1` for
-`y ∈ x⁻¹ᴸ` and `1 < x * y` for `y ∈ x⁻¹ᴿ`, and that (iv) `y < 1` for
+This is Theorem 1.10 in {cite "conway2001"}[On Numbers and Games], and we follow the broad strokes
+of the proof. We prove by simultaneous induction that if `x` is positive and numeric, then (ii)
+`x⁻¹` is numeric, and (iv) `x * x⁻¹ ≈ 1`. We do this by showing the inductive hypothesis implies
+that (i) `x * y < 1` for `y ∈ x⁻¹ᴸ` and `1 < x * y` for `y ∈ x⁻¹ᴿ`, and that (iv) `y < 1` for
 `y ∈ (x * x⁻¹)ᴸ` and `1 < y` for `y ∈ (x * x⁻¹ᴿ)`.
 
 An important difference is that Conway assumes that `x` has no negative left options, while we don't
@@ -40,20 +40,20 @@ universe u
 
 open IGame
 
-instance {x y : IGame} [Numeric x] [Numeric y⁻¹] : Numeric (x / y) := .mul ..
+private instance {x y : IGame} [Numeric x] [Numeric y⁻¹] : Numeric (x / y) := .mul ..
 
-instance {x y a : IGame} [Numeric x] [Numeric y] [Numeric y⁻¹] [Numeric a] :
-    Numeric (invOption x y a) :=
+private instance {x y a : IGame} [Numeric x] [Numeric y] [Numeric y⁻¹] [Numeric a]
+    : Numeric (invOption x y a) :=
   .mul ..
 
 theorem inv_pos' {x : IGame} [Numeric x⁻¹] (hx : 0 < x) : 0 < x⁻¹ :=
-  Numeric.left_lt (zero_mem_leftMoves_inv hx)
+  Numeric.left_lt (zero_mem_moves_left_inv hx)
 
-theorem mk_div' (x y : IGame) [Numeric x] [Numeric y⁻¹] :
-    Surreal.mk (x / y) = Surreal.mk x * Surreal.mk y⁻¹ :=
+theorem mk_div' (x y : IGame) [Numeric x] [Numeric y⁻¹]
+    : Surreal.mk (x / y) = Surreal.mk x * Surreal.mk y⁻¹ :=
   rfl
 
-/-! ### Arithmetic lemmas -/
+/-! ## Arithmetic lemmas -/
 
 lemma one_neg_mul_invOption (x : IGame) {y : IGame} (hy : y * y⁻¹ ≈ 1) (a : IGame)
     [Numeric x] [Numeric y] [Numeric y⁻¹] [Numeric a] :
@@ -83,8 +83,9 @@ lemma mulOption_le (x y : IGame) {a b : IGame} [Numeric y] [Numeric a] [Numeric 
   rw [← add_le_add_iff_left (Game.mk (x * b))] at this
   convert this using 1 <;> abel
 
-theorem le_mulOption (x y : IGame) {a b : IGame} [Numeric y] [Numeric a] [Numeric b]
-    (ha : a ≤ 0) (hb : y ≤ b) : x * b ≤ mulOption x y a b := by
+theorem le_mulOption
+    (x y : IGame) {a b : IGame} [Numeric y] [Numeric a] [Numeric b] (ha : a ≤ 0) (hb : y ≤ b)
+    : x * b ≤ mulOption x y a b := by
   rw [mulOption, ← Game.mk_le_mk]
   dsimp
   have : 0 ≤ Game.mk (a * y) - Game.mk (a * b) := by
@@ -94,7 +95,7 @@ theorem le_mulOption (x y : IGame) {a b : IGame} [Numeric y] [Numeric a] [Numeri
   rw [← add_le_add_iff_left (Game.mk (x * b))] at this
   convert this using 1 <;> abel
 
-/-! ### Inductive proof -/
+/-! ## Inductive proof -/
 
 lemma numeric_option_inv {x : IGame} [Numeric x] (hx : 0 < x)
     (hl : ∀ y ∈ xᴸ, 0 < y → Numeric y⁻¹) (hr : ∀ y ∈ xᴿ, Numeric y⁻¹) :
@@ -112,11 +113,10 @@ lemma mul_inv_option_mem {x : IGame} [Numeric x] (hx : 0 < x)
     (hl : ∀ y ∈ xᴸ, 0 < y → Numeric y⁻¹) (hr : ∀ y ∈ xᴿ, Numeric y⁻¹)
     (hl' : ∀ y ∈ xᴸ, 0 < y → y * y⁻¹ ≈ 1) (hr' : ∀ y ∈ xᴿ, y * y⁻¹ ≈ 1) :
     (∀ y ∈ x⁻¹ᴸ, x * y < 1) ∧ (∀ y ∈ x⁻¹ᴿ, 1 < x * y) := by
-  suffices ∀ p y, y ∈ x⁻¹.moves p → p.cases (x * y < 1) (1 < x * y) by
-    exact ⟨this left, this right⟩
-  apply invRec (P := fun p y hy ↦ p.cases (x * y < 1) (1 < x * y)) hx
+  suffices ∀ p y, y ∈ x⁻¹.moves p → p.LT (x * y) 1 from ⟨this left, this right⟩
+  apply invRec (P := fun p y hy ↦ p.LT (x * y) 1) hx
   · simp
-  rintro (_ | _) (_ | _) y hy hyx a ha h <;> dsimp
+  rintro (_ | _) (_ | _) y hy hyx a ha h <;> dsimp [Player.LT]
   · numeric
     have := hr y hyx
     have := numeric_option_inv hx hl hr left a ha
@@ -171,7 +171,7 @@ lemma option_mul_inv_lt {x : IGame} [Numeric x] (hx : 0 < x)
     (∀ y ∈ (x * x⁻¹)ᴸ, y < 1) ∧ (∀ y ∈ (x * x⁻¹)ᴿ, 1 < y) := by
   have := numeric_inv hx hl hr hl' hr'
   obtain H := numeric_option_inv hx hl hr
-  rw [forall_moves_mul, forall_moves_mul]
+  rw [forall_mem_moves_mul, forall_mem_moves_mul]
   refine ⟨?_, ?_⟩ <;> rintro (_ | _)
   all_goals
     intro y hyx a ha
@@ -222,10 +222,10 @@ lemma mul_inv_self {x : IGame} [Numeric x] (hx : 0 < x)
   exact ⟨hx.not_antisymmRel_symm, (inv_pos' hx).not_antisymmRel_symm⟩
 
 theorem main {x : IGame} [Numeric x] (hx : 0 < x) : Numeric x⁻¹ ∧ x * x⁻¹ ≈ 1 := by
-  have IHl : ∀ y ∈ xᴸ, 0 < y → Numeric y⁻¹ ∧ y * y⁻¹ ≈ 1 :=
-    fun y hy hy' ↦ have := Numeric.of_mem_moves hy; main hy'
-  have IHr : ∀ y ∈ xᴿ, Numeric y⁻¹ ∧ y * y⁻¹ ≈ 1 :=
-    fun y hy ↦ have := Numeric.of_mem_moves hy; main (hx.trans (Numeric.lt_right hy))
+  have IHl : ∀ y ∈ xᴸ, 0 < y → Numeric y⁻¹ ∧ y * y⁻¹ ≈ 1 := fun y hy hy' ↦
+    have := Numeric.of_mem_moves hy; main hy'
+  have IHr : ∀ y ∈ xᴿ, Numeric y⁻¹ ∧ y * y⁻¹ ≈ 1 := fun y hy ↦
+    have := Numeric.of_mem_moves hy; main (hx.trans (Numeric.lt_right hy))
   have hl := fun y hy hy' ↦ (IHl y hy hy').1
   have hr := fun y hy ↦ (IHr y hy).1
   have hl' := fun y hy hy' ↦ (IHl y hy hy').2
@@ -234,7 +234,7 @@ theorem main {x : IGame} [Numeric x] (hx : 0 < x) : Numeric x⁻¹ ∧ x * x⁻�
 termination_by x
 decreasing_by igame_wf
 
-/-! ### Instances and corollaries -/
+/-! ## Instances and corollaries -/
 
 public section
 
@@ -250,8 +250,8 @@ protected instance inv (x : IGame) [Numeric x] : Numeric x⁻¹ := by
 protected instance div (x y : IGame) [Numeric x] [Numeric y] : Numeric (x / y) := .mul ..
 protected instance ratCast (q : ℚ) : Numeric q := .div ..
 
-protected instance invOption (x y a : IGame) [Numeric x] [Numeric y] [Numeric a] :
-    Numeric (invOption x y a) :=
+protected instance invOption (x y a : IGame) [Numeric x] [Numeric y] [Numeric a]
+    : Numeric (invOption x y a) :=
   .div ..
 
 protected theorem mul_inv_cancel {x : IGame} [Numeric x] (hx : ¬ x ≈ 0) : x * x⁻¹ ≈ 1 := by
@@ -273,16 +273,18 @@ theorem inv_congr {x y : IGame} [Numeric x] [Numeric y] (he : x ≈ y) : x⁻¹ 
     rw [← (Numeric.mul_congr_left he).antisymmRel_congr_right] at this
     exact Numeric.mul_left_cancel hx this
 
-theorem div_congr_left {x₁ x₂ y : IGame} [Numeric x₁] [Numeric x₂] [Numeric y] (he : x₁ ≈ x₂) :
-    x₁ / y ≈ x₂ / y :=
+theorem div_congr_left {x₁ x₂ y : IGame} [Numeric x₁] [Numeric x₂] [Numeric y] (he : x₁ ≈ x₂)
+    : x₁ / y ≈ x₂ / y :=
   mul_congr_left he
 
-theorem div_congr_right {x y₁ y₂ : IGame} [Numeric x] [Numeric y₁] [Numeric y₂] (he : y₁ ≈ y₂) :
-    x / y₁ ≈ x / y₂ :=
+theorem div_congr_right {x y₁ y₂ : IGame} [Numeric x] [Numeric y₁] [Numeric y₂] (he : y₁ ≈ y₂)
+    : x / y₁ ≈ x / y₂ :=
   mul_congr_right (inv_congr he)
 
-theorem div_congr {x₁ x₂ y₁ y₂ : IGame} [Numeric x₁] [Numeric x₂] [Numeric y₁] [Numeric y₂]
-    (hx : x₁ ≈ x₂) (hy : y₁ ≈ y₂) : x₁ / y₁ ≈ x₂ / y₂ :=
+theorem div_congr
+    {x₁ x₂ y₁ y₂ : IGame} [Numeric x₁] [Numeric x₂] [Numeric y₁] [Numeric y₂]
+    (hx : x₁ ≈ x₂) (hy : y₁ ≈ y₂)
+    : x₁ / y₁ ≈ x₂ / y₂ :=
   (div_congr_left hx).trans (div_congr_right hy)
 
 end IGame.Numeric
@@ -296,8 +298,10 @@ noncomputable instance : Field Surreal where
   qsmul := _
   nnqsmul := _
 
-@[simp] theorem mk_inv (x : IGame) [Numeric x] : mk x⁻¹ = (mk x)⁻¹ := rfl
-@[simp] theorem mk_div (x y : IGame) [Numeric x] [Numeric y] : mk (x / y) = mk x / mk y := rfl
+@[simp]
+theorem mk_inv (x : IGame) [Numeric x] : mk x⁻¹ = (mk x)⁻¹ := rfl
+@[simp]
+theorem mk_div (x y : IGame) [Numeric x] [Numeric y] : mk (x / y) = mk x / mk y := rfl
 
 @[simp]
 theorem mk_ratCast (q : ℚ) : mk q = q := by
@@ -305,8 +309,7 @@ theorem mk_ratCast (q : ℚ) : mk q = q := by
   simp [ratCast_def]
 
 @[simp]
-theorem toGame_ratCast (q : ℚ) : toGame q = q := by
-  rw [← mk_ratCast, toGame_mk, Game.mk_ratCast]
+theorem toGame_ratCast (q : ℚ) : toGame q = q := by rw [← mk_ratCast, toGame_mk, Game.mk_ratCast]
 
 end Surreal
 
@@ -314,12 +317,10 @@ namespace IGame
 namespace Numeric
 
 @[simp]
-protected theorem inv_pos {x : IGame} [Numeric x] : 0 < x⁻¹ ↔ 0 < x := by
-  simp [← Surreal.mk_lt_mk]
+protected theorem inv_pos {x : IGame} [Numeric x] : 0 < x⁻¹ ↔ 0 < x := by simp [← Surreal.mk_lt_mk]
 
 @[simp]
-protected theorem inv_neg {x : IGame} [Numeric x] : x⁻¹ < 0 ↔ x < 0 := by
-  simp [← Surreal.mk_lt_mk]
+protected theorem inv_neg {x : IGame} [Numeric x] : x⁻¹ < 0 ↔ x < 0 := by simp [← Surreal.mk_lt_mk]
 
 @[simp]
 protected theorem inv_nonneg {x : IGame} [Numeric x] : 0 ≤ x⁻¹ ↔ 0 ≤ x := by
@@ -329,99 +330,82 @@ protected theorem inv_nonneg {x : IGame} [Numeric x] : 0 ≤ x⁻¹ ↔ 0 ≤ x 
 protected theorem inv_nonpos {x : IGame} [Numeric x] : x⁻¹ ≤ 0 ↔ x ≤ 0 := by
   simp [← Surreal.mk_le_mk]
 
-theorem inv_equiv_of_mul_eq_one {x y : IGame} [Numeric x] [Numeric y]
-    (he : x * y ≈ 1) : x⁻¹ ≈ y := by
+theorem inv_equiv_of_mul_eq_one {x y : IGame} [Numeric x] [Numeric y] (he : x * y ≈ 1)
+    : x⁻¹ ≈ y := by
   rw [← Surreal.mk_eq_mk] at *
   exact inv_eq_of_mul_eq_one_right (a := Surreal.mk x) he
 
-theorem equiv_inv_of_mul_eq_one {x y : IGame} [Numeric x] [Numeric y]
-    (he : x * y ≈ 1) : x ≈ y⁻¹ :=
+theorem equiv_inv_of_mul_eq_one {x y : IGame} [Numeric x] [Numeric y] (he : x * y ≈ 1) : x ≈ y⁻¹ :=
   (Numeric.inv_equiv_of_mul_eq_one (mul_comm x y ▸ he)).symm
 
-protected theorem lt_div_iff {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hz : 0 < z) :
-    x < y / z ↔ x * z < y := by
+protected theorem lt_div_iff {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hz : 0 < z)
+    : x < y / z ↔ x * z < y := by
   simp_all [← Surreal.mk_lt_mk, lt_div_iff₀]
 
-protected theorem lt_div_iff' {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hz : 0 < z) :
-    x < y / z ↔ z * x < y := by
+protected theorem lt_div_iff' {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hz : 0 < z)
+    : x < y / z ↔ z * x < y := by
   simp_all [← Surreal.mk_lt_mk, lt_div_iff₀']
 
-protected theorem div_lt_iff {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hy : 0 < y) :
-    x / y < z ↔ x < z * y := by
+protected theorem div_lt_iff {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hy : 0 < y)
+    : x / y < z ↔ x < z * y := by
   simp_all [← Surreal.mk_lt_mk, div_lt_iff₀]
 
-protected theorem div_lt_iff' {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hz : 0 < y) :
-    x / y < z ↔ x < y * z := by
+protected theorem div_lt_iff' {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hz : 0 < y)
+    : x / y < z ↔ x < y * z := by
   simp_all [← Surreal.mk_lt_mk, div_lt_iff₀']
 
-protected theorem lt_div_iff_of_neg {x y z : IGame} [Numeric x] [Numeric y] [Numeric z]
-    (hz : z < 0) : x < y / z ↔ y < x * z := by
+protected theorem lt_div_iff_of_neg {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hz : z < 0)
+    : x < y / z ↔ y < x * z := by
   simp_all [← Surreal.mk_lt_mk, lt_div_iff_of_neg]
 
-protected theorem div_lt_iff_of_neg {x y z : IGame} [Numeric x] [Numeric y] [Numeric z]
-    (hy : y < 0) : x / y < z ↔ z * y < x := by
+protected theorem div_lt_iff_of_neg {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hy : y < 0)
+    : x / y < z ↔ z * y < x := by
   simp_all [← Surreal.mk_lt_mk, div_lt_iff_of_neg]
 
 end Numeric
 
 @[simp, norm_cast]
-theorem ratCast_le {m n : ℚ} : (m : IGame) ≤ n ↔ m ≤ n := by
-  simp [← Surreal.mk_le_mk]
+theorem ratCast_le {m n : ℚ} : (m : IGame) ≤ n ↔ m ≤ n := by simp [← Surreal.mk_le_mk]
 
 @[simp, norm_cast]
-theorem ratCast_lt {m n : ℚ} : (m : IGame) < n ↔ m < n := by
-  simp [← Surreal.mk_lt_mk]
+theorem ratCast_lt {m n : ℚ} : (m : IGame) < n ↔ m < n := by simp [← Surreal.mk_lt_mk]
 
-theorem ratCast_strictMono : StrictMono ((↑) : ℚ → IGame) :=
-  fun _ _ h ↦ ratCast_lt.2 h
+theorem ratCast_strictMono : StrictMono ((↑) : ℚ → IGame) := fun _ _ h ↦ ratCast_lt.2 h
 
 @[simp, norm_cast]
-theorem ratCast_inj {m n : ℚ} : (m : IGame) = n ↔ m = n :=
-  ratCast_strictMono.injective.eq_iff
+theorem ratCast_inj {m n : ℚ} : (m : IGame) = n ↔ m = n := ratCast_strictMono.injective.eq_iff
 
 @[simp, norm_cast]
-theorem ratCast_equiv {m n : ℚ} : (m : IGame) ≈ n ↔ m = n := by
-  simp [AntisymmRel, le_antisymm_iff]
+theorem ratCast_equiv {m n : ℚ} : (m : IGame) ≈ n ↔ m = n := by simp [AntisymmRel, le_antisymm_iff]
 
-theorem ratCast_natCast_equiv (n : ℕ) : ((n : ℚ) : IGame) ≈ n := by
-  simp [← Surreal.mk_eq_mk]
+theorem ratCast_natCast_equiv (n : ℕ) : ((n : ℚ) : IGame) ≈ n := by simp [← Surreal.mk_eq_mk]
 
-theorem ratCast_intCast_equiv (n : ℤ) : ((n : ℚ) : IGame) ≈ n := by
-  simp [← Surreal.mk_eq_mk]
+theorem ratCast_intCast_equiv (n : ℤ) : ((n : ℚ) : IGame) ≈ n := by simp [← Surreal.mk_eq_mk]
 
-theorem ratCast_add_equiv (m n : ℚ) : ((m + n : ℚ) : IGame) ≈ m + n := by
-  simp [← Surreal.mk_eq_mk]
+theorem ratCast_add_equiv (m n : ℚ) : ((m + n : ℚ) : IGame) ≈ m + n := by simp [← Surreal.mk_eq_mk]
 
-theorem ratCast_sub_equiv (m n : ℚ) : ((m - n : ℚ) : IGame) ≈ m - n := by
-  simp [← Surreal.mk_eq_mk]
+theorem ratCast_sub_equiv (m n : ℚ) : ((m - n : ℚ) : IGame) ≈ m - n := by simp [← Surreal.mk_eq_mk]
 
-theorem ratCast_mul_equiv (m n : ℚ) : ((m * n : ℚ) : IGame) ≈ m * n := by
-  simp [← Surreal.mk_eq_mk]
+theorem ratCast_mul_equiv (m n : ℚ) : ((m * n : ℚ) : IGame) ≈ m * n := by simp [← Surreal.mk_eq_mk]
 
-theorem ratCast_inv_equiv (m : ℚ) : ((m⁻¹ : ℚ) : IGame) ≈ m⁻¹ := by
-  simp [← Surreal.mk_eq_mk]
+theorem ratCast_inv_equiv (m : ℚ) : ((m⁻¹ : ℚ) : IGame) ≈ m⁻¹ := by simp [← Surreal.mk_eq_mk]
 
-theorem ratCast_div_equiv (m n : ℚ) : ((m / n : ℚ) : IGame) ≈ m / n := by
-  simp [← Surreal.mk_eq_mk]
+theorem ratCast_div_equiv (m n : ℚ) : ((m / n : ℚ) : IGame) ≈ m / n := by simp [← Surreal.mk_eq_mk]
 
 @[simp, norm_cast]
-theorem zero_lt_ratCast {q : ℚ} : 0 < (q : IGame) ↔ 0 < q := by
-  simpa using ratCast_lt (m := 0)
+theorem zero_lt_ratCast {q : ℚ} : 0 < (q : IGame) ↔ 0 < q := by simpa using ratCast_lt (m := 0)
 
 @[simp, norm_cast]
-theorem ratCast_lt_zero {q : ℚ} : (q : IGame) < 0 ↔ q < 0 := by
-  simpa using ratCast_lt (n := 0)
+theorem ratCast_lt_zero {q : ℚ} : (q : IGame) < 0 ↔ q < 0 := by simpa using ratCast_lt (n := 0)
 
 @[simp, norm_cast]
-theorem zero_le_ratCast {q : ℚ} : 0 ≤ (q : IGame) ↔ 0 ≤ q := by
-  simpa using ratCast_le (m := 0)
+theorem zero_le_ratCast {q : ℚ} : 0 ≤ (q : IGame) ↔ 0 ≤ q := by simpa using ratCast_le (m := 0)
 
 @[simp, norm_cast]
-theorem ratCast_le_zero {q : ℚ} : (q : IGame) ≤ 0 ↔ q ≤ 0 := by
-  simpa using ratCast_le (n := 0)
+theorem ratCast_le_zero {q : ℚ} : (q : IGame) ≤ 0 ↔ q ≤ 0 := by simpa using ratCast_le (n := 0)
 
-private theorem equiv_ratCast_of_mem_move_inv_natCast {n : ℕ} :
-    (∀ p, ∀ x ∈ moves.{u} p n⁻¹, ∃ q : ℚ, x ≈ q) := by
+private theorem equiv_ratCast_of_mem_move_inv_natCast {n : ℕ}
+    : (∀ p, ∀ x ∈ moves.{u} p n⁻¹, ∃ q : ℚ, x ≈ q) := by
   cases n with
   | zero => simp
   | succ n =>
@@ -429,33 +413,33 @@ private theorem equiv_ratCast_of_mem_move_inv_natCast {n : ℕ} :
     rintro (_ | _) (_ | _) <;> try (· simp)
     all_goals
       dsimp
-      simp_rw [Nat.cast_add, Nat.cast_one, leftMoves_natCast_succ, forall_exists_index]
+      simp_rw [Nat.cast_add, Nat.cast_one, moves_left_natCast_succ, forall_exists_index]
       rintro _ hn rfl x hx q hq
       use (1 + -q) / n
       numeric
       simp_all [invOption, ← Surreal.mk_eq_mk]
 
-private theorem equiv_ratCast_of_mem_move_ratCast {q : ℚ} :
-    (∀ x ∈ (q : IGame.{u})ᴸ, ∃ r : ℚ, x ≈ r) ∧ (∀ x ∈ (q : IGame.{u})ᴿ, ∃ r : ℚ, x ≈ r) := by
+private theorem equiv_ratCast_of_mem_move_ratCast {q : ℚ}
+    : (∀ x ∈ (q : IGame.{u})ᴸ, ∃ r : ℚ, x ≈ r) ∧ (∀ x ∈ (q : IGame.{u})ᴿ, ∃ r : ℚ, x ≈ r) := by
   constructor
   all_goals
     rw [ratCast_def]
-    simp only [IGame.div_eq_mul_inv, forall_moves_mul, forall_moves_mul]
+    simp only [IGame.div_eq_mul_inv, forall_mem_moves_mul, forall_mem_moves_mul]
     obtain ⟨m, n, hn, _⟩ := q
     rintro (_ | _)
     all_goals
-    · intro x hx y hy
-      first |
-        obtain ⟨k, _, rfl⟩ := eq_intCast_of_mem_leftMoves_intCast hx |
-        obtain ⟨k, _, rfl⟩ := eq_intCast_of_mem_rightMoves_intCast hx
-      obtain ⟨q, hq⟩ := equiv_ratCast_of_mem_move_inv_natCast _ _ hy
-      use k * (n : ℚ)⁻¹ + m * q - k * q
-      numeric
-      simp_all [mulOption, ← Surreal.mk_eq_mk]
+      · intro x hx y hy
+        first
+        | obtain ⟨k, _, rfl⟩ := eq_intCast_of_mem_moves_left_intCast hx
+        | obtain ⟨k, _, rfl⟩ := eq_intCast_of_mem_moves_right_intCast hx
+        obtain ⟨q, hq⟩ := equiv_ratCast_of_mem_move_inv_natCast _ _ hy
+        use k * (n : ℚ)⁻¹ + m * q - k * q
+        numeric
+        simp_all [mulOption, ← Surreal.mk_eq_mk]
 
 /-- Every left option of a rational number is equivalent to a smaller rational number. -/
-theorem equiv_ratCast_of_mem_leftMoves_ratCast {q : ℚ} {x : IGame} (hx : x ∈ qᴸ) :
-    ∃ r : ℚ, r < q ∧ x ≈ r := by
+theorem equiv_ratCast_of_mem_moves_left_ratCast {q : ℚ} {x : IGame} (hx : x ∈ qᴸ)
+    : ∃ r : ℚ, r < q ∧ x ≈ r := by
   obtain ⟨r, hr⟩ := equiv_ratCast_of_mem_move_ratCast.1 x hx
   refine ⟨r, ?_, hr⟩
   rw [← ratCast_lt]
@@ -463,8 +447,8 @@ theorem equiv_ratCast_of_mem_leftMoves_ratCast {q : ℚ} {x : IGame} (hx : x ∈
   simpa using Numeric.left_lt hx
 
 /-- Every right option of a rational number is equivalent to a larger rational number. -/
-theorem equiv_ratCast_of_mem_rightMoves_ratCast {q : ℚ} {x : IGame} (hx : x ∈ qᴿ) :
-    ∃ r : ℚ, q < r ∧ x ≈ r := by
+theorem equiv_ratCast_of_mem_moves_right_ratCast {q : ℚ} {x : IGame} (hx : x ∈ qᴿ)
+    : ∃ r : ℚ, q < r ∧ x ≈ r := by
   obtain ⟨r, hr⟩ := equiv_ratCast_of_mem_move_ratCast.2 x hx
   refine ⟨r, ?_, hr⟩
   rw [← ratCast_lt]
@@ -481,19 +465,15 @@ end IGame
 namespace Game
 
 @[simp, norm_cast]
-theorem ratCast_le {m n : ℚ} : (m : Game) ≤ n ↔ m ≤ n :=
-  IGame.ratCast_le
+theorem ratCast_le {m n : ℚ} : (m : Game) ≤ n ↔ m ≤ n := IGame.ratCast_le
 
 @[simp, norm_cast]
-theorem ratCast_lt {m n : ℚ} : (m : Game) < n ↔ m < n :=
-  IGame.ratCast_lt
+theorem ratCast_lt {m n : ℚ} : (m : Game) < n ↔ m < n := IGame.ratCast_lt
 
-theorem ratCast_strictMono : StrictMono ((↑) : ℚ → Game) :=
-  fun _ _ h ↦ ratCast_lt.2 h
+theorem ratCast_strictMono : StrictMono ((↑) : ℚ → Game) := fun _ _ h ↦ ratCast_lt.2 h
 
 @[simp, norm_cast]
-theorem ratCast_inj {m n : ℚ} : (m : Game) = n ↔ m = n :=
-  ratCast_strictMono.injective.eq_iff
+theorem ratCast_inj {m n : ℚ} : (m : Game) = n ↔ m = n := ratCast_strictMono.injective.eq_iff
 
 @[simp, norm_cast]
 theorem ratCast_natCast (n : ℕ) : ((n : ℚ) : Game) = n := by
@@ -512,19 +492,15 @@ theorem ratCast_sub (m n : ℚ) : ((m - n : ℚ) : Game) = m - n :=
   Game.mk_eq (IGame.ratCast_sub_equiv m n)
 
 @[simp, norm_cast]
-theorem zero_lt_ratCast {q : ℚ} : 0 < (q : Game) ↔ 0 < q :=
-  IGame.zero_lt_ratCast
+theorem zero_lt_ratCast {q : ℚ} : 0 < (q : Game) ↔ 0 < q := IGame.zero_lt_ratCast
 
 @[simp, norm_cast]
-theorem ratCast_lt_zero {q : ℚ} : (q : Game) < 0 ↔ q < 0 :=
-  IGame.ratCast_lt_zero
+theorem ratCast_lt_zero {q : ℚ} : (q : Game) < 0 ↔ q < 0 := IGame.ratCast_lt_zero
 
 @[simp, norm_cast]
-theorem zero_le_ratCast {q : ℚ} : 0 ≤ (q : Game) ↔ 0 ≤ q :=
-  IGame.zero_le_ratCast
+theorem zero_le_ratCast {q : ℚ} : 0 ≤ (q : Game) ↔ 0 ≤ q := IGame.zero_le_ratCast
 
 @[simp, norm_cast]
-theorem ratCast_le_zero {q : ℚ} : (q : Game) ≤ 0 ↔ q ≤ 0 :=
-  IGame.ratCast_le_zero
+theorem ratCast_le_zero {q : ℚ} : (q : Game) ≤ 0 ↔ q ≤ 0 := IGame.ratCast_le_zero
 
 end Game
