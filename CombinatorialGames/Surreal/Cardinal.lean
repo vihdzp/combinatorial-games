@@ -6,6 +6,7 @@ Authors: Violeta Hernández Palacios
 module
 
 public import CombinatorialGames.Game.Cardinal
+public import CombinatorialGames.Mathlib.EtaSet
 public import CombinatorialGames.Surreal.Ordinal
 
 /-!
@@ -18,15 +19,22 @@ We prove that the cardinal of {name}`Surreal` equals {name}`Cardinal.univ`, i.e.
 universe u
 
 public section
-
-namespace Cardinal
+open Cardinal
 
 @[simp]
-theorem mk_surreal : #Surreal.{u} = univ.{u, u + 1} := by
+theorem Cardinal.mk_surreal : #Surreal.{u} = univ.{u, u + 1} := by
   apply le_antisymm
   · grw [← mk_iGame, mk_le_of_surjective Surreal.mk_surjective, mk_subtype_le]
   · rw [← mk_natOrdinal]
     exact mk_le_of_injective NatOrdinal.toSurreal.injective
 
-end Cardinal
+/--
+The surreal numbers are characterized as a linear order for being the unique eta set of its own
+cardinal up to isomorphism.
+-/
+protected theorem Surreal.isEta : Order.IsEta .univ.{u, u + 1} Surreal.{u} := by
+  intro s t hs ht H
+  rw [← Cardinal.lift_id'.{u + 1, u} (#_), ← small_iff_lift_mk_lt_univ] at hs ht
+  exact ⟨!{s | t}, fun x ↦ lt_ofSets_of_mem_left, fun x ↦ ofSets_lt_of_mem_right⟩
+
 end

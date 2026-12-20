@@ -25,8 +25,7 @@ public section
 namespace Cardinal
 
 @[simp]
-theorem mk_natOrdinal : #NatOrdinal.{u} = univ.{u, u + 1} :=
-  mk_ordinal
+theorem mk_natOrdinal : #NatOrdinal.{u} = univ.{u, u + 1} := mk_ordinal
 
 @[simp]
 theorem mk_iGame : #IGame.{u} = univ.{u, u + 1} := by
