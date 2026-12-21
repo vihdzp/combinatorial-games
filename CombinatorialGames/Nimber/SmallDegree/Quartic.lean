@@ -5,11 +5,11 @@ Authors: Aaron Liu
 -/
 module
 
-public import CombinatorialGames.Nimber.SimplestExtension.Algebraic
+public import CombinatorialGames.Nimber.SimplestExtension.Polynomial
 public import Mathlib.FieldTheory.Galois.Basic
 
+import CombinatorialGames.Nimber.SimplestExtension.Algebraic
 import Mathlib.FieldTheory.PolynomialGaloisGroup
-import Mathlib.FieldTheory.SplittingField.Construction
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 import Mathlib.Tactic.Simproc.Factors
 

@@ -6,9 +6,7 @@ Authors: Aaron Liu
 module
 
 public import CombinatorialGames.SignExpansion.Basic
-public import CombinatorialGames.Surreal.Birthday.Basic
-
-import CombinatorialGames.Surreal.Cut.Basic
+public import CombinatorialGames.Surreal.Cut.Basic
 
 /-!
 # Sign expansions

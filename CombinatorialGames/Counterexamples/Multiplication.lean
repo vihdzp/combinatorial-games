@@ -5,8 +5,9 @@ Authors: Violeta Hernández Palacios
 -/
 module
 
-public import CombinatorialGames.Game.Special
+public import CombinatorialGames.Game.IGame
 
+import CombinatorialGames.Game.Special
 import CombinatorialGames.Tactic.GameCmp
 
 /-!

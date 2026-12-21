@@ -6,7 +6,6 @@ Authors: Violeta Hernández Palacios, Daniel Weber
 module
 
 public import CombinatorialGames.Nimber.SimplestExtension.Basic
-public import Mathlib.Order.OrdContinuous
 public import Mathlib.SetTheory.Cardinal.Cofinality.Club
 
 import Mathlib.Algebra.Field.ZMod
