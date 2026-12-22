@@ -16,7 +16,7 @@ We define the birthday of a surreal number as the smallest birthday of all numer
 equivalent to it.
 
 The numeric condition can be removed to yield an equivalent definition, but that is proved in
-`CombinatorialGames.Surreal.Birthday.Cut`.
+`CombinatorialGames.Surreal.Cut.Birthday`.
 -/
 
 universe u
