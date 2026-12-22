@@ -193,7 +193,7 @@ termination_by (x, y)
 decreasing_by igame_wf
 
 protected instance wpow (x : IGame) [Numeric x] : Numeric (ω^ x) := by
-  rw [numeric_def]
+  rw [numeric_def']
   simp_rw [Player.forall, forall_mem_moves_left_wpow, forall_mem_moves_right_wpow]
   refine ⟨
     ⟨fun r hr y hy ↦ ?_, fun r hr y hy s hs z hz ↦ ?_⟩,

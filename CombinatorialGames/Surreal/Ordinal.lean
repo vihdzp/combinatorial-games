@@ -20,8 +20,9 @@ open IGame Set Surreal
 
 /-- Ordinal games are numeric. -/
 instance IGame.Numeric.toIGame (o : NatOrdinal) : Numeric o.toIGame := by
-  rw [numeric_def]
-  simpa using fun a ha ↦ IGame.Numeric.toIGame a
+  apply Numeric.mk
+  · simp
+  · simpa using fun a ha ↦ IGame.Numeric.toIGame a
 termination_by o
 
 namespace NatOrdinal
