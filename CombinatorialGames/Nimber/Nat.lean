@@ -27,8 +27,10 @@ instance : LinearOrder NatNimber := Nat.instLinearOrder
 instance : ToString NatNimber where
   toString x := "∗" ++ x.val.repr
 
-@[simp] theorem lt_one_iff_zero {a : NatNimber} : a < 1 ↔ a = 0 := Nat.lt_one_iff
-@[simp] theorem one_le_iff_ne_zero {a : NatNimber} : 1 ≤ a ↔ a ≠ 0 := Nat.one_le_iff_ne_zero
+@[simp]
+theorem lt_one_iff_zero {a : NatNimber} : a < 1 ↔ a = 0 := Nat.lt_one_iff
+@[simp]
+theorem one_le_iff_ne_zero {a : NatNimber} : 1 ≤ a ↔ a ≠ 0 := Nat.one_le_iff_ne_zero
 theorem le_one_iff {a : NatNimber} : a ≤ 1 ↔ a = 0 ∨ a = 1 := Nat.le_one_iff_eq_zero_or_eq_one
 
 /-- The embedding `NatNimber ↪o Nimber`. -/
@@ -39,9 +41,12 @@ def toNimber : NatNimber ↪o Nimber where
 
 theorem toNimber_def (x : NatNimber) : toNimber x = .of x.val := rfl
 
-@[simp] theorem toNimber_zero : toNimber 0 = 0 := rfl
-@[simp] theorem toNimber_one : toNimber 1 = 1 := by simp [toNimber_def]
-@[simp] theorem toNimber_of (n : ℕ) : toNimber (of n) = Nimber.of n := rfl
+@[simp]
+theorem toNimber_zero : toNimber 0 = 0 := rfl
+@[simp]
+theorem toNimber_one : toNimber 1 = 1 := by simp [toNimber_def]
+@[simp]
+theorem toNimber_of (n : ℕ) : toNimber (of n) = Nimber.of n := rfl
 
 instance : Neg NatNimber where
   neg n := n
@@ -56,15 +61,19 @@ instance : Sub NatNimber where
 theorem toNimber_add (x y : NatNimber) : toNimber (x + y) = .of x.val + .of y.val :=
   (Nimber.add_nat ..).symm
 
-@[simp] theorem sub_eq (x y : NatNimber) : x - y = x + y := rfl
-@[simp] theorem neg_eq (x : NatNimber) : -x = x := rfl
+@[simp]
+theorem sub_eq (x y : NatNimber) : x - y = x + y := rfl
+@[simp]
+theorem neg_eq (x : NatNimber) : -x = x := rfl
 
-/-- Multiplies `x` by `∗2 ^ (2 ^ t - 1)`, whenever `x < ∗2 ^ 2 ^ t`. This is a subroutine needed to
+/--
+Multiplies `x` by `∗2 ^ (2 ^ t - 1)`, whenever `x < ∗2 ^ 2 ^ t`. This is a subroutine needed to
 multiply two general nimbers. This makes use of the formula:
 
-$$(a2^{2^t}+b)2^{2^{t+1}-1} = (a2^{2^t-1})2^{2^t-1}+((a+b)2^{2^t-1})2^{2^t}$$
+$$`(a2^{2^t}+b)2^{2^{t+1}-1} = (a2^{2^t-1})2^{2^t-1}+((a+b)2^{2^t-1})2^{2^t}`
 
-for $a, b < \ast 2 ^ {2 ^ t}$. -/
+for $`a, b < \ast 2 ^ {2 ^ t}`.
+-/
 private def mulHalf (t : ℕ) (x : NatNimber) : NatNimber :=
   match t with
   | 0 => x
@@ -73,14 +82,22 @@ private def mulHalf (t : ℕ) (x : NatNimber) : NatNimber :=
     let b := of (x.val % 2 ^ 2 ^ t)
     of ((mulHalf t (a + b)).val * 2 ^ 2 ^ t) + mulHalf t (mulHalf t a)
 
-/-- Multiplies `x` by `y`, whenever `x, y < ∗2 ^ 2 ^ t`. This makes use of the formula:
+/--
+Multiplies `x` by `y`, whenever `x, y < ∗2 ^ 2 ^ t`. This makes use of the formula:
 
-$$(a2^{2^t}+b)(c2^{2^t}+d)=(ac)2^{2^t-1}+(ac+ad+bc)2^{2^t}+bd$$
+$$`(a2^{2^t}+b)(c2^{2^t}+d)=(ac)2^{2^t-1}+(ac+ad+bc)2^{2^t}+bd`
 
-for $a, b, c, d < \ast 2 ^ {2 ^ t}$. -/
+for $`a, b, c, d < \ast 2 ^ {2 ^ t}`.
+-/
 private def mul (t : ℕ) (x y : NatNimber) : NatNimber :=
   match t with
-  | 0 => if x = 0 then 0 else if y = 0 then 0 else 1
+  | 0 =>
+    if x = 0 then
+      0
+    else if y = 0 then
+      0
+    else
+      1
   | t + 1 =>
     let a := of (x.val / 2 ^ 2 ^ t)
     let b := of (x.val % 2 ^ 2 ^ t)

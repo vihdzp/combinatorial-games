@@ -19,7 +19,7 @@ when viewed as a formal sum of powers of `b`.
 
 universe u
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 namespace Ordinal.CNF
 

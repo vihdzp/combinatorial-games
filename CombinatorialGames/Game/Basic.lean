@@ -16,13 +16,14 @@ import Mathlib.Tactic.Abel
 /-!
 # Combinatorial games
 
-In this file we construct the quotient of games `IGame` under equivalence, and prove that it forms
-an `OrderedAddCommGroup`. We take advantage of this structure to prove two particularly tedious
-theorems on `IGame`, namely `IGame.mul_add_equiv` and `IGame.mul_assoc_equiv`.
+In this file we construct the quotient of games {name}`IGame` under equivalence, and prove that it
+forms an ordered commutative group ({name}`AddCommGroup` + {name}`IsOrderedAddMonoid`). We take
+advantage of this structure to prove two particularly tedious theorems on {name}`IGame`, namely
+`IGame.mul_add_equiv` and `IGame.mul_assoc_equiv`.
 
 It might be tempting to write `mk (x * y)` as `mk x * mk y`, but the latter is not well-defined, as
 there exist `x₁ ≈ x₂` and `y₁ ≈ y₂` with `x₁ * y₁ ≉ x₂ * y₂`. See
-`CombinatorialGames.Counterexamples.Multiplication` for a proof.
+{module -checked}`CombinatorialGames.Counterexamples.Multiplication` for a proof.
 -/
 
 universe u
@@ -31,22 +32,23 @@ universe u
 
 open IGame Set Pointwise
 
-/-- Games up to equivalence.
+/--
+Games up to equivalence.
 
-If `x` and `y` are combinatorial games (`IGame`), we say that `x ≈ y` when both `x ≤ y` and `y ≤ x`.
-Broadly, this means neither player has a preference in playing either game, as a component of a
-larger game. This is the standard meaning of `x = y` in the literature, though it is not a strict
-equality, e.g. `{0, 1 | 0}` and `{1 | 0}` are equivalent, but not identical as the former has an
-extra move for Left.
+If `x` and `y` are combinatorial games ({name}`IGame`), we say that `x ≈ y` when both `x ≤ y` and
+`y ≤ x`. Broadly, this means neither player has a preference in playing either game, as a component
+of a larger game. This is the standard meaning of `x = y` in the literature, though it is not a
+strict equality, as e.g. `{0, 1 | 0}` and `{1 | 0}` are equivalent, but not identical as the former
+has an extra move for Left.
 
-In particular, note that a `Game` has no well-defined notion of left and right options. This means
-you should prefer `IGame` when analyzing specific games. -/
-def Game : Type (u + 1) :=
-  Antisymmetrization IGame (· ≤ ·)
+In particular, note that a {name}`Game` has no well-defined notion of left and right options. This
+means you should prefer {name}`IGame` when analyzing specific games.
+-/
+def Game : Type (u + 1) := Antisymmetrization IGame (· ≤ ·)
 
 namespace Game
 
-/-- The quotient map from `IGame` into `Game`. -/
+/-- The quotient map from {name}`IGame` into {name}`Game`. -/
 def mk (x : IGame) : Game := Quotient.mk _ x
 theorem mk_eq_mk {x y : IGame} : mk x = mk y ↔ x ≈ y := Quotient.eq
 
@@ -57,36 +59,39 @@ theorem ind {motive : Game → Prop} (mk : ∀ y, motive (mk y)) (x : Game) : mo
   Quotient.ind mk x
 
 /-- Choose an element of the equivalence class using the axiom of choice. -/
-@[no_expose] def out (x : Game) : IGame := Quotient.out x
-@[simp] theorem out_eq (x : Game) : mk x.out = x := Quotient.out_eq x
+@[no_expose]
+def out (x : Game) : IGame := Quotient.out x
+@[simp]
+theorem out_eq (x : Game) : mk x.out = x := Quotient.out_eq x
 
 theorem mk_out_equiv (x : IGame) : (mk x).out ≈ x := Quotient.mk_out (s := AntisymmRel.setoid ..) x
 theorem equiv_mk_out (x : IGame) : x ≈ (mk x).out := (mk_out_equiv x).symm
 
-/-- Construct a `Game` from its left and right sets.
+/--
+Construct a {name}`Game` from its left and right sets.
 
 Note that although this function is well-defined, this function isn't injective, nor do equivalence
-classes in `Game` have a canonical representative. -/
+classes in {name}`Game` have a canonical representative.
+-/
 instance : OfSets Game.{u} fun _ ↦ True where
   ofSets st _ := mk !{fun p ↦ out '' (st p)}
 
-theorem ofSets_eq_mk' {st : Player → Set Game.{u}}
-    [Small.{u} (st left)] [Small.{u} (st right)] :
-    !{st} = mk !{fun p ↦ out '' st p} :=
+theorem ofSets_eq_mk' {st : Player → Set Game.{u}} [Small.{u} (st left)] [Small.{u} (st right)]
+    : !{st} = mk !{fun p ↦ out '' st p} :=
   rfl
 
-theorem ofSets_eq_mk {s t : Set Game.{u}} [Small.{u} s] [Small.{u} t] :
-    !{s | t} = mk !{out '' s | out '' t} := by
+theorem ofSets_eq_mk {s t : Set Game.{u}} [Small.{u} s] [Small.{u} t]
+    : !{s | t} = mk !{out '' s | out '' t} := by
   rw [ofSets_eq_mk', ofSets_eq_ofSets_cases]
 
-theorem mk_ofSets' (st : Player → Set IGame.{u}) [Small.{u} (st left)] [Small.{u} (st right)] :
-    mk !{st} = !{fun p ↦ mk '' st p} := by
-  refine mk_eq <| IGame.equiv_of_exists ?_ ?_ ?_ ?_ <;>
-    simpa using fun a ha ↦ ⟨a, ha, equiv_mk_out a⟩
+theorem mk_ofSets' (st : Player → Set IGame.{u}) [Small.{u} (st left)] [Small.{u} (st right)]
+    : mk !{st} = !{fun p ↦ mk '' st p} := by
+  refine mk_eq <| IGame.equiv_of_exists ?_ ?_ ?_ ?_
+    <;> simpa using fun a ha ↦ ⟨a, ha, equiv_mk_out a⟩
 
 @[simp]
-theorem mk_ofSets (s t : Set IGame.{u}) [Small.{u} s] [Small.{u} t] :
-    mk !{s | t} = !{mk '' s | mk '' t} := by
+theorem mk_ofSets (s t : Set IGame.{u}) [Small.{u} s] [Small.{u} t]
+    : mk !{s | t} = !{mk '' s | mk '' t} := by
   rw [mk_ofSets']
   simp_rw [Player.apply_cases]
 
@@ -121,21 +126,31 @@ instance : IsOrderedAddMonoid Game where
 instance : RatCast Game where
   ratCast q := mk q
 
-@[simp] theorem mk_zero : mk 0 = 0 := rfl
-@[simp] theorem mk_one : mk 1 = 1 := rfl
-@[simp] theorem mk_add (x y : IGame) : mk (x + y) = mk x + mk y := rfl
-@[simp] theorem mk_neg (x : IGame) : mk (-x) = -mk x := rfl
-@[simp] theorem mk_sub (x y : IGame) : mk (x - y) = mk x - mk y := rfl
-@[simp] theorem mk_nsmul (n : Nat) (x : IGame) : mk (n • x) = n • mk x := rfl
-@[simp] theorem mk_zsmul (n : Int) (x : IGame) : mk (n • x) = n • mk x := rfl
+@[simp]
+theorem mk_zero : mk 0 = 0 := rfl
+@[simp]
+theorem mk_one : mk 1 = 1 := rfl
+@[simp]
+theorem mk_add (x y : IGame) : mk (x + y) = mk x + mk y := rfl
+@[simp]
+theorem mk_neg (x : IGame) : mk (-x) = - mk x := rfl
+@[simp]
+theorem mk_sub (x y : IGame) : mk (x - y) = mk x - mk y := rfl
+@[simp]
+theorem mk_nsmul (n : Nat) (x : IGame) : mk (n • x) = n • mk x := rfl
+@[simp]
+theorem mk_zsmul (n : Int) (x : IGame) : mk (n • x) = n • mk x := rfl
 
-theorem mk_mulOption (x y a b : IGame) :
-    mk (mulOption x y a b) = mk (a * y) + mk (x * b) - mk (a * b) :=
+theorem mk_mulOption (x y a b : IGame)
+    : mk (mulOption x y a b) = mk (a * y) + mk (x * b) - mk (a * b) :=
   rfl
 
-@[simp] theorem mk_le_mk {x y : IGame} : mk x ≤ mk y ↔ x ≤ y := .rfl
-@[simp] theorem mk_lt_mk {x y : IGame} : mk x < mk y ↔ x < y := .rfl
-@[simp] theorem mk_fuzzy_mk {x y : IGame} : mk x ‖ mk y ↔ x ‖ y := .rfl
+@[simp]
+theorem mk_le_mk {x y : IGame} : mk x ≤ mk y ↔ x ≤ y := .rfl
+@[simp]
+theorem mk_lt_mk {x y : IGame} : mk x < mk y ↔ x < y := .rfl
+@[simp]
+theorem mk_fuzzy_mk {x y : IGame} : mk x ‖ mk y ↔ x ‖ y := .rfl
 
 @[simp, norm_cast]
 theorem mk_natCast (n : Nat) : mk n = n := rfl
@@ -143,14 +158,18 @@ theorem mk_natCast (n : Nat) : mk n = n := rfl
 @[simp, norm_cast]
 theorem mk_intCast (n : ℤ) : mk n = n := rfl
 
-@[simp, norm_cast] theorem mk_ratCast (q : ℚ) : mk q = q := rfl
-@[simp, norm_cast] theorem ratCast_neg (q : ℚ) : ((-q : ℚ) : Game) = -q := by simp [← mk_ratCast]
+@[simp, norm_cast]
+theorem mk_ratCast (q : ℚ) : mk q = q := rfl
+@[simp, norm_cast]
+theorem ratCast_neg (q : ℚ) : ((-q : ℚ) : Game) = -q := by simp [← mk_ratCast]
 
 theorem zero_def : (0 : Game) = !{fun _ ↦ ∅} := by apply (mk_ofSets' ..).trans; simp
 theorem one_def : (1 : Game) = !{{0} | ∅} := by apply (mk_ofSets ..).trans; simp
 
-@[simp] theorem mk_eq_zero {x : IGame} : mk x = 0 ↔ x ≈ 0 := mk_eq_mk
-@[simp] theorem zero_eq_mk {x : IGame} : 0 = mk x ↔ 0 ≈ x := mk_eq_mk
+@[simp]
+theorem mk_eq_zero {x : IGame} : mk x = 0 ↔ x ≈ 0 := mk_eq_mk
+@[simp]
+theorem zero_eq_mk {x : IGame} : 0 = mk x ↔ 0 ≈ x := mk_eq_mk
 
 instance : ZeroLEOneClass Game where
   zero_le_one := zero_le_one (α := IGame)
@@ -189,77 +208,86 @@ theorem mk_sub_mul (x y z : IGame) : mk ((x - y) * z) = mk (x * z) - mk (y * z) 
   simpa [sub_eq_add_neg] using mk_add_mul x (-y) z
 
 theorem mk_mul_assoc (x y z : IGame) : mk (x * y * z) = mk (x * (y * z)) := by
-  induction x using IGame.ofSetsRecOn generalizing y z with | ofSets xL xR ihxl ihxr
-  induction y using IGame.ofSetsRecOn generalizing z with | ofSets yL yR ihyl ihyr
-  induction z using IGame.ofSetsRecOn with | ofSets zL zR ihzl ihzr
+  induction x using IGame.ofSetsRecOn generalizing y z with
+  | ofSets xL xR ihxl ihxr
+  induction y using IGame.ofSetsRecOn generalizing z with
+  | ofSets yL yR ihyl ihyr
+  induction z using IGame.ofSetsRecOn with
+  | ofSets zL zR ihzl ihzr
   simp_rw [ofSets_mul_ofSets, mk_ofSets, Set.image_union, Set.image_image, mk_mulOption,
     ← Set.image_union, ← ofSets_mul_ofSets,
     Set.prod_image_left, Set.prod_image_right, Set.union_prod, Set.prod_union,
     ← Equiv.prod_assoc_image, ← Set.image_union, Set.image_image, Equiv.prodAssoc_apply]
-  have e1 : (xL ×ˢ yL) ×ˢ zL ∪ (xR ×ˢ yR) ×ˢ zL ∪ ((xL ×ˢ yR) ×ˢ zR ∪ (xR ×ˢ yL) ×ˢ zR) =
-      (xL ×ˢ yL) ×ˢ zL ∪ (xL ×ˢ yR) ×ˢ zR ∪ ((xR ×ˢ yL) ×ˢ zR ∪ (xR ×ˢ yR) ×ˢ zL) := by
+  have e1
+      : (xL ×ˢ yL) ×ˢ zL ∪ (xR ×ˢ yR) ×ˢ zL ∪ ((xL ×ˢ yR) ×ˢ zR ∪ (xR ×ˢ yL) ×ˢ zR)
+        = (xL ×ˢ yL) ×ˢ zL ∪ (xL ×ˢ yR) ×ˢ zR ∪ ((xR ×ˢ yL) ×ˢ zR ∪ (xR ×ˢ yR) ×ˢ zL) := by
     ac_rfl
-  have e2 : (xL ×ˢ yL) ×ˢ zR ∪ (xR ×ˢ yR) ×ˢ zR ∪ ((xL ×ˢ yR) ×ˢ zL ∪ (xR ×ˢ yL) ×ˢ zL) =
-      (xL ×ˢ yL) ×ˢ zR ∪ (xL ×ˢ yR) ×ˢ zL ∪ ((xR ×ˢ yL) ×ˢ zL ∪ (xR ×ˢ yR) ×ˢ zR) := by
+  have e2
+      : (xL ×ˢ yL) ×ˢ zR ∪ (xR ×ˢ yR) ×ˢ zR ∪ ((xL ×ˢ yR) ×ˢ zL ∪ (xR ×ˢ yL) ×ˢ zL)
+        = (xL ×ˢ yL) ×ˢ zR ∪ (xL ×ˢ yR) ×ˢ zL ∪ ((xR ×ˢ yL) ×ˢ zL ∪ (xR ×ˢ yR) ×ˢ zR) := by
     ac_rfl
   simp only [e1, e2]
-  congrm !{?_ | ?_} <;>
-  · refine Set.image_congr fun ⟨⟨x, y⟩, z⟩ hxyz => ?_
-    obtain ⟨hx, hy, hz⟩ : (x ∈ xL ∨ x ∈ xR) ∧ (y ∈ yL ∨ y ∈ yR) ∧ (z ∈ zL ∨ z ∈ zR) := by
-      simp only [mem_union, mem_prod] at hxyz
-      tauto
-    simp only [mulOption, mk_sub_mul, mk_add_mul, mk_mul_sub, mk_mul_add,
-      hx.elim (ihxl x) (ihxr x), hy.elim (ihyl y) (ihyr y), hz.elim (ihzl z) (ihzr z)]
-    abel
+  congrm !{?_ | ?_}
+    <;> · refine Set.image_congr fun ⟨⟨x, y⟩, z⟩ hxyz => ?_
+          obtain ⟨hx, hy, hz⟩ : (x ∈ xL ∨ x ∈ xR) ∧ (y ∈ yL ∨ y ∈ yR) ∧ (z ∈ zL ∨ z ∈ zR) := by
+            simp only [mem_union, mem_prod] at hxyz
+            tauto
+          simp only [mulOption, mk_sub_mul, mk_add_mul, mk_mul_sub, mk_mul_add,
+            hx.elim (ihxl x) (ihxr x), hy.elim (ihyl y) (ihyr y), hz.elim (ihzl z) (ihzr z)]
+          abel
 
-theorem lf_ofSets_of_mem_left' {st : Player → Set Game.{u}}
-    [Small.{u} (st .left)] [Small.{u} (st .right)] {x : Game.{u}}
-    (h : x ∈ st .left) : x ⧏ !{st} := by
+theorem lf_ofSets_of_mem_left'
+    {st : Player → Set Game.{u}} [Small.{u} (st .left)] [Small.{u} (st .right)]
+    {x : Game.{u}} (h : x ∈ st .left)
+    : x ⧏ !{st} := by
   rw [ofSets_eq_mk', ← x.out_eq, mk_le_mk]
   apply left_lf
   rw [moves_ofSets]
   exact mem_image_of_mem out h
 
-theorem ofSets_lf_of_mem_right' {st : Player → Set Game.{u}}
-    [Small.{u} (st .left)] [Small.{u} (st .right)] {x : Game.{u}}
-    (h : x ∈ st .right) : !{st} ⧏ x := by
+theorem ofSets_lf_of_mem_right'
+    {st : Player → Set Game.{u}} [Small.{u} (st .left)] [Small.{u} (st .right)]
+    {x : Game.{u}} (h : x ∈ st .right)
+    : !{st} ⧏ x := by
   rw [ofSets_eq_mk', ← x.out_eq, mk_le_mk]
   apply lf_right
   rw [moves_ofSets]
   exact mem_image_of_mem out h
 
-theorem lf_ofSets_of_mem_left {s t : Set Game.{u}} [Small.{u} s] [Small.{u} t] {x : Game.{u}}
-    (h : x ∈ s) : x ⧏ !{s | t} :=
+theorem lf_ofSets_of_mem_left
+    {s t : Set Game.{u}} [Small.{u} s] [Small.{u} t] {x : Game.{u}} (h : x ∈ s)
+    : x ⧏ !{s | t} :=
   lf_ofSets_of_mem_left' h
 
-theorem ofSets_lf_of_mem_right {s t : Set Game.{u}} [Small.{u} s] [Small.{u} t] {x : Game.{u}}
-    (h : x ∈ t) : !{s | t} ⧏ x :=
+theorem ofSets_lf_of_mem_right
+    {s t : Set Game.{u}} [Small.{u} s] [Small.{u} t] {x : Game.{u}} (h : x ∈ t)
+    : !{s | t} ⧏ x :=
   ofSets_lf_of_mem_right' h
 
-theorem ofSets_le_ofSets_iff' {st₁ st₂ : Player → Set Game.{u}}
-    [Small.{u} (st₁ .left)] [Small.{u} (st₁ .right)]
-    [Small.{u} (st₂ .left)] [Small.{u} (st₂ .right)] :
-    !{st₁} ≤ !{st₂} ↔ (∀ z ∈ st₁ .left, z ⧏ !{st₂}) ∧ (∀ z ∈ st₂ .right, !{st₁} ⧏ z) := by
+theorem ofSets_le_ofSets_iff'
+    {st₁ st₂ : Player → Set Game.{u}} [Small.{u} (st₁ .left)] [Small.{u} (st₁ .right)]
+    [Small.{u} (st₂ .left)] [Small.{u} (st₂ .right)]
+    : !{st₁} ≤ !{st₂} ↔ (∀ z ∈ st₁ .left, z ⧏ !{st₂}) ∧ (∀ z ∈ st₂ .right, !{st₁} ⧏ z) := by
   apply IGame.le_iff_forall_lf.trans
   simp_rw [moves_ofSets, forall_mem_image]
   simp_rw [← Game.mk_le_mk, mk_ofSets', image_image, out_eq, image_id']
 
-theorem ofSets_lf_ofSets_iff' {st₁ st₂ : Player → Set Game.{u}}
-    [Small.{u} (st₁ .left)] [Small.{u} (st₁ .right)]
-    [Small.{u} (st₂ .left)] [Small.{u} (st₂ .right)] :
-    !{st₁} ⧏ !{st₂} ↔ (∃ z ∈ st₂ .left, !{st₁} ≤ z) ∨ (∃ z ∈ st₁ .right, z ≤ !{st₂}) := by
+theorem ofSets_lf_ofSets_iff'
+    {st₁ st₂ : Player → Set Game.{u}} [Small.{u} (st₁ .left)] [Small.{u} (st₁ .right)]
+    [Small.{u} (st₂ .left)] [Small.{u} (st₂ .right)]
+    : !{st₁} ⧏ !{st₂} ↔ (∃ z ∈ st₂ .left, !{st₁} ≤ z) ∨ (∃ z ∈ st₁ .right, z ≤ !{st₂}) := by
   rw [ofSets_le_ofSets_iff']
   push +distrib Not
   rfl
 
-theorem ofSets_le_ofSets_iff {s₁ t₁ s₂ t₂ : Set Game.{u}}
-    [Small.{u} s₁] [Small.{u} t₁] [Small.{u} s₂] [Small.{u} t₂] :
-    !{s₁ | t₁} ≤ !{s₂ | t₂} ↔ (∀ z ∈ s₁, z ⧏ !{s₂ | t₂}) ∧ (∀ z ∈ t₂, !{s₁ | t₁} ⧏ z) :=
+theorem ofSets_le_ofSets_iff
+    {s₁ t₁ s₂ t₂ : Set Game.{u}} [Small.{u} s₁] [Small.{u} t₁] [Small.{u} s₂] [Small.{u} t₂]
+    : !{s₁ | t₁} ≤ !{s₂ | t₂} ↔ (∀ z ∈ s₁, z ⧏ !{s₂ | t₂}) ∧ (∀ z ∈ t₂, !{s₁ | t₁} ⧏ z) :=
   ofSets_le_ofSets_iff'
 
-theorem ofSets_lf_ofSets_iff {s₁ t₁ s₂ t₂ : Set Game.{u}}
-    [Small.{u} s₁] [Small.{u} t₁] [Small.{u} s₂] [Small.{u} t₂] :
-    !{s₁ | t₁} ⧏ !{s₂ | t₂} ↔ (∃ z ∈ s₂, !{s₁ | t₁} ≤ z) ∨ (∃ z ∈ t₁, z ≤ !{s₂ | t₂}) :=
+theorem ofSets_lf_ofSets_iff
+    {s₁ t₁ s₂ t₂ : Set Game.{u}} [Small.{u} s₁] [Small.{u} t₁] [Small.{u} s₂] [Small.{u} t₂]
+    : !{s₁ | t₁} ⧏ !{s₂ | t₂} ↔ (∃ z ∈ s₂, !{s₁ | t₁} ≤ z) ∨ (∃ z ∈ t₁, z ≤ !{s₂ | t₂}) :=
   ofSets_lf_ofSets_iff'
 
 end Game
@@ -284,11 +312,9 @@ protected theorem sub_nonneg {x y : IGame} : 0 ≤ x - y ↔ y ≤ x :=
 protected theorem sub_nonpos {x y : IGame} : x - y ≤ 0 ↔ x ≤ y :=
   @sub_nonpos Game _ _ _ (.mk x) (.mk y)
 
-protected theorem sub_pos {x y : IGame} : 0 < x - y ↔ y < x :=
-  @sub_pos Game _ _ _ (.mk x) (.mk y)
+protected theorem sub_pos {x y : IGame} : 0 < x - y ↔ y < x := @sub_pos Game _ _ _ (.mk x) (.mk y)
 
-protected theorem sub_neg {x y : IGame} : x - y < 0 ↔ x < y :=
-  @sub_neg Game _ _ _ (.mk x) (.mk y)
+protected theorem sub_neg {x y : IGame} : x - y < 0 ↔ x < y := @sub_neg Game _ _ _ (.mk x) (.mk y)
 
 theorem mul_add_equiv (x y z : IGame) : x * (y + z) ≈ x * y + x * z :=
   Game.mk_eq_mk.1 (Game.mk_mul_add x y z)
@@ -306,103 +332,64 @@ theorem mul_assoc_equiv (x y z : IGame) : x * y * z ≈ x * (y * z) :=
   Game.mk_eq_mk.1 (Game.mk_mul_assoc x y z)
 
 @[simp, norm_cast]
-theorem natCast_le {m n : ℕ} : (m : IGame) ≤ n ↔ m ≤ n := by
-  simp [← Game.mk_le_mk]
+theorem natCast_le {m n : ℕ} : (m : IGame) ≤ n ↔ m ≤ n := by simp [← Game.mk_le_mk]
 
 @[simp, norm_cast]
-theorem natCast_lt {m n : ℕ} : (m : IGame) < n ↔ m < n := by
-  simp [← Game.mk_lt_mk]
+theorem natCast_lt {m n : ℕ} : (m : IGame) < n ↔ m < n := by simp [← Game.mk_lt_mk]
 
 @[simp]
-theorem natCast_nonneg (n : ℕ) : 0 ≤ (n : IGame) :=
-  natCast_le.2 n.zero_le
+theorem natCast_nonneg (n : ℕ) : 0 ≤ (n : IGame) := natCast_le.2 n.zero_le
 
-theorem natCast_strictMono : StrictMono ((↑) : ℕ → IGame) :=
-  fun _ _ h ↦ natCast_lt.2 h
+theorem natCast_strictMono : StrictMono ((↑) : ℕ → IGame) := fun _ _ h ↦ natCast_lt.2 h
 
 instance : CharZero IGame where
   cast_injective := natCast_strictMono.injective
 
 @[simp, norm_cast]
-theorem natCast_equiv {m n : ℕ} : (m : IGame) ≈ n ↔ m = n := by
-  simp [AntisymmRel, le_antisymm_iff]
+theorem natCast_equiv {m n : ℕ} : (m : IGame) ≈ n ↔ m = n := by simp [AntisymmRel, le_antisymm_iff]
 
 @[simp, norm_cast]
-theorem intCast_le {m n : ℤ} : (m : IGame) ≤ n ↔ m ≤ n := by
-  simp [← Game.mk_le_mk]
+theorem intCast_le {m n : ℤ} : (m : IGame) ≤ n ↔ m ≤ n := by simp [← Game.mk_le_mk]
 
 @[simp, norm_cast]
-theorem intCast_lt {m n : ℤ} : (m : IGame) < n ↔ m < n := by
-  simp [← Game.mk_lt_mk]
+theorem intCast_lt {m n : ℤ} : (m : IGame) < n ↔ m < n := by simp [← Game.mk_lt_mk]
 
-theorem intCast_strictMono : StrictMono ((↑) : ℤ → IGame) :=
-  fun _ _ h ↦ intCast_lt.2 h
+theorem intCast_strictMono : StrictMono ((↑) : ℤ → IGame) := fun _ _ h ↦ intCast_lt.2 h
 
 @[simp, norm_cast]
-theorem intCast_inj {m n : ℤ} : (m : IGame) = n ↔ m = n :=
-  intCast_strictMono.injective.eq_iff
+theorem intCast_inj {m n : ℤ} : (m : IGame) = n ↔ m = n := intCast_strictMono.injective.eq_iff
 
 @[simp, norm_cast]
-theorem intCast_equiv {m n : ℤ} : (m : IGame) ≈ n ↔ m = n := by
-  simp [AntisymmRel, le_antisymm_iff]
+theorem intCast_equiv {m n : ℤ} : (m : IGame) ≈ n ↔ m = n := by simp [AntisymmRel, le_antisymm_iff]
 
-theorem intCast_add_equiv (m n : ℤ) : ((m + n : ℤ) : IGame) ≈ m + n := by
-  simp [← Game.mk_eq_mk]
+theorem intCast_add_equiv (m n : ℤ) : ((m + n : ℤ) : IGame) ≈ m + n := by simp [← Game.mk_eq_mk]
 
-theorem intCast_sub_equiv (m n : ℤ) : ((m - n : ℤ) : IGame) ≈ m - n := by
-  simp [← Game.mk_eq_mk]
+theorem intCast_sub_equiv (m n : ℤ) : ((m - n : ℤ) : IGame) ≈ m - n := by simp [← Game.mk_eq_mk]
 
 @[simp, norm_cast]
-theorem zero_lt_intCast {n : ℤ} : 0 < (n : IGame) ↔ 0 < n := by
-  simpa using intCast_lt (m := 0)
+theorem zero_lt_intCast {n : ℤ} : 0 < (n : IGame) ↔ 0 < n := by simpa using intCast_lt (m := 0)
 
 @[simp, norm_cast]
-theorem intCast_lt_zero {n : ℤ} : (n : IGame) < 0 ↔ n < 0 := by
-  simpa using intCast_lt (n := 0)
+theorem intCast_lt_zero {n : ℤ} : (n : IGame) < 0 ↔ n < 0 := by simpa using intCast_lt (n := 0)
 
 @[simp, norm_cast]
-theorem zero_le_intCast {n : ℤ} : 0 ≤ (n : IGame) ↔ 0 ≤ n := by
-  simpa using intCast_le (m := 0)
+theorem zero_le_intCast {n : ℤ} : 0 ≤ (n : IGame) ↔ 0 ≤ n := by simpa using intCast_le (m := 0)
 
 @[simp, norm_cast]
-theorem intCast_le_zero {n : ℤ} : (n : IGame) ≤ 0 ↔ n ≤ 0 := by
-  simpa using intCast_le (n := 0)
+theorem intCast_le_zero {n : ℤ} : (n : IGame) ≤ 0 ↔ n ≤ 0 := by simpa using intCast_le (n := 0)
 
-namespace Impartial
-variable (x y : IGame) [hx : Impartial x] [hy : Impartial y]
+namespace NegSelfEquiv
+variable (x y : IGame) [hx : NegSelfEquiv x] [hy : NegSelfEquiv y]
 
 @[simp]
-theorem neg_mk : -Game.mk x = Game.mk x :=
-  Game.mk_eq (equiv_neg x).symm
+theorem neg_mk : - Game.mk x = Game.mk x := Game.mk_eq (equiv_neg x).symm
 
 @[simp]
-theorem sub_mk (x : Game) : x - Game.mk y = x + Game.mk y := by
-  rw [sub_eq_add_neg, neg_mk]
+theorem sub_mk (x : Game) : x - Game.mk y = x + Game.mk y := by rw [sub_eq_add_neg, neg_mk]
 
 @[simp]
-theorem mk_add_self : Game.mk x + Game.mk x = 0 := by
-  rw [add_eq_zero_iff_neg_eq, neg_mk]
+theorem mk_add_self : Game.mk x + Game.mk x = 0 := by rw [add_eq_zero_iff_neg_eq, neg_mk]
 
--- TODO: move these four lemmas earlier:
-
-theorem add_self_equiv (x : IGame) [Impartial x] : x + x ≈ 0 :=
-  Game.mk_eq_mk.1 (mk_add_self x)
-
-variable {x y}
-
-omit hx in
-/-- This lemma doesn't require `x` to be impartial. -/
-theorem equiv_iff_add_equiv_zero : x ≈ y ↔ x + y ≈ 0 := by
-  rw [← Game.mk_eq_mk, ← Game.mk_eq_mk, Game.mk_add, Game.mk_zero, add_eq_zero_iff_eq_neg, neg_mk]
-
-omit hy in
-/-- This lemma doesn't require `y` to be impartial. -/
-theorem equiv_iff_add_equiv_zero' : x ≈ y ↔ x + y ≈ 0 := by
-  rw [antisymmRel_comm, add_comm, equiv_iff_add_equiv_zero]
-
-theorem fuzzy_iff_add_fuzzy_zero : x ‖ y ↔ x + y ‖ 0 := by
-  simpa using (@equiv_iff_add_equiv_zero x y).not
-
-end Impartial
+end NegSelfEquiv
 end IGame
 end

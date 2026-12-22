@@ -21,20 +21,20 @@ and `b' < b`. The natural multiplication `a * b` is likewise recursively defined
 ordinal such that `a * b + a' * b'` is greater than `a' * b + a * b'` for any `a' < a` and
 `b' < b`.
 
-These operations give the ordinals a `CommSemiring` + `IsStrictOrderedRing` structure. To make the
-best use of it, we define them on a type alias `NatOrdinal`.
+These operations give the ordinals a {name}`CommSemiring` + {name}`IsStrictOrderedRing` structure.
+To make the best use of it, we define them on a type alias `NatOrdinal`.
 
 An equivalent characterization explains the relevance of these operations to game theory: they are
 the restrictions of surreal addition and multiplication to the ordinals.
 
 ## Implementation notes
 
-To reduce API duplication, we opt not to implement operations on `NatOrdinal` on `Ordinal`. The
-order isomorphisms `NatOrdinal.of` and `NatOrdinal.val` allow us to cast between them whenever
+To reduce API duplication, we opt not to implement operations on `NatOrdinal` on {name}`Ordinal`.
+The order isomorphisms `NatOrdinal.of` and `NatOrdinal.val` allow us to cast between them whenever
 needed.
 
 For similar reasons, most results about ordinals and games are written using `NatOrdinal` rather
-than `Ordinal` (except when `Nimber` would make more sense).
+than {name}`Ordinal` (except when `Nimber` would make more sense).
 -/
 
 universe u v
@@ -43,7 +43,7 @@ open Order Set
 
 public noncomputable section
 
-/-! ### Basic casts between `Ordinal` and `NatOrdinal` -/
+/-! ## Basic casts between {name}`Ordinal` and `NatOrdinal` -/
 
 ordinal_alias!
   /-- A type synonym for ordinals with natural addition and multiplication. -/ NatOrdinal
@@ -52,23 +52,26 @@ namespace NatOrdinal
 
 variable {a b c d a' b' c' : NatOrdinal.{u}}
 
-/-! ### Natural addition -/
+/-! ## Natural addition -/
 
 private def add (a b : NatOrdinal.{u}) : NatOrdinal.{u} :=
-  max (⨆ x : Iio a, succ (add x.1 b)) (⨆ x : Iio b, succ (add a x.1))
+  max (⨆ x : Iio a, succ (add x b)) (⨆ x : Iio b, succ (add a x))
 termination_by (a, b)
 decreasing_by all_goals cases x; decreasing_tactic
 
-/-- Natural addition on ordinals `a + b`, also known as the Hessenberg sum, is recursively defined
+/--
+Natural addition on ordinals `a + b`, also known as the Hessenberg sum, is recursively defined
 as the least ordinal greater than `a' + b` and `a + b'` for all `a' < a` and `b' < b`. In contrast
 to normal ordinal addition, it is commutative.
 
 Natural addition can equivalently be characterized as the ordinal resulting from adding up
-corresponding coefficients in the Cantor normal forms of `a` and `b`. -/
-@[no_expose] instance : Add NatOrdinal := ⟨add⟩
+corresponding coefficients in the Cantor normal forms of `a` and `b`.
+-/
+@[no_expose]
+instance : Add NatOrdinal := ⟨add⟩
 
-theorem add_def (a b : NatOrdinal) :
-    a + b = max (⨆ x : Iio a, succ (x.1 + b)) (⨆ x : Iio b, succ (a + x.1)) := by
+theorem add_def (a b : NatOrdinal)
+    : a + b = max (⨆ x : Iio a, succ (x + b)) (⨆ x : Iio b, succ (a + x)) := by
   change add .. = _
   rw [add]
   rfl
@@ -87,11 +90,9 @@ instance : AddLeftStrictMono NatOrdinal where
 instance : AddRightStrictMono NatOrdinal where
   elim _a _b _c h := lt_add_iff.2 (.inl ⟨_, h, le_rfl⟩)
 
-instance : AddLeftMono NatOrdinal :=
-  addLeftMono_of_addLeftStrictMono _
+instance : AddLeftMono NatOrdinal := addLeftMono_of_addLeftStrictMono _
 
-instance : AddRightMono NatOrdinal :=
-  addRightMono_of_addRightStrictMono _
+instance : AddRightMono NatOrdinal := addRightMono_of_addRightStrictMono _
 
 private theorem add_comm' (a b : NatOrdinal) : a + b = b + a := by
   rw [add_def, add_def, max_comm]
@@ -99,14 +100,14 @@ private theorem add_comm' (a b : NatOrdinal) : a + b = b + a := by
 termination_by (a, b)
 
 private theorem add_zero' (a : NatOrdinal) : a + 0 = a := by
-  rw [add_def, ciSup_of_empty fun _ : Iio 0 ↦ _, max_bot_right]
+  rw [add_def, iSup_of_empty fun _ : Iio 0 ↦ _, max_bot_right]
   convert iSup_succ a with x
   cases x
   exact add_zero' _
 termination_by a
 
-private theorem iSup_add_of_monotone (f : NatOrdinal.{u} → NatOrdinal.{u}) (h : Monotone f) :
-    ⨆ x : Iio (a + b), f x = max (⨆ a' : Iio a, f (a'.1 + b)) (⨆ b' : Iio b, f (a + b'.1)) := by
+private theorem iSup_add_of_monotone (f : NatOrdinal.{u} → NatOrdinal.{u}) (h : Monotone f)
+    : ⨆ x : Iio (a + b), f x = max (⨆ a' : Iio a, f (a' + b)) (⨆ b' : Iio b, f (a + b')) := by
   apply (max_le _ _).antisymm'
   · rw [iSup_le_iff]
     rintro ⟨i, hi⟩
@@ -143,42 +144,58 @@ theorem le_add_right : a ≤ a + b := by simp
 @[simp]
 theorem add_eq_zero_iff : a + b = 0 ↔ a = 0 ∧ b = 0 := by
   refine ⟨fun h ↦ ?_, ?_⟩
-  · repeat rw [← le_zero_iff]
+  · repeat rw [← nonpos_iff_eq_zero]
     exact ⟨le_add_right.trans_eq h, le_add_left.trans_eq h⟩
   · simp +contextual
 
 private theorem succ_eq_add_one' (a : NatOrdinal) : succ a = a + 1 := by
-  rw [add_def, ciSup_unique (s := fun _ : Iio 1 ↦ _), Iio_one_default_eq, add_zero,
-    eq_comm, max_eq_right_iff, iSup_le_iff]
+  rw [add_def, ciSup_unique (s := fun _ : Iio 1 ↦ _), Iio_one_default_eq, add_zero, eq_comm,
+    max_eq_right_iff, iSup_le_iff]
   rintro ⟨i, hi⟩
   rwa [← succ_eq_add_one', succ_le_succ_iff, succ_le_iff]
 termination_by a
 
 instance : SuccAddOrder NatOrdinal := ⟨by exact succ_eq_add_one'⟩
 
-@[simp] theorem of_add_one (a : Ordinal) : of (a + 1) = of a + 1 := succ_eq_add_one _
-@[simp] theorem val_add_one (a : NatOrdinal) : val (a + 1) = val a + 1 := (succ_eq_add_one a).symm
+@[simp]
+theorem of_add_one (a : Ordinal) : of (a + 1) = of a + 1 := succ_eq_add_one _
+@[simp]
+theorem val_add_one (a : NatOrdinal) : val (a + 1) = val a + 1 := (succ_eq_add_one a).symm
 
 instance : AddMonoidWithOne NatOrdinal where
   natCast n := of n
   natCast_succ n := by simp
 
-@[simp] theorem of_natCast (n : ℕ) : of n = n := rfl
-@[simp] theorem val_natCast (n : ℕ) : val n = n := rfl
+@[simp]
+theorem of_natCast (n : ℕ) : of n = n := rfl
+@[simp]
+theorem val_natCast (n : ℕ) : val n = n := rfl
 
-@[simp, norm_cast] theorem natCast_le_of_iff {a : ℕ} {b : Ordinal} : a ≤ of b ↔ a ≤ b := .rfl
-@[simp, norm_cast] theorem natCast_lt_of_iff {a : ℕ} {b : Ordinal} : a < of b ↔ a < b := .rfl
-@[simp, norm_cast] theorem natCast_eq_of_iff {a : ℕ} {b : Ordinal} : a = of b ↔ a = b := .rfl
-@[simp, norm_cast] theorem natCast_le_val_iff {a : ℕ} {b : NatOrdinal} : a ≤ val b ↔ a ≤ b := .rfl
-@[simp, norm_cast] theorem natCast_lt_val_iff {a : ℕ} {b : NatOrdinal} : a < val b ↔ a < b := .rfl
-@[simp, norm_cast] theorem natCast_eq_val_iff {a : ℕ} {b : NatOrdinal} : a = val b ↔ a = b := .rfl
+@[simp, norm_cast]
+theorem natCast_le_of_iff {a : ℕ} {b : Ordinal} : a ≤ of b ↔ a ≤ b := .rfl
+@[simp, norm_cast]
+theorem natCast_lt_of_iff {a : ℕ} {b : Ordinal} : a < of b ↔ a < b := .rfl
+@[simp, norm_cast]
+theorem natCast_eq_of_iff {a : ℕ} {b : Ordinal} : a = of b ↔ a = b := .rfl
+@[simp, norm_cast]
+theorem natCast_le_val_iff {a : ℕ} {b : NatOrdinal} : a ≤ val b ↔ a ≤ b := .rfl
+@[simp, norm_cast]
+theorem natCast_lt_val_iff {a : ℕ} {b : NatOrdinal} : a < val b ↔ a < b := .rfl
+@[simp, norm_cast]
+theorem natCast_eq_val_iff {a : ℕ} {b : NatOrdinal} : a = val b ↔ a = b := .rfl
 
-@[simp, norm_cast] theorem of_le_natCast_iff {a : Ordinal} {b : ℕ} : of a ≤ b ↔ a ≤ b := .rfl
-@[simp, norm_cast] theorem of_lt_natCast_iff {a : Ordinal} {b : ℕ} : of a < b ↔ a < b := .rfl
-@[simp, norm_cast] theorem of_eq_natCast_iff {a : Ordinal} {b : ℕ} : of a = b ↔ a = b := .rfl
-@[simp, norm_cast] theorem val_le_natCast_iff {a : NatOrdinal} {b : ℕ} : val a ≤ b ↔ a ≤ b := .rfl
-@[simp, norm_cast] theorem val_lt_natCast_iff {a : NatOrdinal} {b : ℕ} : val a < b ↔ a < b := .rfl
-@[simp, norm_cast] theorem val_eq_natCast_iff {a : NatOrdinal} {b : ℕ} : val a = b ↔ a = b := .rfl
+@[simp, norm_cast]
+theorem of_le_natCast_iff {a : Ordinal} {b : ℕ} : of a ≤ b ↔ a ≤ b := .rfl
+@[simp, norm_cast]
+theorem of_lt_natCast_iff {a : Ordinal} {b : ℕ} : of a < b ↔ a < b := .rfl
+@[simp, norm_cast]
+theorem of_eq_natCast_iff {a : Ordinal} {b : ℕ} : of a = b ↔ a = b := .rfl
+@[simp, norm_cast]
+theorem val_le_natCast_iff {a : NatOrdinal} {b : ℕ} : val a ≤ b ↔ a ≤ b := .rfl
+@[simp, norm_cast]
+theorem val_lt_natCast_iff {a : NatOrdinal} {b : ℕ} : val a < b ↔ a < b := .rfl
+@[simp, norm_cast]
+theorem val_eq_natCast_iff {a : NatOrdinal} {b : ℕ} : val a = b ↔ a = b := .rfl
 
 @[simp]
 theorem natCast_image_Iio (n : ℕ) : Nat.cast '' Iio n = Iio (n : NatOrdinal) :=
@@ -194,11 +211,9 @@ theorem exists_lt_natCast {P : NatOrdinal → Prop} {n : ℕ} : (∃ a < ↑n, P
   change (∃ a ∈ Iio _, _) ↔ ∃ a ∈ Iio _, _
   simp [← natCast_image_Iio]
 
-theorem lt_omega0 {o : NatOrdinal} : o < of .omega0 ↔ ∃ n : ℕ, o = n :=
-  Ordinal.lt_omega0
+theorem lt_omega0 {o : NatOrdinal} : o < of .omega0 ↔ ∃ n : ℕ, o = n := Ordinal.lt_omega0
 
-theorem natCast_lt_omega0 (n : ℕ) : n < of .omega0 :=
-  Ordinal.natCast_lt_omega0 n
+theorem natCast_lt_omega0 (n : ℕ) : n < of .omega0 := Ordinal.natCast_lt_omega0 n
 
 instance : CharZero NatOrdinal where
   cast_injective m n h := by
@@ -215,7 +230,7 @@ theorem of_add_natCast (a : Ordinal) (n : ℕ) : of (a + n) = of a + n := by
 theorem val_add_natCast (a : NatOrdinal) (n : ℕ) : val (a + n) = val a + n :=
   (of_add_natCast _ n).symm
 
-/-- A version of `oadd_le_add` stated in terms of `Ordinal`. -/
+/-- A version of `oadd_le_add` stated in terms of {name}`Ordinal`. -/
 theorem oadd_le_add' (a b : Ordinal) : a + b ≤ val (of a + of b) := by
   induction b using Ordinal.limitRecOn with
   | zero => simp
@@ -225,46 +240,53 @@ theorem oadd_le_add' (a b : Ordinal) : a + b ≤ val (of a + of b) := by
     rintro ⟨i, hi⟩
     exact (IH i hi).trans (add_le_add_right hi.le (of a))
 
-theorem oadd_le_add (a b : NatOrdinal) : of (a.val + b.val) ≤ a + b :=
-  oadd_le_add' ..
+theorem oadd_le_add (a b : NatOrdinal) : of (a.val + b.val) ≤ a + b := oadd_le_add' ..
 
-/-! ### Natural multiplication -/
+/-! ## Natural multiplication -/
 
 private def mul (a b : NatOrdinal.{u}) : NatOrdinal.{u} :=
   sInf {c | ∀ a' < a, ∀ b' < b, mul a' b + mul a b' < c + mul a' b'}
 termination_by (a, b)
 
-/-- Natural multiplication on ordinals `a * b`, also known as the Hessenberg product, is recursively
+/--
+Natural multiplication on ordinals `a * b`, also known as the Hessenberg product, is recursively
 defined as the least ordinal such that `a * b + a' * b'` is greater than `a' * b + a * b'` for all
 `a' < a` and `b < b'`. In contrast to normal ordinal multiplication, it is commutative and
 distributive (over natural addition).
 
 Natural multiplication can equivalently be characterized as the ordinal resulting from multiplying
 the Cantor normal forms of `a` and `b` as if they were polynomials in `ω`. Addition of exponents is
-done via natural addition. -/
-@[no_expose] instance : Mul NatOrdinal := ⟨mul⟩
+done via natural addition.
+-/
+@[no_expose]
+instance : Mul NatOrdinal := ⟨mul⟩
 
-theorem mul_def (a b : NatOrdinal) :
-    a * b = sInf {c | ∀ a' < a, ∀ b' < b, a' * b + a * b' < c + a' * b'} := by
+theorem mul_def (a b : NatOrdinal)
+    : a * b = sInf {c | ∀ a' < a, ∀ b' < b, a' * b + a * b' < c + a' * b'} := by
   change mul .. = _
   rw [mul]
   rfl
 
 /-- The set in the definition of `mul` is nonempty. -/
-private theorem mul_nonempty (a b : NatOrdinal.{u}) :
-    {c : NatOrdinal.{u} | ∀ a' < a, ∀ b' < b, a' * b + a * b' < c + a' * b'}.Nonempty := by
+private theorem mul_nonempty (a b : NatOrdinal.{u})
+    : {c : NatOrdinal.{u} | ∀ a' < a, ∀ b' < b, a' * b + a * b' < c + a' * b'}.Nonempty := by
   obtain ⟨c, hc⟩ : BddAbove ((fun x ↦ x.1 * b + a * x.2) '' Set.Iio a ×ˢ Set.Iio b) :=
     bddAbove_of_small _
-  exact ⟨_, fun x hx y hy ↦
-    (lt_succ_of_le <| hc <| Set.mem_image_of_mem _ <| Set.mk_mem_prod hx hy).trans_le le_add_right⟩
+  exact ⟨
+    _,
+    fun x hx y hy ↦
+      (lt_succ_of_le <| hc <| Set.mem_image_of_mem _ <| Set.mk_mem_prod hx hy).trans_le le_add_right
+  ⟩
 
 theorem mul_add_lt (ha : a' < a) (hb : b' < b) : a' * b + a * b' < a * b + a' * b' := by
   rw [mul_def a b]
   exact csInf_mem (mul_nonempty a b) a' ha b' hb
 
 theorem mul_add_le (ha : a' ≤ a) (hb : b' ≤ b) : a' * b + a * b' ≤ a * b + a' * b' := by
-  obtain rfl | ha := ha.eq_or_lt; · rfl
-  obtain rfl | hb := hb.eq_or_lt; · rw [add_comm]
+  obtain rfl | ha := ha.eq_or_lt
+  · rfl
+  obtain rfl | hb := hb.eq_or_lt
+  · rw [add_comm]
   exact (mul_add_lt ha hb).le
 
 theorem lt_mul_iff : c < a * b ↔ ∃ a' < a, ∃ b' < b, c + a' * b' ≤ a' * b + a * b' := by
@@ -279,7 +301,8 @@ theorem mul_le_iff : a * b ≤ c ↔ ∀ a' < a, ∀ b' < b, a' * b + a * b' < c
 
 private theorem mul_comm' (a b : NatOrdinal) : a * b = b * a := by
   rw [mul_def, mul_def]
-  congr with x; constructor <;> intro H c hc d hd
+  congr with x
+  constructor <;> intro H c hc d hd
   · rw [add_comm, ← mul_comm', ← mul_comm' a, ← mul_comm' d]
     exact H _ hd _ hc
   · rw [add_comm, mul_comm', mul_comm' c, mul_comm' c]
@@ -290,7 +313,7 @@ instance : CommMagma NatOrdinal where
   mul_comm := private mul_comm'
 
 private theorem mul_zero' (a : NatOrdinal) : a * 0 = 0 := by
-  rw [← le_zero_iff, mul_le_iff]
+  rw [← nonpos_iff_eq_zero, mul_le_iff]
   simp
 
 instance : MulZeroClass NatOrdinal where
@@ -317,8 +340,10 @@ instance : MulPosStrictMono NatOrdinal where
 
 instance : MulLeftMono NatOrdinal where
   elim a b c h := by
-    obtain rfl | h₁ := h.eq_or_lt; · simp
-    obtain rfl | h₂ := eq_zero_or_pos a; · simp
+    obtain rfl | h₁ := h.eq_or_lt
+    · simp
+    obtain rfl | h₂ := eq_zero_or_pos a
+    · simp
     exact (mul_lt_mul_of_pos_left h₁ h₂).le
 
 instance : MulRightMono NatOrdinal where
@@ -349,25 +374,27 @@ instance : Distrib NatOrdinal where
   left_distrib := private mul_add
   right_distrib a b c := by rw [mul_comm, mul_add, mul_comm, mul_comm c]
 
-theorem mul_add_lt₃ (ha : a' < a) (hb : b' < b) (hc : c' < c) :
-    a' * b * c + a * b' * c + a * b * c' + a' * b' * c' <
-      a * b * c + a' * b' * c + a' * b * c' + a * b' * c' := by
+theorem mul_add_lt₃ (ha : a' < a) (hb : b' < b) (hc : c' < c)
+    : a' * b * c + a * b' * c + a * b * c' + a' * b' * c'
+      < a * b * c + a' * b' * c + a' * b * c' + a * b' * c' := by
   simpa only [add_mul, ← add_assoc] using mul_add_lt (mul_add_lt ha hb) hc
 
-theorem mul_add_le₃ {a' b' c' : NatOrdinal} (ha : a' ≤ a) (hb : b' ≤ b) (hc : c' ≤ c) :
-    a' * b * c + a * b' * c + a * b * c' + a' * b' * c' ≤
-      a * b * c + a' * b' * c + a' * b * c' + a * b' * c' := by
+theorem mul_add_le₃ {a' b' c' : NatOrdinal} (ha : a' ≤ a) (hb : b' ≤ b) (hc : c' ≤ c)
+    : a' * b * c + a * b' * c + a * b * c' + a' * b' * c'
+      ≤ a * b * c + a' * b' * c + a' * b * c' + a * b' * c' := by
   simpa only [add_mul, ← add_assoc] using mul_add_le (mul_add_le ha hb) hc
 
-private theorem mul_add_lt₃' {a' b' c' : NatOrdinal} (ha : a' < a) (hb : b' < b) (hc : c' < c) :
-    a' * (b * c) + a * (b' * c) + a * (b * c') + a' * (b' * c') <
-      a * (b * c) + a' * (b' * c) + a' * (b * c') + a * (b' * c') := by
+private theorem mul_add_lt₃' {a' b' c' : NatOrdinal} (ha : a' < a) (hb : b' < b) (hc : c' < c)
+    : a' * (b * c) + a * (b' * c) + a * (b * c') + a' * (b' * c')
+      < a * (b * c) + a' * (b' * c) + a' * (b * c') + a * (b' * c') := by
   simp only [mul_comm _ (_ * _)]
   convert mul_add_lt₃ hb hc ha using 1 <;> abel_nf
 
-theorem lt_mul_iff₃ : d < a * b * c ↔ ∃ a' < a, ∃ b' < b, ∃ c' < c,
-    d + a' * b' * c + a' * b * c' + a * b' * c' ≤
-      a' * b * c + a * b' * c + a * b * c' + a' * b' * c' := by
+theorem lt_mul_iff₃
+    : d < a * b * c
+      ↔ ∃ a' < a, ∃ b' < b, ∃ c' < c,
+        d + a' * b' * c + a' * b * c' + a * b' * c'
+          ≤ a' * b * c + a * b' * c + a * b * c' + a' * b' * c' := by
   refine ⟨fun h ↦ ?_, fun ⟨a', ha, b', hb, c', hc, h⟩ ↦ ?_⟩
   · rcases lt_mul_iff.1 h with ⟨e, he, c', hc, H₁⟩
     rcases lt_mul_iff.1 he with ⟨a', ha, b', hb, H₂⟩
@@ -375,21 +402,26 @@ theorem lt_mul_iff₃ : d < a * b * c ↔ ∃ a' < a, ∃ b' < b, ∃ c' < c,
     have := add_le_add H₁ (mul_add_le H₂ hc.le)
     simp only [add_mul, add_assoc] at this
     rw [add_left_comm, add_left_comm d, add_left_comm, add_le_add_iff_left,
-      add_left_comm (a * b' * c), add_left_comm (a' * b * c), add_left_comm (a * b * c'),
-      add_le_add_iff_left, add_left_comm (a * b * c'), add_left_comm (a * b * c')] at this
+        add_left_comm (a * b' * c), add_left_comm (a' * b * c), add_left_comm (a * b * c'),
+        add_le_add_iff_left, add_left_comm (a * b * c'), add_left_comm (a * b * c')]
+      at this
     simpa only [add_assoc]
   · have := h.trans_lt (mul_add_lt₃ ha hb hc)
     repeat rw [add_lt_add_iff_right] at this
     assumption
 
-theorem mul_le_iff₃ : a * b * c ≤ d ↔ ∀ a' < a, ∀ b' < b, ∀ c' < c,
-    a' * b * c + a * b' * c + a * b * c' + a' * b' * c' <
-      d + a' * b' * c + a' * b * c' + a * b' * c' := by
+theorem mul_le_iff₃
+    : a * b * c ≤ d
+      ↔ ∀ a' < a, ∀ b' < b, ∀ c' < c,
+        a' * b * c + a * b' * c + a * b * c' + a' * b' * c'
+          < d + a' * b' * c + a' * b * c' + a * b' * c' := by
   simpa using lt_mul_iff₃.not
 
-private theorem mul_le_iff₃' : a * (b * c) ≤ d ↔ ∀ a' < a, ∀ b' < b, ∀ c' < c,
-    a' * (b * c) + a * (b' * c) + a * (b * c') + a' * (b' * c') <
-      d + a' * (b' * c) + a' * (b * c') + a * (b' * c') := by
+private theorem mul_le_iff₃'
+    : a * (b * c) ≤ d
+      ↔ ∀ a' < a, ∀ b' < b, ∀ c' < c,
+        a' * (b * c) + a * (b' * c) + a * (b * c') + a' * (b' * c')
+          < d + a' * (b' * c) + a' * (b * c') + a * (b' * c') := by
   simp only [mul_comm _ (_ * _), mul_le_iff₃]
   constructor <;> intro h a' ha b' hb c' hc
   · convert h b' hb c' hc a' ha using 1 <;> abel_nf
@@ -413,7 +445,7 @@ instance : CommSemiring NatOrdinal where
 instance : IsStrictOrderedRing NatOrdinal where
 instance : LinearOrderedCommMonoidWithZero NatOrdinal where
 
-/-- A version of `omul_le_mul` stated in terms of `Ordinal`. -/
+/-- A version of `omul_le_mul` stated in terms of {name}`Ordinal`. -/
 theorem omul_le_mul' (a b : Ordinal) : a * b ≤ val (of a * of b) := by
   induction b using Ordinal.limitRecOn with
   | zero => simp
@@ -425,7 +457,6 @@ theorem omul_le_mul' (a b : Ordinal) : a * b ≤ val (of a * of b) := by
       rintro ⟨i, hi⟩
       exact (IH i hi).trans (mul_le_mul_right hi.le (of a))
 
-theorem omul_le_mul (a b : NatOrdinal) : of (a.val * b.val) ≤ a * b :=
-  omul_le_mul' ..
+theorem omul_le_mul (a b : NatOrdinal) : of (a.val * b.val) ≤ a * b := omul_le_mul' ..
 
 end NatOrdinal

@@ -5,6 +5,7 @@ Authors: Violeta Hernández Palacios
 -/
 module
 
+public import CombinatorialGames.Game.Canonical
 public import CombinatorialGames.Mathlib.Dyadic
 public import CombinatorialGames.Surreal.Division
 
@@ -39,27 +40,39 @@ the future:
 universe u
 open IGame
 
+@[to_additive]
+theorem lt_div_self_iff {α : Type*} {x y : α} [CommGroup α] [PartialOrder α] [IsOrderedMonoid α]
+    : x < x / y ↔ y < 1 := by
+  rw [← mul_lt_mul_iff_left y]
+  simp
+
 @[expose] public section
 
 namespace Dyadic
 
-/-! ### Upper and lower dyadic fractions -/
+/-! ## Upper and lower dyadic fractions -/
 
 /-- For a dyadic number `m / n`, returns `(m - 1) / n`. -/
-def lower (x : Dyadic) : Dyadic :=
-  .mkRat (x.num - 1) x.den_mem_powers
+def lower (x : Dyadic) : Dyadic := .mkRat (x.num - 1) x.den_mem_powers
 
 /-- For a dyadic number `m / n`, returns `(m + 1) / n`. -/
-def upper (x : Dyadic) : Dyadic :=
-  .mkRat (x.num + 1) x.den_mem_powers
+def upper (x : Dyadic) : Dyadic := .mkRat (x.num + 1) x.den_mem_powers
 
 theorem den_lower_lt {x : Dyadic} (h : x.den ≠ 1) : (lower x).den < x.den := by
-  rw [den, lower, coe_mkRat]
+  rw [den, lower, toRat_mkRat]
   exact den_mkRat_lt ((odd_num h).sub_odd odd_one).two_dvd h
 
 theorem den_upper_lt {x : Dyadic} (h : x.den ≠ 1) : (upper x).den < x.den := by
-  rw [den, upper, coe_mkRat]
+  rw [den, upper, toRat_mkRat]
   exact den_mkRat_lt ((odd_num h).add_odd odd_one).two_dvd h
+
+theorem den_lower_le (x : Dyadic) : (lower x).den ≤ x.den := by
+  rw [den, lower, toRat_mkRat]
+  exact den_mkRat_le _ x.den_ne_zero
+
+theorem den_upper_le (x : Dyadic) : (upper x).den ≤ x.den := by
+  rw [den, upper, toRat_mkRat]
+  exact den_mkRat_le _ x.den_ne_zero
 
 /-- An auxiliary tactic for inducting on the denominator of a `Dyadic`. -/
 macro "dyadic_wf" : tactic =>
@@ -67,13 +80,13 @@ macro "dyadic_wf" : tactic =>
     [Prod.Lex.left, Prod.Lex.right, den_lower_lt, den_upper_lt] | decreasing_tactic)
 
 @[simp]
-theorem lower_neg (x : Dyadic) : lower (-x) = -upper x := by
+theorem lower_neg (x : Dyadic) : lower (-x) = - upper x := by
   unfold lower upper
   ext
   simp [Rat.neg_mkRat, ← sub_eq_neg_add]
 
 @[simp]
-theorem upper_neg (x : Dyadic) : upper (-x) = -lower x := by
+theorem upper_neg (x : Dyadic) : upper (-x) = - lower x := by
   unfold lower upper
   ext
   simp [Rat.neg_mkRat, ← sub_eq_neg_add]
@@ -101,11 +114,9 @@ theorem lower_lt (x : Dyadic) : lower x < x := by
   exact sub_one_lt x.num
 
 @[simp]
-theorem lt_upper (x : Dyadic) : x < upper x := by
-  simpa using lower_lt (-x)
+theorem lt_upper (x : Dyadic) : x < upper x := by simpa using lower_lt (-x)
 
-theorem lower_lt_upper (x : Dyadic) : lower x < upper x :=
-  (lower_lt x).trans (lt_upper x)
+theorem lower_lt_upper (x : Dyadic) : lower x < upper x := (lower_lt x).trans (lt_upper x)
 
 theorem coe_lower (x : Dyadic) : lower x = x - (x.den : ℚ)⁻¹ := by
   simp [lower, Rat.mkRat_eq_div, sub_div, Rat.num_div_den]
@@ -113,39 +124,57 @@ theorem coe_lower (x : Dyadic) : lower x = x - (x.den : ℚ)⁻¹ := by
 theorem coe_upper (x : Dyadic) : upper x = x + (x.den : ℚ)⁻¹ := by
   simp [upper, Rat.mkRat_eq_div, add_div, Rat.num_div_den]
 
-theorem lower_add_le_of_den_le {x y : Dyadic} (h : x.den ≤ y.den) :
-    lower (x + y) ≤ x + lower y := by
-  rw [← Dyadic.coe_le_coe]
+theorem lower_add_le_of_den_le {x y : Dyadic} (h : x.den ≤ y.den)
+    : lower (x + y) ≤ x + lower y := by
+  rw [← Dyadic.toRat_le_toRat_iff]
   suffices (y.den : ℚ)⁻¹ ≤ ((x + y).den : ℚ)⁻¹ by simpa [coe_lower, Rat.add_assoc, sub_eq_add_neg]
   rw [inv_le_inv₀ (mod_cast y.den_pos) (mod_cast den_pos _)]
   exact_mod_cast den_add_le_den_right h
 
-theorem lower_add_le_of_den_ge {x y : Dyadic} (h : y.den ≤ x.den) :
-    lower (x + y) ≤ lower x + y := by
+theorem lower_add_le_of_den_ge {x y : Dyadic} (h : y.den ≤ x.den)
+    : lower (x + y) ≤ lower x + y := by
   simpa [add_comm] using lower_add_le_of_den_le h
 
-theorem le_upper_add_of_den_le {x y : Dyadic} (h : x.den ≤ y.den) :
-    x + upper y ≤ upper (x + y) := by
+theorem le_upper_add_of_den_le {x y : Dyadic} (h : x.den ≤ y.den)
+    : x + upper y ≤ upper (x + y) := by
   simpa only [← neg_add, lower_neg, neg_le_neg_iff] using
     @lower_add_le_of_den_le (-x) (-y) (by simpa using h)
 
-theorem le_upper_add_of_den_ge {x y : Dyadic} (h : y.den ≤ x.den) :
-    upper x + y ≤ upper (x + y) := by
+theorem le_upper_add_of_den_ge {x y : Dyadic} (h : y.den ≤ x.den)
+    : upper x + y ≤ upper (x + y) := by
   simpa [add_comm] using le_upper_add_of_den_le h
 
-theorem max_den_lower_upper {x : Dyadic} (hx : x.den ≠ 1) :
-    max x.lower.den x.upper.den = x.den / 2 := by
+theorem le_upper_lower (x : Dyadic) : x ≤ x.lower.upper := by
+  rw [← toRat_le_toRat_iff, coe_upper, coe_lower, sub_add, le_sub_self_iff, sub_nonpos,
+    inv_le_inv₀ (by positivity) (by positivity)]
+  simpa using den_lower_le x
+
+theorem lower_upper_le (x : Dyadic) : x.upper.lower ≤ x := by
+  rw [← toRat_le_toRat_iff, coe_lower, coe_upper, add_sub_assoc, add_le_iff_nonpos_right,
+    sub_nonpos, inv_le_inv₀ (by positivity) (by positivity)]
+  simpa using den_upper_le x
+
+theorem lt_upper_lower {x : Dyadic} (hx : x.den ≠ 1) : x < x.lower.upper := by
+  rw [← toRat_lt_toRat_iff, coe_upper, coe_lower, sub_add, lt_sub_self_iff, sub_neg,
+    inv_lt_inv₀ (by positivity) (by positivity)]
+  simpa using den_lower_lt hx
+
+theorem lower_upper_lt {x : Dyadic} (hx : x.den ≠ 1) : x.upper.lower < x := by
+  rw [← toRat_lt_toRat_iff, coe_lower, coe_upper, add_sub_assoc, add_lt_iff_neg_left, sub_neg,
+    inv_lt_inv₀ (by positivity) (by positivity)]
+  simpa using den_upper_lt hx
+
+theorem max_den_lower_upper {x : Dyadic} (hx : x.den ≠ 1)
+    : max x.lower.den x.upper.den = x.den / 2 := by
   unfold Dyadic.den at hx ⊢
   rw [coe_lower, coe_upper]
   unfold Dyadic.den
-  rw [Rat.sub_def', Rat.den_mkRat, ite_eq_right (by positivity),
-    Rat.add_def', Rat.den_mkRat, ite_eq_right (by positivity),
-    Rat.den_inv_of_ne_zero (by positivity), Rat.num_inv, Rat.num_natCast,
-    Int.natAbs_natCast, Rat.den_natCast, Int.sign_natCast_of_ne_zero x.den_ne_zero,
-    Nat.cast_one, Int.one_mul, ← Int.sub_mul, ← Int.add_mul,
-    Int.natAbs_mul, Int.natAbs_mul, Int.natAbs_natCast,
-    Nat.gcd_mul_right, Nat.mul_div_mul_right _ _ x.den_pos,
-    Nat.gcd_mul_right, Nat.mul_div_mul_right _ _ x.den_pos]
+  rw [Rat.sub_def', Rat.den_mkRat, ite_eq_right (by positivity), Rat.add_def', Rat.den_mkRat,
+    ite_eq_right (by positivity), Rat.den_inv_of_ne_zero (by positivity), Rat.num_inv,
+    Rat.num_natCast, Int.natAbs_natCast, Rat.den_natCast, Int.sign_natCast_of_ne_zero x.den_ne_zero,
+    Nat.cast_one, Int.one_mul, ← Int.sub_mul, ← Int.add_mul, Int.natAbs_mul, Int.natAbs_mul,
+    Int.natAbs_natCast, Nat.gcd_mul_right, Nat.mul_div_mul_right _ _ x.den_pos, Nat.gcd_mul_right,
+    Nat.mul_div_mul_right _ _ x.den_pos]
   generalize hn : x.toRat.num = n, hd : x.toRat.den = d
   obtain ⟨e, rfl⟩ : ∃ e, 2 ^ e = d := by
     rw [← hd, ← Submonoid.mem_powers_iff]
@@ -155,9 +184,9 @@ theorem max_den_lower_upper {x : Dyadic} (hx : x.den ≠ 1) :
   | succ e =>
     have ⟨l2, hl2⟩ : Even (n - 1).natAbs := by simpa [hn] using x.odd_num hx
     have ⟨u2, hu2⟩ : Even (n + 1).natAbs := by simpa [hn] using x.odd_num hx
-    rw [pow_succ, Nat.mul_div_cancel _ two_pos, hl2, hu2,
-      ← Nat.mul_two, ← Nat.mul_two, Nat.gcd_mul_right, Nat.gcd_mul_right,
-      Nat.mul_div_mul_right _ _ two_pos, Nat.mul_div_mul_right _ _ two_pos]
+    rw [pow_succ, Nat.mul_div_cancel _ two_pos, hl2, hu2, ← Nat.mul_two, ← Nat.mul_two,
+      Nat.gcd_mul_right, Nat.gcd_mul_right, Nat.mul_div_mul_right _ _ two_pos,
+      Nat.mul_div_mul_right _ _ two_pos]
     refine le_antisymm (max_le (Nat.div_le_self _ _) (Nat.div_le_self _ _)) ?_
     suffices h : Nat.gcd 2 l2 = 1 ∨ Nat.gcd 2 u2 = 1 by
       obtain h | h := h
@@ -165,19 +194,20 @@ theorem max_den_lower_upper {x : Dyadic} (hx : x.den ≠ 1) :
         exact Nat.le_max_left _ _
       · rw [Nat.gcd_pow_left_of_gcd_eq_one h, Nat.div_one]
         exact Nat.le_max_right _ _
-    rw [← Nat.coprime_iff_gcd_eq_one, ← Nat.coprime_iff_gcd_eq_one,
-      Nat.coprime_two_left, Nat.coprime_two_left,
-      ← Nat.not_even_iff_odd, ← Nat.not_even_iff_odd, ← not_and_or]
+    rw [← Nat.coprime_iff_gcd_eq_one, ← Nat.coprime_iff_gcd_eq_one, Nat.coprime_two_left,
+      Nat.coprime_two_left, ← Nat.not_even_iff_odd, ← Nat.not_even_iff_odd, ← not_and_or]
     rintro ⟨⟨l4, rfl⟩, ⟨u4, rfl⟩⟩
     lia
 
-/-! ### Dyadic numbers to games -/
+/-! ## Dyadic numbers to games -/
 
-/-- Converts a dyadic rational into an `IGame`. This map is defined so that:
+/--
+Converts a dyadic rational into an {name}`IGame`. This map is defined so that:
 
 * If `x : ℤ`, then `toIGame x = ↑x`.
 * Otherwise, if `x = m / n` with `n` even, then `toIGame x = !{(m - 1) / n | (m + 1) / n}`. Note
-  that both options will have smaller denominators. -/
+  that both options will have smaller denominators.
+-/
 @[coe]
 noncomputable def toIGame (x : Dyadic) : IGame :=
   if _ : x.den = 1 then x.num else !{{toIGame (lower x)} | {toIGame (upper x)}}
@@ -189,23 +219,34 @@ noncomputable instance : Coe Dyadic IGame := ⟨toIGame⟩
 theorem toIGame_of_den_eq_one {x : Dyadic} (hx : x.den = 1) : (x : IGame) = x.num := by
   rw [toIGame, dite_eq_left hx]
 
-@[simp] theorem toIGame_intCast (n : ℤ) : ((n : Dyadic) : IGame) = n := by
+@[simp]
+theorem toIGame_intCast (n : ℤ) : ((n : Dyadic) : IGame) = n := by
   simpa using toIGame_of_den_eq_one (Dyadic.den_intCast n)
-@[simp] theorem toIGame_natCast (n : ℕ) : ((n : Dyadic) : IGame) = n := toIGame_intCast n
+@[simp]
+theorem toIGame_natCast (n : ℕ) : ((n : Dyadic) : IGame) = n := toIGame_intCast n
 
-@[simp] theorem toIGame_zero : ((0 : Dyadic) : IGame) = 0 := toIGame_natCast 0
-@[simp] theorem toIGame_one :  ((1 : Dyadic) : IGame) = 1 := by simpa using toIGame_natCast 1
+@[simp]
+theorem toIGame_zero : ((0 : Dyadic) : IGame) = 0 := toIGame_natCast 0
+@[simp]
+theorem toIGame_one : ((1 : Dyadic) : IGame) = 1 := by simpa using toIGame_natCast 1
 
-theorem toIGame_of_den_ne_one {x : Dyadic} (hx : x.den ≠ 1) :
-    x = !{{(lower x : IGame)} | {(upper x : IGame)}} := by
+theorem toIGame_of_den_ne_one {x : Dyadic} (hx : x.den ≠ 1)
+    : x = !{{(lower x : IGame)} | {(upper x : IGame)}} := by
   rw [toIGame, dite_eq_right hx]
+
+@[simp]
+theorem subsingleton_moves_toIGame {x : Dyadic} {p : Player} : (moves p x).Subsingleton := by
+  by_cases hx : x.den = 1
+  · rw [toIGame_of_den_eq_one hx]
+    exact subsingleton_moves_intCast
+  · rw [toIGame_of_den_ne_one hx]
+    cases p <;> simp
 
 @[simp]
 theorem toIGame_half : half = ½ := by
   rw [toIGame_of_den_ne_one (by decide)]
-  suffices uh : upper half = 1 by
-    rw [show lower half = 0 from rfl, uh]; ext p; cases p <;> simp
-  rw [← Dyadic.coe_inj, upper, Dyadic.coe_mkRat]
+  suffices uh : upper half = 1 by rw [show lower half = 0 from rfl, uh]; ext p; cases p <;> simp
+  rw [← Dyadic.toRat_inj, upper, Dyadic.toRat_mkRat]
   rfl
 
 @[simp]
@@ -218,28 +259,29 @@ theorem toIGame_neg (x : Dyadic) : (-x : Dyadic) = -(x : IGame) := by
 termination_by x.den
 decreasing_by dyadic_wf
 
-theorem eq_lower_of_mem_moves_left_toIGame {x : Dyadic} {y : IGame} (h : y ∈ xᴸ) :
-    y = lower x := by
+theorem eq_lower_of_mem_moves_left_toIGame {x : Dyadic} {y : IGame} (h : y ∈ xᴸ) : y = lower x := by
   by_cases hx : x.den = 1
   · rw [toIGame_of_den_eq_one hx] at h
     rw [lower_eq_of_den_eq_one hx, eq_sub_one_of_mem_moves_left_intCast h,
       ← Int.cast_one (R := Dyadic), ← Int.cast_sub, toIGame_intCast]
   · simpa [toIGame_of_den_ne_one hx] using h
 
-theorem eq_upper_of_mem_moves_right_toIGame {x : Dyadic} {y : IGame} (h : y ∈ xᴿ) :
-    y = upper x := by
+theorem eq_upper_of_mem_moves_right_toIGame {x : Dyadic} {y : IGame} (h : y ∈ xᴿ)
+    : y = upper x := by
   have : -y ∈ (-x : Dyadic)ᴸ := by simpa
   simpa using eq_lower_of_mem_moves_left_toIGame this
 
-/-- A dyadic number `x` is always equivalent to `!{lower x | upper x}`, though this may not
-necessarily be the canonical form. -/
-theorem toIGame_equiv_lower_upper (x : Dyadic) :
-    (x : IGame) ≈ !{{(lower x : IGame)} | {(upper x : IGame)}} := by
+/--
+A dyadic number `x` is always equivalent to `!{lower x | upper x}`, though this may not
+necessarily be the canonical form.
+-/
+theorem toIGame_equiv_lower_upper (x : Dyadic)
+    : (x : IGame) ≈ !{{(lower x : IGame)} | {(upper x : IGame)}} := by
   rw [toIGame]
   split_ifs with h
   · unfold lower upper
     simp only [h, mkRat_one, toIGame_intCast]
-    apply Fits.equiv_of_forall_moves
+    apply Fits.equiv_of_forall_mem_moves
     · simp [Fits]
     · intro m hm
       obtain ⟨m, hm', rfl⟩ := eq_sub_one_of_mem_moves_left_intCast hm
@@ -258,21 +300,21 @@ instance _root_.IGame.Short.dyadic (x : Dyadic) : Short x := by
 termination_by x.den
 decreasing_by dyadic_wf
 
-private theorem numeric_lower (x : Dyadic) [hx : Numeric (x : IGame.{u})] :
-    Numeric (lower x : IGame.{u}) := by
+private theorem numeric_lower (x : Dyadic) [hx : Numeric (x : IGame.{u})]
+    : Numeric (lower x : IGame.{u}) := by
   by_cases h : x.den = 1
   · rw [lower_eq_of_den_eq_one h, ← Int.cast_one, ← Int.cast_sub, toIGame_intCast]
     infer_instance
   · apply hx.of_mem_moves (p := left)
     simp [toIGame_of_den_ne_one h]
 
-private theorem numeric_upper (x : Dyadic) [hx : Numeric (x : IGame.{u})] :
-    Numeric (toIGame.{u} (upper x)) := by
+private theorem numeric_upper (x : Dyadic) [hx : Numeric (x : IGame.{u})]
+    : Numeric (toIGame.{u} (upper x)) := by
   have : Numeric (-x : Dyadic) := by simpa
   simpa using numeric_lower (-x)
 
-private theorem lower_lt_aux (x : Dyadic) [hx : Numeric (x : IGame.{u})] :
-    (lower x : IGame.{u}) < x := by
+private theorem lower_lt_aux (x : Dyadic) [hx : Numeric (x : IGame.{u})]
+    : (lower x : IGame.{u}) < x := by
   by_cases h : x.den = 1
   · rw [lower_eq_of_den_eq_one h, ← Int.cast_one, ← Int.cast_sub, toIGame_intCast,
       toIGame_of_den_eq_one h]
@@ -280,13 +322,14 @@ private theorem lower_lt_aux (x : Dyadic) [hx : Numeric (x : IGame.{u})] :
   · apply hx.left_lt
     simp [toIGame_of_den_ne_one h]
 
-private theorem lt_upper_aux (x : Dyadic) [hx : Numeric (x : IGame.{u})] :
-    x < (upper x : IGame.{u}) := by
+private theorem lt_upper_aux (x : Dyadic) [hx : Numeric (x : IGame.{u})]
+    : x < (upper x : IGame.{u}) := by
   have : Numeric (-x : Dyadic) := by simpa
   simpa using lower_lt_aux (-x)
 
-private theorem toIGame_lt_toIGame_aux {x y : Dyadic}
-    [Numeric (x : IGame.{u})] [Numeric (toIGame.{u} y)] (h : x < y) : (x : IGame.{u}) < y := by
+private theorem toIGame_lt_toIGame_aux
+    {x y : Dyadic} [Numeric (x : IGame.{u})] [Numeric (toIGame.{u} y)] (h : x < y)
+    : (x : IGame.{u}) < y := by
   by_cases H : x.den = 1 ∧ y.den = 1
   · rwa [toIGame_of_den_eq_one H.1, toIGame_of_den_eq_one H.2, intCast_lt,
       ← Int.cast_lt (R := Dyadic), intCast_num_eq_self_of_den_eq_one H.1,
@@ -297,13 +340,17 @@ private theorem toIGame_lt_toIGame_aux {x y : Dyadic}
       by_cases hy' : y.den = 1
       · rw [hy', den_le_one_iff_eq_one] at hd
         exact (H ⟨hd, hy'⟩).elim
-      · exact (le_of_le_of_lt_of_lt toIGame_lt_toIGame_aux (le_lower_of_lt hd h)).trans_lt hy
+      · grw [← hy]
+        apply map_le_of_lt_imp_le_of_le _ (le_lower_of_lt hd h)
+        exact fun h' ↦ (toIGame_lt_toIGame_aux h').le
     · have := numeric_upper x
       have hx := lt_upper_aux x
       by_cases hx' : x.den = 1
       · rw [hx', den_le_one_iff_eq_one] at hd
         exact (H ⟨hx', hd⟩).elim
-      · exact hx.trans_le (le_of_le_of_lt_of_lt toIGame_lt_toIGame_aux (upper_le_of_lt hd h))
+      · grw [hx]
+        apply map_le_of_lt_imp_le_of_le _ (upper_le_of_lt hd h)
+        exact fun h ↦ (toIGame_lt_toIGame_aux h).le
 termination_by (x.den, y.den)
 decreasing_by dyadic_wf
 
@@ -325,38 +372,74 @@ noncomputable def toIGameEmbedding : Dyadic ↪o IGame :=
   .ofStrictMono toIGame fun _ _ ↦ by exact toIGame_lt_toIGame_aux
 
 @[simp, norm_cast]
-theorem toIGame_le_toIGame {x y : Dyadic} : (x : IGame) ≤ y ↔ x ≤ y :=
-  toIGameEmbedding.le_iff_le
+theorem toIGame_le_toIGame {x y : Dyadic} : (x : IGame) ≤ y ↔ x ≤ y := toIGameEmbedding.le_iff_le
 
 @[simp, norm_cast]
-theorem toIGame_lt_toIGame {x y : Dyadic} : (x : IGame) < y ↔ x < y :=
-  toIGameEmbedding.lt_iff_lt
+theorem toIGame_lt_toIGame {x y : Dyadic} : (x : IGame) < y ↔ x < y := toIGameEmbedding.lt_iff_lt
 
 @[simp, norm_cast]
-theorem toIGame_equiv_toIGame {x y : Dyadic} :  (x : IGame) ≈ y ↔ x = y := by
+theorem toIGame_equiv_toIGame {x y : Dyadic} : (x : IGame) ≈ y ↔ x = y := by
   simp [AntisymmRel, le_antisymm_iff]
 
 @[simp, norm_cast]
-theorem toIGame_inj {x y : Dyadic} : (x : IGame) = y ↔ x = y :=
-  toIGameEmbedding.inj
+theorem toIGame_inj {x y : Dyadic} : (x : IGame) = y ↔ x = y := toIGameEmbedding.inj
+
+@[simp]
+theorem isUndominated_toIGame (x : Dyadic) : IsUndominated x := by
+  by_cases h : x.den = 1
+  · rw [toIGame_of_den_eq_one h]
+    exact .intCast _
+  · rw [isUndominated_def]
+    refine fun p y hy => ⟨?_, fun y' hy' => ?_⟩
+    · cases p
+      · rw [eq_lower_of_mem_moves_left_toIGame hy]
+        exact isUndominated_toIGame _
+      · rw [eq_upper_of_mem_moves_right_toIGame hy]
+        exact isUndominated_toIGame _
+    · rw [subsingleton_moves_toIGame hy hy']
+      simp
+termination_by x.den
+decreasing_by dyadic_wf
+
+@[simp]
+theorem isUnreversed_toIGame (x : Dyadic) : IsUnreversed x := by
+  by_cases h : x.den = 1
+  · rw [toIGame_of_den_eq_one h]
+    exact .intCast _
+  · rw [isUnreversed_def]
+    rintro (_ | _) y hy
+    · obtain ⟨y, hy⟩ := eq_lower_of_mem_moves_left_toIGame hy
+      refine ⟨isUnreversed_toIGame _, fun y hy' ↦ ?_⟩
+      obtain ⟨z, hz⟩ := eq_upper_of_mem_moves_right_toIGame hy'
+      simpa using lt_upper_lower h
+    · obtain ⟨y, hy⟩ := eq_upper_of_mem_moves_right_toIGame hy
+      refine ⟨isUnreversed_toIGame _, fun y hy' ↦ ?_⟩
+      obtain ⟨z, hz⟩ := eq_lower_of_mem_moves_left_toIGame hy'
+      simpa using lower_upper_lt h
+termination_by x.den
+decreasing_by dyadic_wf
+
+@[simp]
+theorem isCanonical_toIGame (x : Dyadic) : IsCanonical x := ⟨by simp, by simp⟩
 
 theorem toIGame_add_equiv (x y : Dyadic) : ((x + y : Dyadic) : IGame.{u}) ≈ x + y := by
   by_cases H : x.den = 1 ∧ y.den = 1
   · rw [← intCast_num_eq_self_of_den_eq_one H.1, ← intCast_num_eq_self_of_den_eq_one H.2]
     simpa [← Int.cast_add] using intCast_add_equiv ..
-  apply Fits.equiv_of_forall_moves ?_ (fun z hz ↦ ?_) (fun z hz ↦ ?_)
-  · rw [Fits, forall_moves_add, forall_moves_add]
+  apply Fits.equiv_of_forall_mem_moves ?_ (fun z hz ↦ ?_) (fun z hz ↦ ?_)
+  · rw [Fits, forall_mem_moves_add, forall_mem_moves_add]
     refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
     all_goals
       intro z hz
       first
-        | obtain rfl := eq_lower_of_mem_moves_left_toIGame hz
-        | obtain rfl := eq_upper_of_mem_moves_right_toIGame hz
+      | obtain rfl := eq_lower_of_mem_moves_left_toIGame hz
+      | obtain rfl := eq_upper_of_mem_moves_right_toIGame hz
       grw [← toIGame_add_equiv]
       simp
   · obtain rfl := eq_lower_of_mem_moves_left_toIGame hz
     obtain h | h := le_or_gt x.den y.den
-    · by_cases hy : y.den = 1; · simp_all
+    · by_cases hy : y.den = 1
+      · simp_all
       use x + lower y
       have hy := toIGame_of_den_ne_one hy
       have : (lower y : IGame) ∈ yᴸ := by rw [hy]; simp
@@ -369,7 +452,8 @@ theorem toIGame_add_equiv (x y : Dyadic) : ((x + y : Dyadic) : IGame.{u}) ≈ x 
       simpa using lower_add_le_of_den_ge h.le
   · obtain rfl := eq_upper_of_mem_moves_right_toIGame hz
     obtain h | h := le_or_gt x.den y.den
-    · by_cases hy : y.den = 1; · simp_all
+    · by_cases hy : y.den = 1
+      · simp_all
       use x + upper y
       have hy := toIGame_of_den_ne_one hy
       have : (upper y : IGame) ∈ yᴿ := by rw [hy]; simp
@@ -396,8 +480,7 @@ theorem toIGame_equiv (x : Dyadic) : (x : IGame) ≈ (x : ℚ) := by
 termination_by x.den
 
 @[simp]
-theorem _root_.Game.mk_dyadic (x : Dyadic) : Game.mk x = x :=
-  Game.mk_eq x.toIGame_equiv
+theorem _root_.Game.mk_dyadic (x : Dyadic) : Game.mk x = x := Game.mk_eq x.toIGame_equiv
 
 @[simp]
 theorem _root_.Surreal.mk_dyadic (x : Dyadic) : Surreal.mk x = x := by
@@ -406,9 +489,9 @@ theorem _root_.Surreal.mk_dyadic (x : Dyadic) : Surreal.mk x = x := by
 theorem toIGame_mul_equiv (x y : Dyadic) : ((x * y : Dyadic) : IGame) ≈ x * y := by
   simp [← Surreal.mk_eq_mk]
 
-/-! ### Simp lemmas -/
+/-! ## Simp lemmas -/
 
-/-! #### ℚ -/
+/-! ### ℚ -/
 
 @[simp, norm_cast]
 theorem toIGame_lt_ratCast {x : Dyadic} {y : ℚ} : (x : IGame) < y ↔ x < y := by
@@ -431,7 +514,7 @@ theorem toIGame_equiv_ratCast {x : Dyadic} {y : ℚ} : (x : IGame) ≈ y ↔ x =
 theorem ratCast_equiv_toIGame {x : ℚ} {y : Dyadic} : (x : IGame) ≈ y ↔ x = y := by
   simp [AntisymmRel, le_antisymm_iff]
 
-/-! #### ℤ -/
+/-! ### ℤ -/
 
 @[simp, norm_cast]
 theorem toIGame_lt_intCast {x : Dyadic} {y : ℤ} : (x : IGame) < y ↔ x < y := by
@@ -458,10 +541,9 @@ theorem intCast_equiv_toIGame {x : ℤ} {y : Dyadic} : (x : IGame) ≈ y ↔ x =
 theorem toIGame_eq_intCast {x : Dyadic} {y : ℤ} : (x : IGame) = y ↔ x = y :=
   ⟨fun h ↦ toIGame_equiv_intCast.1 h.antisymmRel, by simp_all⟩
 @[simp, norm_cast]
-theorem intCast_eq_toIGame {x : ℤ} {y : Dyadic} : (x : IGame) = y ↔ x = y := by
-  simp [eq_comm]
+theorem intCast_eq_toIGame {x : ℤ} {y : Dyadic} : (x : IGame) = y ↔ x = y := by simp [eq_comm]
 
-/-! #### ℕ -/
+/-! ### ℕ -/
 
 @[simp, norm_cast]
 theorem toIGame_lt_natCast {x : Dyadic} {y : ℕ} : (x : IGame) < y ↔ x < y :=
@@ -491,37 +573,29 @@ theorem toIGame_eq_natCast {x : Dyadic} {y : ℕ} : (x : IGame) = y ↔ x = y :=
 theorem natCast_eq_toIGame {x : ℕ} {y : Dyadic} : (x : IGame) = y ↔ x = y :=
   intCast_eq_toIGame (x := x)
 
-/-! #### 0 -/
+/-! ### 0 -/
 
 @[simp, norm_cast]
-theorem toIGame_lt_zero {x : Dyadic} : (x : IGame) < 0 ↔ x < 0 :=
-  toIGame_lt_natCast (y := 0)
+theorem toIGame_lt_zero {x : Dyadic} : (x : IGame) < 0 ↔ x < 0 := toIGame_lt_natCast (y := 0)
 @[simp, norm_cast]
-theorem toIGame_le_zero {x : Dyadic} : (x : IGame) ≤ 0 ↔ x ≤ 0 :=
-  toIGame_le_natCast (y := 0)
+theorem toIGame_le_zero {x : Dyadic} : (x : IGame) ≤ 0 ↔ x ≤ 0 := toIGame_le_natCast (y := 0)
 
 @[simp, norm_cast]
-theorem zero_lt_toIGame {x : Dyadic} : 0 < (x : IGame) ↔ 0 < x :=
-  natCast_lt_toIGame (x := 0)
+theorem zero_lt_toIGame {x : Dyadic} : 0 < (x : IGame) ↔ 0 < x := natCast_lt_toIGame (x := 0)
 @[simp, norm_cast]
-theorem zero_le_toIGame {x : Dyadic} : 0 ≤ (x : IGame) ↔ 0 ≤ x :=
-  natCast_le_toIGame (x := 0)
+theorem zero_le_toIGame {x : Dyadic} : 0 ≤ (x : IGame) ↔ 0 ≤ x := natCast_le_toIGame (x := 0)
 
 @[simp, norm_cast]
-theorem toIGame_equiv_zero {x : Dyadic} : (x : IGame) ≈ 0 ↔ x = 0 :=
-  toIGame_equiv_natCast (y := 0)
+theorem toIGame_equiv_zero {x : Dyadic} : (x : IGame) ≈ 0 ↔ x = 0 := toIGame_equiv_natCast (y := 0)
 @[simp, norm_cast]
-theorem zero_equiv_toIGame {x : Dyadic} : 0 ≈ (x : IGame) ↔ 0 = x :=
-  natCast_equiv_toIGame (x := 0)
+theorem zero_equiv_toIGame {x : Dyadic} : 0 ≈ (x : IGame) ↔ 0 = x := natCast_equiv_toIGame (x := 0)
 
 @[simp, norm_cast]
-theorem toIGame_eq_zero {x : Dyadic} : (x : IGame) = 0 ↔ x = 0 :=
-  toIGame_eq_natCast (y := 0)
+theorem toIGame_eq_zero {x : Dyadic} : (x : IGame) = 0 ↔ x = 0 := toIGame_eq_natCast (y := 0)
 @[simp, norm_cast]
-theorem zero_eq_toIGame {x : Dyadic} : 0 = (x : IGame) ↔ 0 = x :=
-  natCast_eq_toIGame (x := 0)
+theorem zero_eq_toIGame {x : Dyadic} : 0 = (x : IGame) ↔ 0 = x := natCast_eq_toIGame (x := 0)
 
-/-! #### 1 -/
+/-! ### 1 -/
 
 @[simp, norm_cast]
 theorem toIGame_lt_one {x : Dyadic} : (x : IGame) < 1 ↔ x < 1 := by
@@ -553,18 +627,18 @@ theorem one_eq_toIGame {x : Dyadic} : 1 = (x : IGame) ↔ 1 = x := by
 
 end Dyadic
 
-/-! ### Dyadic games as numbers -/
+/-! ## Dyadic games as numbers -/
 
 namespace IGame
 
 private theorem equiv_dyadic (x : IGame) [Short x] [Numeric x] : ∃ y : Dyadic, x ≈ y.toIGame := by
-  have H₁ (y : xᴸ) : ∃ z : Dyadic, y.1 ≈ z.toIGame := by
-    have := Numeric.of_mem_moves y.2
-    have := Short.of_mem_moves y.2
+  have H₁ (y : xᴸ) : ∃ z : Dyadic, y.val ≈ z.toIGame := by
+    have := Numeric.of_mem_moves y.prop
+    have := Short.of_mem_moves y.prop
     exact IGame.equiv_dyadic _
-  have H₂ (y : xᴿ) : ∃ z : Dyadic, y.1 ≈ z.toIGame := by
-    have := Numeric.of_mem_moves y.2
-    have := Short.of_mem_moves y.2
+  have H₂ (y : xᴿ) : ∃ z : Dyadic, y.val ≈ z.toIGame := by
+    have := Numeric.of_mem_moves y.prop
+    have := Short.of_mem_moves y.prop
     exact IGame.equiv_dyadic _
   choose f hf using H₁
   choose g hg using H₂
@@ -574,7 +648,7 @@ private theorem equiv_dyadic (x : IGame) [Short x] [Numeric x] : ∃ y : Dyadic,
     obtain ⟨b, rfl⟩ := hy
     rw [← Dyadic.toIGame_lt_toIGame]
     grw [← hf, ← hg]
-    exact Numeric.left_lt_right a.2 b.2
+    exact Numeric.left_lt_right a.prop b.prop
   have : ∃ y, Fits (Dyadic.toIGame y) x := by
     use y
     constructor <;> intro z hz
@@ -599,11 +673,13 @@ private theorem equiv_dyadic (x : IGame) [Short x] [Numeric x] : ∃ y : Dyadic,
 termination_by x
 decreasing_by igame_wf
 
-/-- Any dyadic game (meaning a game that is `Short` and `Numeric`) is equivalent to a `Dyadic`
+/--
+Any dyadic game (meaning a game that is `Short` and `Numeric`) is equivalent to a `Dyadic`
 rational number.
 
 TODO: it should be possible to compute this value explicitly, given the finsets of `Dyadic`
-rationals corresponding to the left and right moves. -/
+rationals corresponding to the left and right moves.
+-/
 @[no_expose]
 noncomputable def toDyadic (x : IGame) [Short x] [Numeric x] : Dyadic :=
   Classical.choose x.equiv_dyadic
@@ -617,74 +693,67 @@ theorem toIGame_toDyadic_equiv (x : IGame) [Short x] [Numeric x] : (x.toDyadic :
   (equiv_toIGame_toDyadic x).symm
 
 @[simp]
-theorem _root_.Game.ratCast_toDyadic (x : IGame) [Short x] [Numeric x] :
-    x.toDyadic = Game.mk x := by
+theorem _root_.Game.ratCast_toDyadic (x : IGame) [Short x] [Numeric x]
+    : x.toDyadic = Game.mk x := by
   simpa using Game.mk_eq (toIGame_toDyadic_equiv x)
 
 @[simp]
-theorem _root_.Surreal.ratCast_toDyadic (x : IGame) [Short x] [Numeric x] :
-    x.toDyadic = Surreal.mk x := by
+theorem _root_.Surreal.ratCast_toDyadic (x : IGame) [Short x] [Numeric x]
+    : x.toDyadic = Surreal.mk x := by
   simpa using Surreal.mk_eq (toIGame_toDyadic_equiv x)
 
-theorem equiv_toIGame_iff_toDyadic_eq {x : IGame} [Short x] [Numeric x] {y : Dyadic} :
-    x ≈ y ↔ x.toDyadic = y := by
+theorem equiv_toIGame_iff_toDyadic_eq {x : IGame} [Short x] [Numeric x] {y : Dyadic}
+    : x ≈ y ↔ x.toDyadic = y := by
   constructor
   · intro h
     simpa using (equiv_toIGame_toDyadic x).symm.trans h
   · rintro rfl
     exact equiv_toIGame_toDyadic x
 
-theorem toIGame_equiv_iff_eq_toDyadic {x : IGame} [Short x] [Numeric x] {y : Dyadic} :
-    (y : IGame) ≈ x ↔ y = x.toDyadic := by
+theorem toIGame_equiv_iff_eq_toDyadic {x : IGame} [Short x] [Numeric x] {y : Dyadic}
+    : (y : IGame) ≈ x ↔ y = x.toDyadic := by
   rw [antisymmRel_comm, eq_comm, equiv_toIGame_iff_toDyadic_eq]
 
 @[simp]
-theorem toDyadic_toIGame (x : Dyadic) : toDyadic x = x := by
+theorem toDyadic_toIGame (x : Dyadic) : toDyadic x = x := by simp [← equiv_toIGame_iff_toDyadic_eq]
+
+@[simp]
+theorem toDyadic_zero : toDyadic 0 = 0 := by simp [← equiv_toIGame_iff_toDyadic_eq]
+
+@[simp]
+theorem toDyadic_one : toDyadic 1 = 1 := by simp [← equiv_toIGame_iff_toDyadic_eq]
+
+@[simp]
+theorem toDyadic_half : toDyadic ½ = .half := by simp [← equiv_toIGame_iff_toDyadic_eq]
+
+@[simp]
+theorem toDyadic_natCast (n : ℕ) : toDyadic n = n := by simp [← equiv_toIGame_iff_toDyadic_eq]
+
+@[simp]
+theorem toDyadic_ofNat (n : ℕ) [n.AtLeastTwo] : toDyadic ofNat(n) = n := toDyadic_natCast n
+
+@[simp]
+theorem toDyadic_intCast (n : ℤ) : toDyadic n = n := by simp [← equiv_toIGame_iff_toDyadic_eq]
+
+@[simp]
+theorem toDyadic_neg (x : IGame) [Short x] [Numeric x] : toDyadic (-x) = - toDyadic x := by
   simp [← equiv_toIGame_iff_toDyadic_eq]
 
 @[simp]
-theorem toDyadic_zero : toDyadic 0 = 0 := by
-  simp [← equiv_toIGame_iff_toDyadic_eq]
-
-@[simp]
-theorem toDyadic_one : toDyadic 1 = 1 := by
-  simp [← equiv_toIGame_iff_toDyadic_eq]
-
-@[simp]
-theorem toDyadic_half : toDyadic ½ = .half := by
-  simp [← equiv_toIGame_iff_toDyadic_eq]
-
-@[simp]
-theorem toDyadic_natCast (n : ℕ) : toDyadic n = n := by
-  simp [← equiv_toIGame_iff_toDyadic_eq]
-
-@[simp]
-theorem toDyadic_ofNat (n : ℕ) [n.AtLeastTwo] : toDyadic ofNat(n) = n :=
-  toDyadic_natCast n
-
-@[simp]
-theorem toDyadic_intCast (n : ℤ) : toDyadic n = n := by
-  simp [← equiv_toIGame_iff_toDyadic_eq]
-
-@[simp]
-theorem toDyadic_neg (x : IGame) [Short x] [Numeric x] : toDyadic (-x) = -toDyadic x := by
-  simp [← equiv_toIGame_iff_toDyadic_eq]
-
-@[simp]
-theorem toDyadic_add (x y : IGame) [Short x] [Numeric x] [Short y] [Numeric y] :
-    toDyadic (x + y) = toDyadic x + toDyadic y := by
+theorem toDyadic_add (x y : IGame) [Short x] [Numeric x] [Short y] [Numeric y]
+    : toDyadic (x + y) = toDyadic x + toDyadic y := by
   rw [← equiv_toIGame_iff_toDyadic_eq, ← Surreal.mk_eq_mk]
   simp
 
 @[simp]
-theorem toDyadic_sub (x y : IGame) [Short x] [Numeric x] [Short y] [Numeric y] :
-    toDyadic (x - y) = toDyadic x - toDyadic y := by
+theorem toDyadic_sub (x y : IGame) [Short x] [Numeric x] [Short y] [Numeric y]
+    : toDyadic (x - y) = toDyadic x - toDyadic y := by
   rw [← equiv_toIGame_iff_toDyadic_eq, ← Surreal.mk_eq_mk]
   simp
 
 @[simp]
-theorem toDyadic_mul (x y : IGame) [Short x] [Numeric x] [Short y] [Numeric y] :
-    toDyadic (x * y) = toDyadic x * toDyadic y := by
+theorem toDyadic_mul (x y : IGame) [Short x] [Numeric x] [Short y] [Numeric y]
+    : toDyadic (x * y) = toDyadic x * toDyadic y := by
   rw [← equiv_toIGame_iff_toDyadic_eq, ← Surreal.mk_eq_mk]
   simp
 
