@@ -756,6 +756,26 @@ theorem simplestBtwn_leftSurreal_rightSurreal (x : Surreal)
 theorem simplestBtwn_eq_zero {x y : Cut} (h : Fits 0 x y) : simplestBtwn h.lt = 0 := by
   simpa using birthday_simplestBtwn_le_of_fits h
 
+/-- `simplestBtwn y z` is the unique surreal with minimal birthday which fits between both cuts. -/
+theorem simplestBtwn_eq
+    {x y : Cut} {z : Surreal} (h : Fits z x y) (hz : z.birthday ≤ (simplestBtwn h.lt).birthday)
+    : simplestBtwn h.lt = z := by
+  replace hz := (birthday_simplestBtwn_le_of_fits h).antisymm hz
+  by_contra h'
+  obtain h' | h' := lt_or_gt_of_ne h'
+  · apply (birthday_ofSets_singleton_lt_of_birthday_eq hz rfl h').not_ge
+    conv_lhs => rw [← hz]
+    refine birthday_simplestBtwn_le_of_fits ⟨?_, ?_⟩
+    · exact x.isUpperSet_right (lt_ofSets_of_mem_left (mem_singleton _)).le
+        (fits_simplestBtwn h.lt).1
+    · exact y.isLowerSet_left (ofSets_lt_of_mem_right (mem_singleton _)).le h.2
+  · apply (birthday_ofSets_singleton_lt_of_birthday_eq rfl hz h').not_ge
+    conv_lhs => rw [← hz]
+    refine birthday_simplestBtwn_le_of_fits ⟨?_, ?_⟩
+    · exact x.isUpperSet_right (lt_ofSets_of_mem_left (mem_singleton _)).le h.1
+    · exact y.isLowerSet_left (ofSets_lt_of_mem_right (mem_singleton _)).le
+        (fits_simplestBtwn h.lt).2
+
 /--
 If `x` is a game with `supLeft x < infRight x`, then the simplest number between those two cuts
 is equal to `x`.
@@ -994,8 +1014,7 @@ theorem vadd_eq_self {x : Cut} [x.Numeric] {a : Surreal} : a +ᵥ x = x ↔ a = 
 end Numeric
 
 /-- Returns the surreal defining the cut. -/
-noncomputable def toSurreal (x : Cut) [x.Numeric] : Surreal :=
-  Numeric.recOn' x id id
+noncomputable def toSurreal (x : Cut) [x.Numeric] : Surreal := Numeric.recOn' x id id
 
 @[simp]
 theorem toSurreal_leftSurreal (x : Surreal) : toSurreal (leftSurreal x) = x :=
