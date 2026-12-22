@@ -81,13 +81,6 @@ public theorem Relation.transGen_iff_exists {α : Type*} {r : α → α → Prop
   rw [transGen_iff]
   simp [and_or_left, exists_or, and_comm]
 
-open Pointwise in
-@[simp]
-theorem subsingleton_neg {α : Type*} [InvolutiveNeg α] {s : Set α}
-    : (-s).Subsingleton ↔ s.Subsingleton := by
-  rw [← Set.image_neg_eq_neg, Set.subsingleton_image_iff]
-  simp
-
 universe u
 
 open Set Pointwise
