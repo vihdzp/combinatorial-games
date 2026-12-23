@@ -15,8 +15,8 @@ import Mathlib.SetTheory.Ordinal.Principal
 
 This file characterizes natural operations on powers of `ω`. In particular, we show:
 
-- If `y < ω^ x`, then `ω^ x * n + y = of (ω ^ x.val * n + y.val)`.
-- `ω^ (x + y) = ω^ x * ω^ y`.
+* If `y < ω^ x`, then `ω^ x * n + y = of (ω ^ x.val * n + y.val)`.
+* `ω^ (x + y) = ω^ x * ω^ y`.
 
 These two results imply the validity of an algorithm to evaluate natural addition and
 multiplication: write down the base `ω` Cantor Normal Forms of both ordinals, and add/multiply them

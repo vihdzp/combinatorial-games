@@ -10,7 +10,9 @@ import CombinatorialGames.Nimber.Field
 import CombinatorialGames.Tactic.GameCmp
 import Mathlib.Algebra.CharP.Two
 
-/-! Tests for the `game_cmp` tactic. -/
+set_option doc.verso.suggestions true
+
+/-! # Tests for the {tactic}`game_cmp` tactic. -/
 
 open IGame Nimber
 open scoped CharTwo

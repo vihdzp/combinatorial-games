@@ -21,7 +21,8 @@ develop their theory elsewhere.
 ## Dicotic games
 
 A game is dicotic when every non-zero subposition has both left and right moves. The lawnmower
-theorem (proven in `CombinatorialGames.Game.Small`) shows that every dicotic game is small.
+theorem (proven in {module -checked}`CombinatorialGames.Game.Small`) shows that every dicotic game
+is small.
 
 ## Impartial games
 
@@ -203,7 +204,7 @@ theorem equiv_or_fuzzy (x y : IGame) [NegSelfEquiv x] [NegSelfEquiv y] : x ≈ y
   · exact .inr h
 
 @[simp]
-theorem not_equiv_iff : ¬ x ≈ y ↔ x ‖ y :=
+theorem not_equiv_iff : x ≉ y ↔ x ‖ y :=
   ⟨(equiv_or_fuzzy x y).resolve_left, IncompRel.not_antisymmRel⟩
 
 @[simp]

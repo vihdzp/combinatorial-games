@@ -535,6 +535,13 @@ infix:50 " ≈ " => AntisymmRel (· ≤ ·)
 recommended_spelling "equiv" for "≈" in [«term_≈_»]
 
 /--
+The inequivalence relation `x ≉ y` means that either `¬ x ≤ y` or `¬ y ≤ x`. This is notation for
+`¬ AntisymmRel (⬝ ≤ ⬝) x y`.
+-/
+notation:50 x:50 " ≉ " y:50 => ¬ AntisymmRel (· ≤ ·) x y
+recommended_spelling "not_equiv" for "≉" in [«term_≉_»]
+
+/--
 The "fuzzy" relation `x ‖ y` means that `x ⧏ y` and `y ⧏ x`. This is notation for
 `IncompRel (⬝ ≤ ⬝) x y`.
 -/

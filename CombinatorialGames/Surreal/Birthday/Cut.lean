@@ -10,6 +10,8 @@ public import Mathlib.Order.ConditionallyCompleteLattice.WithTop
 
 import CombinatorialGames.Mathlib.WithTop
 
+set_option doc.verso.suggestions true
+
 /-!
 # Birthday of cuts
 
@@ -17,9 +19,9 @@ We introduce the birthday of a (surreal) cut as `Cut.birthday`, and relate it to
 games and surreal numbers.
 
 This definition doesn't exist in the literature, but it's useful in proving results about the
-birthdays of games. In particular, it allows us to prove the equality
-`birthday_toGame : x.toGame.birthday = x.birthday` for surreal numbers `x`. See
-https://mathoverflow.net/a/497645/147705 for a "plaintext" version of this proof.
+birthdays of games. In particular, it allows us to prove the equality {given -show}`x : Surreal`
+{lean}`x.toGame.birthday = x.birthday` for surreal numbers {name}`x`. See
+{url}`https://mathoverflow.net/a/497645/147705` for a "plaintext" version of this proof.
 -/
 
 universe u
@@ -52,12 +54,12 @@ namespace Surreal.Cut
 /-! ## Birthday of cuts -/
 
 /--
-The birthday of a cut `x` is defined as the infimum of `⨆ a ∈ s, a.birthday + 1` over all
-sets `s` of surreals where either the infimum of the left cuts or the supremum of right cuts of `s`
-equals `x`.
+The birthday of a cut {name}`x` is defined as the infimum of {given -show}`s : Set Surreal`
+{lean}`⨆ a ∈ s, a.birthday + 1` over all sets {name}`s` of surreals where either the infimum of the
+left cuts or the supremum of right cuts of {name}`s` equals {name}`x`.
 
-The birthday takes values in `WithTop NatOrdinal`. Cuts with birthday `⊤` are precisely those where
-the set `s` is not small.
+The birthday takes values in {lean}`WithTop NatOrdinal`. Cuts with birthday {lit}`⊤` are precisely
+those where the set {name}`s` is not {name}`Small`.
 
 This isn't a term in the literature, but it's useful for proving that birthdays of surreals equal
 those of their associated games.
@@ -454,7 +456,7 @@ theorem birthday_vadd_le (x : Surreal) (y : Cut) : (x +ᵥ y).birthday ≤ x.bir
 
 /--
 We say that a cut is small when it's either
-the infimum of left cuts or the supremum of right cuts from a `Small` set of surreals.
+the infimum of left cuts or the supremum of right cuts from a {name}`Small` set of surreals.
 -/
 protected class inductive Small : (x : Cut.{u}) → Prop where
   | protected infLeft (s : Set Surreal) [Small.{u} s] : Cut.Small (sInf (leftSurreal '' s))
@@ -542,11 +544,13 @@ protected instance Small.vadd (x : Surreal) (y : Cut) [y.Small] : (x +ᵥ y).Sma
   simp [Small.birthday_lt_top]
 
 /--
-The `player` of a `Small` cut `x` is either `left` if `x` is
-the greatest lower bound of a `Small` set of surreals, or it's `right` if `x` is
-the least upper bound of a `Small` set of surreals.
-The sign expansion of a cut ends with a constant sequence of `1`s iff its player is `left`,
-and it ends with a constant sequence of `-1`s iff its player is `right`.
+The {name}`Player` of a {name (full := Cut.Small)}`Small` cut {name}`x` is either
+{name}`Player.left` if {name}`x` is the greatest lower bound of a {name}`Small` set of surreals, or
+it's {name}`Player.right` if {name}`x` is the least upper bound of a {name}`Small` set of surreals.
+
+The sign expansion of a cut ends with a constant sequence of {lit}`1` when its player is
+{name}`Player.left`, and it ends with a constant sequence of {lit}`-1` when its player is
+{name}`Player.right`.
 -/
 @[nolint unusedArguments]
 def player (x : Cut.{u}) [x.Small] : Player :=
@@ -733,9 +737,9 @@ theorem birthday_simplestBtwn_lt_min
   lt_min (birthday_simplestBtwn_lt_left hx h) (birthday_simplestBtwn_lt_right hy h)
 
 /--
-If `y ≤ x` are small cuts, with `x` a right cut and `y` a left cut, then
-they're the respective right and left stops of some game whose birthday is bounded by
-the birthdays of `x` and `y`.
+If {lean}`y ≤ x` are small cuts with {lean}`x ≠ ⊤` a right cut and {lean}`y ≠ ⊥` a left cut, then
+they're the respective right and left stops of some game whose birthday is bounded by the birthdays
+of {name}`x` and {name}`y`.
 -/
 theorem exists_leftGame_rightGame_eq_birthday_eq_of_le_of_player_eq_right_left
     {x y : Cut} [x.Small] [y.Small] (hxp : x.player = .right) (hyp : y.player = .left) (h : y ≤ x)
@@ -768,11 +772,10 @@ theorem exists_leftGame_rightGame_eq_birthday_eq_of_le_of_player_eq_right_left
     rfl
   · grw [← hgl, ← hgr, birthday_leftGame_le_of_notMem hgs,
       birthday_rightGame_le_of_notMem hgs, max_self]
-
 /--
-If `y ≤ x` are small cuts, with `x` and `y` both right cuts other than `⊥`, then
-they're the respective right and left stops of some game whose birthday is bounded by
-the birthdays of `x` and `y`.
+If {lean}`y ≤ x` are small cuts with {lean}`x ≠ ⊤` and {lean}`y ≠ ⊥` both right cuts, then they're
+the respective right and left stops of some game whose birthday is bounded by the birthdays of
+{name}`x` and {name}`y`.
 -/
 theorem exists_leftGame_rightGame_eq_birthday_eq_of_le_of_player_eq_right_right
     {x y : Cut} [x.Small] [y.Small]
@@ -818,9 +821,9 @@ theorem exists_leftGame_rightGame_eq_birthday_eq_of_le_of_player_eq_right_right
     simp_rw [hgr, hyp]
 
 /--
-If `y ≤ x` are small cuts, with `x` and `y` both left cuts other than `⊤`, then
-they're the respective right and left stops of some game whose birthday is bounded by
-the birthdays of `x` and `y`.
+If {lean}`y ≤ x` are small cuts with {lean}`x ≠ ⊤` and {lean}`y ≠ ⊥` both left cuts, then they're
+the respective right and left stops of some game whose birthday is bounded by the birthdays of
+{name}`x` and {name}`y`.
 -/
 theorem exists_leftGame_rightGame_eq_birthday_eq_of_le_of_player_eq_left_left
     {x y : Cut} [x.Small] [y.Small]
@@ -834,9 +837,9 @@ theorem exists_leftGame_rightGame_eq_birthday_eq_of_le_of_player_eq_left_left
   exact ⟨-g, by simp [hgr], by simp [hgl], by simp [hgb, max_comm]⟩
 
 /--
-If `y ≤ x` are small cuts, with `x` a left cut and `y` a right cut other than `⊤` and `⊥`, then
-they're the respective right and left stops of some game whose birthday is bounded by
-the birthdays of `x` and `y`.
+If {lean}`y ≤ x` are small cuts with {lean}`x ≠ ⊤` a left cut and {lean}`y ≠ ⊥` a right cut, then
+they're the respective right and left stops of some game whose birthday is bounded by the birthdays
+of {name}`x` and {name}`y`.
 -/
 theorem exists_leftGame_rightGame_eq_birthday_eq_of_le_of_player_eq_left_right
     {x y : Cut} [x.Small] [y.Small]
@@ -888,9 +891,9 @@ theorem exists_leftGame_rightGame_eq_birthday_eq_of_le_of_player_eq_left_right
       simp_rw [hgr, hyp]
 
 /--
-If `y ≤ x` are small cuts, other than `⊤` and `⊥`, then
-they're the respective right and left stops of some game whose birthday is bounded by
-the birthdays of `x` and `y`.
+If {lean}`y ≤ x` are small cuts with {lean}`x ≠ ⊤` and {lean}`y ≠ ⊥`, then they're the respective
+right and left stops of some game whose birthday is bounded by the birthdays of {name}`x` and
+{name}`y`.
 -/
 theorem exists_leftGame_rightGame_eq_birthday_le_of_le
     {x y : Cut} [x.Small] [y.Small] (hxt : x ≠ ⊤) (hyb : y ≠ ⊥) (h : y ≤ x)

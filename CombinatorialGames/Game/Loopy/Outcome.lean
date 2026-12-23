@@ -19,10 +19,10 @@ We define when a loopy game is a win, a draw, or a loss with each player going f
 In particular, this proves the correctness of the characterization of the order in {name}`IGame`.
 See the theorems:
 
-- `IGame.isWin_left_iff_zero_lf`: Left wins `x` iff `0 ⧏ x`.
-- `IGame.isLoss_left_iff_le_zero`: Left loses `x` iff `x ≤ 0`.
-- `IGame.isWin_right_iff_lf_zero`: Right wins `x` iff `x ⧏ 0`.
-- `IGame.isLoss_right_iff_zero_le`: Right loses `x` iff `0 ≤ x`.
+* `IGame.isWin_left_iff_zero_lf`: Left wins `x` iff `0 ⧏ x`.
+* `IGame.isLoss_left_iff_le_zero`: Left loses `x` iff `x ≤ 0`.
+* `IGame.isWin_right_iff_lf_zero`: Right wins `x` iff `x ⧏ 0`.
+* `IGame.isLoss_right_iff_zero_le`: Right loses `x` iff `0 ≤ x`.
 -/
 
 public section

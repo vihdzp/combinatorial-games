@@ -15,11 +15,10 @@ import Mathlib.Tactic.Abel
 # Natural operations on ordinals
 
 The goal of this file is to define natural addition and multiplication on ordinals, also known as
-the Hessenberg sum and product, and provide a basic API. The natural addition of two ordinals
-`a + b` is recursively defined as the least ordinal greater than `a' + b` and `a + b'` for `a' < a`
-and `b' < b`. The natural multiplication `a * b` is likewise recursively defined as the least
-ordinal such that `a * b + a' * b'` is greater than `a' * b + a * b'` for any `a' < a` and
-`b' < b`.
+the Hessenberg sum and product, and provide a basic API. The natural addition of two ordinals `a +
+b` is recursively defined as the least ordinal greater than `a' + b` and `a + b'` for `a' < a` and
+`b' < b`. The natural multiplication `a * b` is likewise recursively defined as the least ordinal
+such that `a * b + a' * b'` is greater than `a' * b + a * b'` for any `a' < a` and `b' < b`.
 
 These operations give the ordinals a {name}`CommSemiring` + {name}`IsStrictOrderedRing` structure.
 To make the best use of it, we define them on a type alias `NatOrdinal`.
@@ -29,12 +28,15 @@ the restrictions of surreal addition and multiplication to the ordinals.
 
 ## Implementation notes
 
-To reduce API duplication, we opt not to implement operations on `NatOrdinal` on {name}`Ordinal`.
-The order isomorphisms `NatOrdinal.of` and `NatOrdinal.val` allow us to cast between them whenever
-needed.
+To reduce API duplication, we opt not to implement operations on
+{name (scope := "CombinatorialGames.NatOrdinal.Basic")}`NatOrdinal` on {name}`Ordinal`. The order
+isomorphisms {name (scope := "CombinatorialGames.NatOrdinal.Basic")}`NatOrdinal.of` and
+{name (scope := "CombinatorialGames.NatOrdinal.Basic")}`NatOrdinal.val` allow us to cast between
+them whenever needed.
 
-For similar reasons, most results about ordinals and games are written using `NatOrdinal` rather
-than {name}`Ordinal` (except when `Nimber` would make more sense).
+For similar reasons, most results about ordinals and games are written using
+{name (scope := "CombinatorialGames.NatOrdinal.Basic")}`NatOrdinal` rather than {name}`Ordinal`
+(except when {name (scope := "CombinatorialGames.Nimber.Basic")}`Nimber` would make more sense).
 -/
 
 universe u v

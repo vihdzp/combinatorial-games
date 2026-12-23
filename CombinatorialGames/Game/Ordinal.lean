@@ -26,8 +26,8 @@ by `toIGame (↑n) ≈ ↑n`.
 
 # Main declarations
 
-- `NatOrdinal.toIGame`: The canonical map between {name}`NatOrdinal` and {name}`IGame`.
-- `NatOrdinal.toGame`: The canonical map between {name}`NatOrdinal` and {name}`Game`.
+* `NatOrdinal.toIGame`: The canonical map between {name}`NatOrdinal` and {name}`IGame`.
+* `NatOrdinal.toGame`: The canonical map between {name}`NatOrdinal` and {name}`Game`.
 -/
 
 universe u

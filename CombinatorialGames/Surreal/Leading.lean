@@ -13,17 +13,21 @@ import Mathlib.Data.EReal.Operations
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.MetricSpace.Bounded
 
+set_option doc.verso.suggestions true
+
 /-!
 # Leading term and coefficient
 
-We define `Surreal.leadingCoeff` and `Surreal.leadingTerm` for the leading coefficient/term of a
-surreal's Hahn series.
+We define {name (scope := "CombinatorialGames.Surreal.Leading")}`Surreal.leadingCoeff` and
+{name (scope := "CombinatorialGames.Surreal.Leading")}`Surreal.leadingTerm` for the leading
+coefficient/term of a surreal's Hahn series.
 
 We don't yet prove this characterization; rather, these functions are a key ingredient in defining
 the map from surreals into Hahn series.
 -/
 
 public noncomputable section
+
 namespace Surreal
 
 open ArchimedeanClass

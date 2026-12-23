@@ -9,6 +9,8 @@ public import CombinatorialGames.Surreal.Ordinal
 
 import Mathlib.Algebra.Order.Group.OrderIso
 
+set_option doc.verso.suggestions true
+
 /-!
 # Birthdays of surreals
 
@@ -16,7 +18,7 @@ We define the birthday of a surreal number as the smallest birthday of all numer
 equivalent to it.
 
 The numeric condition can be removed to yield an equivalent definition, but that is proved in
-`CombinatorialGames.Surreal.Birthday.Cut`.
+{module -checked}`CombinatorialGames.Surreal.Birthday.Cut`.
 -/
 
 universe u
@@ -30,7 +32,8 @@ open IGame NatOrdinal Order Set
 The birthday of a surreal number is defined as the least birthday
 among all *numeric* pre-games that define it.
 
-The numeric condition can be removed, see `Surreal.birthday_toGame`.
+The numeric condition can be removed, see
+{name (scope := "CombinatorialGames.Surreal.Birthday.Cut")}`Surreal.birthday_toGame`.
 -/
 def birthday (x : Surreal.{u}) : NatOrdinal.{u} :=
   sInf (IGame.birthday '' {c | ∃ _ : Numeric c, mk c = x})
@@ -104,7 +107,7 @@ theorem _root_.IGame.Fits.gameBirthday_le {x y : IGame} [Numeric x] (h : Fits x 
   rw [← Game.mk_eq hzy, ← hxb]
   exact (Game.birthday_mk_le z).trans <| birthday_le_of_wsubposition hzx
 
-theorem _root_.IGame.Fits.gameBirthday_lt {x y : IGame} [Numeric x] (h : Fits x y) (he : ¬ x ≈ y)
+theorem _root_.IGame.Fits.gameBirthday_lt {x y : IGame} [Numeric x] (h : Fits x y) (he : x ≉ y)
     : Game.birthday (.mk y) < birthday (.mk x) := by
   apply h.gameBirthday_le.lt_of_not_ge
   contrapose he
@@ -123,7 +126,7 @@ theorem _root_.IGame.Fits.surrealBirthday_le {x y : IGame} [Numeric x] [Numeric 
   exact (birthday_mk_le z).trans <| birthday_le_of_wsubposition hzx
 
 theorem _root_.IGame.Fits.surrealBirthday_lt
-    {x y : IGame} [Numeric x] [Numeric y] (h : Fits x y) (he : ¬ x ≈ y)
+    {x y : IGame} [Numeric x] [Numeric y] (h : Fits x y) (he : x ≉ y)
     : birthday (.mk y) < birthday (.mk x) := by
   apply h.surrealBirthday_le.lt_of_not_ge
   contrapose he

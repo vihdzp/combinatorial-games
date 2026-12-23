@@ -20,9 +20,9 @@ Tests for the tactic are found in the `CombinatorialGames.Test` file.
 /--
 Proves simple inequalities on concrete games.
 
-This tactic works by repeatedly unfolding the definition of `≤` and applying `simp` lemmas tagged
-with `game_cmp` until the goal is solved. It is effective on any game whose moves can be
-"enumerated" by `simp`, in the sense that a quantifier over its moves can be written in a
+This tactic works by repeatedly unfolding the definition of `≤` and applying {tactic}`simp` lemmas
+tagged with `game_cmp` until the goal is solved. It is effective on any game whose moves can be
+"enumerated" by {tactic}`simp`, in the sense that a quantifier over its moves can be written in a
 quantifier-less way. For instance, `∀ y ∈ !{{0, 1} | {2, 3}}ᴸ, P y` can be simplified into
 `P 0 ∧ P 1`.
 
@@ -36,8 +36,8 @@ Lemmas which are safe to tag with `game_cmp` are the following:
   form `{x₁, x₂, …}`, listing out all elements explicitly.
 * Lemmas which directly replace games by other simpler games.
 
-Tagging any other lemmas might lead to `simp` failing to eliminate all quantifiers, and getting
-stuck in a goal that it can't solve.
+Tagging any other lemmas might lead to {tactic}`simp` failing to eliminate all quantifiers, and
+getting stuck in a goal that it can't solve.
 -/
 macro "game_cmp" : tactic =>
   `(tactic| {
