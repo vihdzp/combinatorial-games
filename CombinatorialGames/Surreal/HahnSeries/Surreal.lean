@@ -61,112 +61,124 @@ namespace SurrealHahnSeries
 private def truncAux (x : SurrealHahnSeries) (R : ℝ → ℝ → Prop) : Set SurrealHahnSeries :=
   range fun i : (j : x.support) × {r // R r (x.coeff j)} ↦ x.trunc i.1 + single i.1 i.2
 
-/-- We write `x ≺ y` whenever `x = y.trunc i + single i r` for some `i ∈ y.support` and
+/--
+We write `x ≺ y` whenever `x = y.trunc i + single i r` for some `i ∈ y.support` and
 `r < y.coeff i`.
 
 When `y.length` is a limit ordinal, the series with `x ≺ y` describe the left options of
-`toIGame y`. -/
-def truncLT (x : SurrealHahnSeries) : Set SurrealHahnSeries :=
-  truncAux x (· < ·)
+`toIGame y`.
+-/
+def truncLT (x : SurrealHahnSeries) : Set SurrealHahnSeries := truncAux x (· < ·)
 
-@[inherit_doc truncLT] local notation:50 x:50 " ≺ " y:50 => x ∈ truncLT y
+@[inherit_doc truncLT]
+local notation:50 x:50 " ≺ " y:50 => x ∈ truncLT y
 recommended_spelling "truncLT" for "≺" in [«term_≺_»]
 
-/-- We write `x ≻ y` whenever `x = y.trunc i + single i r` for some `i ∈ y.support` and
+/--
+We write `x ≻ y` whenever `x = y.trunc i + single i r` for some `i ∈ y.support` and
 `r > y.coeff i`.
 
 When `y.length` is a limit ordinal, the series with `x ≻ y` describe the right options of
-`toIGame y`. -/
-def truncGT (x : SurrealHahnSeries) : Set SurrealHahnSeries :=
-  truncAux x (· > ·)
+`toIGame y`.
+-/
+def truncGT (x : SurrealHahnSeries) : Set SurrealHahnSeries := truncAux x (· > ·)
 
-@[inherit_doc truncGT] local notation:50 x:50 " ≻ " y:50 => x ∈ truncGT y
+@[inherit_doc truncGT]
+local notation:50 x:50 " ≻ " y:50 => x ∈ truncGT y
 recommended_spelling "truncGT" for "≻" in [«term_≺_»]
 
-private theorem truncAux_def {x y : SurrealHahnSeries} {R : ℝ → ℝ → Prop} :
-    x ∈ truncAux y R ↔ ∃ i ∈ y.support, ∃ r : ℝ, R r (y.coeff i) ∧ y.trunc i + single i r = x := by
+private theorem truncAux_def {x y : SurrealHahnSeries} {R : ℝ → ℝ → Prop}
+    : x ∈ truncAux y R
+      ↔ ∃ i ∈ y.support, ∃ r : ℝ, R r (y.coeff i) ∧ y.trunc i + single i r = x := by
   simp [truncAux]
 
-theorem truncLT_def {x y : SurrealHahnSeries} :
-    x ≺ y ↔ ∃ i ∈ y.support, ∃ r : ℝ, r < y.coeff i ∧ y.trunc i + single i r = x :=
+theorem truncLT_def {x y : SurrealHahnSeries}
+    : x ≺ y ↔ ∃ i ∈ y.support, ∃ r : ℝ, r < y.coeff i ∧ y.trunc i + single i r = x :=
   truncAux_def
 
-theorem truncGT_def {x y : SurrealHahnSeries} :
-    x ≻ y ↔ ∃ i ∈ y.support, ∃ r : ℝ, y.coeff i < r ∧ y.trunc i + single i r = x :=
+theorem truncGT_def {x y : SurrealHahnSeries}
+    : x ≻ y ↔ ∃ i ∈ y.support, ∃ r : ℝ, y.coeff i < r ∧ y.trunc i + single i r = x :=
   truncAux_def
 
-private theorem forall_mem_truncAux {y : SurrealHahnSeries}
-    {P : SurrealHahnSeries → Prop} {R : ℝ → ℝ → Prop} :
-    (∀ x ∈ truncAux y R, P x) ↔
-      ∀ i ∈ y.support, ∀ r : ℝ, R r (y.coeff i) → P (y.trunc i + single i r) := by
+private theorem forall_mem_truncAux
+    {y : SurrealHahnSeries} {P : SurrealHahnSeries → Prop} {R : ℝ → ℝ → Prop}
+    : (∀ x ∈ truncAux y R, P x)
+      ↔ ∀ i ∈ y.support, ∀ r : ℝ, R r (y.coeff i) → P (y.trunc i + single i r) := by
   aesop (add simp [truncAux])
 
-theorem forall_mem_truncLT {y : SurrealHahnSeries} {P : SurrealHahnSeries → Prop} :
-    (∀ x ∈ truncLT y, P x) ↔
-      ∀ i ∈ y.support, ∀ r : ℝ, r < y.coeff i → P (y.trunc i + single i r) :=
+theorem forall_mem_truncLT {y : SurrealHahnSeries} {P : SurrealHahnSeries → Prop}
+    : (∀ x ∈ truncLT y, P x)
+      ↔ ∀ i ∈ y.support, ∀ r : ℝ, r < y.coeff i → P (y.trunc i + single i r) :=
   forall_mem_truncAux
 
-theorem forall_mem_truncGT {y : SurrealHahnSeries} {P : SurrealHahnSeries → Prop} :
-    (∀ x ∈ truncGT y, P x) ↔
-      ∀ i ∈ y.support, ∀ r : ℝ, y.coeff i < r → P (y.trunc i + single i r) :=
+theorem forall_mem_truncGT {y : SurrealHahnSeries} {P : SurrealHahnSeries → Prop}
+    : (∀ x ∈ truncGT y, P x)
+      ↔ ∀ i ∈ y.support, ∀ r : ℝ, y.coeff i < r → P (y.trunc i + single i r) :=
   forall_mem_truncAux
 
-private theorem exists_mem_truncAux {y : SurrealHahnSeries}
-    {P : SurrealHahnSeries → Prop} {R : ℝ → ℝ → Prop} :
-    (∃ x ∈ truncAux y R, P x) ↔
-      ∃ i ∈ y.support, ∃ r : ℝ, R r (y.coeff i) ∧ P (y.trunc i + single i r) := by
+private theorem exists_mem_truncAux
+    {y : SurrealHahnSeries} {P : SurrealHahnSeries → Prop} {R : ℝ → ℝ → Prop}
+    : (∃ x ∈ truncAux y R, P x)
+      ↔ ∃ i ∈ y.support, ∃ r : ℝ, R r (y.coeff i) ∧ P (y.trunc i + single i r) := by
   aesop (add simp [truncAux])
 
-theorem exists_mem_truncLT {y : SurrealHahnSeries} {P : SurrealHahnSeries → Prop} :
-    (∃ x ∈ truncLT y, P x) ↔
-      ∃ i ∈ y.support, ∃ r : ℝ, r < y.coeff i ∧ P (y.trunc i + single i r) :=
+theorem exists_mem_truncLT {y : SurrealHahnSeries} {P : SurrealHahnSeries → Prop}
+    : (∃ x ∈ truncLT y, P x)
+      ↔ ∃ i ∈ y.support, ∃ r : ℝ, r < y.coeff i ∧ P (y.trunc i + single i r) :=
   exists_mem_truncAux
 
-theorem exists_mem_truncGT {y : SurrealHahnSeries} {P : SurrealHahnSeries → Prop} :
-    (∃ x ∈ truncGT y, P x) ↔
-      ∃ i ∈ y.support, ∃ r : ℝ, y.coeff i < r ∧ P (y.trunc i + single i r) :=
+theorem exists_mem_truncGT {y : SurrealHahnSeries} {P : SurrealHahnSeries → Prop}
+    : (∃ x ∈ truncGT y, P x)
+      ↔ ∃ i ∈ y.support, ∃ r : ℝ, y.coeff i < r ∧ P (y.trunc i + single i r) :=
   exists_mem_truncAux
 
-private theorem truncAux_zero (R : ℝ → ℝ → Prop) : truncAux 0 R = ∅ := by
-  unfold truncAux; simp
+private theorem truncAux_zero (R : ℝ → ℝ → Prop) : truncAux 0 R = ∅ := by unfold truncAux; simp
 
-@[simp] theorem truncLT_zero : truncLT 0 = ∅ := truncAux_zero _
-@[simp] theorem truncGT_zero : truncGT 0 = ∅ := truncAux_zero _
+@[simp]
+theorem truncLT_zero : truncLT 0 = ∅ := truncAux_zero _
+@[simp]
+theorem truncGT_zero : truncGT 0 = ∅ := truncAux_zero _
 
-private theorem trunc_add_single_mem_truncAux {x : SurrealHahnSeries} {i : Surreal} {r : ℝ}
-    {R : ℝ → ℝ → Prop} (hi : i ∈ x.support) (hr : R r (x.coeff i)) :
-    x.trunc i + single i r ∈ truncAux x R := by
+private theorem trunc_add_single_mem_truncAux
+    {x : SurrealHahnSeries} {i : Surreal} {r : ℝ} {R : ℝ → ℝ → Prop}
+    (hi : i ∈ x.support) (hr : R r (x.coeff i))
+    : x.trunc i + single i r ∈ truncAux x R := by
   unfold truncAux
   aesop
 
-theorem trunc_add_single_mem_truncLT {x : SurrealHahnSeries} {i : Surreal} {r : ℝ}
-    (hi : i ∈ x.support) (hr : r < x.coeff i) : x.trunc i + single i r ≺ x :=
+theorem trunc_add_single_mem_truncLT
+    {x : SurrealHahnSeries} {i : Surreal} {r : ℝ} (hi : i ∈ x.support) (hr : r < x.coeff i)
+    : x.trunc i + single i r ≺ x :=
   trunc_add_single_mem_truncAux hi hr
 
-theorem trunc_add_single_mem_truncGT {x : SurrealHahnSeries} {i : Surreal} {r : ℝ}
-    (hi : i ∈ x.support) (hr : x.coeff i < r) : x.trunc i + single i r ≻ x :=
+theorem trunc_add_single_mem_truncGT
+    {x : SurrealHahnSeries} {i : Surreal} {r : ℝ} (hi : i ∈ x.support) (hr : x.coeff i < r)
+    : x.trunc i + single i r ≻ x :=
   trunc_add_single_mem_truncAux hi hr
 
-private instance small_truncAux (x : SurrealHahnSeries.{u}) (R : ℝ → ℝ → Prop) :
-    Small.{u} (truncAux x R) :=
-  by unfold truncAux; infer_instance
+private instance small_truncAux (x : SurrealHahnSeries.{u}) (R : ℝ → ℝ → Prop)
+    : Small.{u} (truncAux x R) := by
+  unfold truncAux; infer_instance
 
 instance small_truncLT (x : SurrealHahnSeries.{u}) : Small.{u} (truncLT x) := small_truncAux ..
 instance small_truncGT (x : SurrealHahnSeries.{u}) : Small.{u} (truncGT x) := small_truncAux ..
 
-private theorem length_le_of_truncAux {x y : SurrealHahnSeries} {R : ℝ → ℝ → Prop}
-    (h : x ∈ truncAux y R) : x.length ≤ y.length := by
+private theorem length_le_of_truncAux
+    {x y : SurrealHahnSeries} {R : ℝ → ℝ → Prop} (h : x ∈ truncAux y R)
+    : x.length ≤ y.length := by
   obtain ⟨⟨i, hi⟩, rfl⟩ := h
   apply (length_add_single_le ..).trans
   · rw [add_one_le_iff]
-    exact length_trunc_lt i.2
+    exact length_trunc_lt i.prop
   · simp
 
-private theorem length_lt_of_truncAux {x y : SurrealHahnSeries} (hy : IsSuccPrelimit y.length)
-    {R : ℝ → ℝ → Prop} (h : x ∈ truncAux y R) : x.length < y.length := by
+private theorem length_lt_of_truncAux
+    {x y : SurrealHahnSeries} (hy : IsSuccPrelimit y.length)
+    {R : ℝ → ℝ → Prop} (h : x ∈ truncAux y R)
+    : x.length < y.length := by
   obtain ⟨⟨i, hi⟩, rfl⟩ := h
   apply (length_add_single_le ..).trans_lt
-  · exact hy.add_one_lt <| length_trunc_lt i.2
+  · exact hy.add_one_lt <| length_trunc_lt i.prop
   · simp
 
 theorem length_le_of_truncLT {x y : SurrealHahnSeries} (h : x ≺ y) : x.length ≤ y.length :=
@@ -175,12 +187,12 @@ theorem length_le_of_truncLT {x y : SurrealHahnSeries} (h : x ≺ y) : x.length 
 theorem length_le_of_truncGT {x y : SurrealHahnSeries} (h : x ≻ y) : x.length ≤ y.length :=
   length_le_of_truncAux h
 
-theorem length_lt_of_truncLT {x y : SurrealHahnSeries} (hy : IsSuccPrelimit y.length) (h : x ≺ y) :
-    x.length < y.length :=
+theorem length_lt_of_truncLT {x y : SurrealHahnSeries} (hy : IsSuccPrelimit y.length) (h : x ≺ y)
+    : x.length < y.length :=
   length_lt_of_truncAux hy h
 
-theorem length_lt_of_truncGT {x y : SurrealHahnSeries} (hy : IsSuccPrelimit y.length) (h : x ≻ y) :
-    x.length < y.length :=
+theorem length_lt_of_truncGT {x y : SurrealHahnSeries} (hy : IsSuccPrelimit y.length) (h : x ≻ y)
+    : x.length < y.length :=
   length_lt_of_truncAux hy h
 
 theorem lt_of_truncLT {x y : SurrealHahnSeries} (h : x ≺ y) : x < y := by
@@ -195,8 +207,10 @@ theorem gt_of_truncGT {x y : SurrealHahnSeries} (h : x ≻ y) : y < x := by
   use i
   aesop
 
-private theorem truncAux_truncIdx_ssubset {x : SurrealHahnSeries} {R : ℝ → ℝ → Prop} {i : Ordinal}
-    (h : i < x.length) (hR : ∀ r, ∃ s ≠ 0, R s r) : truncAux (truncIdx x i) R ⊂ truncAux x R := by
+private theorem truncAux_truncIdx_ssubset
+    {x : SurrealHahnSeries} {R : ℝ → ℝ → Prop} {i : Ordinal}
+    (h : i < x.length) (hR : ∀ r, ∃ s ≠ 0, R s r)
+    : truncAux (truncIdx x i) R ⊂ truncAux x R := by
   constructor
   · intro y hy
     rw [truncAux_def] at hy ⊢
@@ -210,24 +224,25 @@ private theorem truncAux_truncIdx_ssubset {x : SurrealHahnSeries} {R : ℝ → �
     rw [trunc_exp, length_truncIdx_add_single _ hs, length_truncIdx, Order.lt_add_one_iff]
     exact min_le_left ..
 
-private theorem truncAux_truncIdx_subset {x : SurrealHahnSeries} {R : ℝ → ℝ → Prop} {i : Ordinal}
-    (hR : ∀ r, ∃ s ≠ 0, R s r) : truncAux (truncIdx x i) R ⊆ truncAux x R := by
+private theorem truncAux_truncIdx_subset
+    {x : SurrealHahnSeries} {R : ℝ → ℝ → Prop} {i : Ordinal} (hR : ∀ r, ∃ s ≠ 0, R s r)
+    : truncAux (truncIdx x i) R ⊆ truncAux x R := by
   obtain hi | hi := lt_or_ge i x.length
   · exact (truncAux_truncIdx_ssubset hi hR).le
   · rw [truncIdx_of_ge hi]
 
-private theorem truncAux_truncIdx_strictMonoOn {x : SurrealHahnSeries} {R : ℝ → ℝ → Prop}
-    (hR : ∀ r, ∃ s ≠ 0, R s r) :
-    StrictMonoOn (fun i ↦ truncAux (truncIdx x i) R) (Iio x.length) := by
+private theorem truncAux_truncIdx_strictMonoOn
+    {x : SurrealHahnSeries} {R : ℝ → ℝ → Prop} (hR : ∀ r, ∃ s ≠ 0, R s r)
+    : StrictMonoOn (fun i ↦ truncAux (truncIdx x i) R) (Iio x.length) := by
   intro i hi j hj h
   dsimp
   rw [← min_eq_right h.le, ← truncIdx_truncIdx]
   apply truncAux_truncIdx_ssubset _ hR
   simp_all
 
-private theorem truncAux_truncIdx_mono {x : SurrealHahnSeries} {R : ℝ → ℝ → Prop}
-    (hR : ∀ r, ∃ s ≠ 0, R s r) :
-    Monotone fun i ↦ truncAux (truncIdx x i) R := by
+private theorem truncAux_truncIdx_mono
+    {x : SurrealHahnSeries} {R : ℝ → ℝ → Prop} (hR : ∀ r, ∃ s ≠ 0, R s r)
+    : Monotone fun i ↦ truncAux (truncIdx x i) R := by
   intro i j h
   dsimp
   rw [← min_eq_right h, ← truncIdx_truncIdx]
@@ -236,84 +251,86 @@ private theorem truncAux_truncIdx_mono {x : SurrealHahnSeries} {R : ℝ → ℝ 
 private theorem truncLT_aux (r : ℝ) : ∃ s ≠ 0, s < r := ⟨min (r - 1) (-1), by grind⟩
 private theorem truncGT_aux (r : ℝ) : ∃ s ≠ 0, r < s := ⟨max (r + 1) 1, by grind⟩
 
-theorem truncLT_truncIdx_ssubset {x : SurrealHahnSeries} {i : Ordinal} (h : i < x.length) :
-    truncLT (truncIdx x i) ⊂ truncLT x :=
+theorem truncLT_truncIdx_ssubset {x : SurrealHahnSeries} {i : Ordinal} (h : i < x.length)
+    : truncLT (truncIdx x i) ⊂ truncLT x :=
   truncAux_truncIdx_ssubset h truncLT_aux
 
-theorem truncGT_truncIdx_ssubset {x : SurrealHahnSeries} {i : Ordinal} (h : i < x.length) :
-    truncGT (truncIdx x i) ⊂ truncGT x :=
+theorem truncGT_truncIdx_ssubset {x : SurrealHahnSeries} {i : Ordinal} (h : i < x.length)
+    : truncGT (truncIdx x i) ⊂ truncGT x :=
   truncAux_truncIdx_ssubset h truncGT_aux
 
-theorem truncLT_truncIdx_subset {x : SurrealHahnSeries} {i : Ordinal} :
-    truncLT (truncIdx x i) ⊆ truncLT x :=
+theorem truncLT_truncIdx_subset {x : SurrealHahnSeries} {i : Ordinal}
+    : truncLT (truncIdx x i) ⊆ truncLT x :=
   truncAux_truncIdx_subset truncLT_aux
 
-theorem truncGT_truncIdx_subset {x : SurrealHahnSeries} {i : Ordinal} :
-    truncGT (truncIdx x i) ⊆ truncGT x :=
+theorem truncGT_truncIdx_subset {x : SurrealHahnSeries} {i : Ordinal}
+    : truncGT (truncIdx x i) ⊆ truncGT x :=
   truncAux_truncIdx_subset truncGT_aux
 
-theorem truncLT_truncIdx_strictMonoOn {x : SurrealHahnSeries} :
-    StrictMonoOn (fun i ↦ truncLT (truncIdx x i)) (Iio x.length) :=
+theorem truncLT_truncIdx_strictMonoOn {x : SurrealHahnSeries}
+    : StrictMonoOn (fun i ↦ truncLT (truncIdx x i)) (Iio x.length) :=
   truncAux_truncIdx_strictMonoOn truncLT_aux
 
-theorem truncGT_truncIdx_strictMonoOn {x : SurrealHahnSeries} :
-    StrictMonoOn (fun i ↦ truncGT (truncIdx x i)) (Iio x.length) :=
+theorem truncGT_truncIdx_strictMonoOn {x : SurrealHahnSeries}
+    : StrictMonoOn (fun i ↦ truncGT (truncIdx x i)) (Iio x.length) :=
   truncAux_truncIdx_strictMonoOn truncGT_aux
 
-theorem truncLT_truncIdx_mono {x : SurrealHahnSeries} :
-    Monotone fun i ↦ truncLT (truncIdx x i) :=
+theorem truncLT_truncIdx_mono {x : SurrealHahnSeries} : Monotone fun i ↦ truncLT (truncIdx x i) :=
   truncAux_truncIdx_mono truncLT_aux
 
-theorem truncGT_truncIdx_mono {x : SurrealHahnSeries} :
-    Monotone fun i ↦ truncGT (truncIdx x i) :=
+theorem truncGT_truncIdx_mono {x : SurrealHahnSeries} : Monotone fun i ↦ truncGT (truncIdx x i) :=
   truncAux_truncIdx_mono truncGT_aux
 
-/-- The game that corresponds to a given surreal Hahn series.
+/--
+The game that corresponds to a given surreal Hahn series.
 
 This is an arbitrary representative for `SurrealHahnSeries.toSurreal`, which we use in its place
-while we prove that this game is numeric. -/
+while we prove that this game is numeric.
+-/
 @[coe]
 def toIGame (x : SurrealHahnSeries.{u}) : IGame.{u} :=
-  lengthRecOn x (fun _ i r _ _ IH ↦ IH + r * ω^ i.out) fun y hy IH ↦
-    !{range fun i : truncLT y ↦ IH i <| length_lt_of_truncLT hy i.2 |
-      range fun i : truncGT y ↦ IH i <| length_lt_of_truncGT hy i.2}
+  lengthRecOn x
+    (fun _ i r _ _ IH ↦ IH + r * ω^ i.out)
+    fun y hy IH ↦
+      !{range fun i : truncLT y ↦ IH i <| length_lt_of_truncLT hy i.prop |
+        range fun i : truncGT y ↦ IH i <| length_lt_of_truncGT hy i.prop}
 
 instance : Coe SurrealHahnSeries IGame where
   coe := toIGame
 
-theorem toIGame_succ {x : SurrealHahnSeries}
-    {i : Surreal} {r : ℝ} (hi : ∀ j ∈ x.support, i < j) (hr : r ≠ 0) :
-    toIGame (x + single i r) = toIGame x + r * ω^ i.out :=
+theorem toIGame_succ
+    {x : SurrealHahnSeries} {i : Surreal} {r : ℝ} (hi : ∀ j ∈ x.support, i < j) (hr : r ≠ 0)
+    : toIGame (x + single i r) = toIGame x + r * ω^ i.out :=
   lengthRecOn_succ hi hr
 
-theorem toIGame_succ_equiv {x : SurrealHahnSeries}
-    {i : Surreal} {r : ℝ} (hi : ∀ j ∈ x.support, i < j) :
-    toIGame (x + single i r) ≈ toIGame x + r * ω^ i.out := by
+theorem toIGame_succ_equiv
+    {x : SurrealHahnSeries} {i : Surreal} {r : ℝ} (hi : ∀ j ∈ x.support, i < j)
+    : toIGame (x + single i r) ≈ toIGame x + r * ω^ i.out := by
   obtain rfl | hr := eq_or_ne r 0
   · rw [single_zero, add_zero, antisymmRel_comm, add_equiv_left_iff, ← Surreal.mk_eq_mk]
     simp
   · rw [toIGame_succ hi hr]
 
-theorem toIGame_limit {x : SurrealHahnSeries.{u}} (hx : IsSuccPrelimit x.length) :
-    toIGame x = !{toIGame '' truncLT x | toIGame '' truncGT x} := by
+theorem toIGame_limit {x : SurrealHahnSeries.{u}} (hx : IsSuccPrelimit x.length)
+    : toIGame x = !{toIGame '' truncLT x | toIGame '' truncGT x} := by
   simp_rw [image_eq_range]
   exact lengthRecOn_limit hx
 
 @[simp]
-theorem toIGame_zero : toIGame 0 = 0 := by
-  rw [toIGame_limit] <;> aesop
+theorem toIGame_zero : toIGame 0 = 0 := by rw [toIGame_limit] <;> aesop
 
-theorem leftMoves_toIGame_limit {x : SurrealHahnSeries} (hx : IsSuccPrelimit x.length) :
-    (toIGame x)ᴸ = toIGame '' truncLT x := by
+theorem leftMoves_toIGame_limit {x : SurrealHahnSeries} (hx : IsSuccPrelimit x.length)
+    : (toIGame x)ᴸ = toIGame '' truncLT x := by
   rw [toIGame_limit hx, moves_left_ofSets]
 
-theorem rightMoves_toIGame_limit {x : SurrealHahnSeries} (hx : IsSuccPrelimit x.length) :
-    (toIGame x)ᴿ = toIGame '' truncGT x := by
+theorem rightMoves_toIGame_limit {x : SurrealHahnSeries} (hx : IsSuccPrelimit x.length)
+    : (toIGame x)ᴿ = toIGame '' truncGT x := by
   rw [toIGame_limit hx, moves_right_ofSets]
 
-private theorem toIGame_lt_toIGame_of_truncLT {x y : SurrealHahnSeries} (h : x ≺ y)
-    [hy' : Numeric y] (IH : ∀ z, length z < y.length → Numeric z) :
-    toIGame x < toIGame y := by
+private theorem toIGame_lt_toIGame_of_truncLT
+    {x y : SurrealHahnSeries} (h : x ≺ y) [hy' : Numeric y]
+    (IH : ∀ z, length z < y.length → Numeric z)
+    : toIGame x < toIGame y := by
   induction y using lengthRecOn generalizing hy' x with
   | succ y i r hi hr IH' =>
     obtain ⟨⟨⟨j, hj⟩, s, hs⟩, rfl⟩ := h
@@ -353,9 +370,10 @@ private theorem toIGame_lt_toIGame_of_truncLT {x y : SurrealHahnSeries} (h : x �
     exact mem_image_of_mem _ h
 
 -- TODO: can we more immediately prove this from the previous theorem?
-private theorem toIGame_lt_toIGame_of_truncGT {x y : SurrealHahnSeries} (h : x ≻ y)
-    [hy' : Numeric y] (IH : ∀ z, length z < y.length → Numeric z) :
-    toIGame y < toIGame x := by
+private theorem toIGame_lt_toIGame_of_truncGT
+    {x y : SurrealHahnSeries} (h : x ≻ y) [hy' : Numeric y]
+    (IH : ∀ z, length z < y.length → Numeric z)
+    : toIGame y < toIGame x := by
   induction y using lengthRecOn generalizing hy' x with
   | succ y i r hi hr IH' =>
     obtain ⟨⟨⟨j, hj⟩, s, hs⟩, rfl⟩ := h
@@ -394,15 +412,17 @@ private theorem toIGame_lt_toIGame_of_truncGT {x y : SurrealHahnSeries} (h : x �
     rw [rightMoves_toIGame_limit hy]
     exact mem_image_of_mem _ h
 
-private theorem numeric_toIGame' (x : SurrealHahnSeries)
-    (IH : ∀ {y z}, length y < x.length → length z < x.length →
-      Numeric y ∧ Numeric z ∧ (y < z → toIGame y < toIGame z)) : Numeric x := by
+private theorem numeric_toIGame'
+    (x : SurrealHahnSeries)
+    (IH : ∀ {y z},
+      length y < x.length → length z < x.length
+        → Numeric y ∧ Numeric z ∧ (y < z → toIGame y < toIGame z))
+    : Numeric x := by
   have IH' {y : SurrealHahnSeries} (hy : y.length < _) := (IH hy hy).1
   cases x using lengthRecOn with
   | succ x i r hi hr =>
     rw [toIGame_succ hi hr]
-    have hx : x.length < (x + single i r).length := by
-      rw [length_add_single hi hr, lt_add_one_iff]
+    have hx : x.length < (x + single i r).length := by rw [length_add_single hi hr, lt_add_one_iff]
     have := IH' hx
     infer_instance
   | limit _ hx =>
@@ -410,9 +430,9 @@ private theorem numeric_toIGame' (x : SurrealHahnSeries)
     aesop (add apply forward safe [length_lt_of_truncLT, length_lt_of_truncGT,
       lt_of_truncLT, gt_of_truncGT, lt_trans])
 
-private theorem toIGame_aux {o : Ordinal} {x y : SurrealHahnSeries}
-    (_ : x.length < o) (_ : y.length < o) : Numeric x ∧ Numeric y ∧
-      (x < y → toIGame x < toIGame y) := by
+private theorem toIGame_aux
+    {o : Ordinal} {x y : SurrealHahnSeries} (_ : x.length < o) (_ : y.length < o)
+    : Numeric x ∧ Numeric y ∧ (x < y → toIGame x < toIGame y) := by
   have hx' := numeric_toIGame' x toIGame_aux
   have hy' := numeric_toIGame' y toIGame_aux
   have IHx (z) (hz : length z < x.length) : Numeric z := (toIGame_aux hz hz).1
@@ -525,14 +545,14 @@ theorem toIGame_equiv_toIGame_iff {x y : SurrealHahnSeries} : toIGame x ≈ toIG
 theorem toIGame_inj {x y : SurrealHahnSeries} : toIGame x = toIGame y ↔ x = y :=
   toIGame_strictMono.injective.eq_iff
 
-theorem toIGame_equiv (x : SurrealHahnSeries) :
-    toIGame x ≈ !{toIGame '' truncLT x | toIGame '' truncGT x} := by
+theorem toIGame_equiv (x : SurrealHahnSeries)
+    : toIGame x ≈ !{toIGame '' truncLT x | toIGame '' truncGT x} := by
   induction x using lengthRecOn with
   | succ x i r hi hr IH =>
     have hi' : i ∉ x.support := fun hi' ↦ (hi i hi').false
-    apply Fits.equiv_of_forall_moves_of_equiv (
-      !{toIGame '' truncLT x | toIGame '' truncGT x} +
-      !{(fun s : ℝ ↦ s * ω^ i.out) '' Iio r | (fun s : ℝ ↦ s * ω^ i.out) '' Ioi r})
+    apply Fits.equiv_of_forall_mem_moves_of_equiv
+      (!{toIGame '' truncLT x | toIGame '' truncGT x}
+        + !{(fun s : ℝ ↦ s * ω^ i.out) '' Iio r | (fun s : ℝ ↦ s * ω^ i.out) '' Ioi r})
     · grw [toIGame_succ hi hr, Numeric.realCast_mul_wpow_equiv, IH]
     · constructor
       all_goals
@@ -540,7 +560,7 @@ theorem toIGame_equiv (x : SurrealHahnSeries) :
         intro y hy
       · simpa using lt_of_truncLT hy
       · simpa using gt_of_truncGT hy
-    · simp_rw [forall_moves_add, moves_ofSets, Player.cases,
+    · simp_rw [forall_mem_moves_add, moves_ofSets, Player.cases,
         forall_mem_image, exists_mem_image, forall_mem_truncLT, exists_mem_truncLT, trunc_add]
       constructor
       · intro j hj s hs
@@ -562,7 +582,7 @@ theorem toIGame_equiv (x : SurrealHahnSeries) :
         · grw [trunc_single_of_ge le_rfl, ← IH, toIGame_succ_equiv (by simp), trunc_eq_self hi]
           simpa using ht.le
     -- TODO: can we more immediately prove this case from the previous?
-    · simp_rw [forall_moves_add, moves_ofSets, Player.cases,
+    · simp_rw [forall_mem_moves_add, moves_ofSets, Player.cases,
         forall_mem_image, exists_mem_image, forall_mem_truncGT, exists_mem_truncGT, trunc_add]
       constructor
       · intro j hj s hs
@@ -585,8 +605,8 @@ theorem toIGame_equiv (x : SurrealHahnSeries) :
           simpa using ht'.le
   | limit x hx IH => rw [toIGame_limit hx]
 
-instance numeric_ofSets_truncLT_truncGT (x : SurrealHahnSeries) :
-    Numeric !{toIGame '' truncLT x | toIGame '' truncGT x} := by
+instance numeric_ofSets_truncLT_truncGT (x : SurrealHahnSeries)
+    : Numeric !{toIGame '' truncLT x | toIGame '' truncGT x} := by
   rw [numeric_def]
   constructor
   · simp_rw [moves_ofSets, Player.cases, forall_mem_image]
@@ -594,8 +614,8 @@ instance numeric_ofSets_truncLT_truncGT (x : SurrealHahnSeries) :
     exact_mod_cast (lt_of_truncLT hi).trans (gt_of_truncGT hj)
   · simp [numeric_toIGame]
 
-theorem fits_ofSets_truncLT_truncGT (x : SurrealHahnSeries) (i : Ordinal) :
-    (toIGame x).Fits
+theorem fits_ofSets_truncLT_truncGT (x : SurrealHahnSeries) (i : Ordinal)
+    : (toIGame x).Fits
       !{toIGame '' (x.truncIdx i).truncLT | toIGame '' (x.truncIdx i).truncGT} := by
   constructor
   all_goals
@@ -607,18 +627,15 @@ theorem fits_ofSets_truncLT_truncGT (x : SurrealHahnSeries) (i : Ordinal) :
 
 /-- The surreal that corresponds to a given surreal Hahn series. -/
 @[coe, expose]
-def toSurreal (x : SurrealHahnSeries) : Surreal :=
-  .mk x
+def toSurreal (x : SurrealHahnSeries) : Surreal := .mk x
 
 @[simp]
-theorem mk_toIGame (x : SurrealHahnSeries) : Surreal.mk x.toIGame = toSurreal x :=
-  rfl
+theorem mk_toIGame (x : SurrealHahnSeries) : Surreal.mk x.toIGame = toSurreal x := rfl
 
 instance : Coe SurrealHahnSeries Surreal where
   coe := toSurreal
 
-theorem toSurreal_strictMono : StrictMono toSurreal :=
-  toIGame_strictMono
+theorem toSurreal_strictMono : StrictMono toSurreal := toIGame_strictMono
 
 @[simp, norm_cast]
 theorem toSurreal_lt_toSurreal_iff {x y : SurrealHahnSeries} : toSurreal x < toSurreal y ↔ x < y :=
@@ -636,47 +653,44 @@ theorem toSurreal_inj {x y : SurrealHahnSeries} : toSurreal x = toSurreal y ↔ 
 theorem toSurreal_zero : toSurreal 0 = 0 := by simp [toSurreal]
 
 /-- This is just a special case of `toSurreal_add`. -/
-theorem toSurreal_succ {x : SurrealHahnSeries}
-    {i : Surreal} {r : ℝ} (hi : ∀ j ∈ x.support, i < j) :
-    toSurreal (x + single i r) = toSurreal x + r * ω^ i := by
+theorem toSurreal_succ {x : SurrealHahnSeries} {i : Surreal} {r : ℝ} (hi : ∀ j ∈ x.support, i < j)
+    : toSurreal (x + single i r) = toSurreal x + r * ω^ i := by
   simpa using Surreal.mk_eq (toIGame_succ_equiv hi)
 
 @[simp]
 theorem toSurreal_single (i : Surreal) (r : ℝ) : toSurreal (single i r) = r * ω^ i := by
   rw [← zero_add (single i r), toSurreal_succ] <;> simp
 
-theorem toSurreal_single_one (i : Surreal) : toSurreal (single i 1) = ω^ i := by
-  simp
+theorem toSurreal_single_one (i : Surreal) : toSurreal (single i 1) = ω^ i := by simp
 
 @[simp]
-theorem toSurreal_one : toSurreal 1 = 1 := by
-  simpa using toSurreal_single 0 1
+theorem toSurreal_one : toSurreal 1 = 1 := by simpa using toSurreal_single 0 1
 
-theorem toSurreal_of_length_le_add_one {x : SurrealHahnSeries} {i : Ordinal}
-    (hi : x.length ≤ i + 1) : toSurreal x = toSurreal (x.truncIdx i) + x.term i := by
+theorem toSurreal_of_length_le_add_one {x : SurrealHahnSeries} {i : Ordinal} (hi : x.length ≤ i + 1)
+    : toSurreal x = toSurreal (x.truncIdx i) + x.term i := by
   obtain hi | hi := hi.eq_or_lt
   · conv_lhs => rw [eq_of_length_eq_add_one hi]
     rw [toSurreal_succ]
     · rw [term_of_lt]
-      rw [hi, Order.lt_add_one_iff]
     · aesop
   · rw [Order.lt_add_one_iff] at hi
     rw [truncIdx_of_ge hi, term_of_ge hi, add_zero]
 
-theorem toSurreal_def' (x : SurrealHahnSeries) :
-    toSurreal x = .mk !{toIGame '' truncLT x | toIGame '' truncGT x} :=
+theorem toSurreal_def' (x : SurrealHahnSeries)
+    : toSurreal x = .mk !{toIGame '' truncLT x | toIGame '' truncGT x} :=
   Surreal.mk_eq <| toIGame_equiv x
 
-theorem toSurreal_def (x : SurrealHahnSeries) :
-    toSurreal x = !{toSurreal '' truncLT x | toSurreal '' truncGT x}'(by
-      rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩
-      exact_mod_cast (lt_of_truncLT hi).trans (gt_of_truncGT hj)
-    ) := by
+theorem toSurreal_def (x : SurrealHahnSeries)
+    : toSurreal x
+      = !{toSurreal '' truncLT x | toSurreal '' truncGT x}'(by
+          rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩
+          exact_mod_cast (lt_of_truncLT hi).trans (gt_of_truncGT hj)
+        ) := by
   rw [toSurreal_def', Surreal.mk_ofSets]
   congr <;> aesop
 
-theorem leadingTerm_sub_truncIdx (x : SurrealHahnSeries) (i : Ordinal) :
-    Surreal.leadingTerm (x - x.truncIdx i) = x.term i := by
+theorem leadingTerm_sub_truncIdx (x : SurrealHahnSeries) (i : Ordinal)
+    : Surreal.leadingTerm (x - x.truncIdx i) = x.term i := by
   obtain hi | hi := le_or_gt x.length i
   · rw [term_of_ge hi, truncIdx_of_ge hi, sub_self, Surreal.leadingTerm_zero]
   · rw [term_of_lt hi]
@@ -691,53 +705,52 @@ theorem leadingTerm_sub_truncIdx (x : SurrealHahnSeries) (i : Ordinal) :
       · rw [coeff_truncIdx_of_lt hi hj, coeff_single_of_ne hj.ne, add_zero]
       · rwa [coeff_truncIdx_of_ge hi le_rfl, zero_add]
 
-theorem leadingCoeff_sub_truncIdx (x : SurrealHahnSeries) (i : Ordinal) :
-    Surreal.leadingCoeff (x - x.truncIdx i) = x.coeffIdx i := by
+theorem leadingCoeff_sub_truncIdx (x : SurrealHahnSeries) (i : Ordinal)
+    : Surreal.leadingCoeff (x - x.truncIdx i) = x.coeffIdx i := by
   rw [← Surreal.leadingCoeff_leadingTerm, leadingTerm_sub_truncIdx, leadingCoeff_term]
 
 /-- This proves the characterization of `leadingTerm`. -/
-theorem leadingTerm_toSurreal (x : SurrealHahnSeries) :
-    x.toSurreal.leadingTerm = x.term 0 := by
+theorem leadingTerm_toSurreal (x : SurrealHahnSeries) : x.toSurreal.leadingTerm = x.term 0 := by
   simpa using leadingTerm_sub_truncIdx x 0
 
 /-- This proves the characterization of `leadingCoeff`. -/
-theorem leadingCoeff_toSurreal (x : SurrealHahnSeries) :
-    x.toSurreal.leadingCoeff = x.coeffIdx 0 := by
+theorem leadingCoeff_toSurreal (x : SurrealHahnSeries)
+    : x.toSurreal.leadingCoeff = x.coeffIdx 0 := by
   simpa using leadingCoeff_sub_truncIdx x 0
 
-theorem birthday_truncIdx_le (x : SurrealHahnSeries) (i : Ordinal) :
-    Surreal.birthday (x.truncIdx i) ≤ Surreal.birthday x := by
+theorem birthday_truncIdx_le (x : SurrealHahnSeries) (i : Ordinal)
+    : Surreal.birthday (x.truncIdx i) ≤ Surreal.birthday x := by
   conv_lhs => rw [toSurreal_def']
   exact (fits_ofSets_truncLT_truncGT ..).surrealBirthday_le
 
-theorem birthday_truncIdx_lt {x : SurrealHahnSeries} {i : Ordinal} (h : i < x.length) :
-    Surreal.birthday (x.truncIdx i) < Surreal.birthday x := by
+theorem birthday_truncIdx_lt {x : SurrealHahnSeries} {i : Ordinal} (h : i < x.length)
+    : Surreal.birthday (x.truncIdx i) < Surreal.birthday x := by
   conv_lhs => rw [toSurreal_def']
   apply (fits_ofSets_truncLT_truncGT ..).surrealBirthday_lt
   grw [← toIGame_equiv, toIGame_equiv_toIGame_iff]
   exact (truncIdx_ne h).symm
 
-theorem birthday_truncIdx_monotone (x : SurrealHahnSeries) :
-    Monotone fun i ↦ Surreal.birthday (truncIdx x i) := by
+theorem birthday_truncIdx_monotone (x : SurrealHahnSeries)
+    : Monotone fun i ↦ Surreal.birthday (truncIdx x i) := by
   intro i j h
   convert birthday_truncIdx_le (x.truncIdx j) i using 3
   rw [truncIdx_truncIdx, min_eq_right h]
 
-theorem birthday_truncIdx_strictMonoOn (x : SurrealHahnSeries) :
-    StrictMonoOn (fun i ↦ Surreal.birthday (truncIdx x i)) (Iio x.length) := by
+theorem birthday_truncIdx_strictMonoOn (x : SurrealHahnSeries)
+    : StrictMonoOn (fun i ↦ Surreal.birthday (truncIdx x i)) (Iio x.length) := by
   intro i hi j hj h
   convert birthday_truncIdx_lt (x := x.truncIdx j) (i := i) _ using 3
   · rw [truncIdx_truncIdx, min_eq_right h.le]
   · simp_all
 
-theorem birthday_trunc_le (x : SurrealHahnSeries) (i : Surreal) :
-    Surreal.birthday (x.trunc i) ≤ Surreal.birthday x := by
+theorem birthday_trunc_le (x : SurrealHahnSeries) (i : Surreal)
+    : Surreal.birthday (x.trunc i) ≤ Surreal.birthday x := by
   obtain ⟨j, hj⟩ := trunc_mem_range_truncIdx x i
   rw [← hj]
   exact birthday_truncIdx_le ..
 
-theorem birthday_trunc_antitone (x : SurrealHahnSeries) :
-    Antitone fun i ↦ Surreal.birthday (trunc x i) := by
+theorem birthday_trunc_antitone (x : SurrealHahnSeries)
+    : Antitone fun i ↦ Surreal.birthday (trunc x i) := by
   intro i j h
   dsimp
   convert birthday_trunc_le (x.trunc i) j using 2
@@ -749,17 +762,19 @@ end SurrealHahnSeries
 
 namespace Surreal
 
-/-- An auxiliary type containing the truncations of `x.toHahnSeries`.
+/--
+An auxiliary type containing the truncations of `x.toHahnSeries`.
 
 We show that this type, ordered by length, forms a complete linear order. In particular, it has a
-supremum, which will satisfy `toSurreal ⊤ = x`. -/
+supremum, which will satisfy `toSurreal ⊤ = x`.
+-/
 @[ext]
 structure PartialSum (x : Surreal) : Type _ where
   /-- The underlying `SurrealHahnSeries`. -/
   carrier : SurrealHahnSeries
   /-- Every term matches that of `x.toHahnSeries`. -/
-  term_eq_leadingTerm_sub {i} (hi : i < carrier.length) :
-    carrier.term i = (x - carrier.truncIdx i).leadingTerm
+  term_eq_leadingTerm_sub {i} (hi : i < carrier.length)
+    : carrier.term i = (x - carrier.truncIdx i).leadingTerm
 
 namespace PartialSum
 variable {x : Surreal.{u}}
@@ -775,34 +790,28 @@ theorem carrier_injective : Function.Injective (carrier (x := x)) := by
   rw [h]
 
 @[simp]
-theorem carrier_inj {y z : PartialSum x} : y.carrier = z.carrier ↔ y = z :=
-  carrier_injective.eq_iff
+theorem carrier_inj {y z : PartialSum x} : y.carrier = z.carrier ↔ y = z := carrier_injective.eq_iff
 
 @[simp]
-theorem carrier_bot : carrier (⊥ : PartialSum x) = 0 :=
-  rfl
+theorem carrier_bot : carrier (⊥ : PartialSum x) = 0 := rfl
 
 /-- The length of the carrier. -/
-abbrev length (y : PartialSum x) : Ordinal :=
-  y.carrier.length
+abbrev length (y : PartialSum x) : Ordinal := y.carrier.length
 
-theorem length_bot : length (⊥ : PartialSum x) = 0 := by
-  simp
+theorem length_bot : length (⊥ : PartialSum x) = 0 := by simp
 
-instance : Preorder (PartialSum x) :=
-  .lift length
+instance : Preorder (PartialSum x) := .lift length
 
-instance : WellFoundedLT (PartialSum x) :=
-  InvImage.wf length wellFounded_lt
+instance : WellFoundedLT (PartialSum x) := InvImage.wf length wellFounded_lt
 
-instance : WellFoundedRelation (PartialSum x) :=
-  ⟨_, wellFounded_lt⟩
+instance : WellFoundedRelation (PartialSum x) := ⟨_, wellFounded_lt⟩
 
-theorem length_strictMono : StrictMono (length (x := x)) :=
-  fun _ _ ↦ id
+theorem length_strictMono : StrictMono (length (x := x)) := fun _ _ ↦ id
 
-@[simp] theorem length_lt_length {y z : PartialSum x} : length y < length z ↔ y < z := .rfl
-@[simp] theorem length_le_length {y z : PartialSum x} : length y ≤ length z ↔ y ≤ z := .rfl
+@[simp]
+theorem length_lt_length {y z : PartialSum x} : length y < length z ↔ y < z := .rfl
+@[simp]
+theorem length_le_length {y z : PartialSum x} : length y ≤ length z ↔ y ≤ z := .rfl
 
 /-- Truncating the series preserves that it is a partial sum. -/
 def truncIdx (y : PartialSum x) (i : Ordinal) : PartialSum x where
@@ -814,8 +823,8 @@ def truncIdx (y : PartialSum x) (i : Ordinal) : PartialSum x where
     simp
 
 @[simp]
-theorem carrier_truncIdx (y : PartialSum x) (i : Ordinal) :
-    (y.truncIdx i).carrier = y.carrier.truncIdx i :=
+theorem carrier_truncIdx (y : PartialSum x) (i : Ordinal)
+    : (y.truncIdx i).carrier = y.carrier.truncIdx i :=
   (rfl)
 
 @[simp, grind =]
@@ -826,8 +835,8 @@ theorem truncIdx_le (y : PartialSum x) (i : Ordinal) : y.truncIdx i ≤ y :=
   (length_truncIdx ..).trans_le (min_le_right ..)
 
 @[simp]
-theorem truncIdx_truncIdx (y : PartialSum x) (i j : Ordinal) :
-    (y.truncIdx i).truncIdx j = y.truncIdx (min i j) :=
+theorem truncIdx_truncIdx (y : PartialSum x) (i j : Ordinal)
+    : (y.truncIdx i).truncIdx j = y.truncIdx (min i j) :=
   carrier_injective <| SurrealHahnSeries.truncIdx_truncIdx ..
 
 @[simp]
@@ -860,8 +869,7 @@ theorem length_injective : Function.Injective (length (x := x)) := by
   rw [← truncIdx_length_of_le h.le, h, truncIdx_length]
 
 @[simp]
-theorem length_inj {y z : PartialSum x} : length y = length z ↔ y = z :=
-  length_injective.eq_iff
+theorem length_inj {y z : PartialSum x} : length y = length z ↔ y = z := length_injective.eq_iff
 
 instance : LinearOrder (PartialSum x) where
   le_antisymm y z h₁ h₂ := by
@@ -870,21 +878,22 @@ instance : LinearOrder (PartialSum x) where
   le_total y z := le_total y.length z.length
   toDecidableLE := Classical.decRel _
 
-theorem exp_lt_exp {y z : PartialSum x} {i : Iio y.carrier.length} {j : Iio z.carrier.length}
-    (h : i.1 < j.1) : (z.carrier.exp j).1 < (y.carrier.exp i).1 := by
+theorem exp_lt_exp
+    {y z : PartialSum x} {i : Iio y.carrier.length} {j : Iio z.carrier.length} (h : i.val < j.val)
+    : (z.carrier.exp j).val < (y.carrier.exp i).val := by
   obtain hyz | hyz := le_total y z
   all_goals
-    rw [exp_congr (carrier_inj.2 (truncIdx_length_of_le hyz).symm),
-      exp_congr (carrier_truncIdx ..), exp_truncIdx]
+    rw [exp_congr (carrier_inj.2 (truncIdx_length_of_le hyz).symm), exp_congr (carrier_truncIdx ..),
+      exp_truncIdx]
     simpa
 
-theorem term_congr {y z : PartialSum x} {i : Ordinal} (hy : i < y.length) (hz : i < z.length) :
-    term y.carrier i = term z.carrier i := by
-  obtain hyz | hyz := le_total y z <;>
-    rwa [← truncIdx_length_of_le hyz, carrier_truncIdx, term_truncIdx_of_lt]
+theorem term_congr {y z : PartialSum x} {i : Ordinal} (hy : i < y.length) (hz : i < z.length)
+    : term y.carrier i = term z.carrier i := by
+  obtain hyz | hyz := le_total y z
+    <;> rwa [← truncIdx_length_of_le hyz, carrier_truncIdx, term_truncIdx_of_lt]
 
-theorem exp_congr {y z : PartialSum x} {i : Ordinal} (hy : i < y.length) (hz : i < z.length) :
-    (exp y.carrier ⟨i, mem_Iio.2 hy⟩).1 = exp z.carrier ⟨i, mem_Iio.2 hz⟩ := by
+theorem exp_congr {y z : PartialSum x} {i : Ordinal} (hy : i < y.length) (hz : i < z.length)
+    : (exp y.carrier ⟨i, mem_Iio.2 hy⟩).val = exp z.carrier ⟨i, mem_Iio.2 hz⟩ := by
   rw [← wlog_term hy, ← wlog_term hz, term_congr hy hz]
 
 theorem birthday_strictMono : StrictMono fun y : PartialSum x ↦ birthday y.carrier := by
@@ -894,7 +903,8 @@ theorem birthday_strictMono : StrictMono fun y : PartialSum x ↦ birthday y.car
   exact birthday_truncIdx_lt h
 
 theorem birthday_le (y : PartialSum x) : birthday y.carrier ≤ birthday x := by
-  cases x with | mk z
+  cases x with
+  | mk z
   rw [toSurreal_def']
   apply Fits.surrealBirthday_le
   unfold truncLT truncGT
@@ -911,38 +921,40 @@ theorem birthday_le (y : PartialSum x) : birthday y.carrier ≤ birthday x := by
     simpa using hr
 
 instance : Small.{u} (PartialSum x) := by
-  refine small_of_injective (β := Iic x.birthday) (f := fun y ↦ ⟨_, mem_Iic.2 <| birthday_le y⟩)
+  refine small_of_injective (β := Iic x.birthday)
+    (f := fun y ↦ ⟨_, mem_Iic.2 <| birthday_le y⟩)
     fun y z h ↦ birthday_strictMono.injective ?_
   simpa using h
 
 /-- Auxiliary definition for the `SupSet` instance. -/
 private def sSupAux (s : Set (PartialSum x)) : TermSeq where
-  length := ⨆ x : s, x.1.length
+  length := ⨆ x : s, x.val.length
   exp i :=
-    haveI H := (lt_ciSup_iff' Ordinal.bddAbove_of_small).1 i.2
+    haveI H := (lt_ciSup_iff' Ordinal.bddAbove_of_small).1 i.prop
     exp _ ⟨_, Classical.choose_spec H⟩
   coeff i :=
-    haveI H := (lt_ciSup_iff' Ordinal.bddAbove_of_small).1 i.2
-    coeffIdx (Classical.choose H).1.1 i
+    haveI H := (lt_ciSup_iff' Ordinal.bddAbove_of_small).1 i.prop
+    coeffIdx (Classical.choose H).val.carrier i
   exp_strictAnti _ _ h := exp_lt_exp h
   coeff_ne_zero i := by
     generalize_proofs H
     rw [ne_eq, coeffIdx_eq_zero_iff, not_le]
     exact Classical.choose_spec H
 
-private theorem term_sSupAux {s : Set (PartialSum x)} {y : PartialSum x}
-    {i : Ordinal} (hs : i < (sSupAux s).length) (hi : i < y.length) :
-    term (sSupAux s) i = term y.carrier i := by
+private theorem term_sSupAux
+    {s : Set (PartialSum x)} {y : PartialSum x} {i : Ordinal}
+    (hs : i < (sSupAux s).length) (hi : i < y.length)
+    : term (sSupAux s) i = term y.carrier i := by
   unfold sSupAux at *
   generalize_proofs _ H _
   rw [TermSeq.term_coe_of_lt, ← term_of_lt, term_congr hi]
   · exact H _
-  · exact H _
   · simpa using hs
 
-private theorem truncIdx_sSupAux {s : Set (PartialSum x)} {y : PartialSum x}
-    {i : Ordinal} (hs : i < (sSupAux s).length) (hy : i < y.length) :
-    .truncIdx (sSupAux s) i = y.carrier.truncIdx i := by
+private theorem truncIdx_sSupAux
+    {s : Set (PartialSum x)} {y : PartialSum x} {i : Ordinal}
+    (hs : i < (sSupAux s).length) (hy : i < y.length)
+    : .truncIdx (sSupAux s) i = y.carrier.truncIdx i := by
   refine term_injective <| funext fun j ↦ ?_
   obtain hj | hj := lt_or_ge j i
   · rw [term_truncIdx_of_lt hj, term_truncIdx_of_lt hj, term_sSupAux (hj.trans hs) (hj.trans hy)]
@@ -951,14 +963,16 @@ private theorem truncIdx_sSupAux {s : Set (PartialSum x)} {y : PartialSum x}
 /-- Directed union of partial sums. -/
 @[no_expose]
 instance : SupSet (PartialSum x) where
-  sSup s := ⟨sSupAux s, fun hi ↦ by
-    have hi' := TermSeq.length_coe _ ▸ hi
-    obtain ⟨⟨y, hy⟩, hy'⟩ := (lt_ciSup_iff' Ordinal.bddAbove_of_small).1 hi'
-    rw [truncIdx_sSupAux hi' hy', term_sSupAux hi' hy', term_eq_leadingTerm_sub _ hy']
+  sSup s := ⟨
+    sSupAux s,
+    fun hi ↦ by
+      have hi' := TermSeq.length_coe _ ▸ hi
+      obtain ⟨⟨y, hy⟩, hy'⟩ := (lt_ciSup_iff' Ordinal.bddAbove_of_small).1 hi'
+      rw [truncIdx_sSupAux hi' hy', term_sSupAux hi' hy', term_eq_leadingTerm_sub _ hy']
   ⟩
 
 @[simp]
-theorem length_sSup (s : Set (PartialSum x)) : (sSup s).length = ⨆ x : s, x.1.length :=
+theorem length_sSup (s : Set (PartialSum x)) : (sSup s).length = ⨆ x : s, x.val.length :=
   TermSeq.length_coe _
 
 instance : CompleteSemilatticeSup (PartialSum x) where
@@ -969,29 +983,28 @@ instance : CompleteSemilatticeSup (PartialSum x) where
     · rw [← length_le_length, length_sSup, ciSup_le_iff' Ordinal.bddAbove_of_small]
       simpa
 
-instance : CompleteLattice (PartialSum x) :=
-  completeLatticeOfCompleteSemilatticeSup _
+instance : CompleteLattice (PartialSum x) := completeLatticeOfCompleteSemilatticeSup _
 
 instance : CompleteLinearOrder (PartialSum x) where
   __ := LinearOrder.toBiheytingAlgebra _
   __ := instCompleteLattice
   __ := instLinearOrder
 
-theorem leadingTerm_sub {y z : PartialSum x} (h : y < z) :
-    (x - y.carrier).leadingTerm = leadingTerm (z.carrier - y.carrier) := by
+theorem leadingTerm_sub {y z : PartialSum x} (h : y < z)
+    : (x - y.carrier).leadingTerm = leadingTerm (z.carrier - y.carrier) := by
   rw [← truncIdx_length_of_le h.le, carrier_truncIdx, ← z.term_eq_leadingTerm_sub h,
     leadingTerm_sub_truncIdx]
 
-theorem mk_sub {y z : PartialSum x} (h : y < z) :
-    ArchimedeanClass.mk (x - y.carrier) = .mk (z.carrier - y.carrier) := by
+theorem mk_sub {y z : PartialSum x} (h : y < z)
+    : ArchimedeanClass.mk (x - y.carrier) = .mk (z.carrier - y.carrier) := by
   rw [← mk_leadingTerm, leadingTerm_sub h, mk_leadingTerm]
 
-theorem mk_le_mk_of_sub {x y : Surreal} (h : ArchimedeanClass.mk x ≤ ArchimedeanClass.mk (x - y)) :
-    ArchimedeanClass.mk x ≤ .mk y := by
+theorem mk_le_mk_of_sub {x y : Surreal} (h : ArchimedeanClass.mk x ≤ ArchimedeanClass.mk (x - y))
+    : ArchimedeanClass.mk x ≤ .mk y := by
   simpa using ArchimedeanClass.mk_left_le_mk_sub h
 
-theorem mk_sub_strictMono :
-    StrictMono fun y : PartialSum x ↦ ArchimedeanClass.mk (x - y.carrier) := by
+theorem mk_sub_strictMono
+    : StrictMono fun y : PartialSum x ↦ ArchimedeanClass.mk (x - y.carrier) := by
   intro y z h
   obtain ⟨z, hz⟩ := z
   dsimp at *
@@ -1009,11 +1022,12 @@ theorem mk_sub_strictMono :
     obtain hy | hy := hy.eq_or_lt
     · obtain rfl := hy ▸ truncIdx_length_of_le h.le
       exact H
-    · apply (IH _ (truncIdx ⟨z, hz⟩ i).2 (hy.trans_eq _) _).trans H <;> simp [length, hz']
+    · apply (IH _ (truncIdx ⟨z, hz⟩ i).term_eq_leadingTerm_sub (hy.trans_eq _) _).trans H
+        <;> simp [length, hz']
   | isSuccPrelimit i hi IH =>
     subst hz'
     have hi' := hi.add_one_lt h
-    apply (IH _ hi' _ (truncIdx ⟨z, hz⟩ (y.length + 1)).2 _ _).trans_le
+    apply (IH _ hi' _ (truncIdx ⟨z, hz⟩ (y.length + 1)).term_eq_leadingTerm_sub _ _).trans_le
     · apply mk_le_mk_of_sub
       rw [carrier_truncIdx, sub_sub_sub_cancel_left]
       simp_rw [← mk_leadingTerm (_ - _)]
@@ -1022,8 +1036,8 @@ theorem mk_sub_strictMono :
       simpa [length]
     · simpa
 
-theorem wlog_sub_lt {y : PartialSum x} (h : x ≠ y.carrier) (i) :
-    (x - y.carrier).wlog < y.carrier.exp i := by
+theorem wlog_sub_lt {y : PartialSum x} (h : x ≠ y.carrier) (i)
+    : (x - y.carrier).wlog < y.carrier.exp i := by
   obtain ⟨i, hi⟩ := i
   have hi' : (y.truncIdx i).length = i := by simpa using hi.le
   have hy := hi' ▸ hi
@@ -1037,13 +1051,14 @@ private def succ' (y : PartialSum x) : PartialSum x where
     obtain hx | hx := eq_or_ne x y.carrier
     · simp_all [y.term_eq_leadingTerm_sub]
     obtain ⟨y, hy⟩ := y
-    induction y using termSeqRecOn with | mk s
-    have hr : (x - ↑↑s).leadingCoeff ≠ 0 := by simpa [sub_eq_zero]
+    induction y using termSeqRecOn with
+    | mk s
+    have hr : (x - ↑ ↑s).leadingCoeff ≠ 0 := by simpa [sub_eq_zero]
     have he : ∀ i, (x - s).wlog < s.exp i := by simpa using wlog_sub_lt hx
     rw [← TermSeq.coe_appendSingle hr he] at ⊢ hj
     rw [TermSeq.length_coe, TermSeq.length_appendSingle, Order.lt_add_one_iff] at hj
-    rw [TermSeq.term_coe_of_lt (by simpa), TermSeq.coeff_appendSingle,
-      ← TermSeq.coe_trunc, TermSeq.trunc_appendSingle hj]
+    rw [TermSeq.term_coe_of_lt (by simpa), TermSeq.coeff_appendSingle, ← TermSeq.coe_trunc,
+      TermSeq.trunc_appendSingle hj]
     split_ifs with h
     · subst h
       simp [leadingTerm]
@@ -1051,8 +1066,8 @@ private def succ' (y : PartialSum x) : PartialSum x where
       rw [TermSeq.coe_trunc, ← hy (by simpa), term_of_lt (by simpa), TermSeq.coeffIdx_coe_of_lt hj]
       grind
 
-private theorem length_succ'_of_ne {y : PartialSum x} (h : x ≠ y.carrier) :
-    (succ' y).length = y.length + 1 := by
+private theorem length_succ'_of_ne {y : PartialSum x} (h : x ≠ y.carrier)
+    : (succ' y).length = y.length + 1 := by
   have h' : ¬ x - y.carrier = 0 := by rwa [sub_eq_zero]
   apply length_add_single
   · intro i hi
@@ -1069,24 +1084,24 @@ theorem coe_carrier_top : (⊤ : PartialSum x).carrier = x := by
 
 @[no_expose]
 instance : SuccOrder (PartialSum x) :=
-  .ofCore succ' (by
-    intro y hy z
-    rw [isMax_iff_eq_top] at hy
-    rw [← length_lt_length, ← length_le_length, length_succ'_of_ne, Order.add_one_le_iff]
-    contrapose hy
-    rwa [← carrier_inj, ← toSurreal_inj, coe_carrier_top, eq_comm]
-  ) (by simp [succ', coe_carrier_top])
+  .ofCore succ'
+    (by
+      intro y hy z
+      rw [isMax_iff_eq_top] at hy
+      rw [← length_lt_length, ← length_le_length, length_succ'_of_ne, Order.add_one_le_iff]
+      contrapose hy
+      rwa [← carrier_inj, ← toSurreal_inj, coe_carrier_top, eq_comm])
+    (by simp [succ', coe_carrier_top])
 
 @[simp]
-theorem length_succ_of_ne_top (y : PartialSum x) (h : y ≠ ⊤) :
-    (succ y).length = y.length + 1 := by
+theorem length_succ_of_ne_top (y : PartialSum x) (h : y ≠ ⊤) : (succ y).length = y.length + 1 := by
   apply length_succ'_of_ne
   conv_lhs => rw [← coe_carrier_top x]
   rwa [ne_eq, toSurreal_inj, carrier_inj, eq_comm]
 
 @[simp]
-theorem term_succ_length (y : PartialSum x) :
-    (succ y).carrier.term y.length = (x - y.carrier).leadingTerm := by
+theorem term_succ_length (y : PartialSum x)
+    : (succ y).carrier.term y.length = (x - y.carrier).leadingTerm := by
   obtain rfl | hy := eq_top_or_lt_top y
   · rw [succ_top, coe_carrier_top, term_of_ge]
     · simp
@@ -1102,20 +1117,17 @@ variable {x y : Surreal}
 
 /-- The **Conway normal form** of a surreal number. -/
 @[coe]
-def toHahnSeries (x : Surreal) : SurrealHahnSeries :=
-  (⊤ : PartialSum x).carrier
+def toHahnSeries (x : Surreal) : SurrealHahnSeries := (⊤ : PartialSum x).carrier
 
 @[simp]
-theorem toSurreal_toHahnSeries (x : Surreal) : x.toHahnSeries = x :=
-  PartialSum.coe_carrier_top x
+theorem toSurreal_toHahnSeries (x : Surreal) : x.toHahnSeries = x := PartialSum.coe_carrier_top x
 
 @[simp]
-theorem PartialSum.carrier_top (x : Surreal) : (⊤ : PartialSum x).carrier = x.toHahnSeries :=
-  (rfl)
+theorem PartialSum.carrier_top (x : Surreal) : (⊤ : PartialSum x).carrier = x.toHahnSeries := (rfl)
 
 @[simp]
-theorem _root_.SurrealHahnSeries.toHahnSeries_toSurreal (x : SurrealHahnSeries) :
-    x.toSurreal.toHahnSeries = x := by
+theorem _root_.SurrealHahnSeries.toHahnSeries_toSurreal (x : SurrealHahnSeries)
+    : x.toSurreal.toHahnSeries = x := by
   apply SurrealHahnSeries.toSurreal_strictMono.injective
   rw [toSurreal_toHahnSeries]
 
@@ -1130,8 +1142,7 @@ def toHahnSeriesOrderIso : Surreal ≃o SurrealHahnSeries :=
     map_rel_iff' := SurrealHahnSeries.toSurreal_le_toSurreal_iff
   }
 
-theorem toHahnSeries_strictMono : StrictMono toHahnSeries :=
-  toHahnSeriesOrderIso.strictMono
+theorem toHahnSeries_strictMono : StrictMono toHahnSeries := toHahnSeriesOrderIso.strictMono
 
 @[simp, norm_cast]
 theorem toHahnSeries_lt_toHahnSeries_iff : toHahnSeries x < toHahnSeries y ↔ x < y :=
@@ -1145,17 +1156,17 @@ theorem toHahnSeries_le_toHahnSeries_iff : toHahnSeries x ≤ toHahnSeries y ↔
 theorem toHahnSeries_inj : toHahnSeries x = toHahnSeries y ↔ x = y :=
   toHahnSeries_strictMono.injective.eq_iff
 
-theorem toHahnSeries_eq {x : Surreal} {y : SurrealHahnSeries}
-    (h : y.toSurreal = x) : x.toHahnSeries = y := by
+theorem toHahnSeries_eq {x : Surreal} {y : SurrealHahnSeries} (h : y.toSurreal = x)
+    : x.toHahnSeries = y := by
   rw [← h, y.toHahnSeries_toSurreal]
 
-theorem _root_.SurrealHahnSeries.toSurreal_eq {x : SurrealHahnSeries} {y : Surreal}
-    (h : y.toHahnSeries = x) : x.toSurreal = y := by
+theorem _root_.SurrealHahnSeries.toSurreal_eq
+    {x : SurrealHahnSeries} {y : Surreal} (h : y.toHahnSeries = x)
+    : x.toSurreal = y := by
   rw [← h, y.toSurreal_toHahnSeries]
 
 @[simp, norm_cast]
-theorem toHahnSeries_realCast (r : ℝ) : toHahnSeries r = .single 0 r :=
-  toHahnSeries_eq (by simp)
+theorem toHahnSeries_realCast (r : ℝ) : toHahnSeries r = .single 0 r := toHahnSeries_eq (by simp)
 
 @[simp, norm_cast]
 theorem toHahnSeries_ratCast (q : ℚ) : toHahnSeries q = .single 0 q :=
@@ -1170,16 +1181,14 @@ theorem toHahnSeries_natCast (n : ℕ) : toHahnSeries n = .single 0 n :=
   mod_cast toHahnSeries_realCast n
 
 @[simp, norm_cast]
-theorem toHahnSeries_zero : toHahnSeries 0 = 0 := by
-  simpa using toHahnSeries_natCast 0
+theorem toHahnSeries_zero : toHahnSeries 0 = 0 := by simpa using toHahnSeries_natCast 0
 
 @[simp]
 theorem toHahnSeries_wpow (x : Surreal) : toHahnSeries (ω^ x) = .single x 1 :=
   toHahnSeries_eq (by simp)
 
 @[simp, norm_cast]
-theorem toHahnSeries_one : toHahnSeries 1 = 1 := by
-  simpa using toHahnSeries_wpow 0
+theorem toHahnSeries_one : toHahnSeries 1 = 1 := by simpa using toHahnSeries_wpow 0
 
 @[simp, norm_cast]
 theorem toHahnSeries_eq_zero {x : Surreal} : toHahnSeries x = 0 ↔ x = 0 := by

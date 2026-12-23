@@ -21,7 +21,7 @@ open Set
 namespace Surreal
 variable {x y : Surreal}
 
-/-! ### Characterization -/
+/-! ## Characterization -/
 
 theorem IsOmnific.support_subset (h : IsOmnific x) : support x ⊆ Ici 0 := by
   simpa using support_subset_of_round_eq h
@@ -50,12 +50,12 @@ theorem IsOmnific.trunc_add_coeff_eq (h : IsOmnific x) : x.trunc 0 + x.coeff 0 =
 theorem IsOmnific.infPart_eq_zero (h : IsOmnific x) : infPart x = 0 := by
   rw [infPart, sub_sub, h.trunc_add_coeff_eq, sub_self]
 
-theorem IsOmnific.coeff_zero_mem_range_intCast (h : IsOmnific x) :
-    x.coeff 0 ∈ range ((↑) : ℤ → _) := by
+theorem IsOmnific.coeff_zero_mem_range_intCast (h : IsOmnific x)
+    : x.coeff 0 ∈ range ((↑) : ℤ → _) := by
   rwa [← isOmnific_realCast_iff, ← isOmnific_add_iff_right (.trunc_zero x), h.trunc_add_coeff_eq]
 
-theorem isOmnific_iff_subset_and_mem_range :
-    IsOmnific x ↔ support x ⊆ Ici 0 ∧ x.coeff 0 ∈ range ((↑) : ℤ → _) where
+theorem isOmnific_iff_subset_and_mem_range
+    : IsOmnific x ↔ support x ⊆ Ici 0 ∧ x.coeff 0 ∈ range ((↑) : ℤ → _) where
   mp hx := ⟨hx.support_subset, hx.coeff_zero_mem_range_intCast⟩
   mpr := by
     intro ⟨hx, ⟨n, hn⟩⟩
@@ -72,7 +72,7 @@ theorem isOmnific_wpow_iff : IsOmnific (ω^ x) ↔ 0 ≤ x := by
   rw [isOmnific_iff_subset_and_mem_range]
   aesop
 
-/-! ### Floor and ceiling -/
+/-! ## Floor and ceiling -/
 
 open scoped Classical in
 /-- `⌊x⌋ₛ` is the greatest omnific integer `n` such that `n ≤ x`. -/
@@ -81,25 +81,26 @@ def floor (x : Surreal) : Omnific :=
   let n := Omnific.mk n' <| (IsOmnific.trunc_zero x).add (.intCast _)
   if x < n' then n - 1 else n
 
-@[inherit_doc] notation "⌊" x "⌋ₛ" => Surreal.floor x
+@[inherit_doc]
+notation "⌊" x "⌋ₛ" => Surreal.floor x
 
 @[simp]
 theorem trunc_floor_zero (x : Surreal) : trunc ⌊x⌋ₛ 0 = x.trunc 0 := by
-  rw [floor]
+  dsimp [floor]
   split_ifs <;> simp
 
 theorem coeff_floor_of_pos (x : Surreal) {i : Surreal} (hi : 0 < i) : coeff ⌊x⌋ₛ i = coeff x i := by
   rw [← coeff_trunc_of_lt hi, trunc_floor_zero, coeff_trunc_of_lt hi]
 
 theorem coeff_floor_zero_le (x : Surreal) : coeff ⌊x⌋ₛ 0 ≤ x.coeff 0 := by
-  rw [floor]
+  dsimp [floor]
   split_ifs with h
   · simpa using (Int.floor_le _).trans (lt_add_one _).le
   · simpa using Int.floor_le _
 
 @[simp]
 theorem floor_le (x : Surreal) : ⌊x⌋ₛ ≤ x := by
-  rw [floor]
+  dsimp [floor]
   split_ifs with h
   · apply le_of_lt
     rw [Omnific.coe_sub, Omnific.coe_mk, Omnific.coe_one, lt_iff_coeff]
@@ -110,7 +111,7 @@ theorem floor_le (x : Surreal) : ⌊x⌋ₛ ≤ x := by
 
 @[simp]
 theorem lt_floor_add_one (x : Surreal) : x < ⌊x⌋ₛ + 1 := by
-  rw [floor]
+  dsimp [floor]
   split_ifs with h
   · simpa
   · rw [not_lt] at h
@@ -125,9 +126,9 @@ theorem lt_floor_add_one (x : Surreal) : x < ⌊x⌋ₛ + 1 := by
         rw [add_assoc, ← sub_lt_iff_lt_add', ← sub_lt_sub_iff_right, ← infPart,
           ← Real.toSurreal_one, ← Real.toSurreal_intCast, ← Real.toSurreal_add,
           ← Real.toSurreal_sub]
-        have H : 0 < (↑⌊x.coeff 0⌋ + 1 - x.coeff 0 : ℝ) := by simp
+        have H : 0 < (↑ ⌊x.coeff 0⌋ + 1 - x.coeff 0 : ℝ) := by simp
         apply ArchimedeanClass.lt_of_mk_lt_mk_of_nonneg
-        · rw [ArchimedeanClass.mk_realCast H.ne']
+        · rw [Surreal.mk_realCast H.ne']
           exact archimedeanClassMk_infPart_pos _
         · rw [Real.toSurreal_nonneg_iff]
           exact H.le
@@ -146,12 +147,10 @@ theorem gc_coe_floor : GaloisConnection Omnific.coe floor := by
     exact ((lt_floor_add_one _).trans_le h).not_ge
 
 @[simp]
-theorem le_floor {n : Omnific} {x : Surreal} : n ≤ ⌊x⌋ₛ ↔ n ≤ x :=
-  gc_coe_floor.le_iff_le.symm
+theorem le_floor {n : Omnific} {x : Surreal} : n ≤ ⌊x⌋ₛ ↔ n ≤ x := gc_coe_floor.le_iff_le.symm
 
 @[simp]
-theorem floor_lt {n : Omnific} {x : Surreal} : ⌊x⌋ₛ < n ↔ x < n :=
-  gc_coe_floor.lt_iff_lt.symm
+theorem floor_lt {n : Omnific} {x : Surreal} : ⌊x⌋ₛ < n ↔ x < n := gc_coe_floor.lt_iff_lt.symm
 
 @[simp]
 theorem floor_coe (n : Omnific) : ⌊n⌋ₛ = n := by
@@ -161,27 +160,34 @@ theorem floor_coe (n : Omnific) : ⌊n⌋ₛ = n := by
 
 @[simp]
 theorem floor_realCast (r : ℝ) : ⌊r⌋ₛ = ⌊r⌋ := by
-  rw [floor]
+  dsimp [floor]
   split_ifs with h
   · contrapose! h
     simpa using mod_cast Int.floor_le r
   · ext
     simp
 
-@[simp] theorem floor_ratCast (q : ℚ) : ⌊q⌋ₛ = ⌊q⌋ := mod_cast floor_realCast q
-@[simp] theorem floor_intCast (n : ℤ) : ⌊n⌋ₛ = n := by simpa using floor_coe n
-@[simp] theorem floor_natCast (n : ℕ) : ⌊n⌋ₛ = n := by simpa using floor_coe n
-@[simp] theorem floor_zero : ⌊0⌋ₛ = 0 := by simpa using floor_coe 0
-@[simp] theorem floor_one : ⌊1⌋ₛ = 1 := by simpa using floor_coe 1
+@[simp]
+theorem floor_ratCast (q : ℚ) : ⌊q⌋ₛ = ⌊q⌋ := mod_cast floor_realCast q
+@[simp]
+theorem floor_intCast (n : ℤ) : ⌊n⌋ₛ = n := by simpa using floor_coe n
+@[simp]
+theorem floor_natCast (n : ℕ) : ⌊n⌋ₛ = n := by simpa using floor_coe n
+@[simp]
+theorem floor_zero : ⌊0⌋ₛ = 0 := by simpa using floor_coe 0
+@[simp]
+theorem floor_one : ⌊1⌋ₛ = 1 := by simpa using floor_coe 1
 
 /-- `⌈x⌉ₛ` is the smallest omnific integer `n` such that `x ≤ n`. -/
-def ceil (x : Surreal) : Omnific :=
-  -⌊-x⌋ₛ
+def ceil (x : Surreal) : Omnific := - ⌊-x⌋ₛ
 
-@[inherit_doc] notation "⌈" x "⌉ₛ" => Surreal.ceil x
+@[inherit_doc]
+notation "⌈" x "⌉ₛ" => Surreal.ceil x
 
-@[simp] theorem ceil_neg (x : Surreal) : ⌈-x⌉ₛ = -⌊x⌋ₛ := by simp [ceil]
-@[simp] theorem floor_neg (x : Surreal) : ⌊-x⌋ₛ = -⌈x⌉ₛ := by simp [ceil]
+@[simp]
+theorem ceil_neg (x : Surreal) : ⌈-x⌉ₛ = - ⌊x⌋ₛ := by simp [ceil]
+@[simp]
+theorem floor_neg (x : Surreal) : ⌊-x⌋ₛ = - ⌈x⌉ₛ := by simp [ceil]
 
 @[simp]
 theorem trunc_ceil_zero (x : Surreal) : trunc ⌈x⌉ₛ 0 = x.trunc 0 := by
@@ -209,26 +215,27 @@ theorem gc_ceil_coe : GaloisConnection ceil Omnific.coe := by
   rw [ceil, neg_le, le_floor, Omnific.coe_neg, neg_le_neg_iff]
 
 @[simp]
-theorem ceil_le {n : Omnific} {x : Surreal} : ⌈x⌉ₛ ≤ n ↔ x ≤ n :=
-  gc_ceil_coe.le_iff_le
+theorem ceil_le {n : Omnific} {x : Surreal} : ⌈x⌉ₛ ≤ n ↔ x ≤ n := gc_ceil_coe.le_iff_le
 
 @[simp]
-theorem lt_ceil {n : Omnific} {x : Surreal} : n < ⌈x⌉ₛ ↔ n < x :=
-  gc_ceil_coe.lt_iff_lt
+theorem lt_ceil {n : Omnific} {x : Surreal} : n < ⌈x⌉ₛ ↔ n < x := gc_ceil_coe.lt_iff_lt
 
 @[simp]
-theorem ceil_coe (n : Omnific) : ⌈n⌉ₛ = n := by
-  simpa using floor_coe (-n)
+theorem ceil_coe (n : Omnific) : ⌈n⌉ₛ = n := by simpa using floor_coe (-n)
 
 @[simp]
-theorem ceil_realCast (r : ℝ) : ⌈r⌉ₛ = ⌈r⌉ := by
-  simpa [Int.floor_neg] using floor_realCast (-r)
+theorem ceil_realCast (r : ℝ) : ⌈r⌉ₛ = ⌈r⌉ := by simpa [Int.floor_neg] using floor_realCast (-r)
 
-@[simp] theorem ceil_ratCast (q : ℚ) : ⌈q⌉ₛ = ⌈q⌉ := mod_cast ceil_realCast q
-@[simp] theorem ceil_intCast (n : ℤ) : ⌈n⌉ₛ = n := by simpa using ceil_coe n
-@[simp] theorem ceil_natCast (n : ℕ) : ⌈n⌉ₛ = n := by simpa using ceil_coe n
-@[simp] theorem ceil_zero : ⌈0⌉ₛ = 0 := by simpa using ceil_coe 0
-@[simp] theorem ceil_one : ⌈1⌉ₛ = 1 := by simpa using ceil_coe 1
+@[simp]
+theorem ceil_ratCast (q : ℚ) : ⌈q⌉ₛ = ⌈q⌉ := mod_cast ceil_realCast q
+@[simp]
+theorem ceil_intCast (n : ℤ) : ⌈n⌉ₛ = n := by simpa using ceil_coe n
+@[simp]
+theorem ceil_natCast (n : ℕ) : ⌈n⌉ₛ = n := by simpa using ceil_coe n
+@[simp]
+theorem ceil_zero : ⌈0⌉ₛ = 0 := by simpa using ceil_coe 0
+@[simp]
+theorem ceil_one : ⌈1⌉ₛ = 1 := by simpa using ceil_coe 1
 
 theorem IsOmnific.round_one (x : Surreal) : IsOmnific (x.round 1) := by
   by_contra hx
@@ -254,17 +261,16 @@ theorem IsOmnific.round_one (x : Surreal) : IsOmnific (x.round 1) := by
     · apply (sub_lt_round zero_lt_one).trans_le'
       simp
 
-/-! ### Residue map -/
+/-! ## Residue map -/
 
 /-- Auxiliary declaration for `Omnific.residue`. -/
-private def residueFun (x : Omnific) : ℤ :=
-  x.prop.coeff_zero_mem_range_intCast.choose
+private def residueFun (x : Omnific) : ℤ := x.prop.coeff_zero_mem_range_intCast.choose
 
 private theorem intCast_residueFun (x : Omnific) : residueFun x = x.coe.coeff 0 :=
   Classical.choose_spec x.prop.coeff_zero_mem_range_intCast
 
-theorem IsOmnific.coeff_mul_zero {x y : Surreal} (hx : IsOmnific x) (hy : IsOmnific y) :
-    (x * y).coeff 0 = x.coeff 0 * y.coeff 0 := by
+theorem IsOmnific.coeff_mul_zero {x y : Surreal} (hx : IsOmnific x) (hy : IsOmnific y)
+    : (x * y).coeff 0 = x.coeff 0 * y.coeff 0 := by
   conv_lhs => rw [← zero_add 0]
   apply coeff_mul_add_of_support_subset_Ici hx.support_subset hy.support_subset
 

@@ -6,7 +6,6 @@ Authors: Violeta Hernández Palacios, Daniel Weber
 module
 
 public import CombinatorialGames.Nimber.SimplestExtension.Basic
-public import Mathlib.Order.OrdContinuous
 public import Mathlib.SetTheory.Cardinal.Cofinality.Club
 
 import Mathlib.Algebra.Field.ZMod
@@ -26,7 +25,7 @@ universe u
 
 public section
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 section
 variable {R : Type*}
@@ -44,14 +43,13 @@ theorem Subfield.toSubring_eq_top [Field R] {H : Subfield R} : H.toSubring = ⊤
   rw [← SetLike.coe_set_eq, Subfield.coe_toSubring]; simp
 
 @[simp]
-theorem Subfield.coe_bot [DivisionRing R] :
-    (⊥ : Subfield R) = Set.range ((↑) : ℚ → R) := by
+theorem Subfield.coe_bot [DivisionRing R] : (⊥ : Subfield R) = Set.range ((↑) : ℚ → R) := by
   obtain _ | ⟨p, _, _⟩ := CharP.exists' R
   · change _ = (RingHom.fieldRange (Rat.castHom R) : Set R)
     refine congrArg SetLike.coe (le_antisymm bot_le ?_)
     rw [← Subfield.fieldRange_subtype (⊥ : Subfield R),
-      Subsingleton.elim (Rat.castHom R) ((⊥ : Subfield R).subtype.comp
-      (Rat.castHom (⊥ : Subfield R))),
+      Subsingleton.elim (Rat.castHom R)
+        ((⊥ : Subfield R).subtype.comp (Rat.castHom (⊥ : Subfield R))),
       RingHom.fieldRange_eq_map, RingHom.fieldRange_eq_map, ← Subfield.map_map]
     exact (Subfield.gc_map_comap _).monotone_l le_top
   · trans (RingHom.fieldRange (ZMod.castHom (dvd_refl p) R) : Set R)
@@ -77,23 +75,26 @@ theorem Subfield.coe_bot [DivisionRing R] :
         · apply intCast_mem
         · apply natCast_mem
 
-instance Subfield.small_closure (s : Set R) [DivisionRing R] [Small.{u} s] :
-    Small.{u} (Subfield.closure s) := by
+instance Subfield.small_closure (s : Set R) [DivisionRing R] [Small.{u} s]
+    : Small.{u} (Subfield.closure s) := by
   rw [Cardinal.small_iff_lift_mk_lt_univ] at *
   apply (Cardinal.lift_le.2 (Subfield.cardinalMk_closure_le_max s)).trans_lt
   simpa
 
-instance Subfield.small_closure' (s : Set R) [DivisionRing R] [Small.{u} s] :
-    Small.{u} (Subfield.closure s : Set R) :=
+instance Subfield.small_closure' (s : Set R) [DivisionRing R] [Small.{u} s]
+    : Small.{u} (Subfield.closure s : Set R) :=
   Subfield.small_closure s
 
-/-- The intended use of this theorem is for `c` some kind of closure operator, e.g. the smallest
-element in the set that's `≥` than the input. -/
-theorem IsClub.exists_between_closure {α : Type*}
-    [LinearOrder α] [WellFoundedLT α] [NoMaxOrder α] [SuccOrder α]
-    {s : Set α} (hs : IsClub s) {x : α} (hx : ∃ y ∈ s, y ≤ x)
-    {c : α → α} (hc : ∀ x, x ≤ c x) (hc' : ∀ x, c x ∈ s) :
-    ∃ l ∈ s, l ≤ x ∧ x < c (Order.succ l) := by
+/--
+The intended use of this theorem is for `c` some kind of closure operator, e.g. the smallest
+element in the set that's `≥` than the input.
+-/
+theorem IsClub.exists_between_closure
+    {α : Type*} [LinearOrder α] [WellFoundedLT α] [NoMaxOrder α] [SuccOrder α]
+    {s : Set α} (hs : IsClub s)
+    {x : α} (hx : ∃ y ∈ s, y ≤ x)
+    {c : α → α} (hc : ∀ x, x ≤ c x) (hc' : ∀ x, c x ∈ s)
+    : ∃ l ∈ s, l ≤ x ∧ x < c (Order.succ l) := by
   obtain ⟨l, hl, r, hr, hlx, hxu, H⟩ := hs.exists_between hx
   exact ⟨l, hl, hlx, hxu.trans_le (H _ (hc' (Order.succ l)) (Order.succ_le_iff.1 (hc _)))⟩
 
@@ -104,10 +105,9 @@ noncomputable section
 namespace Nimber
 open Set
 
-instance : IsRegularCardinalOrder Nimber :=
-  inferInstanceAs (IsRegularCardinalOrder Ordinal)
+instance : IsRegularCardinalOrder Nimber := inferInstanceAs (IsRegularCardinalOrder Ordinal)
 
-/-! ### Groups -/
+/-! ## Groups -/
 
 section AddSubgroup
 open AddSubgroup
@@ -121,8 +121,8 @@ theorem isGroup_sInf_compl (s : AddSubgroup Nimber) (hs : s ≠ ⊤) : IsGroup (
   · simpa using notMem_of_lt_csInf' hy
   · simpa using notMem_of_lt_csInf' hz
 
-theorem isLowerSet_addSubgroupClosure {s : Set Nimber} (hs : IsLowerSet s) :
-    IsLowerSet (closure s : Set Nimber) := by
+theorem isLowerSet_addSubgroupClosure {s : Set Nimber} (hs : IsLowerSet s)
+    : IsLowerSet (closure s : Set Nimber) := by
   intro a b h ha
   by_contra hb
   have hx := isGroup_sInf_compl (closure s) (by contrapose hb; simp [hb])
@@ -137,8 +137,8 @@ instance small_addSubgroupClosure (s : Set Nimber) [Small.{u} s] : Small.{u} (cl
   change closure s ≤ (Subfield.closure s).toAddSubgroup
   simp
 
-theorem addSubgroupClosure_Iio_eq_Iio (x : Nimber) :
-    ∃ y, (closure (Iio x) : Set Nimber) = Iio y := by
+theorem addSubgroupClosure_Iio_eq_Iio (x : Nimber)
+    : ∃ y, (closure (Iio x) : Set Nimber) = Iio y := by
   refine (isLowerSet_addSubgroupClosure (.Iio x)).eq_univ_or_Iio.resolve_left fun hx ↦ ?_
   have H : Small (_ : Set _) := small_addSubgroupClosure (Iio x)
   rw [hx, small_univ_iff] at H
@@ -148,8 +148,8 @@ theorem addSubgroupClosure_Iio_eq_Iio (x : Nimber) :
 def groupClosure (x : Nimber) : Nimber := Classical.choose (addSubgroupClosure_Iio_eq_Iio x)
 
 @[simp]
-theorem coe_addSubgroupClosure_Iio (x : Nimber) :
-    (closure (Iio x) : Set Nimber) = Iio (groupClosure x) :=
+theorem coe_addSubgroupClosure_Iio (x : Nimber)
+    : (closure (Iio x) : Set Nimber) = Iio (groupClosure x) :=
   Classical.choose_spec (addSubgroupClosure_Iio_eq_Iio x)
 
 @[simp]
@@ -168,8 +168,8 @@ protected theorem IsGroup.groupClosure (x : Nimber) : IsGroup (groupClosure x) w
     simp_rw [← mem_addSubgroupClosure_Iio]
     exact AddSubgroup.add_mem _
 
-theorem IsGroup.groupClosure_le_iff {x y : Nimber} (h : IsGroup x) :
-    y.groupClosure ≤ x ↔ y ≤ x where
+theorem IsGroup.groupClosure_le_iff {x y : Nimber} (h : IsGroup x)
+    : y.groupClosure ≤ x ↔ y ≤ x where
   mp := le_trans (le_groupClosure y)
   mpr hyx := by
     rw [← not_lt, ← mem_addSubgroupClosure_Iio]
@@ -177,8 +177,7 @@ theorem IsGroup.groupClosure_le_iff {x y : Nimber} (h : IsGroup x) :
     have := h.closure_Iio ▸ closure_mono (Iio_subset_Iio hyx) hx
     simpa
 
-theorem IsGroup.lt_groupClosure_iff {x y : Nimber} (h : IsGroup x) :
-    x < y.groupClosure ↔ x < y :=
+theorem IsGroup.lt_groupClosure_iff {x y : Nimber} (h : IsGroup x) : x < y.groupClosure ↔ x < y :=
   le_iff_le_iff_lt_iff_lt.1 h.groupClosure_le_iff
 
 @[simp]
@@ -197,7 +196,7 @@ theorem leftOrdContinuous_groupClosure : LeftOrdContinuous groupClosure := by
   have hbdd := groupClosure_monotone.map_bddAbove hs.bddAbove
   have Hs := IsGroup.sSup (by simp) (by simpa) hbdd
   refine ⟨groupClosure_monotone.mem_upperBounds_image hs.1, fun y hy ↦ (csSup_le' hy).trans' ?_⟩
-  rw [Hs.groupClosure_le_iff, ← hs.csSup_eq hs₀]
+  rw [Hs.groupClosure_le_iff, ← hs.sSup_eq]
   exact csSup_le' fun z hz ↦ (le_groupClosure _).trans <| le_csSup hbdd (mem_image_of_mem _ hz)
 
 @[simp]
@@ -205,17 +204,15 @@ theorem groupClosure_zero : groupClosure 0 = 1 := by
   rw [← Iio_inj, ← coe_addSubgroupClosure_Iio]
   simp
 
-theorem groupClosure_one : groupClosure 1 = 1 :=
-  IsGroup.one.groupClosure_eq
+theorem groupClosure_one : groupClosure 1 = 1 := IsGroup.one.groupClosure_eq
 
-theorem groupClosure_two : groupClosure (∗2) = ∗2 :=
-  IsGroup.two.groupClosure_eq
+theorem groupClosure_two : groupClosure (∗2) = ∗2 := IsGroup.two.groupClosure_eq
 
 theorem groupClosure.two_opow (x : Ordinal) : groupClosure (∗(2 ^ x)) = ∗(2 ^ x) :=
   (IsGroup.two_opow x).groupClosure_eq
 
-theorem groupClosure_of_not_isGroup {x : Nimber} (h : ¬ IsGroup x) (hx₀ : x ≠ 0) :
-    groupClosure x = ∗(2 ^ (Ordinal.log 2 x.val + 1)) := by
+theorem groupClosure_of_not_isGroup {x : Nimber} (h : ¬ IsGroup x) (hx₀ : x ≠ 0)
+    : groupClosure x = ∗(2 ^ (Ordinal.log 2 x.val + 1)) := by
   rw [← val_ne_zero] at hx₀
   apply le_antisymm
   · rw [(IsGroup.two_opow _).groupClosure_le_iff, ← val_le_iff]
@@ -233,32 +230,32 @@ theorem groupClosure_of_not_isGroup {x : Nimber} (h : ¬ IsGroup x) (hx₀ : x �
 theorem isClub_ofPred_isGroup : IsClub (ofPred IsGroup) where
   isCofinal a := ⟨_, .groupClosure _, le_groupClosure a⟩
   dirSupClosed s hs hs₀ _ a ha := by
-    rw [← ha.csSup_eq hs₀]
+    rw [← ha.sSup_eq]
     exact IsGroup.sSup hs hs₀ ha.bddAbove
 
 private theorem exists_isGroup_le {x : Nimber} (hx : x ≠ 0) : ∃ y, IsGroup y ∧ y ≤ x :=
   ⟨1, by simpa⟩
 
-theorem exists_isGroup_between {x : Nimber} (hx : x ≠ 0) :
-    ∃ l, IsGroup l ∧ ∃ u, IsGroup u ∧ l ≤ x ∧ x < u ∧ ∀ z, IsGroup z → l < z → u ≤ z :=
+theorem exists_isGroup_between {x : Nimber} (hx : x ≠ 0)
+    : ∃ l, IsGroup l ∧ ∃ u, IsGroup u ∧ l ≤ x ∧ x < u ∧ ∀ z, IsGroup z → l < z → u ≤ z :=
   isClub_ofPred_isGroup.exists_between (exists_isGroup_le hx)
 
-theorem exists_isGroup_between' {x : Nimber} (hx : x ≠ 0) :
-    ∃ l, IsGroup l ∧ l ≤ x ∧ x < groupClosure (Order.succ l) :=
-  isClub_ofPred_isGroup.exists_between_closure (exists_isGroup_le hx)
-    le_groupClosure IsGroup.groupClosure
+theorem exists_isGroup_between' {x : Nimber} (hx : x ≠ 0)
+    : ∃ l, IsGroup l ∧ l ≤ x ∧ x < groupClosure (Order.succ l) :=
+  isClub_ofPred_isGroup.exists_between_closure (exists_isGroup_le hx) le_groupClosure
+    IsGroup.groupClosure
 
 /-- The normal enumerator function for groups. (This is equal to `∗(2 ^ x)`.) -/
 def enumGroup : Ordinal ↪o Nimber :=
   .ofStrictMono (fun x ↦ Order.enum _ isClub_ofPred_isGroup.isCofinal (of x)) fun _ ↦ by simp
 
-theorem enumGroup_def (x : Ordinal) :
-    enumGroup x = Order.enum _ isClub_ofPred_isGroup.isCofinal (of x) :=
+theorem enumGroup_def (x : Ordinal)
+    : enumGroup x = Order.enum _ isClub_ofPred_isGroup.isCofinal (of x) :=
   (rfl)
 
-theorem enumGroup_def' (x : Ordinal) :
-    enumGroup x = of (Order.enum {x | IsGroup (∗x)}
-      (by exact isClub_ofPred_isGroup.isCofinal) x) :=
+theorem enumGroup_def' (x : Ordinal)
+    : enumGroup x
+      = of (Order.enum {x | IsGroup (∗x)} (by exact isClub_ofPred_isGroup.isCofinal) x) :=
   (rfl)
 
 @[simp]
@@ -274,14 +271,12 @@ alias ⟨_, IsGroup.mem_range_enumGroup⟩ := mem_range_enumGroup_iff
 theorem IsGroup.enumGroup (x : Ordinal) : IsGroup (enumGroup x) :=
   mem_range_enumGroup_iff.1 ⟨x, rfl⟩
 
-theorem isNormal_enumGroup : Order.IsNormal enumGroup :=
-  isClub_ofPred_isGroup.isNormal_enum
+theorem isNormal_enumGroup : Order.IsNormal enumGroup := isClub_ofPred_isGroup.isNormal_enum
 
-theorem of_le_enumGroup (x : Ordinal) : ∗x ≤ enumGroup x :=
-  isNormal_enumGroup.strictMono.le_apply
+theorem of_le_enumGroup (x : Ordinal) : ∗x ≤ enumGroup x := isNormal_enumGroup.strictMono.le_apply
 
-theorem enumGroup_add_one (x : Ordinal) :
-    enumGroup (x + 1) = groupClosure (Order.succ (enumGroup x)) := by
+theorem enumGroup_add_one (x : Ordinal)
+    : enumGroup (x + 1) = groupClosure (Order.succ (enumGroup x)) := by
   apply le_antisymm
   · rw [enumGroup_def, ← succ_of]
     apply Order.enum_succ_le_of_lt (IsGroup.groupClosure _)
@@ -299,19 +294,16 @@ theorem enumGroup_eq_two_opow (x : Ordinal) : enumGroup x = ∗(2 ^ x) := by
     rwa [Ordinal.opow_lt_opow_iff_right one_lt_two]
 
 @[simp]
-theorem enumGroup_zero : enumGroup 0 = 1 := by
-  simp [enumGroup_eq_two_opow]
+theorem enumGroup_zero : enumGroup 0 = 1 := by simp [enumGroup_eq_two_opow]
 
 @[simp]
-theorem enumGroup_one : enumGroup 1 = ∗2 := by
-  simp [enumGroup_eq_two_opow]
+theorem enumGroup_one : enumGroup 1 = ∗2 := by simp [enumGroup_eq_two_opow]
 
-theorem enumGroup_natCast (n : ℕ) : enumGroup n = ∗(2 ^ n) := by
-  simp [enumGroup_eq_two_opow]
+theorem enumGroup_natCast (n : ℕ) : enumGroup n = ∗(2 ^ n) := by simp [enumGroup_eq_two_opow]
 
 end AddSubgroup
 
-/-! ### Rings -/
+/-! ## Rings -/
 
 section Subring
 open Subring
@@ -321,14 +313,13 @@ theorem isRing_sInf_compl (s : Subring Nimber) (hs : s ≠ ⊤) : IsRing (sInf s
   have hI := csInf_mem hsn
   by_contra hs'
   have ⟨y, hy, z, hz, hyz⟩ :=
-    (isGroup_sInf_compl s.toAddSubgroup (by simpa)).exists_mul_of_not_isRing hs'
-    fun _ ↦ by simp_all
+    (isGroup_sInf_compl s.toAddSubgroup (by simpa)).exists_mul_of_not_isRing hs' fun _ ↦ by simp_all
   apply (hyz ▸ hI) (mul_mem ..)
   · simpa using notMem_of_lt_csInf' hy
   · simpa using notMem_of_lt_csInf' hz
 
-theorem isLowerSet_subringClosure {s : Set Nimber} (hs : IsLowerSet s) :
-    IsLowerSet (closure s : Set Nimber) := by
+theorem isLowerSet_subringClosure {s : Set Nimber} (hs : IsLowerSet s)
+    : IsLowerSet (closure s : Set Nimber) := by
   intro a b h ha
   by_contra hb
   have hx := isRing_sInf_compl (closure s) (by contrapose hb; simp [hb])
@@ -353,8 +344,8 @@ theorem subringClosure_Iio_eq_Iio (x : Nimber) : ∃ y, (closure (Iio x) : Set N
 def ringClosure (x : Nimber) : Nimber := Classical.choose (subringClosure_Iio_eq_Iio x)
 
 @[simp]
-theorem coe_subringClosure_Iio (x : Nimber) :
-    (closure (Iio x) : Set Nimber) = Iio (ringClosure x) :=
+theorem coe_subringClosure_Iio (x : Nimber)
+    : (closure (Iio x) : Set Nimber) = Iio (ringClosure x) :=
   Classical.choose_spec (subringClosure_Iio_eq_Iio x)
 
 @[simp]
@@ -377,8 +368,7 @@ protected theorem IsRing.ringClosure (x : Nimber) : IsRing (ringClosure x) where
     simp_rw [← mem_subringClosure_Iio]
     exact Subring.mul_mem _
 
-theorem IsRing.ringClosure_le_iff {x y : Nimber} (h : IsRing x) :
-    y.ringClosure ≤ x ↔ y ≤ x where
+theorem IsRing.ringClosure_le_iff {x y : Nimber} (h : IsRing x) : y.ringClosure ≤ x ↔ y ≤ x where
   mp := le_trans (le_ringClosure y)
   mpr hyx := by
     rw [← not_lt, ← mem_subringClosure_Iio]
@@ -386,8 +376,7 @@ theorem IsRing.ringClosure_le_iff {x y : Nimber} (h : IsRing x) :
     have := h.closure_Iio ▸ closure_mono (Iio_subset_Iio hyx) hx
     simpa
 
-theorem IsRing.lt_ringClosure_iff {x y : Nimber} (h : IsRing x) :
-    x < y.ringClosure ↔ x < y :=
+theorem IsRing.lt_ringClosure_iff {x y : Nimber} (h : IsRing x) : x < y.ringClosure ↔ x < y :=
   le_iff_le_iff_lt_iff_lt.1 h.ringClosure_le_iff
 
 @[simp]
@@ -406,7 +395,7 @@ theorem leftOrdContinuous_ringClosure : LeftOrdContinuous ringClosure := by
   have hbdd := ringClosure_monotone.map_bddAbove hs.bddAbove
   have Hs := IsRing.sSup (by simp) (by simpa) hbdd
   refine ⟨ringClosure_monotone.mem_upperBounds_image hs.1, fun y hy ↦ (csSup_le' hy).trans' ?_⟩
-  rw [Hs.ringClosure_le_iff, ← hs.csSup_eq hs₀]
+  rw [Hs.ringClosure_le_iff, ← hs.sSup_eq]
   exact csSup_le' fun z hz ↦ (le_ringClosure _).trans <| le_csSup hbdd (mem_image_of_mem _ hz)
 
 @[simp]
@@ -422,8 +411,7 @@ theorem ringClosure_one : ringClosure 1 = ∗2 := by
   · rw [← ringClosure_zero]
     exact ringClosure_monotone zero_le_one
 
-theorem ringClosure_two : ringClosure (∗2) = ∗2 :=
-  IsRing.two.ringClosure_eq
+theorem ringClosure_two : ringClosure (∗2) = ∗2 := IsRing.two.ringClosure_eq
 
 @[simp]
 theorem groupClosure_le_ringClosure (x : Nimber) : groupClosure x ≤ ringClosure x := by
@@ -440,32 +428,31 @@ theorem ringClosure_groupClosure (x : Nimber) : ringClosure (groupClosure x) = r
 theorem isClub_ofPred_isRing : IsClub (ofPred IsRing) where
   isCofinal a := ⟨_, .ringClosure _, le_ringClosure a⟩
   dirSupClosed s hs hs₀ _ a ha := by
-    rw [← ha.csSup_eq hs₀]
+    rw [← ha.sSup_eq]
     exact IsRing.sSup hs hs₀ ha.bddAbove
 
 private theorem exists_isRing_le {x : Nimber} (hx : 1 < x) : ∃ y, IsRing y ∧ y ≤ x :=
   ⟨∗2, IsRing.two, by rwa [← succ_one, Order.succ_le_iff]⟩
 
-theorem exists_isRing_between {x : Nimber} (hx : 1 < x) :
-    ∃ l, IsRing l ∧ ∃ u, IsRing u ∧ l ≤ x ∧ x < u ∧ ∀ z, IsRing z → l < z → u ≤ z :=
+theorem exists_isRing_between {x : Nimber} (hx : 1 < x)
+    : ∃ l, IsRing l ∧ ∃ u, IsRing u ∧ l ≤ x ∧ x < u ∧ ∀ z, IsRing z → l < z → u ≤ z :=
   isClub_ofPred_isRing.exists_between (exists_isRing_le hx)
 
-theorem exists_isRing_between' {x : Nimber} (hx : 1 < x) :
-    ∃ l, IsRing l ∧ l ≤ x ∧ x < ringClosure (Order.succ l) :=
-  isClub_ofPred_isRing.exists_between_closure (exists_isRing_le hx)
-    le_ringClosure IsRing.ringClosure
+theorem exists_isRing_between' {x : Nimber} (hx : 1 < x)
+    : ∃ l, IsRing l ∧ l ≤ x ∧ x < ringClosure (Order.succ l) :=
+  isClub_ofPred_isRing.exists_between_closure (exists_isRing_le hx) le_ringClosure
+    IsRing.ringClosure
 
 /-- The normal enumerator function for rings. -/
 def enumRing : Ordinal ↪o Nimber :=
   .ofStrictMono (fun x ↦ Order.enum _ isClub_ofPred_isRing.isCofinal (of x)) fun _ ↦ by simp
 
-theorem enumRing_def (x : Ordinal) :
-    enumRing x = Order.enum _ isClub_ofPred_isRing.isCofinal (of x) :=
+theorem enumRing_def (x : Ordinal)
+    : enumRing x = Order.enum _ isClub_ofPred_isRing.isCofinal (of x) :=
   (rfl)
 
-theorem enumRing_def' (x : Ordinal) :
-    enumRing x = of (Order.enum {x | IsRing (∗x)}
-      (by exact isClub_ofPred_isRing.isCofinal) x) :=
+theorem enumRing_def' (x : Ordinal)
+    : enumRing x = of (Order.enum {x | IsRing (∗x)} (by exact isClub_ofPred_isRing.isCofinal) x) :=
   (rfl)
 
 @[simp]
@@ -478,20 +465,17 @@ theorem mem_range_enumRing_iff {x : Nimber} : x ∈ range enumRing ↔ IsRing x 
 
 alias ⟨_, IsRing.mem_range_enumRing⟩ := mem_range_enumRing_iff
 
-theorem IsRing.enumRing (x : Ordinal) : IsRing (enumRing x) :=
-  mem_range_enumRing_iff.1 ⟨x, rfl⟩
+theorem IsRing.enumRing (x : Ordinal) : IsRing (enumRing x) := mem_range_enumRing_iff.1 ⟨x, rfl⟩
 
-theorem isNormal_enumRing : Order.IsNormal enumRing :=
-  isClub_ofPred_isRing.isNormal_enum
+theorem isNormal_enumRing : Order.IsNormal enumRing := isClub_ofPred_isRing.isNormal_enum
 
-theorem of_le_enumRing (x : Ordinal) : ∗x ≤ enumRing x :=
-  isNormal_enumRing.strictMono.le_apply
+theorem of_le_enumRing (x : Ordinal) : ∗x ≤ enumRing x := isNormal_enumRing.strictMono.le_apply
 
 theorem enumGroup_le_enumRing (x : Ordinal) : enumGroup x ≤ enumRing x :=
   Order.enum_anti fun _ ↦ IsRing.toIsGroup
 
-theorem enumRing_add_one (x : Ordinal) :
-    enumRing (x + 1) = ringClosure (Order.succ (enumRing x)) := by
+theorem enumRing_add_one (x : Ordinal)
+    : enumRing (x + 1) = ringClosure (Order.succ (enumRing x)) := by
   apply le_antisymm
   · rw [enumRing_def, ← succ_of]
     apply Order.enum_succ_le_of_lt (IsRing.ringClosure _)
@@ -510,7 +494,7 @@ theorem enumRing_zero : enumRing 0 = ∗2 := by
 
 end Subring
 
-/-! ### Fields -/
+/-! ## Fields -/
 
 section Subfield
 open Subfield
@@ -519,12 +503,12 @@ theorem isField_sInf_compl (s : Subfield Nimber) (hs : s ≠ ⊤) : IsField (sIn
   have hsn : (s : Set Nimber)ᶜ.Nonempty := by contrapose! hs; simpa using hs
   have hI := csInf_mem hsn
   contrapose hI
-  have := notMem_of_lt_csInf' <|
-    (isRing_sInf_compl s.toSubring (by simpa)).inv_lt_self_of_not_isField hI
+  have :=
+    notMem_of_lt_csInf' <| (isRing_sInf_compl s.toSubring (by simpa)).inv_lt_self_of_not_isField hI
   simpa
 
-theorem isLowerSet_subfieldClosure {s : Set Nimber} (hs : IsLowerSet s) :
-    IsLowerSet (closure s : Set Nimber) := by
+theorem isLowerSet_subfieldClosure {s : Set Nimber} (hs : IsLowerSet s)
+    : IsLowerSet (closure s : Set Nimber) := by
   intro a b h ha
   by_contra hb
   have hx := isField_sInf_compl (closure s) (by contrapose hb; simp [hb])
@@ -544,8 +528,8 @@ theorem subfieldClosure_Iio_eq_Iio (x : Nimber) : ∃ y, (closure (Iio x) : Set 
 def fieldClosure (x : Nimber) : Nimber := Classical.choose (subfieldClosure_Iio_eq_Iio x)
 
 @[simp]
-theorem coe_subfieldClosure_Iio (x : Nimber) :
-    (closure (Iio x) : Set Nimber) = Iio (fieldClosure x) :=
+theorem coe_subfieldClosure_Iio (x : Nimber)
+    : (closure (Iio x) : Set Nimber) = Iio (fieldClosure x) :=
   Classical.choose_spec (subfieldClosure_Iio_eq_Iio x)
 
 @[simp]
@@ -571,8 +555,8 @@ protected theorem IsField.fieldClosure (x : Nimber) : IsField (fieldClosure x) w
     simp_rw [← mem_subfieldClosure_Iio]
     exact Subfield.inv_mem _
 
-theorem IsField.fieldClosure_le_iff {x y : Nimber} (h : IsField x) :
-    y.fieldClosure ≤ x ↔ y ≤ x where
+theorem IsField.fieldClosure_le_iff {x y : Nimber} (h : IsField x)
+    : y.fieldClosure ≤ x ↔ y ≤ x where
   mp := le_trans (le_fieldClosure y)
   mpr hyx := by
     rw [← not_lt, ← mem_subfieldClosure_Iio]
@@ -580,8 +564,7 @@ theorem IsField.fieldClosure_le_iff {x y : Nimber} (h : IsField x) :
     have := h.closure_Iio ▸ closure_mono (Iio_subset_Iio hyx) hx
     simpa
 
-theorem IsField.lt_fieldClosure_iff {x y : Nimber} (h : IsField x) :
-    x < y.fieldClosure ↔ x < y :=
+theorem IsField.lt_fieldClosure_iff {x y : Nimber} (h : IsField x) : x < y.fieldClosure ↔ x < y :=
   le_iff_le_iff_lt_iff_lt.1 h.fieldClosure_le_iff
 
 @[simp]
@@ -600,7 +583,7 @@ theorem leftOrdContinuous_fieldClosure : LeftOrdContinuous fieldClosure := by
   have hbdd := fieldClosure_monotone.map_bddAbove hs.bddAbove
   have Hs := IsField.sSup (by simp) (by simpa) hbdd
   refine ⟨fieldClosure_monotone.mem_upperBounds_image hs.1, fun y hy ↦ (csSup_le' hy).trans' ?_⟩
-  rw [Hs.fieldClosure_le_iff, ← hs.csSup_eq hs₀]
+  rw [Hs.fieldClosure_le_iff, ← hs.sSup_eq]
   exact csSup_le' fun z hz ↦ (le_fieldClosure _).trans <| le_csSup hbdd (mem_image_of_mem _ hz)
 
 @[simp]
@@ -619,8 +602,7 @@ theorem fieldClosure_one : fieldClosure 1 = ∗2 := by
   · rw [← fieldClosure_zero]
     exact fieldClosure_monotone zero_le_one
 
-theorem fieldClosure_two : fieldClosure (∗2) = ∗2 :=
-  IsField.two.fieldClosure_eq
+theorem fieldClosure_two : fieldClosure (∗2) = ∗2 := IsField.two.fieldClosure_eq
 
 @[simp]
 theorem ringClosure_le_fieldClosure (x : Nimber) : ringClosure x ≤ fieldClosure x := by
@@ -639,39 +621,39 @@ theorem fieldClosure_ringClosure (x : Nimber) : fieldClosure (ringClosure x) = f
   · exact fieldClosure_monotone (le_ringClosure x)
 
 @[simp]
-theorem fieldClosure_groupClosure (x : Nimber) :
-    fieldClosure (groupClosure x) = fieldClosure x := by
+theorem fieldClosure_groupClosure (x : Nimber)
+    : fieldClosure (groupClosure x) = fieldClosure x := by
   rw [← fieldClosure_ringClosure, ringClosure_groupClosure, fieldClosure_ringClosure]
 
 theorem isClub_ofPred_isField : IsClub (ofPred IsField) where
   isCofinal a := ⟨_, .fieldClosure _, le_fieldClosure a⟩
   dirSupClosed s hs hs₀ _ a ha := by
-    rw [← ha.csSup_eq hs₀]
+    rw [← ha.sSup_eq]
     exact IsField.sSup hs hs₀ ha.bddAbove
 
 private theorem exists_isField_le {x : Nimber} (hx : 1 < x) : ∃ y, IsField y ∧ y ≤ x :=
   ⟨∗2, IsField.two, by rwa [← succ_one, Order.succ_le_iff]⟩
 
-theorem exists_isField_between {x : Nimber} (hx : 1 < x) :
-    ∃ l, IsField l ∧ ∃ u, IsField u ∧ l ≤ x ∧ x < u ∧ ∀ z, IsField z → l < z → u ≤ z :=
+theorem exists_isField_between {x : Nimber} (hx : 1 < x)
+    : ∃ l, IsField l ∧ ∃ u, IsField u ∧ l ≤ x ∧ x < u ∧ ∀ z, IsField z → l < z → u ≤ z :=
   isClub_ofPred_isField.exists_between (exists_isField_le hx)
 
-theorem exists_isField_between' {x : Nimber} (hx : 1 < x) :
-    ∃ l, IsField l ∧ l ≤ x ∧ x < fieldClosure (Order.succ l) :=
-  isClub_ofPred_isField.exists_between_closure (exists_isField_le hx)
-    le_fieldClosure IsField.fieldClosure
+theorem exists_isField_between' {x : Nimber} (hx : 1 < x)
+    : ∃ l, IsField l ∧ l ≤ x ∧ x < fieldClosure (Order.succ l) :=
+  isClub_ofPred_isField.exists_between_closure (exists_isField_le hx) le_fieldClosure
+    IsField.fieldClosure
 
 /-- The normal enumerator function for fields. -/
 def enumField : Ordinal ↪o Nimber :=
   .ofStrictMono (fun x ↦ Order.enum _ isClub_ofPred_isField.isCofinal (of x)) fun _ ↦ by simp
 
-theorem enumField_def (x : Ordinal) :
-    enumField x = Order.enum _ isClub_ofPred_isField.isCofinal (of x) :=
+theorem enumField_def (x : Ordinal)
+    : enumField x = Order.enum _ isClub_ofPred_isField.isCofinal (of x) :=
   (rfl)
 
-theorem enumField_def' (x : Ordinal) :
-    enumField x = of (Order.enum {x | IsField (∗x)}
-      (by exact isClub_ofPred_isField.isCofinal) x) :=
+theorem enumField_def' (x : Ordinal)
+    : enumField x
+      = of (Order.enum {x | IsField (∗x)} (by exact isClub_ofPred_isField.isCofinal) x) :=
   (rfl)
 
 @[simp]
@@ -687,11 +669,9 @@ alias ⟨_, IsField.mem_range_enumField⟩ := mem_range_enumField_iff
 theorem IsField.enumField (x : Ordinal) : IsField (enumField x) :=
   mem_range_enumField_iff.1 ⟨x, rfl⟩
 
-theorem isNormal_enumField : Order.IsNormal enumField :=
-  isClub_ofPred_isField.isNormal_enum
+theorem isNormal_enumField : Order.IsNormal enumField := isClub_ofPred_isField.isNormal_enum
 
-theorem of_le_enumField (x : Ordinal) : ∗x ≤ enumField x :=
-  isNormal_enumField.strictMono.le_apply
+theorem of_le_enumField (x : Ordinal) : ∗x ≤ enumField x := isNormal_enumField.strictMono.le_apply
 
 theorem enumRing_le_enumField (x : Ordinal) : enumRing x ≤ enumField x :=
   Order.enum_anti fun _ ↦ IsField.toIsRing
@@ -699,8 +679,8 @@ theorem enumRing_le_enumField (x : Ordinal) : enumRing x ≤ enumField x :=
 theorem enumGroup_le_enumField (x : Ordinal) : enumGroup x ≤ enumField x :=
   (enumGroup_le_enumRing x).trans (enumRing_le_enumField x)
 
-theorem enumField_add_one (x : Ordinal) :
-    enumField (x + 1) = fieldClosure (Order.succ (enumField x)) := by
+theorem enumField_add_one (x : Ordinal)
+    : enumField (x + 1) = fieldClosure (Order.succ (enumField x)) := by
   apply le_antisymm
   · rw [enumField_def, ← succ_of]
     apply Order.enum_succ_le_of_lt (IsField.fieldClosure _)

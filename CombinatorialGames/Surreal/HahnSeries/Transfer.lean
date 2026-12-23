@@ -25,7 +25,7 @@ universe u
 namespace Surreal
 open Set
 
-/-! ### `coeff` -/
+/-! ## `coeff` -/
 
 /-- Returns the coefficient for `ω^ i` in the Conway normal form. -/
 @[expose]
@@ -60,7 +60,7 @@ theorem lt_iff_coeff {x y : Surreal} : x < y ↔ toColex x.coeff < toColex y.coe
 theorem le_iff_coeff {x y : Surreal} : x ≤ y ↔ toColex x.coeff ≤ toColex y.coeff :=
   coeff_strictMono.le_iff_le.symm
 
-/-! ### `support` -/
+/-! ## `support` -/
 
 /-- The support of a surreal's Conway normal form. -/
 @[expose]
@@ -94,7 +94,7 @@ instance (x : Surreal.{u}) : Small.{u} x.support :=
 instance (x : Surreal) : WellFoundedGT x.support :=
   inferInstanceAs (WellFoundedGT (SurrealHahnSeries.support _))
 
-/-! ### `length` -/
+/-! ## `length` -/
 
 /-- The length of a surreal's Conway normal form.
 
@@ -127,7 +127,7 @@ theorem type_support (x : Surreal.{u}) :
     @Ordinal.type x.support (· > ·) _ = Ordinal.lift.{u + 1} x.length :=
   SurrealHahnSeries.type_support _
 
-/-! ### `trunc` -/
+/-! ## `trunc` -/
 
 /-- Zeroes out any terms of the Conway normal form less than or equal to `i`.
 
@@ -216,7 +216,7 @@ theorem trunc_eq_trunc {x i j : Surreal} (h : i ≤ j)
 theorem trunc_trunc (x i j : Surreal) : (x.trunc i).trunc j = x.trunc (max i j) := by
   rw [trunc]; simp
 
-/-! ### Infinitesimal part -/
+/-! ## Infinitesimal part -/
 
 /-- The infinitesimal part of a surreal is obtained by chopping off the nonnegative part of the
 Conway normal form. -/
