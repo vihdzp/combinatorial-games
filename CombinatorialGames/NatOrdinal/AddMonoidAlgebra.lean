@@ -18,8 +18,8 @@ the standard definition of natural operations as "polynomial operations on the C
 
 ## Main declarations
 
-- `toAddMonoidAlgebraIso`: the isomorphism `NatOrdinal ≃+* ℕ[NatOrdinal]`.
-- `ofAddMonoidAlgebra_def`: an explicit characterization of the map `ℕ[NatOrdinal] → NatOrdinal`.
+* `toAddMonoidAlgebraIso`: the isomorphism `NatOrdinal ≃+* ℕ[NatOrdinal]`.
+* `ofAddMonoidAlgebra_def`: an explicit characterization of the map `ℕ[NatOrdinal] → NatOrdinal`.
 -/
 
 /-! ## For Mathlib -/

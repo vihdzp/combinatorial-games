@@ -21,7 +21,10 @@ public section
 
 namespace Nimber
 
-/-- A version of `add_le_nadd` stated in terms of `Ordinal`. -/
+/--
+A version of {name (scope := "CombinatorialGames.Nimber.NatOrdinal.Addition")}`Nimber.add_le_nadd`
+stated in terms of {name}`Ordinal`.
+-/
 theorem add_le_nadd' (a b : Ordinal) : (∗a + ∗b).val ≤ (NatOrdinal.of a + NatOrdinal.of b).val := by
   rw [val_le_iff]
   apply add_le_of_forall_ne

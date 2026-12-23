@@ -10,11 +10,13 @@ public import Mathlib.LinearAlgebra.Basis.Defs
 
 import Mathlib.SetTheory.Ordinal.CantorNormalForm
 
+set_option doc.verso.suggestions true
+
 /-!
 # Nimbers as finitely supported functions
 
-We prove that if `b` is a field, then the base-`b` Cantor normal form of a nimber respects addition,
-when viewed as a formal sum of powers of `b`.
+We prove that if {given (type := "Nimber")}`b` is a field, then the base-{name}`b` Cantor normal
+form of a nimber respects addition, when viewed as a formal sum of powers of {name}`b`.
 -/
 
 universe u
@@ -66,8 +68,8 @@ variable (b : Nimber) (hb : IsField b)
 open Finsupp Ordinal Set
 
 /--
-`toFinsupp b hb x e` returns the coefficient of `b ^ e` in `x`. This is a specialization of
-`Ordinal.CNF.coeff`.
+For {given}`e : Ordinal`, {lean}`toFinsupp b hb x e` returns the coefficient of {lean}`b.val ^ e` in
+{name}`x`. This is a specialization of {name}`Ordinal.CNF.coeff`.
 -/
 @[pp_nodot]
 def toFinsupp (x : Nimber) : Ordinal →₀ hb.toSubfield :=
@@ -88,8 +90,8 @@ theorem support_toFinsupp_subset {o : Ordinal} {x : Nimber} (hx : x < ∗(b.val 
   (SetLike.coe_subset_coe.2 (support_mapRange ..)).trans (CNF.support_coeff_subset hx)
 
 /--
-Add a linear combination of ordinal powers of `b` to create a nimber. This is a specialization
-of `Ordinal.CNF.eval`.
+Add a linear combination of ordinal powers of {name}`b` to create a nimber. This is a specialization
+of {name}`Ordinal.CNF.eval`.
 -/
 @[pp_nodot]
 def ofFinsupp (x : Ordinal →₀ hb.toSubfield) : Nimber :=
@@ -165,7 +167,7 @@ theorem toFinsupp_opow (o : Ordinal) : toFinsupp b hb (∗(b.val ^ o)) = single 
 @[simp]
 theorem toFinsupp_one : toFinsupp b hb 1 = single 0 1 := by simpa using toFinsupp_opow b hb 0
 
-/-- `toFinsupp` as a `LinearEquiv`. -/
+/-- {name}`toFinsupp` as a {name}`LinearEquiv`. -/
 @[expose]
 def toFinsuppIso : Nimber ≃ₗ[hb.toSubfield] (Ordinal →₀ hb.toSubfield) :=
   .symm {
@@ -196,14 +198,13 @@ theorem ofFinsupp_add (x y) : ofFinsupp b hb (x + y) = ofFinsupp b hb x + ofFins
   (toFinsuppIso b hb).symm.map_add x y
 
 variable {b} in
-/-- Ordinal powers of `b` form a basis for `Nimber`. -/
+/-- Ordinal powers of {name}`b` form a basis for {name}`Nimber`. -/
 @[expose, simps]
 def IsField.opowBasis : Module.Basis Ordinal.{u} hb.toSubfield Nimber where
   repr := toFinsuppIso b hb
 
 @[simp]
-theorem IsField.opowBasis_apply (e : Ordinal) : hb.opowBasis e = ∗(b.val ^ e) := by
-  simp [opowBasis]
+theorem IsField.opowBasis_apply (e : Ordinal) : hb.opowBasis e = ∗(b.val ^ e) := by simp [opowBasis]
 
 end Nimber
 end

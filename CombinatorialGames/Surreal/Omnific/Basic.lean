@@ -14,15 +14,18 @@ import Mathlib.Algebra.Ring.Subring.Order
 /-!
 # Omnific integers
 
-We define the omnific integers, as the subring of surreals such that `x = {x - 1 | x + 1}`.
+We define the
+{name (scope := "CombinatorialGames.Surreal.Omnific.Basic") (full := Surreal.Omnific)}`Omnific`
+integers, as the subring of surreals {given (type := "Surreal")}`x` such that
+{lean}`x = !{{x - 1} | {x + 1}}`.
 
 ## TODO
 
 Prove the characterization of omnific integers, as surreals whose Hahn series `x` have the
 following form:
 
-- `x.support ⊆ Ici 0`
-- `x.coeff 0` is an integer
+* `x.support ⊆ Ici 0`
+* `x.coeff 0` is an integer
 -/
 
 public noncomputable section
@@ -30,17 +33,22 @@ public noncomputable section
 namespace Surreal
 open IGame Set
 
--- This lets `aesop` automatically close goals about `round`.
-attribute [local simp] add_assoc sub_lt_iff_lt_add
+-- #47760
+@[simp]
+private theorem sub_lt_add_iff
+    {α : Type*} [AddCommGroup α] [LinearOrder α] [IsOrderedAddMonoid α] {x y : α}
+    : x - y < x + y ↔ 0 < y := by
+  simp [sub_lt_iff_lt_add, add_assoc]
 
 /-! ## Rounding operation -/
 
 /--
-We define `x.round r = {x - r | x + r}` whenever `0 < r`. For `r ≤ 0`, we set the junk value
-`x.round r = x`.
+{given -show}`_hr : 0 < r`
+We define {lean}`x.round r = !{{x - r} | {x + r}}` whenever {lean}`0 < r`. For {lean}`r ≤ 0`, we set
+the junk value {lean}`x.round r = x`.
 
-If `r = 1`, this operation truncates the fractional part of `x`, rounding up or down to whichever
-omnific integer is simplest.
+If {lean}`r = 1`, this operation truncates the fractional part of {name}`x`, rounding up or down to
+whichever omnific integer is simplest.
 -/
 def round (x r : Surreal) : Surreal := if hr : 0 < r then !{{x - r} | {x + r}} else x
 
@@ -53,7 +61,7 @@ theorem round_of_nonpos {x r : Surreal} (hr : r ≤ 0) : x.round r = x := dite_e
 theorem round_mk_of_pos {x r : IGame} (hr : 0 < r) [x.Numeric] [r.Numeric]
     : (mk x).round (mk r)
       = @mk !{{x - r} | {x + r}}
-        (.mk (by simpa [← Surreal.mk_lt_mk]) (by simp [Numeric.add, Numeric.sub])) := by
+        (.mk ((by simpa [← Surreal.mk_lt_mk])) (by simp [Numeric.add, Numeric.sub])) := by
   rw [round_of_pos hr, mk_ofSets]
   congr <;> aesop
 
@@ -156,8 +164,8 @@ theorem round_mul_of_eq {x y r : Surreal} (h : 0 ≤ r) (hx : x.round r = x) (hy
 /-! ## Omnific integers -/
 
 /--
-An omnific integer is one such that `x = {x - 1 | x + 1}`. These are an analog of the integers
-to the surreals.
+An omnific integer is one such that {lean}`x = !{{x - 1} | {x + 1}}`. These are an analog of the
+integers to the surreals.
 -/
 @[expose]
 def IsOmnific (x : Surreal) : Prop := x.round 1 = x
@@ -233,7 +241,7 @@ theorem IsOmnific.natOrdinal (x : NatOrdinal) : IsOmnific x := by
       Order.lt_add_one_iff, ← birthday_toSurreal x]
     at hz
 
-/-- The subring of `IsOmnific` surreal numbers. -/
+/-- The subring of {name}`IsOmnific` surreal numbers. -/
 private def omnificSubring : Subring Surreal where
   carrier := {x | IsOmnific x}
   zero_mem' := .zero
@@ -242,7 +250,7 @@ private def omnificSubring : Subring Surreal where
   add_mem' := .add
   mul_mem' := .mul
 
-/-- The ring of `IsOmnific` surreal numbers. -/
+/-- The ring of {name}`IsOmnific` surreal numbers. -/
 def Omnific : Type _ := omnificSubring
 deriving CommRing, LinearOrder, IsStrictOrderedRing
 
@@ -259,7 +267,7 @@ def Omnific.mk (x : Surreal) (hx : IsOmnific x) : Omnific := ⟨x, hx⟩
 @[simp, norm_cast]
 theorem Omnific.coe_mk (x hx) : Omnific.mk x hx = x := (rfl)
 
-/-- The coercion from `Omnific` integers into {name}`Surreal` as an `OrderRingHom`. -/
+/-- The coercion from {name}`Omnific` integers into {name}`Surreal` as an {name}`OrderRingHom`. -/
 @[expose, simps!]
 def Omnific.coeOrderRingHom : Omnific →+*o Surreal where
   toFun x := x

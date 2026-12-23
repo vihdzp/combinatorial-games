@@ -11,11 +11,14 @@ public import Mathlib.Order.SuccPred.Nat
 import CombinatorialGames.Nimber.Basic
 import CombinatorialGames.Tactic.OrdinalAlias
 
+set_option doc.verso.suggestions true
+
 /-!
 # Finite nimber arithmetic
 
-This file defines the type alias `NatNimber` of the natural numbers, endowed with nimber arithmetic.
-The goal is to define the field structure computably, and prove that it matches that on `Nimber`.
+This file defines the type alias {name (scope := "CombinatorialGames.Nimber.Nat")}`NatNimber` of the
+natural numbers, endowed with nimber arithmetic. The goal is to define the field structure
+computably, and prove that it matches that on {name}`Nimber`.
 -/
 
 alias! /-- The natural numbers, endowed with nim operations. -/ NatNimber Nat
@@ -33,7 +36,7 @@ theorem lt_one_iff_zero {a : NatNimber} : a < 1 ↔ a = 0 := Nat.lt_one_iff
 theorem one_le_iff_ne_zero {a : NatNimber} : 1 ≤ a ↔ a ≠ 0 := Nat.one_le_iff_ne_zero
 theorem le_one_iff {a : NatNimber} : a ≤ 1 ↔ a = 0 ∨ a = 1 := Nat.le_one_iff_eq_zero_or_eq_one
 
-/-- The embedding `NatNimber ↪o Nimber`. -/
+/-- The embedding {lean}`NatNimber ↪o Nimber`. -/
 def toNimber : NatNimber ↪o Nimber where
   toFun x := .of x.val
   inj' x y := by simp
@@ -66,9 +69,10 @@ theorem sub_eq (x y : NatNimber) : x - y = x + y := rfl
 @[simp]
 theorem neg_eq (x : NatNimber) : -x = x := rfl
 
+open Nimber in
 /--
-Multiplies `x` by `∗2 ^ (2 ^ t - 1)`, whenever `x < ∗2 ^ 2 ^ t`. This is a subroutine needed to
-multiply two general nimbers. This makes use of the formula:
+Multiplies {name}`x` by {lean}`of (2 ^ (2 ^ t - 1))`, whenever {lean}`x < of (2 ^ 2 ^ t)`. This is a
+subroutine needed to multiply two general nimbers. This makes use of the formula:
 
 $$`(a2^{2^t}+b)2^{2^{t+1}-1} = (a2^{2^t-1})2^{2^t-1}+((a+b)2^{2^t-1})2^{2^t}`
 
@@ -83,7 +87,8 @@ private def mulHalf (t : ℕ) (x : NatNimber) : NatNimber :=
     of ((mulHalf t (a + b)).val * 2 ^ 2 ^ t) + mulHalf t (mulHalf t a)
 
 /--
-Multiplies `x` by `y`, whenever `x, y < ∗2 ^ 2 ^ t`. This makes use of the formula:
+Multiplies {name}`x` by {name}`y`, whenever {lean}`x < of (2 ^ 2 ^ t)` and
+{lean}`y < of (2 ^ 2 ^ t)`. This makes use of the formula:
 
 $$`(a2^{2^t}+b)(c2^{2^t}+d)=(ac)2^{2^t-1}+(ac+ad+bc)2^{2^t}+bd`
 

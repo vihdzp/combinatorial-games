@@ -570,13 +570,13 @@ protected theorem mul_nonneg_of_nonpos_of_nonpos
   @mul_nonneg_of_nonpos_of_nonpos Surreal _ _ (.mk x) (.mk y) _ _ _ _ hx hy
 
 protected theorem mul_left_cancel
-    {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hx : ¬ x ≈ 0) (h : x * y ≈ x * z)
+    {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hx : x ≉ 0) (h : x * y ≈ x * z)
     : y ≈ z := by
   rw [← Surreal.mk_eq_mk] at *
   exact mul_left_cancel₀ hx h
 
 protected theorem mul_right_cancel
-    {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hx : ¬ x ≈ 0) (h : y * x ≈ z * x)
+    {x y z : IGame} [Numeric x] [Numeric y] [Numeric z] (hx : x ≉ 0) (h : y * x ≈ z * x)
     : y ≈ z := by
   rw [← Surreal.mk_eq_mk] at *
   exact mul_right_cancel₀ hx h

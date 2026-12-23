@@ -15,7 +15,7 @@ import Mathlib.Tactic.DeriveFintype -- shake: keep
 /-!
 # Type of players
 
-This file implements the two-element type of players (`Left`, `Right`), alongside other basic
+This file implements the two-element type of players {lit}`{left, right}`, alongside other basic
 notational machinery to be used within game theory.
 -/
 
@@ -39,7 +39,7 @@ namespace Player
 theorem left_ne_right : left ≠ right := Player.noConfusion
 theorem right_ne_left : right ≠ left := Player.noConfusion
 
-/-- Specify a function `Player → α` from its two outputs. -/
+/-- Specify a function {lean}`Player → α` from its two outputs. -/
 @[simp]
 abbrev cases {α : Sort*} (l r : α) : Player → α
   | left => l
@@ -103,8 +103,9 @@ instance : InvolutiveNeg Player where
 theorem compl_singleton (p : Player) : ({p} : Set Player)ᶜ = {-p} := by grind
 
 /--
-The multiplication of `Player`s is used to state the lemmas about the multiplication of
-combinatorial games, such as `IGame.mulOption_mem_moves_mul`.
+The multiplication of {name}`Player`s is used to state the lemmas about the multiplication of
+combinatorial games, such as
+{name (scope := "CombinatorialGames.Game.IGame")}`IGame.mulOption_mem_moves_mul`.
 -/
 instance : Mul Player where
   mul
@@ -136,7 +137,10 @@ instance : CommGroup Player where
 section LE
 variable {α : Type*}
 
-/-- A predicate for `x ≤ y` or `y ≤ x`, according to the player. -/
+/--
+{given -show}`x : α` {given -show}`y : α`
+A predicate for {lean}`x ≤ y` or {lean}`y ≤ x`, according to the player {name}`p`.
+-/
 protected abbrev LE [LE α] (p : Player) (x y : α) : Prop := p.cases (x ≤ y) (y ≤ x)
 
 theorem left_le [LE α] {x y : α} : left.LE x y ↔ x ≤ y := .rfl
@@ -165,7 +169,10 @@ theorem le_congr
 @[simp]
 theorem neg_le_iff_swap [LE α] {p : Player} {x y : α} : (-p).LE x y ↔ p.LE y x := by cases p <;> rfl
 
-/-- A predicate for `x < y` or `y < x`, according to the player. -/
+/--
+{given -show}`x : α` {given -show}`y : α`
+A predicate for {lean}`x < y` or {lean}`y < x`, according to the player {name}`p`.
+-/
 protected abbrev LT [LT α] (p : Player) (x y : α) : Prop := p.cases (x < y) (y < x)
 
 theorem left_lt [LT α] {x y : α} : left.LT x y ↔ x < y := .rfl

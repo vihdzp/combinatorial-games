@@ -9,18 +9,21 @@ public import CombinatorialGames.SignExpansion.Basic
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Order.ConditionallyCompleteLattice.WithTop
 
+set_option doc.verso.suggestions true
+
 /-!
 # Simplicity relation
 
-We define the simplicity relation on sign sequences, i.e. the relation where `x ≤ y` iff `x` is an
-initial segment of `y`. In the literature, this is variously denoted as `x ≤ₛ y` or `x ⊑ y`. We also
-define supremum and infimum operators.
+We define the simplicity relation on sign sequences, i.e. the relation where {lit}`x ≤ y` iff
+{lit}`x` is an initial segment of {lit}`y`. In the literature, this is variously denoted as
+{lit}`x ≤ₛ y` or {lit}`x ⊑ y`. We also define supremum and infimum operators.
 
 ## Implementation notes
 
 Sign sequences already have a linear ordering given by the lexicographic ordering. Since we can't
-define two separate `PartialOrder` instances on the same type, we instead create a type alias
-`Simpllicity`, and declare the simplicity ordering on that.
+define two separate {name}`PartialOrder` instances on the same type, we instead create a type alias
+{name (scope := "CombinatorialGames.SignExpansion.Simplicity")}`Simplicity`, and declare the
+simplicity ordering on that.
 -/
 
 @[expose] public noncomputable section
@@ -29,16 +32,16 @@ open SignExpansion
 
 /-! ## Type alias -/
 
-/-- A type alias for `SignExpansion`, endowed with the simplicity ordering. -/
+/-- A type alias for {name}`SignExpansion`, endowed with the simplicity ordering. -/
 def Simplicity : Type _ := SignExpansion
 deriving Inhabited
 
 namespace Simplicity
 
-/-- The identity function between `SignExpansion` and `Simplicity`. -/
+/-- The identity function between {name}`SignExpansion` and {name}`Simplicity`. -/
 def of : SignExpansion ≃ Simplicity := Equiv.refl _
 
-/-- The identity function between `Simplicity` and `SignExpansion`. -/
+/-- The identity function between {name}`Simplicity` and {name}`SignExpansion`. -/
 def val : Simplicity ≃ SignExpansion := Equiv.refl _
 
 @[simp, grind =]
@@ -70,7 +73,7 @@ theorem bot_apply (o) : (⊥ : Simplicity) o = 0 := rfl
 protected theorem ext {x y : Simplicity} (hxy : ∀ o, x o = y o) : x = y :=
   DFunLike.coe_injective (funext hxy)
 
-/-- A recursor for `Simplicity`. Use as `cases x`. -/
+/-- A recursor for {name}`Simplicity`. Use as {tactic}`cases x`. -/
 @[elab_as_elim, cases_eliminator, induction_eliminator]
 protected def ind {motive : Simplicity → Sort*} (of : ∀ a, motive (of a)) (a) : motive a := of a.val
 

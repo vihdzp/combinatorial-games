@@ -8,10 +8,13 @@ module
 public import CombinatorialGames.Surreal.Multiplication
 public import Mathlib.Algebra.Order.Hom.Ring
 
+set_option doc.verso.suggestions true
+
 /-!
 # Ordinals as surreals
 
-We define the canonical map `NatOrdinal → Surreal` in terms of the map `NatOrdinal.toIGame`.
+We define the canonical map {lean}`NatOrdinal → Surreal` in terms of the map
+{name}`NatOrdinal.toIGame`.
 -/
 
 open IGame Set Surreal
@@ -58,7 +61,7 @@ theorem toSurreal_add (a b : NatOrdinal) : (a + b).toSurreal = a.toSurreal + b.t
 theorem toSurreal_mul (a b : NatOrdinal) : (a * b).toSurreal = a.toSurreal * b.toSurreal :=
   mk_eq (toIGame_mul a b)
 
-/-- `NatOrdinal.toGame` as an `OrderRingHom`. -/
+/-- {name}`NatOrdinal.toGame` as an {name}`OrderRingHom`. -/
 @[simps]
 def toSurrealRingHom : NatOrdinal →+*o Surreal where
   toFun := toSurreal

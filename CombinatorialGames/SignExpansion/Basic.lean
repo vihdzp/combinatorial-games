@@ -13,15 +13,18 @@ public import Mathlib.Order.CompleteLattice.PiLex
 
 import Mathlib.Order.ConditionallyCompleteLattice.WithTop
 
+set_option doc.verso.suggestions true
+
 /-!
 # Sign expansions
 
-In this repository we define the type of `Surreal` numbers following Conway's theory of games. A
-popular alternative is to instead define the surreals as potentially infinite "expansions of signs",
-setting for instance `+ = 1`, `- = -1`, `+- = ½`, etc.
+In this repository we define the type of
+{name (scope := "CombinatorialGames.Surreal.Basic")}`Surreal` numbers following Conway's theory of
+games. A popular alternative is to instead define the surreals as potentially infinite "expansions
+of signs", setting for instance {lit}`+ = 1`, {lit}`- = -1`, {lit}`+- = ½`, etc.
 
-This file defines the type `SignExpansion` and constructs its basic instances. We do not yet link it
-to the development of surreal numbers.
+This file defines the type {name (scope := "CombinatorialGames.SignExpansion.Basic")}`SignExpansion`
+and constructs its basic instances. We do not yet link it to the development of surreal numbers.
 -/
 
 universe u
@@ -92,14 +95,20 @@ theorem Pi.Lex.le_neg_iff {α : Type*} [LinearOrder α] {x y : Lex (α → SignT
 
 noncomputable section
 
-/-- A sign expansion is a an ordinal indexed sequence of `1`s and `-1`s, followed by `0`s. -/
+set_option linter.style.longLine false in
+/--
+A sign expansion is a an ordinal indexed sequence of {lit}`1`s and {lit}`-1`s,
+followed by {lit}`0`s.
+-/
 structure SignExpansion : Type (u + 1) where
   /-- The sequence defining the sign expansion. -/
   sign : NatOrdinal.{u} → SignType
   /--
-  Every sign after the first `0` is also `0`.
+  Every sign after the first {lit}`0` is also {lit}`0`.
 
-  Do not use directly, use `isUpperSet_preimage_singleton_zero` instead.
+  Do not use directly, use
+  {name (scope := "CombinatorialGames.SignExpansion.Basic")}`SignExpansion.isUpperSet_preimage_singleton_zero`
+  instead.
   -/
   isUpperSet_preimage_singleton_zero' : IsUpperSet (sign ⁻¹' {0})
 
@@ -110,7 +119,7 @@ instance : FunLike SignExpansion NatOrdinal SignType where
   coe := sign
   coe_injective a b hab := by cases a; cases b; cases hab; rfl
 
-/-- Every sign after the first `0` is also `0`. -/
+/-- Every sign after the first {lit}`0` is also {lit}`0`. -/
 theorem isUpperSet_preimage_singleton_zero (x : SignExpansion) : IsUpperSet (x ⁻¹' {0}) :=
   x.isUpperSet_preimage_singleton_zero'
 
@@ -141,7 +150,7 @@ theorem apply_eq_zero_of_le {x : SignExpansion} {o o' : NatOrdinal} (hoo' : o �
 
 /--
 The length of a sign expansion is the smallest ordinal at which it equals zero,
-or `⊤` is no such ordinal exists.
+or {lit}`⊤` is no such ordinal exists.
 -/
 @[no_expose]
 def length (x : SignExpansion) : WithTop NatOrdinal := sInf ((↑) '' (x ⁻¹' {0}))
@@ -211,7 +220,7 @@ one (and thus infinitely many) zeros.
 protected class Small (x : SignExpansion) : Prop where
   length_ne_top (x) : x.length ≠ ⊤
 
-/-- The length of a small sign expansion, as a `NatOrdinal`. -/
+/-- The length of a small sign expansion, as a {name}`NatOrdinal`. -/
 abbrev Small.length (x : SignExpansion) [x.Small] : NatOrdinal :=
   x.length.untop (Small.length_ne_top x)
 
@@ -278,7 +287,7 @@ theorem Small.length_neg (x : SignExpansion) [x.Small] : Small.length (-x) = Sma
 instance : InvolutiveNeg SignExpansion where
   neg_neg x := by ext; simp
 
-/-- Cut off the part of a sign expansion after an ordinal `o`, by filling it in with zeros. -/
+/-- Cut off the part of a sign expansion after an ordinal {name}`o`, by filling it in with zeros. -/
 def restrict (x : SignExpansion) (o : WithTop NatOrdinal) : SignExpansion where
   sign i := if i < o then x i else 0
   isUpperSet_preimage_singleton_zero' := by
@@ -416,8 +425,8 @@ theorem restrict_lt_iff {x : SignExpansion} {o : NatOrdinal} : x ↾ o < x ↔ x
 
 open Classical in
 /--
-The floor function on a function `NatOrdinal → SignType` "rounds" it downwards to the nearest
-valid `SignExpansion`.
+The floor function on a function {lean}`NatOrdinal → SignType` "rounds" it downwards to the nearest
+valid {name}`SignExpansion`.
 -/
 @[no_expose]
 def floor (f : NatOrdinal → SignType) : SignExpansion :=
@@ -570,7 +579,7 @@ theorem le_floor {f : NatOrdinal → SignType} {x : SignExpansion}
 theorem gc_coe_floor : GaloisConnection (toLex ∘ (⇑·) : SignExpansion → _) (floor ∘ ofLex) :=
   fun _ _ ↦ le_floor.symm
 
-/-- `floor` as a Galois coinsertion. -/
+/-- {name}`floor` as a Galois coinsertion. -/
 def gciFloor : GaloisCoinsertion (toLex ∘ (⇑·) : SignExpansion → _) (floor ∘ ofLex) where
   gc := gc_coe_floor
   u_l_le := by simp
@@ -580,8 +589,8 @@ def gciFloor : GaloisCoinsertion (toLex ∘ (⇑·) : SignExpansion → _) (floo
 /-! ### Ceiling function -/
 
 /--
-The ceiling function on a function `NatOrdinal → SignType` "rounds" it upwards to the nearest
-valid `SignExpansion`.
+The ceiling function on a function {lean}`NatOrdinal → SignType` "rounds" it upwards to the nearest
+valid {name}`SignExpansion`.
 -/
 @[no_expose]
 def ceil (f : NatOrdinal → SignType) : SignExpansion := - floor (-f)
@@ -624,7 +633,7 @@ theorem ceil_le {f : NatOrdinal → SignType} {x : SignExpansion}
 theorem gc_ceil_coe : GaloisConnection (ceil ∘ ofLex) (toLex ∘ (⇑·) : SignExpansion → _) :=
   fun _ _ ↦ ceil_le
 
-/-- `ceil` as a Galois insertion. -/
+/-- {name}`ceil` as a Galois insertion. -/
 def giCeil : GaloisInsertion (ceil ∘ ofLex) (toLex ∘ (⇑·) : SignExpansion → _) where
   gc := gc_ceil_coe
   le_l_u := by simp
@@ -907,7 +916,7 @@ open SignExpansion
 
 variable {o₁ o₂ : NatOrdinal}
 
-/-- Returns the sign expansion with the corresponding number of `1`s. -/
+/-- Returns the sign expansion with the corresponding number of {lit}`1`s. -/
 def toSignExpansion : NatOrdinal ↪o SignExpansion :=
   .ofStrictMono (⊤ ↾ ·) <| by
     refine fun x y h ↦ ⟨x, ?_⟩

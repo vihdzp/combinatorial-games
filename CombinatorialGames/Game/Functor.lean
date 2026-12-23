@@ -13,8 +13,9 @@ import Mathlib.Logic.Small.Set
 /-!
 # Game functor
 
-The type of games `IGame` is an inductive type, with a single constructor `ofSets` taking in two
-small sets of games (one for each player) and outputting a new game. This suggests the definition:
+The type of games {name (scope := "CombinatorialGames.Game.IGame")}`IGame` is an inductive type,
+with a single constructor `ofSets` taking in two small sets of games (one for each player) and
+outputting a new game. This suggests the definition:
 
 ```lean +error
 inductive IGame : Type (u + 1)
@@ -22,10 +23,11 @@ inductive IGame : Type (u + 1)
 ```
 
 However, the kernel does not accept this, as `Set IGame = IGame → Prop` contains a non-positive
-occurence of `IGame` (see {url}`https://counterexamples.org/strict-positivity.html` for an
-explanation of what this is and why it's disallowed). We can get around this technical limitation
-using the machinery of {name}`QPF`s (quotients of polynomial functors). We define a functor
-`GameFunctor` by
+occurence of {name (scope := "CombinatorialGames.Game.IGame")}`IGame` (see
+{url}`https://counterexamples.org/strict-positivity.html` for an explanation of what this is and why
+it's disallowed). We can get around this technical limitation using the machinery of {name}`QPF`s
+(quotients of polynomial functors). We define a functor
+{name (scope := "CombinatorialGames.Game.Functor")}`GameFunctor` by
 
 ```lean
 def GameFunctor (α : Type (u + 1)) : Type (u + 1) :=
@@ -33,9 +35,10 @@ def GameFunctor (α : Type (u + 1)) : Type (u + 1) :=
 ```
 
 We can prove that this is a {name}`QPF`, which then allows us to build its initial algebra through
-{name}`QPF.Fix`, which is exactly the inductive type `IGame`. As a bonus, we're able to describe the
-coinductive type of loopy games `LGame` as the final coalgebra {name}`QPF.Cofix` of the exact same
-functor.
+{name}`QPF.Fix`, which is exactly the inductive type
+{name (scope := "CombinatorialGames.Game.IGame")}`IGame`. As a bonus, we're able to describe the
+coinductive type of loopy games {name (scope := "CombinatorialGames.Game.Loopy.Basic")}`LGame` as
+the final coalgebra {name}`QPF.Cofix` of the exact same functor.
 
 For more information on this approach to defining games, see
 {cite "honsell2011"}[Honsell and Lenisa]. Note that their "hypergames" are what we call loopy games.
