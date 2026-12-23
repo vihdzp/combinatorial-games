@@ -893,7 +893,7 @@ theorem term_congr {y z : PartialSum x} {i : Ordinal} (hy : i < y.length) (hz : 
     <;> rwa [← truncIdx_length_of_le hyz, carrier_truncIdx, term_truncIdx_of_lt]
 
 theorem exp_congr {y z : PartialSum x} {i : Ordinal} (hy : i < y.length) (hz : i < z.length)
-    : (exp y.carrier ⟨i, mem_Iio.2 hy⟩).val = exp z.carrier ⟨i, mem_Iio.2 hz⟩ := by
+    : (exp y.carrier ⟨i, hy⟩).val = exp z.carrier ⟨i, hz⟩ := by
   rw [← wlog_term hy, ← wlog_term hz, term_congr hy hz]
 
 theorem birthday_strictMono : StrictMono fun y : PartialSum x ↦ birthday y.carrier := by
