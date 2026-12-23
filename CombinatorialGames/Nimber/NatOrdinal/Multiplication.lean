@@ -5,9 +5,10 @@ Authors: Violeta Hernández Palacios
 -/
 module
 
-public import CombinatorialGames.Nimber.NatOrdinal.Addition
+public import CombinatorialGames.NatOrdinal.Basic
 public import CombinatorialGames.Nimber.SimplestExtension.Basic
 
+import CombinatorialGames.Nimber.NatOrdinal.Addition
 import CombinatorialGames.NatOrdinal.Pow
 import CombinatorialGames.Nimber.Omega
 import Mathlib.SetTheory.Ordinal.Principal

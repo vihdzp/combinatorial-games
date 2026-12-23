@@ -649,6 +649,8 @@ theorem supLeft_mem_of_short {x : IGame} [Short x] (hx : xᴸ.Nonempty)
     : ∃ y ∈ xᴸ, rightGame (.mk y) = supLeft x :=
   Set.Nonempty.ciSup_mem_image _ hx (Short.finite_moves _ x)
 
+theorem supLeft_of_eq_empty {x : IGame} (hx : xᴸ = ∅) : supLeft x = ⊥ := by simp [supLeft, hx]
+
 /--
 The infimum $R'(x)$ of all left cuts of right options of `x`.
 
@@ -667,6 +669,8 @@ theorem infRight_mem_of_short {x : IGame} [Short x] (hx : xᴿ.Nonempty)
     : ∃ y ∈ xᴿ, leftGame (.mk y) = infRight x :=
   -- TODO: missing Mathlib lemma
   Set.Nonempty.ciSup_mem_image (α := Cutᵒᵈ) _ hx (Short.finite_moves _ x)
+
+theorem infRight_of_eq_empty {x : IGame} (hx : xᴿ = ∅) : infRight x = ⊤ := by simp [infRight, hx]
 
 @[simp]
 theorem infRight_neg (x : IGame) : infRight (-x) = - supLeft x := by
@@ -749,6 +753,29 @@ theorem simplestBtwn_leftSurreal_rightSurreal (x : Surreal)
     : simplestBtwn (leftSurreal_lt_rightSurreal x) = x := by
   convert simplestBtwn_leftGame_rightGame (x := x.toGame) _ <;> simp
 
+theorem simplestBtwn_eq_zero {x y : Cut} (h : Fits 0 x y) : simplestBtwn h.lt = 0 := by
+  simpa using birthday_simplestBtwn_le_of_fits h
+
+/-- `simplestBtwn y z` is the unique surreal with minimal birthday which fits between both cuts. -/
+theorem simplestBtwn_eq
+    {x y : Cut} {z : Surreal} (h : Fits z x y) (hz : z.birthday ≤ (simplestBtwn h.lt).birthday)
+    : simplestBtwn h.lt = z := by
+  replace hz := (birthday_simplestBtwn_le_of_fits h).antisymm hz
+  by_contra h'
+  obtain h' | h' := lt_or_gt_of_ne h'
+  · apply (birthday_ofSets_singleton_lt_of_birthday_eq hz rfl h').not_ge
+    conv_lhs => rw [← hz]
+    refine birthday_simplestBtwn_le_of_fits ⟨?_, ?_⟩
+    · exact x.isUpperSet_right (lt_ofSets_of_mem_left (mem_singleton _)).le
+        (fits_simplestBtwn h.lt).1
+    · exact y.isLowerSet_left (ofSets_lt_of_mem_right (mem_singleton _)).le h.2
+  · apply (birthday_ofSets_singleton_lt_of_birthday_eq rfl hz h').not_ge
+    conv_lhs => rw [← hz]
+    refine birthday_simplestBtwn_le_of_fits ⟨?_, ?_⟩
+    · exact x.isUpperSet_right (lt_ofSets_of_mem_left (mem_singleton _)).le h.1
+    · exact y.isLowerSet_left (ofSets_lt_of_mem_right (mem_singleton _)).le
+        (fits_simplestBtwn h.lt).2
+
 /--
 If `x` is a game with `supLeft x < infRight x`, then the simplest number between those two cuts
 is equal to `x`.
@@ -786,6 +813,16 @@ theorem infRight_le_supLeft_iff {x : IGame}
     : infRight x ≤ supLeft x ↔ .mk x ∉ range Surreal.toGame := by
   simpa using supLeft_lt_infRight_iff.not
 
+-- TODO: we should override the autoformatting for consistency.
+theorem leftGame_le_of_eq_empty {x : IGame} (hx : xᴸ = ∅) : leftGame (.mk x) ≤ leftSurreal 0 := by
+  obtain ⟨o, ho⟩ := equiv_neg_ordinal_of_left_eq_empty hx
+  simp [Game.mk_eq ho]
+
+theorem le_rightGame_of_eq_empty {x : IGame} (hx : xᴿ = ∅)
+    : rightSurreal 0 ≤ rightGame (.mk x) := by
+  obtain ⟨o, ho⟩ := equiv_ordinal_of_right_eq_empty hx
+  simp [Game.mk_eq ho]
+
 /-! ## Some explicit calculations with cuts -/
 
 @[simp, grind =]
@@ -796,7 +833,6 @@ theorem infRight_star : infRight ⋆ = leftSurreal 0 := by simp [infRight]
 @[simp, grind =]
 theorem leftGame_star : leftGame (.mk ⋆) = rightSurreal 0 := by
   rw [leftGame_eq_supLeft_of_le (by simp), supLeft_star]
-
 @[simp, grind =]
 theorem rightGame_star : rightGame (.mk ⋆) = leftSurreal 0 := by
   rw [rightGame_eq_infRight_of_le (by simp), infRight_star]
@@ -809,7 +845,6 @@ theorem infRight_up : infRight ↑ = rightSurreal 0 := by simp [infRight]
 @[simp, grind =]
 theorem leftGame_up : leftGame (.mk ↑) = rightSurreal 0 := by
   rw [leftGame_eq_supLeft_of_le (by simp), supLeft_up]
-
 @[simp, grind =]
 theorem rightGame_up : rightGame (.mk ↑) = rightSurreal 0 := by
   rw [rightGame_eq_infRight_of_le (by simp), infRight_up]
@@ -822,14 +857,12 @@ theorem infRight_down : infRight ↓ = leftSurreal 0 := by simp [infRight]
 @[simp, grind =]
 theorem leftGame_down : leftGame (.mk ↓) = leftSurreal 0 := by
   rw [leftGame_eq_supLeft_of_le (by simp), supLeft_down]
-
 @[simp, grind =]
 theorem rightGame_down : rightGame (.mk ↓) = leftSurreal 0 := by
   rw [rightGame_eq_infRight_of_le (by simp), infRight_down]
 
 @[simp, grind =]
 theorem supLeft_switch (x : IGame) : supLeft (±x) = rightGame (.mk x) := by simp [supLeft]
-
 @[simp, grind =]
 theorem infRight_switch (x : IGame) : infRight (±x) = - rightGame (.mk x) := by
   rw [← IGame.neg_switch, infRight_neg, supLeft_switch]
@@ -845,7 +878,6 @@ theorem leftGame_switch_of_numeric {x : IGame} (h : 0 ≤ x) [x.Numeric]
     : leftGame (.mk (±x)) = rightSurreal (.mk x) := by
   rw [leftGame_eq_supLeft_of_le (infRight_switch_le_supLeft_switch h)]
   simp
-
 theorem rightGame_switch_of_numeric {x : IGame} (h : 0 ≤ x) [x.Numeric]
     : rightGame (.mk (±x)) = - rightSurreal (.mk x) := by
   rw [rightGame_eq_infRight_of_le (infRight_switch_le_supLeft_switch h)]
@@ -982,8 +1014,7 @@ theorem vadd_eq_self {x : Cut} [x.Numeric] {a : Surreal} : a +ᵥ x = x ↔ a = 
 end Numeric
 
 /-- Returns the surreal defining the cut. -/
-noncomputable def toSurreal (x : Cut) [x.Numeric] : Surreal :=
-  Numeric.recOn' x (fun y ↦ y) (fun y ↦ y)
+noncomputable def toSurreal (x : Cut) [x.Numeric] : Surreal := Numeric.recOn' x id id
 
 @[simp]
 theorem toSurreal_leftSurreal (x : Surreal) : toSurreal (leftSurreal x) = x :=
