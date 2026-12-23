@@ -613,12 +613,12 @@ Truncates the series at the `i`-th largest exponent, or returns it unchanged if 
 coefficient exists.
 -/
 def truncIdx (x : SurrealHahnSeries) (i : Ordinal.{u}) : SurrealHahnSeries :=
-  if h : i < x.length then x.trunc (x.exp ⟨i, mem_Iio.2 h⟩) else x
+  if h : i < x.length then x.trunc (x.exp ⟨i, h⟩) else x
 
 @[aesop simp]
 theorem support_truncIdx (x : SurrealHahnSeries) (i : Ordinal)
     : (truncIdx x i).support
-      = if hi : i < x.length then x.support ∩ Ioi (x.exp ⟨i, mem_Iio.2 hi⟩) else x.support := by
+      = if hi : i < x.length then x.support ∩ Ioi (x.exp ⟨i, hi⟩) else x.support := by
   unfold truncIdx
   aesop
 
@@ -627,8 +627,8 @@ theorem exp_notMem_support_truncIdx (x : SurrealHahnSeries) (i : Iio x.length)
   aesop (add safe tactic (by order))
 
 theorem truncIdx_of_lt {x : SurrealHahnSeries} {i : Ordinal} (h : i < x.length)
-    : x.truncIdx i = x.trunc (x.exp ⟨i, mem_Iio.2 h⟩) := by
-  rwa [truncIdx, dite_eq_left]
+    : x.truncIdx i = x.trunc (x.exp ⟨i, h⟩) := by
+  rw [truncIdx, dite_eq_left]
 
 theorem truncIdx_of_ge {x : SurrealHahnSeries} {i : Ordinal} (h : x.length ≤ i)
     : x.truncIdx i = x := by
