@@ -24,14 +24,14 @@ We define here the ω-map on games and on surreal numbers, representing exponent
 Among other things, we prove that every non-zero surreal number is commensurate to some unique
 `ω^ x`. We express this using `ArchimedeanClass`. There's two important things to note:
 
-- The definition of `ArchimedeanClass` involves absolute values, such that e.g.
+* The definition of `ArchimedeanClass` involves absolute values, such that e.g.
   `-ω` is commensurate to `ω`.
-- The order in `ArchimedeanClass` is defined so that the equivalence class of `0` is the *largest*
+* The order in `ArchimedeanClass` is defined so that the equivalence class of `0` is the *largest*
   equivalence class, rather than the smallest.
 
 ## TODO
 
-- Define the normal form of a surreal number.
+* Define the normal form of a surreal number.
 -/
 
 universe u

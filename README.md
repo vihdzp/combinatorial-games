@@ -8,11 +8,11 @@ A combinatorial game is a deterministic perfect information game. In other words
 
 Most discussion and literature tends to additionally use a majority of the following restrictions:
 
-- two players
-- discrete time
-- normal play, where the first player unable to move loses
-- well-founded / short (has a finitely wide graph)
-- partizan, as opposed to impartial games where players have the same moves
+* two players
+* discrete time
+* normal play, where the first player unable to move loses
+* well-founded / short (has a finitely wide graph)
+* partizan, as opposed to impartial games where players have the same moves
 
 Examples of combinatorial games include [Nim](https://en.wikipedia.org/wiki/Nim), [Hackenbush](https://en.wikipedia.org/wiki/Hackenbush), [Chomp](https://en.wikipedia.org/wiki/Chomp) or [Chess](https://en.wikipedia.org/wiki/Chess). 
 
@@ -26,10 +26,10 @@ This repository defines discrete-time two-player combinatorial games in normal p
 
 There are broadly four things this repository aims to formalize:
 
-- The theory of [general combinatorial games](https://github.com/users/vihdzp/projects/3) (temperature, dominated positions, reversible positions, etc.)
-- The theory of [specific combinatorial games](https://github.com/users/vihdzp/projects/7) (poset games, Hackenbush, tic-tac-toe, etc.)
-- The theory of [nimbers](https://github.com/users/vihdzp/projects/8) (prove them algebraically closed, prove the simplest extension theorems)
-- The theory of [surreal numbers](https://github.com/users/vihdzp/projects/9) (set up their field structure, prove their representations as Hahn series)
+* The theory of [general combinatorial games](https://github.com/users/vihdzp/projects/3) (temperature, dominated positions, reversible positions, etc.)
+* The theory of [specific combinatorial games](https://github.com/users/vihdzp/projects/7) (poset games, Hackenbush, tic-tac-toe, etc.)
+* The theory of [nimbers](https://github.com/users/vihdzp/projects/8) (prove them algebraically closed, prove the simplest extension theorems)
+* The theory of [surreal numbers](https://github.com/users/vihdzp/projects/9) (set up their field structure, prove their representations as Hahn series)
 
 ## References
 

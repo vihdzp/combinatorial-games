@@ -17,20 +17,22 @@ import Mathlib.Tactic.Ring.RingNF
 /-!
 # Surreal division
 
-In this file, we prove that if `x` is a positive numeric game, then `x⁻¹` (defined in
-`Mathlib.SetTheory.Game.IGame`) is a number and is a multiplicative inverse for `x`. We use that
-to define the field structure on {name}`Surreal`.
+In this file, we prove that if {given (type := "IGame")}`x` is a positive numeric game, then
+{lean}`x⁻¹` (defined in {module}`CombinatorialGames.Game.IGame`) is a number and is a multiplicative
+inverse for {name}`x`. We use that to define the field structure on {name}`Surreal`.
 
 This is Theorem 1.10 in {cite "conway2001"}[On Numbers and Games], and we follow the broad strokes
-of the proof. We prove by simultaneous induction that if `x` is positive and numeric, then (ii)
-`x⁻¹` is numeric, and (iv) `x * x⁻¹ ≈ 1`. We do this by showing the inductive hypothesis implies
-that (i) `x * y < 1` for `y ∈ x⁻¹ᴸ` and `1 < x * y` for `y ∈ x⁻¹ᴿ`, and that (iv) `y < 1` for
-`y ∈ (x * x⁻¹)ᴸ` and `1 < y` for `y ∈ (x * x⁻¹ᴿ)`.
+of the proof. We prove by simultaneous induction that if {name}`x` is positive and numeric, then
+(ii) {lean}`x⁻¹` is numeric, and (iv) {lean}`x * x⁻¹ ≈ 1`. We do this by showing the inductive
+hypothesis implies that {given -show}`y` (i) {lean}`x * y < 1` for `y ∈ x⁻¹ᴸ` and {lean}`1 < x * y`
+for `y ∈ x⁻¹ᴿ`, and that (iv) {lean}`y < 1` for `y ∈ (x * x⁻¹)ᴸ` and {lean}`1 < y` for
+`y ∈ (x * x⁻¹ᴿ)`.
 
-An important difference is that Conway assumes that `x` has no negative left options, while we don't
-make use of this assumption. This is because our definition of the inverse is tweaked to ensure that
-only positive left options of `x` generate the options for `x⁻¹`. To make sure the induction checks
-out, we require two small extra arithmetic lemmas `mulOption_le` and `le_mulOption`.
+An important difference is that Conway assumes that {name}`x` has no negative left options, while we
+don't make use of this assumption. This is because our definition of the inverse is tweaked to
+ensure that only positive left options of {name}`x` generate the options for {lean}`x⁻¹`. To make
+sure the induction checks out, we require two small extra arithmetic lemmas `mulOption_le` and
+`le_mulOption`.
 
 Once we have defined the inverse for positive `x`, it is extended in the obvious way to negative
 numbers.
@@ -254,14 +256,14 @@ protected instance invOption (x y a : IGame) [Numeric x] [Numeric y] [Numeric a]
     : Numeric (invOption x y a) :=
   .div ..
 
-protected theorem mul_inv_cancel {x : IGame} [Numeric x] (hx : ¬ x ≈ 0) : x * x⁻¹ ≈ 1 := by
+protected theorem mul_inv_cancel {x : IGame} [Numeric x] (hx : x ≉ 0) : x * x⁻¹ ≈ 1 := by
   obtain h | h | h := Numeric.lt_or_equiv_or_gt x 0
   · rw [← IGame.zero_lt_neg] at h
     simpa using (main h).2
   · contradiction
   · exact (main h).2
 
-protected theorem inv_mul_cancel {x : IGame} [Numeric x] (hx : ¬ x ≈ 0) : x⁻¹ * x ≈ 1 := by
+protected theorem inv_mul_cancel {x : IGame} [Numeric x] (hx : x ≉ 0) : x⁻¹ * x ≈ 1 := by
   rw [mul_comm]
   exact Numeric.mul_inv_cancel hx
 

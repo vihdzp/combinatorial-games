@@ -10,18 +10,20 @@ public import CombinatorialGames.Surreal.Real
 
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
+set_option doc.verso.suggestions true
+
 /-!
 # Least infinite cut
 
-We define the cut `∞` as the smallest cut which is larger than all natural numbers, and provide a
-basic API.
+We define the cut {name (scope := "CombinatorialGames.Surreal.Cut.Infty")}`Surreal.Cut.infty` as the
+smallest cut which is larger than all natural numbers, and provide a basic API.
 -/
 
 public section
 namespace Surreal
 namespace Cut
 
-/-- The cut `∞` is the least cut larger than all natural numbers. -/
+/-- The cut {lit}`∞` is the least cut larger than all natural numbers. -/
 noncomputable def infty : Cut := ⨆ n : ℕ, leftSurreal n
 
 @[inherit_doc]

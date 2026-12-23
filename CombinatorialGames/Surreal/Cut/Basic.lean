@@ -14,24 +14,27 @@ import Mathlib.Algebra.Order.Group.OrderIso
 import Mathlib.Order.ConditionallyCompleteLattice.Finset
 import Mathlib.Order.UpperLower.CompleteLattice
 
+set_option doc.verso.suggestions true
+
 /-!
 # Surreal cuts
 
 A surreal cut is defined as consisting of two sets of surreals with the following properties:
 
-- They are complementary sets.
-- Every surreal in the first set is less than every surreal in the second set.
+* They are complementary sets.
+* Every surreal in the first set is less than every surreal in the second set.
 
 This construction resembles the construction of the surreals themselves, but yields a "bigger"
 structure, which can embed the surreals, but is also a complete linear order.
 
 Note that surreal cuts are *not* the same as the Dedekind completion of the surreals. Whereas the
 Dedekind completion maps every element of the original order to a unique Dedekind cut, every surreal
-number `x` actually corresponds to two cuts `(Iio x, Ici x)` and `(Iic x, Ioi x)`, which we call the
-left and right cut, respectively.
+number {given (type := "Surreal")}`x` actually corresponds to two cuts
+{lean}`(Set.Iio x, Set.Ici x)` and {lean}`(Set.Iic x, Set.Ioi x)`, which we call the left and right
+cut, respectively.
 
 The theory of concept lattices gives us a very simple definition of surreal cuts as
-`Concept Surreal Surreal (⬝ < ⬝)`. However, we've attempted to provide a thin wrapper for all
+{lean}`Concept Surreal Surreal (· < ·)`. However, we've attempted to provide a thin wrapper for all
 concept terminology.
 -/
 
@@ -52,9 +55,9 @@ namespace Cut
 
 /-! ## Basic definitions -/
 
-/-- The left set in a cut. This is an alias for `Concept.extent`. -/
+/-- The left set in a cut. This is an alias for {name}`Concept.extent`. -/
 def left (x : Cut) := x.extent
-/-- The right set in a cut. This is an alias for `Concept.intent`. -/
+/-- The right set in a cut. This is an alias for {name}`Concept.intent`. -/
 def right (x : Cut) := x.intent
 
 theorem left_lt_right {x : Cut} {y z : Surreal} (hy : y ∈ x.left) (hz : z ∈ x.right) : y < z :=
@@ -231,10 +234,11 @@ protected theorem lt_neg {x y : Cut} : x < -y ↔ y < -x := by simpa using @Cut.
 /-! ## Cuts from games -/
 
 /--
-The left stop $L(x)$ of a game `x` is such that its right set consists of surreals
-equal or larger to it.
+The left stop of a game {given (type := "Game")}`x` is such that its right cut
+{lean}`(leftGame x).right` consists of surreals equal or larger to it.
 
-See also `IGame.leftStop` for a `Dyadic`-valued version.
+See also {name (scope := "CombinatorialGames.Game.Stops")}`IGame.leftStop` for a
+{lean}`Dyadic`-valued version.
 -/
 def leftGame : Game →o Cut where
   toFun x := {
@@ -251,10 +255,11 @@ def leftGame : Game →o Cut where
   monotone' x y hy z hz := mt hy.trans hz
 
 /--
-The right stop $R(x)$ of a game `x` is such that its left set consists of surreals
-equal or lesser to it.
+The right stop of a game {given (type := "Game")}`x` is such that its left cut
+{lean}`(rightGame x).left` consists of surreals equal or lesser to it.
 
-See also `IGame.rightStop` for a `Dyadic`-valued version.
+See also {name (scope := "CombinatorialGames.Game.Stops")}`IGame.rightStop` for a
+{lean}`Dyadic`-valued version.
 -/
 def rightGame : Game →o Cut where
   toFun x := {
@@ -631,13 +636,26 @@ theorem vadd_sSup (a : Surreal) (s : Set Cut) : a +ᵥ sSup s = sSup (a +ᵥ s) 
 
 /-! ## Calculating cuts -/
 
-/--
-The supremum $L'(x)$ of all right cuts of left options of `x`.
-
-If `infRight x ≤ supLeft x` then `leftGame x = supLeft x` and `rightGame x = infRight x`; otherwise,
-`x` is equivalent to the simplest surreal between `supLeft x` and `infRight x`.
--/
 def supLeft (x : IGame) : Cut := ⨆ i ∈ xᴸ, rightGame (.mk i)
+def infRight (x : IGame) : Cut := ⨅ i ∈ xᴿ, leftGame (.mk i)
+
+/--
+The supremum of all right cuts of left options of {name}`x`.
+
+If {lean}`infRight x ≤ supLeft x` then {lean}`leftGame (.mk x) = supLeft x` and
+{lean}`rightGame (.mk x) = infRight x`; otherwise, {name}`x` is equivalent to the simplest surreal
+between {lean}`supLeft x` and {lean}`infRight x`.
+-/
+add_decl_doc supLeft
+
+/--
+The infimum of all left cuts of right options of {name}`x`.
+
+If {lean}`infRight x ≤ supLeft x` then {lean}`leftGame (.mk x) = supLeft x` and
+{lean}`rightGame (.mk x) = infRight x`; otherwise, {name}`x` is equivalent to the simplest surreal
+between {lean}`supLeft x` and {lean}`infRight x`.
+-/
+add_decl_doc infRight
 
 theorem left_supLeft (x : IGame) : (supLeft x).left = ⋃ i ∈ xᴸ, {y | y.toGame ≤ .mk i} := by
   simp [supLeft]
@@ -650,14 +668,6 @@ theorem supLeft_mem_of_short {x : IGame} [Short x] (hx : xᴸ.Nonempty)
   Set.Nonempty.ciSup_mem_image _ hx (Short.finite_moves _ x)
 
 theorem supLeft_of_eq_empty {x : IGame} (hx : xᴸ = ∅) : supLeft x = ⊥ := by simp [supLeft, hx]
-
-/--
-The infimum $R'(x)$ of all left cuts of right options of `x`.
-
-If `infRight x ≤ supLeft x` then `leftGame x = supLeft x` and `rightGame x = infRight x`; otherwise,
-`x` is equivalent to the simplest surreal between `supLeft x` and `infRight x`.
--/
-def infRight (x : IGame) : Cut := ⨅ i ∈ xᴿ, leftGame (.mk i)
 
 theorem left_infRight (x : IGame) : (infRight x).left = ⋂ i ∈ xᴿ, {y | y.toGame ⧏ .mk i} := by
   simp [infRight]
@@ -702,7 +712,8 @@ theorem rightGame_eq_infRight_of_le {x : IGame}
     : infRight x ≤ supLeft x → rightGame (.mk x) = infRight x := by
   simpa using @leftGame_eq_supLeft_of_le (-x)
 
-/-- A surreal `x` fits between two cuts `y` and `z` when `x ∈ y.right ∩ z.left`. -/
+/-- A surreal {name}`x` fits between two cuts {name}`y` and {name}`z` when
+{lean}`x ∈ y.right ∩ z.left`. -/
 def Fits (x : Surreal) (y z : Cut) : Prop := x ∈ y.right ∩ z.left
 
 theorem Fits.lt {x : Surreal} {y z : Cut} (h : Fits x y z) : y < z :=
@@ -756,7 +767,8 @@ theorem simplestBtwn_leftSurreal_rightSurreal (x : Surreal)
 theorem simplestBtwn_eq_zero {x y : Cut} (h : Fits 0 x y) : simplestBtwn h.lt = 0 := by
   simpa using birthday_simplestBtwn_le_of_fits h
 
-/-- `simplestBtwn y z` is the unique surreal with minimal birthday which fits between both cuts. -/
+/-- For {given}`hxy : x < y`, {lean}`simplestBtwn hxy` is the unique surreal with minimal birthday
+which fits between both cuts. -/
 theorem simplestBtwn_eq
     {x y : Cut} {z : Surreal} (h : Fits z x y) (hz : z.birthday ≤ (simplestBtwn h.lt).birthday)
     : simplestBtwn h.lt = z := by
@@ -777,8 +789,8 @@ theorem simplestBtwn_eq
         (fits_simplestBtwn h.lt).2
 
 /--
-If `x` is a game with `supLeft x < infRight x`, then the simplest number between those two cuts
-is equal to `x`.
+If {name}`x` is a game with {lean}`supLeft x < infRight x`, then the simplest number between those
+two cuts is equal to {name}`x`.
 -/
 theorem simplestBtwn_supLeft_infRight {x : IGame} (h : supLeft x < infRight x)
     : (simplestBtwn h).toGame = .mk x := by
@@ -913,7 +925,7 @@ theorem ne_bot (x : Cut) [hx : x.Numeric] : x ≠ ⊥ := by cases hx <;> simp
 theorem ne_top (x : Cut) [hx : x.Numeric] : x ≠ ⊤ := by cases hx <;> simp
 
 open Classical in
-/-- A version of the recursor which eliminates into `Sort`. -/
+/-- A version of the recursor which eliminates into {lean}`Sort`. -/
 @[elab_as_elim]
 noncomputable def recOn'
     {motive : ∀ x : Cut, [x.Numeric] → Sort*}

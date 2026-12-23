@@ -13,15 +13,18 @@ public import Mathlib.Order.CompleteLattice.PiLex
 
 import Mathlib.Order.ConditionallyCompleteLattice.WithTop
 
+set_option doc.verso.suggestions true
+
 /-!
 # Sign expansions
 
-In this repository we define the type of `Surreal` numbers following Conway's theory of games. A
-popular alternative is to instead define the surreals as potentially infinite "expansions of signs",
-setting for instance `+ = 1`, `- = -1`, `+- = ½`, etc.
+In this repository we define the type of
+{name (scope := "CombinatorialGames.Surreal.Basic")}`Surreal` numbers following Conway's theory of
+games. A popular alternative is to instead define the surreals as potentially infinite "expansions
+of signs", setting for instance {lit}`+ = 1`, {lit}`- = -1`, {lit}`+- = ½`, etc.
 
-This file defines the type `SignExpansion` and constructs its basic instances. We do not yet link it
-to the development of surreal numbers.
+This file defines the type {name (scope := "CombinatorialGames.SignExpansion.Basic")}`SignExpansion`
+and constructs its basic instances. We do not yet link it to the development of surreal numbers.
 -/
 
 universe u
@@ -92,14 +95,20 @@ theorem Pi.Lex.le_neg_iff {α : Type*} [LinearOrder α] {x y : Lex (α → SignT
 
 noncomputable section
 
-/-- A sign expansion is a an ordinal indexed sequence of `1`s and `-1`s, followed by `0`s. -/
+set_option linter.style.longLine false in
+/--
+A sign expansion is a an ordinal indexed sequence of {lit}`1`s and {lit}`-1`s,
+followed by {lit}`0`s.
+-/
 structure SignExpansion : Type (u + 1) where
   /-- The sequence defining the sign expansion. -/
   sign : NatOrdinal.{u} → SignType
   /--
-  Every sign after the first `0` is also `0`.
+  Every sign after the first {lit}`0` is also {lit}`0`.
 
-  Do not use directly, use `isUpperSet_preimage_singleton_zero` instead.
+  Do not use directly, use
+  {name (scope := "CombinatorialGames.SignExpansion.Basic")}`SignExpansion.isUpperSet_preimage_singleton_zero`
+  instead.
   -/
   isUpperSet_preimage_singleton_zero' : IsUpperSet (sign ⁻¹' {0})
 
@@ -110,7 +119,7 @@ instance : FunLike SignExpansion NatOrdinal SignType where
   coe := sign
   coe_injective a b hab := by cases a; cases b; cases hab; rfl
 
-/-- Every sign after the first `0` is also `0`. -/
+/-- Every sign after the first {lit}`0` is also {lit}`0`. -/
 theorem isUpperSet_preimage_singleton_zero (x : SignExpansion) : IsUpperSet (x ⁻¹' {0}) :=
   x.isUpperSet_preimage_singleton_zero'
 
@@ -141,7 +150,7 @@ theorem apply_eq_zero_of_le {x : SignExpansion} {o o' : NatOrdinal} (hoo' : o �
 
 /--
 The length of a sign expansion is the smallest ordinal at which it equals zero,
-or `⊤` is no such ordinal exists.
+or {lit}`⊤` is no such ordinal exists.
 -/
 @[no_expose]
 def length (x : SignExpansion) : WithTop NatOrdinal := sInf ((↑) '' (x ⁻¹' {0}))
@@ -211,7 +220,7 @@ one (and thus infinitely many) zeros.
 protected class Small (x : SignExpansion) : Prop where
   length_ne_top (x) : x.length ≠ ⊤
 
-/-- The length of a small sign expansion, as a `NatOrdinal`. -/
+/-- The length of a small sign expansion, as a {name}`NatOrdinal`. -/
 abbrev Small.length (x : SignExpansion) [x.Small] : NatOrdinal :=
   x.length.untop (Small.length_ne_top x)
 
@@ -278,8 +287,8 @@ theorem Small.length_neg (x : SignExpansion) [x.Small] : Small.length (-x) = Sma
 instance : InvolutiveNeg SignExpansion where
   neg_neg x := by ext; simp
 
-/-- Cut off the part of a sign expansion after an ordinal `o`, by filling it in with zeros. -/
-def trunc (x : SignExpansion) (o : WithTop NatOrdinal) : SignExpansion where
+/-- Cut off the part of a sign expansion after an ordinal {name}`o`, by filling it in with zeros. -/
+def restrict (x : SignExpansion) (o : WithTop NatOrdinal) : SignExpansion where
   sign i := if i < o then x i else 0
   isUpperSet_preimage_singleton_zero' := by
     intro a b hab ha
@@ -287,64 +296,66 @@ def trunc (x : SignExpansion) (o : WithTop NatOrdinal) : SignExpansion where
     simp only [Set.mem_preimage, Set.mem_singleton_iff, ite_eq_right_iff, apply_eq_zero] at ha ⊢
     exact fun hb ↦ (ha (hab.trans_lt hb)).trans hab
 
+-- This notation comes from Siegel, p. 418.
 @[inherit_doc]
-scoped notation x:70 " ↾ " o:70 => trunc x o
-recommended_spelling "trunc" for "↾" in [«term_↾_»]
+scoped notation x:70 " ↾ " o:70 => restrict x o
+recommended_spelling "restrict" for "↾" in [«term_↾_»]
 
 @[aesop simp]
-theorem coe_trunc (x : SignExpansion) (o : WithTop NatOrdinal)
+theorem coe_restrict (x : SignExpansion) (o : WithTop NatOrdinal)
     : ⇑(x ↾ o) = fun i : NatOrdinal ↦ if i < o then x i else 0 :=
   rfl
 
 @[simp]
-theorem neg_trunc (x : SignExpansion) (o : WithTop NatOrdinal) : - x ↾ o = (-x) ↾ o := by aesop
+theorem restrict_neg (x : SignExpansion) (o : WithTop NatOrdinal) : (-x) ↾ o = - x ↾ o := by aesop
 
-theorem trunc_apply_of_coe_lt
+theorem restrict_apply_of_coe_lt
     {x : SignExpansion} {o₁ : WithTop NatOrdinal} {o₂ : NatOrdinal} (h : o₂ < o₁)
     : (x ↾ o₁) o₂ = x o₂ :=
   ite_eq_left h
 
-theorem trunc_apply_of_le_coe
+theorem restrict_apply_of_le_coe
     {x : SignExpansion} {o₁ : WithTop NatOrdinal} {o₂ : NatOrdinal} (h : o₁ ≤ o₂)
     : (x ↾ o₁) o₂ = 0 :=
   ite_eq_right h.not_gt
 
 @[simp]
-theorem length_trunc (x : SignExpansion) (o : WithTop NatOrdinal)
+theorem length_restrict (x : SignExpansion) (o : WithTop NatOrdinal)
     : (x ↾ o).length = min x.length o := by
   refine eq_of_forall_ge_iff fun c ↦ ?_
-  cases c <;> simp [← apply_eq_zero, trunc, imp_iff_or_not]
+  cases c <;> simp [← apply_eq_zero, restrict, imp_iff_or_not]
 
 @[simp]
-theorem small_trunc (x : SignExpansion) (o : NatOrdinal) : (x ↾ o).Small := by
-  rw [small_iff_length_ne_top, length_trunc]
+theorem small_restrict (x : SignExpansion) (o : NatOrdinal) : (x ↾ o).Small := by
+  rw [small_iff_length_ne_top, length_restrict]
   exact (min_lt_of_right_lt <| WithTop.coe_lt_top o).ne
 
 @[simp]
-theorem trunc_eq_self {x : SignExpansion} {o : WithTop NatOrdinal} : x ↾ o = x ↔ x.length ≤ o := by
+theorem restrict_eq_self {x : SignExpansion} {o : WithTop NatOrdinal}
+    : x ↾ o = x ↔ x.length ≤ o := by
   constructor <;> intro ho
-  · rw [← ho, length_trunc]
+  · rw [← ho, length_restrict]
     exact min_le_right ..
   · ext o'
     obtain ho' | ho' := lt_or_ge (↑o') x.length
-    · exact trunc_apply_of_coe_lt (ho'.trans_le ho)
+    · exact restrict_apply_of_coe_lt (ho'.trans_le ho)
     · rw [apply_of_length_le ho']
       apply apply_of_length_le
       simp [ho']
 
-@[simp] alias ⟨_, trunc_of_length_le⟩ := trunc_eq_self
+@[simp] alias ⟨_, restrict_of_length_le⟩ := restrict_eq_self
 
 @[simp, grind =]
-theorem trunc_trunc_eq {x : SignExpansion} {o₁ o₂ : WithTop NatOrdinal}
+theorem restrict_restrict {x : SignExpansion} {o₁ o₂ : WithTop NatOrdinal}
     : (x ↾ o₁) ↾ o₂ = x ↾ min o₁ o₂ := by
   aesop
 
-theorem trunc_zero_left (o : WithTop NatOrdinal) : 0 ↾ o = 0 := by simp
+theorem restrict_zero_left (o : WithTop NatOrdinal) : 0 ↾ o = 0 := by simp
 
 @[simp]
-theorem trunc_zero_right (x : SignExpansion) : x ↾ 0 = 0 := by ext; simp [apply_eq_zero]
+theorem restrict_zero_right (x : SignExpansion) : x ↾ 0 = 0 := by ext; simp [apply_eq_zero]
 
-theorem trunc_top_right {x : SignExpansion} : x ↾ ⊤ = x := by simp
+theorem restrict_top_right {x : SignExpansion} : x ↾ ⊤ = x := by simp
 
 /-! ## Order structure -/
 
@@ -391,9 +402,10 @@ protected theorem neg_covBy {x y : SignExpansion} : -x ⋖ y ↔ -y ⋖ x := by
 protected theorem covBy_neg {x y : SignExpansion} : x ⋖ -y ↔ y ⋖ -x := by
   simpa using SignExpansion.neg_covBy_neg_iff (x := -x)
 
-theorem cmp_trunc (x : SignExpansion) (o : NatOrdinal) : cmp x (x ↾ o) = (x o).orderingEquiv := by
+theorem cmp_restrict (x : SignExpansion) (o : NatOrdinal)
+    : cmp x (x ↾ o) = (x o).orderingEquiv := by
   cases ho : x o
-  · rwa [SignType.orderingEquiv_zero, cmp_eq_eq_iff, eq_comm, trunc_eq_self, ← apply_eq_zero]
+  · rwa [SignType.orderingEquiv_zero, cmp_eq_eq_iff, eq_comm, restrict_eq_self, ← apply_eq_zero]
   · rw [SignType.orderingEquiv_neg_one, cmp_eq_lt_iff]
     use o
     aesop
@@ -402,19 +414,19 @@ theorem cmp_trunc (x : SignExpansion) (o : NatOrdinal) : cmp x (x ↾ o) = (x o)
     aesop
 
 @[simp]
-theorem lt_trunc_iff {x : SignExpansion} {o : NatOrdinal} : x < x ↾ o ↔ x o = -1 := by
-  rw [← cmp_eq_lt_iff, cmp_trunc, SignType.orderingEquiv_eq_lt_iff]
+theorem lt_restrict_iff {x : SignExpansion} {o : NatOrdinal} : x < x ↾ o ↔ x o = -1 := by
+  rw [← cmp_eq_lt_iff, cmp_restrict, SignType.orderingEquiv_eq_lt_iff]
 
 @[simp]
-theorem trunc_lt_iff {x : SignExpansion} {o : NatOrdinal} : x ↾ o < x ↔ x o = 1 := by
-  rw [← cmp_eq_gt_iff, cmp_trunc, SignType.orderingEquiv_eq_gt_iff]
+theorem restrict_lt_iff {x : SignExpansion} {o : NatOrdinal} : x ↾ o < x ↔ x o = 1 := by
+  rw [← cmp_eq_gt_iff, cmp_restrict, SignType.orderingEquiv_eq_gt_iff]
 
 /-! ### Floor function -/
 
 open Classical in
 /--
-The floor function on a function `NatOrdinal → SignType` "rounds" it downwards to the nearest
-valid `SignExpansion`.
+The floor function on a function {lean}`NatOrdinal → SignType` "rounds" it downwards to the nearest
+valid {name}`SignExpansion`.
 -/
 @[no_expose]
 def floor (f : NatOrdinal → SignType) : SignExpansion :=
@@ -567,7 +579,7 @@ theorem le_floor {f : NatOrdinal → SignType} {x : SignExpansion}
 theorem gc_coe_floor : GaloisConnection (toLex ∘ (⇑·) : SignExpansion → _) (floor ∘ ofLex) :=
   fun _ _ ↦ le_floor.symm
 
-/-- `floor` as a Galois coinsertion. -/
+/-- {name}`floor` as a Galois coinsertion. -/
 def gciFloor : GaloisCoinsertion (toLex ∘ (⇑·) : SignExpansion → _) (floor ∘ ofLex) where
   gc := gc_coe_floor
   u_l_le := by simp
@@ -577,8 +589,8 @@ def gciFloor : GaloisCoinsertion (toLex ∘ (⇑·) : SignExpansion → _) (floo
 /-! ### Ceiling function -/
 
 /--
-The ceiling function on a function `NatOrdinal → SignType` "rounds" it upwards to the nearest
-valid `SignExpansion`.
+The ceiling function on a function {lean}`NatOrdinal → SignType` "rounds" it upwards to the nearest
+valid {name}`SignExpansion`.
 -/
 @[no_expose]
 def ceil (f : NatOrdinal → SignType) : SignExpansion := - floor (-f)
@@ -621,7 +633,7 @@ theorem ceil_le {f : NatOrdinal → SignType} {x : SignExpansion}
 theorem gc_ceil_coe : GaloisConnection (ceil ∘ ofLex) (toLex ∘ (⇑·) : SignExpansion → _) :=
   fun _ _ ↦ ceil_le
 
-/-- `ceil` as a Galois insertion. -/
+/-- {name}`ceil` as a Galois insertion. -/
 def giCeil : GaloisInsertion (ceil ∘ ofLex) (toLex ∘ (⇑·) : SignExpansion → _) where
   gc := gc_ceil_coe
   le_l_u := by simp
@@ -904,7 +916,7 @@ open SignExpansion
 
 variable {o₁ o₂ : NatOrdinal}
 
-/-- Returns the sign expansion with the corresponding number of `1`s. -/
+/-- Returns the sign expansion with the corresponding number of {lit}`1`s. -/
 def toSignExpansion : NatOrdinal ↪o SignExpansion :=
   .ofStrictMono (⊤ ↾ ·) <| by
     refine fun x y h ↦ ⟨x, ?_⟩
@@ -920,12 +932,12 @@ theorem coe_toSignExpansion (o : NatOrdinal)
   aesop
 
 @[simp]
-theorem top_trunc (o : NatOrdinal) : ⊤ ↾ o = o := rfl
+theorem top_restrict (o : NatOrdinal) : ⊤ ↾ o = o := rfl
 @[simp]
-theorem bot_trunc (o : NatOrdinal) : ⊥ ↾ o = -o := by aesop
+theorem bot_restrict (o : NatOrdinal) : ⊥ ↾ o = -o := by aesop
 
 @[simp]
-theorem length_toSignExpansion (o : NatOrdinal) : length o = o := by simp [← top_trunc]
+theorem length_toSignExpansion (o : NatOrdinal) : length o = o := by simp [← top_restrict]
 
 theorem toSignExpansion_apply_of_lt (h : o₂ < o₁) : toSignExpansion o₁ o₂ = 1 := by aesop
 

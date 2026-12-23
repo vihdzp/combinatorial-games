@@ -12,19 +12,23 @@ public import CombinatorialGames.Game.Loopy.IGame
 # Combinatorial games from a type of states
 
 In the literature, mathematicians often describe games as graphs, consisting of a set of states, as
-well as move relations for the left and right players. We define a structure `GameGraph` which
-facilitates this construction, bundling the left and right set functions along with the type, as
-well as functions `GameGraph.toLGame` and `GameGraph.toIGame` which turn them into the appropriate
-type of game.
+well as move relations for the left and right players. We define a structure
+{name (scope := "CombinatorialGames.Game.Graph")}`GameGraph` which facilitates this construction,
+bundling the left and right set functions along with the type, as well as functions
+{name (scope := "CombinatorialGames.Game.Graph")}`GameGraph.toLGame` and
+{name (scope := "CombinatorialGames.Game.Graph")}`GameGraph.toIGame` which turn them into the
+appropriate type of game.
 
-Mathematically, `GameGraph.toLGame` is nothing but the corecursor on loopy games, while
-`GameGraph.toIGame` is defined inductively.
+Mathematically, {name (scope := "CombinatorialGames.Game.Graph")}`GameGraph.toLGame` is nothing but
+the corecursor on loopy games, while
+{name (scope := "CombinatorialGames.Game.Graph")}`GameGraph.toIGame` is defined inductively.
 
 ## Design notes
 
-When working with any "specific" game (nim, domineering, etc.) you can use `GameGraph` to set up
-the basic theorems and definitions, but the intent is that you're not working with `GameGraph`
-directly most of the time.
+When working with any "specific" game (nim, domineering, etc.) you can use
+{name (scope := "CombinatorialGames.Game.Graph")}`GameGraph` to set up the basic theorems and
+definitions, but the intent is that you're not working with
+{name (scope := "CombinatorialGames.Game.Graph")}`GameGraph` directly most of the time.
 -/
 
 universe u v w

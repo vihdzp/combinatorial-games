@@ -73,7 +73,7 @@ theorem Ordinal.enum_ord_cof_le
 
 namespace Nimber
 
-/-! ## ω is a field -/
+/-! ## {lean}`ω` is a field -/
 
 theorem IsAlgClosed.omega0_le {x : Nimber} (hx : IsAlgClosed x) : ∗ω ≤ x := by
   contrapose! hx

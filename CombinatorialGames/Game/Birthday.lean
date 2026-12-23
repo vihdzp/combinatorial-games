@@ -12,6 +12,8 @@ import Mathlib.Algebra.Order.Group.OrderIso
 import Mathlib.Data.Fintype.Order
 import Mathlib.Data.Set.Finite.Lattice
 
+set_option doc.verso.suggestions true
+
 /-!
 # Birthdays of games
 
@@ -23,7 +25,8 @@ quotient to it.
 
 The birthday of an {name}`IGame` can be understood as representing the depth of its game tree.
 Meanwhile, the birthday of a {name}`Game` more closely matches Conway's original description. The
-lemma `Game.birthday_eq_iGameBirthday` links both definitions together.
+lemma {name (scope := "CombinatorialGames.Game.Birthday")}`Game.birthday_eq_iGameBirthday` links
+both definitions together.
 -/
 
 universe u

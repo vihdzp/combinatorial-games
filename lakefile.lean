@@ -6,6 +6,7 @@ require "leanprover-community" / "mathlib"
 package CombinatorialGames where
   keywords := #["math", "combinatorics", "game-theory"]
   lintDriver := "batteries/runLinter"
+  builtinLint := true
   leanOptions := #[
     ⟨`pp.unicode.fun, true⟩,
     ⟨`autoImplicit, false⟩,

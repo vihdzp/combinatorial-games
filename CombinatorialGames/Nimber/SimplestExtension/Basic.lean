@@ -22,10 +22,10 @@ we say that `x` is a ring when `Iio x` is closed under addition and multiplicati
 
 The simplest extension theorem states:
 
-- If `x` is not a group, then `x` can be written as `y + z` for some `y, z < x`.
-- If `x` is a group but not a ring, then `x` can be written as `y * z` for some `y, z < x`.
-- If `x` is a ring but not a field, then `x` can be written as `y⁻¹` for some `y < x`.
-- If `x` is a field that isn't algebraically closed, then `x` is the root of some polynomial with
+* If `x` is not a group, then `x` can be written as `y + z` for some `y, z < x`.
+* If `x` is a group but not a ring, then `x` can be written as `y * z` for some `y, z < x`.
+* If `x` is a ring but not a field, then `x` can be written as `y⁻¹` for some `y < x`.
+* If `x` is a field that isn't algebraically closed, then `x` is the root of some polynomial with
   coefficients `< x`.
 
 This file proves the first 3/4 parts of the theorem. The last part will be proven in

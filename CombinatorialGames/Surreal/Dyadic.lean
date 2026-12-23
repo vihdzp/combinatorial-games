@@ -10,30 +10,27 @@ public import CombinatorialGames.Mathlib.Dyadic
 public import CombinatorialGames.Surreal.Division
 
 import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.Data.EReal.Operations
 import Mathlib.Data.Finset.DenselyOrdered
 import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Order
-import Mathlib.Topology.MetricSpace.Bounded
 
 /-!
 # Dyadic games
 
-A combinatorial game that is both `Short` and `Numeric` is called dyadic. We show that the dyadic
-games are in correspondence with the `Dyadic` rationals, in the sense that there exists a map
-`Dyadic.toIGame` such that:
+A combinatorial game that is both {name (full := IGame.Short)}`Short` and
+{name (full := IGame.Numeric)}`Numeric` is called dyadic. We show that the dyadic games are in
+correspondence with the {name}`Dyadic` rationals, in the sense that there exists a map
+{name (scope := "CombinatorialGames.Surreal.Dyadic")}`Dyadic.toIGame` such that:
 
-- `Dyadic.toIGame x` is always a dyadic game.
-- For any dyadic game `y`, there exists `x` with `Dyadic.toIGame x ≈ y`.
-- The game `Dyadic.toGame x` is equivalent to the `RatCast` of `x`.
+* `Dyadic.toIGame x` is always a dyadic game.
+* For any dyadic game `y`, there exists `x` with `Dyadic.toIGame x ≈ y`.
+* The game `Dyadic.toGame x` is equivalent to the `RatCast` of `x`.
 
 ## Future projects
 
 Since dyadic rationals are easy to do computations with, there are some projects we could pursue in
 the future:
 
-- Define the birthday of a dyadic number computably, prove that `x.birthday = x.toIGame.birthday`.
-- Define the simplest dyadic number between two others computably, use that to define
+* Define the simplest dyadic number between two others computably, use that to define
   `IGame.toDyadic`.
 -/
 

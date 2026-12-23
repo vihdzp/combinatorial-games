@@ -11,6 +11,8 @@ public import CombinatorialGames.Surreal.Dyadic
 import CombinatorialGames.Surreal.Birthday.Cut
 import Mathlib.Analysis.Normed.Group.Basic
 
+set_option doc.verso.suggestions true
+
 /-!
 # Birthday of dyadic rationals
 

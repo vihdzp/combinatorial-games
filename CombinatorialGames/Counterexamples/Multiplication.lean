@@ -13,8 +13,9 @@ import CombinatorialGames.Tactic.GameCmp
 /-!
 # Multiplication of game forms can't be lifted to the quotient
 
-We show that there exist equivalent games `x₁ ≈ x₂` and `y` such that `x₁ * y ≉ x₂ * y`. In
-particular, we cannot define the multiplication of games in general.
+We show that for {given}`x₁ := ⋆`, {given (type := "IGame")}`x₂ := !{{0, -1} | {0, 1}}`, and
+{given}`y := ⋆`, one has {lean}`x₁ ≈ x₂` but {lean}`x₁ * y ≉ x₂ * y`. In particular, we cannot
+define the multiplication of games in general.
 -/
 
 public noncomputable section

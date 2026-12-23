@@ -9,18 +9,21 @@ public import CombinatorialGames.SignExpansion.Basic
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Order.ConditionallyCompleteLattice.WithTop
 
+set_option doc.verso.suggestions true
+
 /-!
 # Simplicity relation
 
-We define the simplicity relation on sign sequences, i.e. the relation where `x ≤ y` iff `x` is an
-initial segment of `y`. In the literature, this is variously denoted as `x ≤ₛ y` or `x ⊑ y`. We also
-define supremum and infimum operators.
+We define the simplicity relation on sign sequences, i.e. the relation where {lit}`x ≤ y` iff
+{lit}`x` is an initial segment of {lit}`y`. In the literature, this is variously denoted as
+{lit}`x ≤ₛ y` or {lit}`x ⊑ y`. We also define supremum and infimum operators.
 
 ## Implementation notes
 
 Sign sequences already have a linear ordering given by the lexicographic ordering. Since we can't
-define two separate `PartialOrder` instances on the same type, we instead create a type alias
-`Simpllicity`, and declare the simplicity ordering on that.
+define two separate {name}`PartialOrder` instances on the same type, we instead create a type alias
+{name (scope := "CombinatorialGames.SignExpansion.Simplicity")}`Simplicity`, and declare the
+simplicity ordering on that.
 -/
 
 @[expose] public noncomputable section
@@ -29,16 +32,16 @@ open SignExpansion
 
 /-! ## Type alias -/
 
-/-- A type alias for `SignExpansion`, endowed with the simplicity ordering. -/
+/-- A type alias for {name}`SignExpansion`, endowed with the simplicity ordering. -/
 def Simplicity : Type _ := SignExpansion
 deriving Inhabited
 
 namespace Simplicity
 
-/-- The identity function between `SignExpansion` and `Simplicity`. -/
+/-- The identity function between {name}`SignExpansion` and {name}`Simplicity`. -/
 def of : SignExpansion ≃ Simplicity := Equiv.refl _
 
-/-- The identity function between `Simplicity` and `SignExpansion`. -/
+/-- The identity function between {name}`Simplicity` and {name}`SignExpansion`. -/
 def val : Simplicity ≃ SignExpansion := Equiv.refl _
 
 @[simp, grind =]
@@ -70,7 +73,7 @@ theorem bot_apply (o) : (⊥ : Simplicity) o = 0 := rfl
 protected theorem ext {x y : Simplicity} (hxy : ∀ o, x o = y o) : x = y :=
   DFunLike.coe_injective (funext hxy)
 
-/-- A recursor for `Simplicity`. Use as `cases x`. -/
+/-- A recursor for {name}`Simplicity`. Use as {tactic}`cases x`. -/
 @[elab_as_elim, cases_eliminator, induction_eliminator]
 protected def ind {motive : Simplicity → Sort*} (of : ∀ a, motive (of a)) (a) : motive a := of a.val
 
@@ -87,14 +90,14 @@ instance : Preorder Simplicity where
 theorem le_def {x y : Simplicity} : x ≤ y ↔ y.val ↾ x.val.length = x.val := .rfl
 theorem of_le_of {x y} : of x ≤ of y ↔ y ↾ x.length = x := .rfl
 
-theorem le_trunc_of_le_of_length_le
+theorem le_restrict_of_le_of_length_le
     {x y : Simplicity} {o : WithTop NatOrdinal} (h : x ≤ y) (h' : x.val.length ≤ o)
     : x ≤ of (val y ↾ o) := by
   simp_all [le_def]
 
 theorem apply_eq_of_le {x y : Simplicity} {o : NatOrdinal} (h : x ≤ y) (hx : x o ≠ 0)
     : x o = y o := by
-  rw [← val_apply, ← le_def.1 h, trunc_apply_of_coe_lt, val_apply]
+  rw [← val_apply, ← le_def.1 h, restrict_apply_of_coe_lt, val_apply]
   rwa [← apply_ne_zero]
 
 theorem le_iff_forall {x y : Simplicity} : x ≤ y ↔ ∀ o, x o ≠ 0 → x o = y o := by
@@ -102,9 +105,9 @@ theorem le_iff_forall {x y : Simplicity} : x ≤ y ↔ ∀ o, x o ≠ 0 → x o 
   ext o
   rw [eq_comm]
   obtain ho | ho := lt_or_ge (↑o) x.val.length
-  · rw [trunc_apply_of_coe_lt ho]
+  · rw [restrict_apply_of_coe_lt ho]
     exact H _ (apply_ne_zero.2 ho)
-  · rwa [trunc_apply_of_le_coe ho, apply_eq_zero]
+  · rwa [restrict_apply_of_le_coe ho, apply_eq_zero]
 
 theorem le_of_le_of_length_le
     {x y z : Simplicity} (hx : x ≤ z) (hy : y ≤ z) (h : x.val.length ≤ y.val.length)
@@ -120,8 +123,8 @@ theorem le_or_ge_of_le {x y z : Simplicity} (hx : x ≤ z) (hy : y ≤ z) : x �
   · exact .inl <| le_of_le_of_length_le hx hy h
   · exact .inr <| le_of_le_of_length_le hy hx h
 
-theorem of_trunc_le_of (x : SignExpansion) (o : WithTop NatOrdinal) : of (x ↾ o) ≤ of x := by
-  rw [of_le_of, length_trunc, ← trunc_trunc_eq, trunc_of_length_le le_rfl]
+theorem of_restrict_le_of (x : SignExpansion) (o : WithTop NatOrdinal) : of (x ↾ o) ≤ of x := by
+  rw [of_le_of, length_restrict, ← restrict_restrict, restrict_of_length_le le_rfl]
 
 theorem eq_or_length_lt_of_le {x y : Simplicity} (h : x ≤ y)
     : x = y ∨ x.val.length < y.val.length := by
@@ -167,18 +170,18 @@ private theorem sInf_eq_of_mem {s : Set Simplicity} {x : Simplicity} (hx : x ∈
   ext i
   obtain ha | ha :=
     lt_or_ge (i : WithTop NatOrdinal) (sInf ((↑) '' {i | ∃ y ∈ s, ∃ z ∈ s, y i ≠ z i}))
-  · rw [trunc_apply_of_coe_lt ha, trunc_apply_of_coe_lt ha]
+  · rw [restrict_apply_of_coe_lt ha, restrict_apply_of_coe_lt ha]
     have := notMem_of_lt_csInf' ha
     grind
-  · rw [trunc_apply_of_le_coe ha, trunc_apply_of_le_coe ha]
+  · rw [restrict_apply_of_le_coe ha, restrict_apply_of_le_coe ha]
 
 theorem isGLB_sInf_of_nonempty {s : Set Simplicity} (hs : s.Nonempty) : IsGLB s (sInf s) := by
   constructor <;> intro x hx
   · rw [sInf_eq_of_mem hx]
-    exact of_trunc_le_of ..
+    exact of_restrict_le_of ..
   · obtain ⟨y, hy⟩ := hs
     rw [sInf_eq_of_mem hy]
-    apply le_trunc_of_le_of_length_le (hx hy)
+    apply le_restrict_of_le_of_length_le (hx hy)
     rw [le_sInf_iff]
     rintro i ⟨o, ⟨a, ha, b, hb, H⟩, rfl⟩
     contrapose! H
