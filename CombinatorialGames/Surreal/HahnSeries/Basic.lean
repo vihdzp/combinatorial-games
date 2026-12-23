@@ -196,8 +196,8 @@ theorem lt_def {x y : SurrealHahnSeries} : x < y ↔ toColex x.coeff < toColex y
 theorem le_def {x y : SurrealHahnSeries} : x ≤ y ↔ toColex x.coeff ≤ toColex y.coeff := .rfl
 
 /--
-`SurrealHahnSeries.antidiagonal x y i` is the set of all pairs in the supports of `x` and `y`
-that add to `i`. By the well-ordering condition, this is a finite set.
+{lean}`antidiagonal x y i` is the set of all pairs in the supports of {name}`x` and {name}`y`
+that add to {name}`i`. By the well-ordering condition, this is a finite set.
 -/
 def antidiagonal (x y : SurrealHahnSeries) (i : Surreal) : Finset (Surreal × Surreal) :=
   (Finset.antidiagonal x.val.isWF_support.isPWO y.val.isWF_support.isPWO (OrderDual.toDual i) :)
@@ -335,7 +335,7 @@ theorem support_mul_single_subset {r : ℝ} {x : SurrealHahnSeries} {i : Surreal
     : support (x * single i r) ⊆ (· - i) ⁻¹' x.support := by
   grw [mul_comm, support_single_mul_subset]
 
-/-! #### `trunc` -/
+/-! ### `trunc` -/
 
 /-- Zeroes out any terms of the Hahn series less than or equal to `i`. -/
 def trunc (x : SurrealHahnSeries) (i : Surreal) : SurrealHahnSeries :=
