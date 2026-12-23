@@ -47,10 +47,14 @@ open Surreal IGame SignExpansion
 namespace Surreal
 
 /--
-The truncation of a surreal to an ordinal `o` is the unique surreal `trunc o x`
-with `birthday (trunc o x) ≤ o` which compares the same to every `y` with `birthday y < o`.
+The restriction of a surreal {given}`x` to an ordinal {name}`o` is the unique surreal
+{lean}`restrict o x` with {lean}`birthday (restrict o x) ≤ o` which compares the same to every
+{given}`y` with {lean}`birthday y < o`.
+
+We name this operation "restriction" since it corresponds to {name}`SignExpansion.restrict` when
+putting sign expansions and surreals into correspondence.
 -/
-def trunc (o : NatOrdinal.{u}) : Surreal.{u} →o Surreal.{u} where
+def restrict (o : NatOrdinal.{u}) : Surreal.{u} →o Surreal.{u} where
   toFun x :=
     !{fun p => {y | y.birthday < o} ∩ {s | p.LT s x}}'
       (fun u hu v hv => hu.2.trans hv.2)
@@ -66,8 +70,9 @@ def trunc (o : NatOrdinal.{u}) : Surreal.{u} →o Surreal.{u} where
       apply Surreal.ofSets_lt_of_mem_right'
       exact ⟨hz.1, hxy.trans_lt hz.2⟩
 
-theorem birthday_trunc_le (o : NatOrdinal.{u}) (x : Surreal.{u}) : (trunc o x).birthday ≤ o := by
-  rw [trunc, OrderHom.coe_mk]
+theorem birthday_restrict_le (o : NatOrdinal.{u}) (x : Surreal.{u})
+    : (restrict o x).birthday ≤ o := by
+  rw [restrict, OrderHom.coe_mk]
   apply birthday_ofSets_le'.trans
   apply csSup_le'
   rw [mem_upperBounds, Set.forall_mem_image, Set.forall_mem_iUnion]
@@ -75,12 +80,12 @@ theorem birthday_trunc_le (o : NatOrdinal.{u}) (x : Surreal.{u}) : (trunc o x).b
   exact Order.add_one_le_of_lt hy.1
 
 @[simp]
-theorem trunc_eq_self_iff {x : Surreal.{u}} {o : NatOrdinal.{u}}
-    : x.trunc o = x ↔ x.birthday ≤ o := by
+theorem restrict_eq_self {x : Surreal.{u}} {o : NatOrdinal.{u}}
+    : x.restrict o = x ↔ x.birthday ≤ o := by
   refine ⟨fun h => ?_, fun h => ?_⟩
   · refine le_of_not_gt fun ho => ne_of_lt ?_ (congrArg birthday h)
-    exact (x.birthday_trunc_le o).trans_lt ho
-  · rw [trunc, OrderHom.coe_mk]
+    exact (x.birthday_restrict_le o).trans_lt ho
+  · rw [restrict, OrderHom.coe_mk]
     apply Surreal.ofSets_eq_of_forall_birthday_le
     · simp
     · intro z hz
@@ -90,51 +95,51 @@ theorem trunc_eq_self_iff {x : Surreal.{u}} {o : NatOrdinal.{u}}
       · exact (hz right z ⟨hbb.trans_le h, hxz⟩).false
 
 @[simp]
-theorem trunc_birthday_self {x : Surreal.{u}} : x.trunc x.birthday = x := by simp
+theorem restrict_birthday_self {x : Surreal.{u}} : x.restrict x.birthday = x := by simp
 
-private theorem trunc_lt_of_lt
+private theorem restrict_lt_of_lt
     {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday < o) (hxy : x < y)
-    : x.trunc o < y := by
-  rw [trunc, OrderHom.coe_mk]
+    : x.restrict o < y := by
+  rw [restrict, OrderHom.coe_mk]
   apply ofSets_lt_of_mem_right'
   exact ⟨hy, hxy⟩
 
-private theorem lt_trunc_of_lt
+private theorem lt_restrict_of_lt
     {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday < o) (hxy : y < x)
-    : y < x.trunc o := by
-  rw [trunc, OrderHom.coe_mk]
+    : y < x.restrict o := by
+  rw [restrict, OrderHom.coe_mk]
   apply lt_ofSets_of_mem_left'
   exact ⟨hy, hxy⟩
 
 @[grind =]
-theorem trunc_lt_iff_lt {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday < o)
-    : x.trunc o < y ↔ x < y := by
+theorem restrict_lt_iff_lt {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday < o)
+    : x.restrict o < y ↔ x < y := by
   obtain h | rfl | h := lt_trichotomy x y
-  · exact iff_of_true (trunc_lt_of_lt hy h) h
-  · exact iff_of_false (trunc_eq_self_iff.2 hy.le).not_lt (lt_irrefl _)
-  · exact iff_of_false (lt_trunc_of_lt hy h).not_gt h.not_gt
+  · exact iff_of_true (restrict_lt_of_lt hy h) h
+  · exact iff_of_false (restrict_eq_self.2 hy.le).not_lt (lt_irrefl _)
+  · exact iff_of_false (lt_restrict_of_lt hy h).not_gt h.not_gt
 
 @[grind =]
-theorem lt_trunc_iff_lt {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday < o)
-    : y < x.trunc o ↔ y < x := by
+theorem lt_restrict_iff_lt {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday < o)
+    : y < x.restrict o ↔ y < x := by
   obtain h | rfl | h := lt_trichotomy x y
-  · exact iff_of_false (trunc_lt_of_lt hy h).not_gt h.not_gt
-  · exact iff_of_false (trunc_eq_self_iff.2 hy.le).not_gt (lt_irrefl _)
-  · exact iff_of_true (lt_trunc_of_lt hy h) h
+  · exact iff_of_false (restrict_lt_of_lt hy h).not_gt h.not_gt
+  · exact iff_of_false (restrict_eq_self.2 hy.le).not_gt (lt_irrefl _)
+  · exact iff_of_true (lt_restrict_of_lt hy h) h
 
-theorem trunc_le_iff_le {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday < o)
-    : x.trunc o ≤ y ↔ x ≤ y := by
-  simpa using (lt_trunc_iff_lt hy).not
+theorem restrict_le_iff_le {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday < o)
+    : x.restrict o ≤ y ↔ x ≤ y := by
+  simpa using (lt_restrict_iff_lt hy).not
 
-theorem le_trunc_iff_le {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday < o)
-    : y ≤ x.trunc o ↔ y ≤ x := by
-  simpa using (trunc_lt_iff_lt hy).not
+theorem le_restrict_iff_le {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday < o)
+    : y ≤ x.restrict o ↔ y ≤ x := by
+  simpa using (restrict_lt_iff_lt hy).not
 
-theorem trunc_eq_of_birthday_le_of_forall_lt_gt_iff
+theorem restrict_eq_of_birthday_le_of_forall_lt_gt_iff
     {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday ≤ o)
     (hlt : ∀ z, z.birthday < o → (y < z ↔ x < z)) (hgt : ∀ z, z.birthday < o → (z < y ↔ z < x))
-    : x.trunc o = y := by
-  rw [trunc, OrderHom.coe_mk]
+    : x.restrict o = y := by
+  rw [restrict, OrderHom.coe_mk]
   apply ofSets_eq_of_forall_birthday_le
   · intro p z hz
     cases p with
@@ -146,53 +151,53 @@ theorem trunc_eq_of_birthday_le_of_forall_lt_gt_iff
     · exact (hz left z ⟨hzb.trans_le hy, (hgt z (hzb.trans_le hy)).1 hzy⟩).false
     · exact (hz right z ⟨hzb.trans_le hy, (hlt z (hzb.trans_le hy)).1 hyz⟩).false
 
-theorem trunc_eq_of_birthday_le_of_forall_le_ge_iff
+theorem restrict_eq_of_birthday_le_of_forall_le_ge_iff
     {x y : Surreal.{u}} {o : NatOrdinal.{u}} (hy : y.birthday ≤ o)
     (hle : ∀ z, z.birthday < o → (y ≤ z ↔ x ≤ z)) (hge : ∀ z, z.birthday < o → (z ≤ y ↔ z ≤ x))
-    : x.trunc o = y :=
-  trunc_eq_of_birthday_le_of_forall_lt_gt_iff hy
+    : x.restrict o = y :=
+  restrict_eq_of_birthday_le_of_forall_lt_gt_iff hy
     (fun z hz => by simpa using (hge z hz).not)
     (fun z hz => by simpa using (hle z hz).not)
 
 @[simp]
-theorem birthday_trunc {x : Surreal.{u}} {o : NatOrdinal.{u}}
-    : (x.trunc o).birthday = min x.birthday o := by
+theorem birthday_restrict {x : Surreal.{u}} {o : NatOrdinal.{u}}
+    : (x.restrict o).birthday = min x.birthday o := by
   obtain h | h := le_total x.birthday o
-  · rw [trunc_eq_self_iff.2 h, min_eq_left h]
+  · rw [restrict_eq_self.2 h, min_eq_left h]
   rw [min_eq_right h]
-  apply (birthday_trunc_le o x).antisymm
+  apply (birthday_restrict_le o x).antisymm
   contrapose! h
   refine lt_of_eq_of_lt (congrArg birthday ?_) h
   apply le_antisymm
-  · rw [← trunc_le_iff_le h]
-  · rw [← le_trunc_iff_le h]
+  · rw [← restrict_le_iff_le h]
+  · rw [← le_restrict_iff_le h]
 
-theorem trunc_trunc {x : Surreal.{u}} {o₁ o₂ : NatOrdinal.{u}}
-    : (x.trunc o₁).trunc o₂ = x.trunc (min o₁ o₂) := by
-  refine (trunc_eq_of_birthday_le_of_forall_lt_gt_iff ?_ ?_ ?_).symm
-  · grw [birthday_trunc, birthday_trunc, min_le_right x.birthday o₁]
+theorem restrict_restrict {x : Surreal.{u}} {o₁ o₂ : NatOrdinal.{u}}
+    : (x.restrict o₁).restrict o₂ = x.restrict (min o₁ o₂) := by
+  refine (restrict_eq_of_birthday_le_of_forall_lt_gt_iff ?_ ?_ ?_).symm
+  · grw [birthday_restrict, birthday_restrict, min_le_right x.birthday o₁]
   · intro z hz
-    rw [trunc_lt_iff_lt (hz.trans_le (min_le_right o₁ o₂)),
-      trunc_lt_iff_lt (hz.trans_le (min_le_left o₁ o₂))]
+    rw [restrict_lt_iff_lt (hz.trans_le (min_le_right o₁ o₂)),
+      restrict_lt_iff_lt (hz.trans_le (min_le_left o₁ o₂))]
   · intro z hz
-    rw [lt_trunc_iff_lt (hz.trans_le (min_le_right o₁ o₂)),
-      lt_trunc_iff_lt (hz.trans_le (min_le_left o₁ o₂))]
+    rw [lt_restrict_iff_lt (hz.trans_le (min_le_right o₁ o₂)),
+      lt_restrict_iff_lt (hz.trans_le (min_le_left o₁ o₂))]
 
 /--
-To every surreal is associated a unique sign expansion, which can be seen as
-a sequence of directions along an ordinal-depth complete binary tree.
-The `o`'th term of this sign sequence is `+` if `trunc o x < x`,
-`-` if `x < trunc o x`, and `0` if `trunc o x = x`.
+To every surreal {given}`x` is associated a unique sign expansion, which can be seen as a sequence
+of directions along an ordinal-depth complete binary tree. The {given}`o`-th term of this sign
+sequence is {lit}`1` if {lean}`restrict o x < x`, {lit}`-1` if {lean}`x < restrict o x`, and
+{lit}`0` if {lean}`restrict o x = x`.
 -/
 def toSignExpansion : Surreal.{u} ↪o SignExpansion :=
   .ofStrictMono
     (fun x => {
-      sign i := .sign (x - x.trunc i)
+      sign i := .sign (x - x.restrict i)
       isUpperSet_preimage_singleton_zero' := by
         apply id
         intro a b hab ha
         rw [Set.mem_preimage, Set.mem_singleton_iff, sign_eq_zero_iff, sub_eq_zero, eq_comm,
-            trunc_eq_self_iff]
+            restrict_eq_self]
           at ha ⊢
         exact ha.trans hab
     })
@@ -205,31 +210,31 @@ def toSignExpansion : Surreal.{u} ↪o SignExpansion :=
         apply Cut.birthday_simplestBtwn_le_of_fits
         exact hd
       have hcxy (j : NatOrdinal) (hj : j ≤ c.birthday) (z : Surreal) (hz : z ∈ Set.Icc x y)
-          : z.trunc j = c.trunc j := by
-        apply trunc_eq_of_birthday_le_of_forall_lt_gt_iff (birthday_trunc_le j c) <;> grind
+          : z.restrict j = c.restrict j := by
+        apply restrict_eq_of_birthday_le_of_forall_lt_gt_iff (birthday_restrict_le j c) <;> grind
       rw [lt_iff_toLex]
       refine ⟨c.birthday, fun j hj => ?_, ?_⟩ <;> dsimp
       · rw [hcxy j hj.le x (Set.left_mem_Icc.2 hxy.le), hcxy j hj.le y (Set.right_mem_Icc.2 hxy.le)]
-        exact sign_sub_eq_of_notMem_Icc hxy.le (hdcc _ ((birthday_trunc_le j c).trans_lt hj))
+        exact sign_sub_eq_of_notMem_Icc hxy.le (hdcc _ ((birthday_restrict_le j c).trans_lt hj))
       · rw [hcxy _ le_rfl x (Set.left_mem_Icc.2 hxy.le),
           hcxy _ le_rfl y (Set.right_mem_Icc.2 hxy.le)]
         apply sign_sub_lt_of_mem_Icc hxy
         simpa
 
 theorem toSignExpansion_apply (x : Surreal.{u}) (o : NatOrdinal.{u})
-    : toSignExpansion x o = .sign (x - x.trunc o) :=
+    : toSignExpansion x o = .sign (x - x.restrict o) :=
   (rfl)
 
 theorem toSignExpansion_eq_neg_one_iff {x : Surreal.{u}} {o : NatOrdinal.{u}}
-    : toSignExpansion x o = -1 ↔ x < x.trunc o := by
+    : toSignExpansion x o = -1 ↔ x < x.restrict o := by
   rw [toSignExpansion_apply, sign_eq_neg_one_iff, sub_lt_zero]
 
 theorem toSignExpansion_eq_zero_iff {x : Surreal.{u}} {o : NatOrdinal.{u}}
-    : toSignExpansion x o = 0 ↔ x.trunc o = x := by
+    : toSignExpansion x o = 0 ↔ x.restrict o = x := by
   rw [toSignExpansion_apply, sign_eq_zero_iff, sub_eq_zero, eq_comm]
 
 theorem toSignExpansion_eq_one_iff {x : Surreal.{u}} {o : NatOrdinal.{u}}
-    : toSignExpansion x o = 1 ↔ x.trunc o < x := by
+    : toSignExpansion x o = 1 ↔ x.restrict o < x := by
   rw [toSignExpansion_apply, sign_eq_one_iff, sub_pos]
 
 @[simp]
@@ -238,22 +243,21 @@ theorem length_toSignExpansion (x : Surreal.{u}) : (toSignExpansion x).length = 
   intro c
   cases c with
   | top => simp
-  | coe c =>
-    rw [← apply_eq_zero, toSignExpansion_eq_zero_iff, trunc_eq_self_iff, WithTop.coe_le_coe]
+  | coe c => rw [← apply_eq_zero, toSignExpansion_eq_zero_iff, restrict_eq_self, WithTop.coe_le_coe]
 
 @[simp]
-theorem toSignExpansion_trunc {x : Surreal.{u}} {o : NatOrdinal.{u}}
-    : toSignExpansion (x.trunc o) = (toSignExpansion x).trunc o := by
+theorem toSignExpansion_restrict {x : Surreal.{u}} {o : NatOrdinal.{u}}
+    : toSignExpansion (x.restrict o) = (toSignExpansion x).restrict o := by
   ext o'
   obtain h | h := lt_or_ge o' o
-  · rw [toSignExpansion_apply, trunc_trunc, min_eq_right_of_lt h,
-      trunc_apply_of_coe_lt (WithTop.coe_lt_coe.2 h), toSignExpansion_apply]
+  · rw [toSignExpansion_apply, restrict_restrict, min_eq_right_of_lt h,
+      restrict_apply_of_coe_lt (WithTop.coe_lt_coe.2 h), toSignExpansion_apply]
     simp_rw [sign_apply, sub_pos, sub_neg,
-      lt_trunc_iff_lt ((birthday_trunc_le o' x).trans_lt h),
-      trunc_lt_iff_lt ((birthday_trunc_le o' x).trans_lt h)]
-  · rw [trunc_apply_of_le_coe (WithTop.coe_le_coe.2 h), apply_eq_zero, length_toSignExpansion,
+      lt_restrict_iff_lt ((birthday_restrict_le o' x).trans_lt h),
+      restrict_lt_iff_lt ((birthday_restrict_le o' x).trans_lt h)]
+  · rw [restrict_apply_of_le_coe (WithTop.coe_le_coe.2 h), apply_eq_zero, length_toSignExpansion,
       WithTop.coe_le_coe]
-    exact (birthday_trunc_le o x).trans h
+    exact (birthday_restrict_le o x).trans h
 
 @[simp]
 theorem small_toSignExpansion (x : Surreal) : (toSignExpansion x).Small :=
@@ -290,33 +294,33 @@ theorem range_toSignExpansion : Set.range toSignExpansion.{u} = .ofPred SignExpa
     ext o
     induction o using WellFoundedLT.induction with
     | ind o ih
-    obtain ⟨k, nk, hkg, hkb⟩ := birthday_eq_iGameBirthday ((Surreal.mk g).trunc o)
+    obtain ⟨k, nk, hkg, hkb⟩ := birthday_eq_iGameBirthday ((Surreal.mk g).restrict o)
     cases hfo : f o with
     | zero =>
-      rw [toSignExpansion_eq_zero_iff, trunc_eq_self_iff]
+      rw [toSignExpansion_eq_zero_iff, restrict_eq_self]
       apply ((birthday_mk_le g).trans hgo).trans
       rw [← WithTop.coe_le_coe, hl, ← apply_eq_zero, hfo]
     | neg_one =>
       rw [toSignExpansion_eq_neg_one_iff, ← hkg, mk_lt_mk]
       apply Numeric.lt_right
       rw [moves_ofSets, Set.mem_inter_iff, Set.mem_ofPred, Set.mem_ofPred]
-      refine ⟨(hkb.trans_le (birthday_trunc_le o (Surreal.mk g))).trans_lt ?_, nk, ?_⟩
+      refine ⟨(hkb.trans_le (birthday_restrict_le o (Surreal.mk g))).trans_lt ?_, nk, ?_⟩
       · rw [← WithTop.coe_lt_coe, hl, ← not_le, ← apply_eq_zero, hfo]
         decide
       · rw [hkg]
         refine ⟨o, fun j hj => ?_, ?_⟩
-        · simp [← ih j hj, trunc_apply_of_coe_lt (WithTop.coe_lt_coe.2 hj)]
-        · simp [hfo, trunc_apply_of_le_coe le_rfl]
+        · simp [← ih j hj, restrict_apply_of_coe_lt (WithTop.coe_lt_coe.2 hj)]
+        · simp [hfo, restrict_apply_of_le_coe le_rfl]
     | one =>
       rw [toSignExpansion_eq_one_iff, ← hkg, mk_lt_mk]
       apply Numeric.left_lt
       rw [moves_ofSets, Set.mem_inter_iff, Set.mem_ofPred, Set.mem_ofPred]
-      refine ⟨(hkb.trans_le (birthday_trunc_le o (Surreal.mk g))).trans_lt ?_, nk, ?_⟩
+      refine ⟨(hkb.trans_le (birthday_restrict_le o (Surreal.mk g))).trans_lt ?_, nk, ?_⟩
       · rw [← WithTop.coe_lt_coe, hl, ← not_le, ← apply_eq_zero, hfo]
         decide
       · rw [hkg]
         refine ⟨o, fun j hj => ?_, ?_⟩
-        · simp [← ih j hj, trunc_apply_of_coe_lt (WithTop.coe_lt_coe.2 hj)]
-        · simp [hfo, trunc_apply_of_le_coe le_rfl]
+        · simp [← ih j hj, restrict_apply_of_coe_lt (WithTop.coe_lt_coe.2 hj)]
+        · simp [hfo, restrict_apply_of_le_coe le_rfl]
 
 end Surreal
