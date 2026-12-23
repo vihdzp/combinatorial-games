@@ -225,7 +225,7 @@ Conway normal form. -/
 @[simp] theorem infPart_realCast (r : ℝ) : infPart r = 0 := by simp [infPart]
 @[simp] theorem infPart_ratCast (q : ℚ) : infPart q = 0 := mod_cast infPart_realCast q
 @[simp] theorem infPart_intCast (n : ℤ) : infPart n = 0 := mod_cast infPart_realCast n
-@[simp] theorem infPart_natCast (n : ℤ) : infPart n = 0 := mod_cast infPart_realCast n
+@[simp] theorem infPart_natCast (n : ℕ) : infPart n = 0 := mod_cast infPart_realCast n
 @[simp] theorem infPart_zero : infPart 0 = 0 := mod_cast infPart_realCast 0
 @[simp] theorem infPart_one : infPart 1 = 0 := mod_cast infPart_realCast 1
 

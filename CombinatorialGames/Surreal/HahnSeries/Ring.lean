@@ -583,9 +583,16 @@ end SurrealHahnSeries
 namespace Surreal
 
 /-- `Surreal.toHahnSeries` as an `OrderRingIso`. -/
-@[expose, simps!]
+@[expose]
 def toHahnSeriesRingIso : Surreal ≃+*o SurrealHahnSeries :=
   .symm { map_mul' := SurrealHahnSeries.toSurreal_mul, __ := toHahnSeriesMonoidIso.symm }
+
+@[simp]
+theorem toHahnSeriesRingIso_toFun : toHahnSeriesRingIso = toHahnSeries := rfl
+
+@[simp]
+theorem toHahnSeriesRingIso_toFun_symm : toHahnSeriesRingIso.symm = SurrealHahnSeries.toSurreal :=
+  rfl
 
 @[simp, norm_cast]
 theorem toHahnSeries_mul (x y : Surreal) : (x * y).toHahnSeries = x.toHahnSeries * y.toHahnSeries :=
