@@ -11,11 +11,13 @@ public import Mathlib.SetTheory.Ordinal.Univ
 
 import Mathlib.SetTheory.Cardinal.Arithmetic
 
-/-!
-# Cardinal of games
+set_option doc.verso.suggestions true
 
-We prove that the cardinals of {name}`IGame` and {name}`Game` equal {name}`Cardinal.univ`, i.e. the
-cardinal of {name}`Cardinal` or {name}`Ordinal` within the same universe.
+/-!
+# Cardinality of games
+
+We prove that the cardinalities of {name}`IGame` and {name}`Game` equal {name}`Cardinal.univ`, i.e.
+the cardinality of {name}`Cardinal` or {name}`Ordinal` within the same universe.
 -/
 
 universe u

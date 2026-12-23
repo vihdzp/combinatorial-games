@@ -9,11 +9,13 @@ public import CombinatorialGames.Game.Cardinal
 public import CombinatorialGames.Mathlib.EtaSet
 public import CombinatorialGames.Surreal.Ordinal
 
-/-!
-# Cardinal of surreals
+set_option doc.verso.suggestions true
 
-We prove that the cardinal of {name}`Surreal` equals {name}`Cardinal.univ`, i.e. the cardinal of
-{name}`Cardinal` or {name}`Ordinal` within the same universe.
+/-!
+# Cardinality of surreals
+
+We prove that the cardinality of {name}`Surreal` equals {name}`Cardinal.univ`, i.e. the cardinality
+of {name}`Cardinal` or {name}`Ordinal` within the same universe.
 -/
 
 universe u
