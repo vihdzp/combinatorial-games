@@ -16,6 +16,8 @@ uniquely characterized as the order-preserving map such that every surreal gets 
 sequence whose length equals its birthday.
 -/
 
+set_option doc.verso.suggestions true
+
 universe u
 
 public noncomputable section
