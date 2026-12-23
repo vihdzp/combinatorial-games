@@ -196,8 +196,8 @@ theorem lt_def {x y : SurrealHahnSeries} : x < y ↔ toColex x.coeff < toColex y
 theorem le_def {x y : SurrealHahnSeries} : x ≤ y ↔ toColex x.coeff ≤ toColex y.coeff := .rfl
 
 /--
-`SurrealHahnSeries.antidiagonal x y i` is the set of all pairs in the supports of `x` and `y`
-that add to `i`. By the well-ordering condition, this is a finite set.
+{lean}`antidiagonal x y i` is the set of all pairs in the supports of {name}`x` and {name}`y`
+that add to {name}`i`. By the well-ordering condition, this is a finite set.
 -/
 def antidiagonal (x y : SurrealHahnSeries) (i : Surreal) : Finset (Surreal × Surreal) :=
   (Finset.antidiagonal x.val.isWF_support.isPWO y.val.isWF_support.isPWO (OrderDual.toDual i) :)
@@ -249,7 +249,7 @@ open Pointwise in
 theorem support_mul_subset {x y : SurrealHahnSeries} : (x * y).support ⊆ x.support + y.support :=
   HahnSeries.support_mul_subset (x := x.val)
 
-/-! #### `single` -/
+/-! ### `single` -/
 
 /-- The Hahn series with a single entry. -/
 def single (x : Surreal) (r : ℝ) : SurrealHahnSeries :=
@@ -472,7 +472,7 @@ theorem trunc_mul_single {x : SurrealHahnSeries} {i j : Surreal} {r : ℝ}
     : (x * single i r).trunc j = x.trunc (j - i) * single i r := by
   rw [mul_comm, trunc_single_mul, mul_comm]
 
-/-! ### Indexing the support by ordinals -/
+/-! ## Indexing the support by ordinals -/
 
 open Ordinal
 
@@ -820,7 +820,7 @@ theorem coeffIdx_zero_of_isGreatest
     : x.coeffIdx 0 = x.coeff i := by
   rw [← leadingCoeff_term, term_zero_of_isGreatest i hi]; simp
 
-/-! ### Assemble Hahn series from sequences -/
+/-! ## Assemble Hahn series from sequences -/
 
 /--
 An auxiliary structure for a decreasing sequence of exponents and their bundled coefficients.
