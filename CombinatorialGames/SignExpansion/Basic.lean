@@ -298,7 +298,7 @@ theorem coe_restrict (x : SignExpansion) (o : WithTop NatOrdinal)
   rfl
 
 @[simp]
-theorem neg_restrict (x : SignExpansion) (o : WithTop NatOrdinal) : - x ↾ o = (-x) ↾ o := by aesop
+theorem restrict_neg (x : SignExpansion) (o : WithTop NatOrdinal) : (-x) ↾ o = - x ↾ o := by aesop
 
 theorem restrict_apply_of_coe_lt
     {x : SignExpansion} {o₁ : WithTop NatOrdinal} {o₂ : NatOrdinal} (h : o₂ < o₁)
