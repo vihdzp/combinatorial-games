@@ -640,6 +640,11 @@ theorem left_lt [Numeric x] (h : y ∈ xᴸ) : y < x := by numeric; simpa using 
 
 theorem lt_right [Numeric x] (h : y ∈ xᴿ) : x < y := by numeric; simpa using lf_right h
 
+protected theorem playerLT [Numeric x] {p : Player} (h : y ∈ x.moves p) : p.LT y x := by
+  cases p with
+  | left => exact left_lt h
+  | right => exact lt_right h
+
 protected instance neg (x : IGame) [Numeric x] : Numeric (-x) := by
   refine mk (fun y hy z hz ↦ ?_) ?_
   · rw [← IGame.neg_lt_neg_iff]

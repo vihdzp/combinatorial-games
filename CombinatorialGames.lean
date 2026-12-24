@@ -60,6 +60,7 @@ public import CombinatorialGames.Surreal.Cut.Infty
 public import CombinatorialGames.Surreal.Division
 public import CombinatorialGames.Surreal.Dyadic
 public import CombinatorialGames.Surreal.HahnSeries.Basic
+public import CombinatorialGames.Surreal.HahnSeries.Surreal
 public import CombinatorialGames.Surreal.HahnSeries.TermSeq
 public import CombinatorialGames.Surreal.Leading
 public import CombinatorialGames.Surreal.Multiplication
