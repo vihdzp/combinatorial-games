@@ -531,6 +531,10 @@ theorem mk_mul (x y : IGame) [Numeric x] [Numeric y]
     : Surreal.mk (x * y) = Surreal.mk x * Surreal.mk y :=
   rfl
 
+theorem mk_mulOption (x y a b : IGame) [Numeric x] [Numeric y] [Numeric a] [Numeric b]
+    : Surreal.mk (mulOption x y a b) = .mk a * .mk y + .mk x * .mk b - .mk a * .mk b :=
+  rfl
+
 end Surreal
 
 namespace IGame.Numeric

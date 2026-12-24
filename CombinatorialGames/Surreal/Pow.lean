@@ -354,9 +354,21 @@ theorem realCast_mul_wpow_equiv (r : ℝ) (x : IGame.{u}) [Numeric x]
     simp [← Surreal.mk_le_mk, mulOption] at this ⊢
     linarith only [this]
 
+instance (r : ℝ) (x : IGame.{u}) [Numeric x]
+    : Numeric !{(fun s : ℝ ↦ s * ω^ x) '' Iio r | (fun s : ℝ ↦ s * ω^ x) '' Ioi r} := by
+  apply Numeric.mk
+  · aesop (add safe tactic (by order))
+  · aesop (add safe tactic (by infer_instance))
+
 theorem wpow_mul_realCast_equiv (r : ℝ) (x : IGame.{u}) [Numeric x]
     : ω^ x * r ≈ !{(fun s : ℝ ↦ ω^ x * s) '' Iio r | (fun s : ℝ ↦ ω^ x * s) '' Ioi r} := by
   simpa [mul_comm] using realCast_mul_wpow_equiv r x
+
+instance (r : ℝ) (x : IGame.{u}) [Numeric x]
+    : Numeric !{(fun s : ℝ ↦ ω^ x * s) '' Iio r | (fun s : ℝ ↦ ω^ x * s) '' Ioi r} := by
+  apply Numeric.mk
+  · aesop (add safe tactic (by order))
+  · aesop (add safe tactic (by infer_instance))
 
 private theorem mulOption_lt_wpow
     {r s : Dyadic} (hr : 0 < r) (hs : 0 < s)
@@ -854,6 +866,14 @@ theorem wlog_le_wlog_of_vle (hx : x ≠ 0) (h : x ≤ᵥ y) : wlog x ≤ wlog y 
   · simp_all
   rwa [wlog_le_wlog_iff hx hy]
 
+@[simp]
+theorem wlog_le_iff (h : x ≠ 0) : wlog x ≤ y ↔ x ≤ᵥ ω^ y := by
+  rw [← wlog_le_wlog_iff h (wpow_ne_zero _), wlog_wpow]
+
+@[simp]
+theorem le_wlog_iff (h : y ≠ 0) : x ≤ wlog y ↔ ω^ x ≤ᵥ y := by
+  rw [← wlog_le_wlog_iff (wpow_ne_zero _) h, wlog_wpow]
+
 theorem wlog_lt_wlog_iff (hx : x ≠ 0) (hy : y ≠ 0) : wlog x < wlog y ↔ x <ᵥ y := by
   rw [← not_le, wlog_le_wlog_iff hy hx, ValuativeRel.not_vle]
 
@@ -861,6 +881,14 @@ theorem wlog_lt_wlog_of_vlt (hx : x ≠ 0) (h : x <ᵥ y) : wlog x < wlog y := b
   obtain rfl | hy := eq_or_ne y 0
   · simp at h
   rwa [wlog_lt_wlog_iff hx hy]
+
+@[simp]
+theorem wlog_lt_iff (h : x ≠ 0) : wlog x < y ↔ x <ᵥ ω^ y := by
+  rw [← wlog_lt_wlog_iff h (wpow_ne_zero _), wlog_wpow]
+
+@[simp]
+theorem lt_wlog_iff (h : y ≠ 0) : x < wlog y ↔ ω^ x <ᵥ y := by
+  rw [← wlog_lt_wlog_iff (wpow_ne_zero _) h, wlog_wpow]
 
 @[simp]
 theorem wlog_mul {x y : Surreal} (hx : x ≠ 0) (hy : y ≠ 0) : wlog (x * y) = wlog x + wlog y := by
