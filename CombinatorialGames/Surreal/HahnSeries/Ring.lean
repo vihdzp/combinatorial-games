@@ -15,12 +15,8 @@ import Mathlib.Algebra.Order.Group.Pointwise.Interval
 
 We prove here that {name}`Surreal` and {name}`Surreal.HahnSeries` are isomorphic as rings.
 
-<<<<<<< HEAD
-Conway omits this proof entirely. This file is loosely based on pages 429-431 of Siegel.
-=======
 Conway omits this proof entirely. This file is loosely based on pages 429-431 of
 {cite "siegel2013"}[Siegel].
->>>>>>> master
 -/
 
 public noncomputable section
@@ -40,11 +36,7 @@ lemma LinearOrderedAddCommGroupWithTop.sub_nonneg_of_le {α} [LinearOrderedAddCo
 /-! ## Addition -/
 
 namespace Surreal
-<<<<<<< HEAD
-open ArchimedeanClass Order Set Surreal HahnSeries
-=======
 open ArchimedeanClass Order Set HahnSeries
->>>>>>> master
 
 variable {x y : Surreal} (h : x.support ⊆ Ioi y.wlog)
 include h
