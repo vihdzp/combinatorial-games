@@ -16,13 +16,19 @@ which gives a (reverse) order isomorphism between {given -show}`x : Surreal.Hahn
 description of {name}`Surreal.HahnSeries` as ordinal-indexed sequences of exponents and
 coefficients. It happens to be convenient to define a standalone type for such kinds of sequences.
 
+{given -show}`length : Ordinal`
 This file defines
-{name (scope := "CombinatorialGames.Surreal.HahnSeries.TermSeq")}`Surreal.TermSeq`,
+{name (scope := "CombinatorialGames.Surreal.HahnSeries.TermSeq")}`Surreal.TermSeq` as a structure
+consisting of a strictly antitone sequence of exponents {lean}`Set.Iio length → Surreal` and
+a sequence of non-zero coefficients {lean}`Set.Iio length → ℝ`, for some length
+{lean}`length : Ordinal`. We construct an explicit equivalence with {name}`Surreal.HahnSeries` as
+{name (scope := "CombinatorialGames.Surreal.HahnSeries.TermSeq")}`Surreal.termSeqHahnSeriesEquiv`.
+We use this to prove a recursion principle for surreal Hahn series, and to give easy proofs of more
+basic results on them.
 -/
 
 universe u
 
-#exit
 public noncomputable section
 
 namespace Surreal
@@ -50,7 +56,7 @@ structure TermSeq : Type (u + 1) where
 attribute [simp, grind .] TermSeq.coeff_ne_zero
 
 namespace TermSeq
-open Surreal.HahnSeries
+open HahnSeries
 
 @[ext]
 theorem ext
