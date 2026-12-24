@@ -15,7 +15,12 @@ import Mathlib.Algebra.Order.Group.Pointwise.Interval
 
 We prove here that {name}`Surreal` and {name}`Surreal.HahnSeries` are isomorphic as rings.
 
+<<<<<<< HEAD
 Conway omits this proof entirely. This file is loosely based on pages 429-431 of Siegel.
+=======
+Conway omits this proof entirely. This file is loosely based on pages 429-431 of
+{cite "siegel2013"}[Siegel].
+>>>>>>> master
 -/
 
 public noncomputable section
@@ -35,7 +40,11 @@ lemma LinearOrderedAddCommGroupWithTop.sub_nonneg_of_le {α} [LinearOrderedAddCo
 /-! ## Addition -/
 
 namespace Surreal
+<<<<<<< HEAD
 open ArchimedeanClass Order Set Surreal HahnSeries
+=======
+open ArchimedeanClass Order Set HahnSeries
+>>>>>>> master
 
 variable {x y : Surreal} (h : x.support ⊆ Ioi y.wlog)
 include h
@@ -446,8 +455,8 @@ theorem toSurreal_mul (x y : HahnSeries) : (x * y).toSurreal = x.toSurreal * y.t
   rw [← mk_toIGame, toSurreal_def', toSurreal_def', ← mk_mul, mk_eq_mk]
   apply IGame.Fits.equiv_of_forall_mem_moves_of_equiv _ (toIGame_equiv _)
   · constructor
-    · simp_rw [IGame.forall_mem_moves_mul, Player.forall, IGame.moves_ofSets, Player.cases,
-        Set.forall_mem_image, forall_mem_truncLT, forall_mem_truncGT]
+    · simp_rw [IGame.forall_mem_moves_mul, Player.forall, IGame.moves_ofSets,
+        Set.forall_mem_image, forall_mem_truncSet]
       constructor
         <;> · intro a ha p hp b hb q hq
               simp_rw [← Surreal.mk_le_mk, mk_toIGame, mk_mulOption, ← toSurreal_def',
@@ -474,8 +483,8 @@ theorem toSurreal_mul (x y : HahnSeries) : (x * y).toSurreal = x.toSurreal * y.t
                   simp
               · simp [coeff_mul_add_of_support_subset_Iic, support_sub_trunc]
                 linarith only [mul_pos (sub_pos.2 hp) (sub_pos.2 hq)]
-    · simp_rw [IGame.forall_mem_moves_mul, Player.forall, IGame.moves_ofSets, Player.cases,
-        Set.forall_mem_image, forall_mem_truncLT, forall_mem_truncGT]
+    · simp_rw [IGame.forall_mem_moves_mul, Player.forall, IGame.moves_ofSets,
+        Set.forall_mem_image, forall_mem_truncSet]
       constructor
         <;> · intro a ha p hp b hb q hq
               simp_rw [← Surreal.mk_le_mk, mk_toIGame, mk_mulOption, ← toSurreal_def',
@@ -502,15 +511,15 @@ theorem toSurreal_mul (x y : HahnSeries) : (x * y).toSurreal = x.toSurreal * y.t
                   simp [add_comm]
               · simp [coeff_mul_add_of_support_subset_Iic, support_sub_trunc]
                 linarith only [mul_pos (sub_pos.2 hp) (sub_pos.2 hq)]
-  · simp_rw [IGame.moves_left_ofSets, Set.forall_mem_image, IGame.exists_mem_moves_mul,
-      Player.mul_left, forall_mem_truncLT]
+  · simp_rw [IGame.moves_ofSets, Set.forall_mem_image, IGame.exists_mem_moves_mul,
+      Player.mul_left, forall_mem_truncSet]
     intro i hab r hr
     obtain ⟨a, ha, b, hb, rfl⟩ := support_mul_subset hab
     obtain ⟨p, hp, q, hq, hpq⟩ := exists_sub_mul_sub_lt (x.coeff a) (y.coeff b) (sub_pos.2 hr)
-    refine ⟨.left, (x.trunc a + single a p :), ?_, (y.trunc b + single b q :), ?_, ?_⟩
-    · rw [IGame.moves_left_ofSets, Set.mem_image, exists_mem_truncLT]
+    refine ⟨.left, toIGame (x.trunc a + single a p), ?_, toIGame (y.trunc b + single b q), ?_, ?_⟩
+    · rw [IGame.moves_ofSets, Set.mem_image, exists_mem_truncSet]
       exact ⟨a, ha, _, hp, rfl⟩
-    · rw [IGame.moves_left_ofSets, Set.mem_image, exists_mem_truncLT]
+    · rw [IGame.moves_ofSets, Set.mem_image, exists_mem_truncSet]
       exact ⟨b, hb, _, hq, rfl⟩
     · simp_rw [← Surreal.mk_le_mk, mk_toIGame, Surreal.mk_mulOption, ← toSurreal_def',
         mk_toIGame, toSurreal_add, add_mul, mul_add, toSurreal_single]
@@ -535,15 +544,15 @@ theorem toSurreal_mul (x y : HahnSeries) : (x * y).toSurreal = x.toSurreal * y.t
         · exact support_single_subset.trans (by simp)
       · simp [coeff_mul_add_of_support_subset_Iic, support_sub_trunc]
         linarith only [hpq]
-  · simp_rw [IGame.moves_right_ofSets, Set.forall_mem_image, IGame.exists_mem_moves_mul,
-      Player.mul_right, forall_mem_truncGT]
+  · simp_rw [IGame.moves_ofSets, Set.forall_mem_image, IGame.exists_mem_moves_mul,
+      Player.mul_right, forall_mem_truncSet]
     intro i hab r hr
     obtain ⟨a, ha, b, hb, rfl⟩ := support_mul_subset hab
     obtain ⟨p, hp, q, hq, hpq⟩ := exists_sub_mul_sub_gt (x.coeff a) (y.coeff b) (sub_neg.2 hr)
-    refine ⟨.right, (x.trunc a + single a p :), ?_, (y.trunc b + single b q :), ?_, ?_⟩
-    · rw [IGame.moves_right_ofSets, Set.mem_image, exists_mem_truncGT]
+    refine ⟨.right, toIGame (x.trunc a + single a p), ?_, toIGame (y.trunc b + single b q), ?_, ?_⟩
+    · rw [IGame.moves_ofSets, Set.mem_image, exists_mem_truncSet]
       exact ⟨a, ha, _, hp, rfl⟩
-    · rw [Player.neg_right, IGame.moves_left_ofSets, Set.mem_image, exists_mem_truncLT]
+    · rw [Player.neg_right, IGame.moves_ofSets, Set.mem_image, exists_mem_truncSet]
       exact ⟨b, hb, _, hq, rfl⟩
     · simp_rw [← Surreal.mk_le_mk, mk_toIGame, Surreal.mk_mulOption, ← toSurreal_def',
         mk_toIGame, toSurreal_add, add_mul, mul_add, toSurreal_single]
@@ -575,9 +584,7 @@ decreasing_by
     have := length_trunc_lt hb
     decreasing_tactic
 
-end SurrealHahnSeries
-
-namespace Surreal
+end HahnSeries
 
 /-- `Surreal.toHahnSeries` as an `OrderRingIso`. -/
 @[expose]
@@ -603,11 +610,11 @@ theorem toHahnSeries_div (x y : Surreal) : (x / y).toHahnSeries = x.toHahnSeries
   map_div₀ toHahnSeriesRingIso x y
 
 @[simp, norm_cast]
-theorem HahnSeries.toSurreal_inv (x : SurrealHahnSeries) : (x⁻¹).toSurreal = x.toSurreal⁻¹ :=
+theorem HahnSeries.toSurreal_inv (x : HahnSeries) : (x⁻¹).toSurreal = x.toSurreal⁻¹ :=
   map_inv₀ toHahnSeriesRingIso.symm x
 
 @[simp, norm_cast]
-theorem HahnSeries.toSurreal_div (x y : SurrealHahnSeries)
+theorem HahnSeries.toSurreal_div (x y : HahnSeries)
     : (x / y).toSurreal = x.toSurreal / y.toSurreal :=
   map_div₀ toHahnSeriesRingIso.symm x y
 
@@ -616,24 +623,24 @@ theorem support_mul_subset {x y : Surreal} : support (x * y) ⊆ support x + sup
   conv_lhs => rw [← toSurreal_toHahnSeries x, ← toSurreal_toHahnSeries y,
     ← toSurreal_mul]
   rw [support_toSurreal]
-  exact support_mul_subset
+  exact HahnSeries.support_mul_subset
 
 /--
 `Surreal.antidiagonal x y i` is the set of all pairs in the supports of `x` and `y`
 that add to `i`. By the well-ordering condition, this is a finite set.
 -/
 def antidiagonal (x y i : Surreal) : Finset (Surreal × Surreal) :=
-  antidiagonal x.toHahnSeries y.toHahnSeries i
+  HahnSeries.antidiagonal x.toHahnSeries y.toHahnSeries i
 
 @[simp, grind =]
 theorem mem_antidiagonal {x y} {i j}
     : j ∈ antidiagonal x y i ↔ j.1 ∈ x.support ∧ j.2 ∈ y.support ∧ j.1 + j.2 = i :=
-  mem_antidiagonal ..
+  HahnSeries.mem_antidiagonal ..
 
 theorem coeff_mul (x y i : Surreal)
     : (x * y).coeff i = ∑ ij ∈ antidiagonal x y i, x.coeff ij.1 * y.coeff ij.2 := by
   rw [← toSurreal_toHahnSeries x, ← toSurreal_toHahnSeries y, ← toSurreal_mul, Surreal.coeff,
-    toHahnSeries_toSurreal, coeff_mul]
+    toHahnSeries_toSurreal, HahnSeries.coeff_mul]
   simp [antidiagonal]
 
 theorem coeff_mul_add_of_support_subset_Iic
