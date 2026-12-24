@@ -34,8 +34,6 @@ public noncomputable section
 namespace Surreal
 open Set
 
-attribute [grind =] Order.lt_add_one_iff
-
 /-! ## Term sequences -/
 
 /--
@@ -115,6 +113,8 @@ theorem exp_single (r e hr) (i : Iio (single r e hr).length) : (single r e hr).e
 @[simp, grind =]
 theorem coeff_single (r e hr) (i : Iio (single r e hr).length) : (single r e hr).coeff i = r :=
   (rfl)
+
+attribute [grind =] Order.lt_add_one_iff
 
 /-- Appends a single term at the end of a {name}`TermSeq`. -/
 def appendSingle (s : TermSeq) (r : ℝ) (e : Surreal) (hr : r ≠ 0) (he : ∀ i, e < s.exp i)
@@ -273,7 +273,7 @@ theorem support_toHahnSeries (s : TermSeq) : support s = range s.exp := by
     simp
   · grind [coeff_toHahnSeries_of_notMem hi]
 
-/-- Order isomorphism between {lean}`Iio s.length` and the range of {lean}`s.exp`. -/
+/-- Order isomorphism between {lean}`Iio s.length` and {lean}`range s.exp`. -/
 private def relIso' (s : TermSeq) : (· < · : Iio s.length → _) ≃r (· > · : range s.exp → _) := by
   refine .ofSurjective ⟨⟨fun i ↦ ⟨s.exp i, mem_range_self i⟩, ?_⟩, s.exp_lt_exp_iff⟩ fun _ ↦ ?_
   · -- TODO: why is unfold needed?
@@ -281,7 +281,7 @@ private def relIso' (s : TermSeq) : (· < · : Iio s.length → _) ≃r (· > ·
     aesop
   · aesop
 
-/-- Order isomorphism between {lean}`Iio s.length` and the support of {name}`s`. -/
+/-- Order isomorphism between {lean}`Iio s.length` and {lean}`support s`. -/
 private def relIso (s : TermSeq) : (· < · : Iio s.length → _) ≃r (· > · : support s → _) :=
   (relIso' s).trans (RelIso.subrel (· > ·) (by simp))
 
