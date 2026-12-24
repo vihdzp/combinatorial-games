@@ -26,7 +26,7 @@ these surreal Hahn series with ordinal-indexed sequences of surreal exponents an
 coefficients.
 
 This file provides the translation layer between Hahn series as they're implemented in Mathlib, and
-the Hahn series relevant to surreal numbers, by defining the type `SurrealHahnSeries` for the
+the Hahn series relevant to surreal numbers, by defining the type `Surreal.HahnSeries` for the
 latter.
 -/
 
@@ -41,7 +41,7 @@ attribute [grind =] Subtype.mk_le_mk Subtype.mk_lt_mk Order.lt_add_one_iff
 
 theorem Set.IsWF.to_subtype {α : Type*} [LT α] {s : Set α} (h : IsWF s) : WellFoundedLT s := h
 
-/-- This is like `RelIso.cast` with better def-eqs. -/
+/-- This is like {name}`RelIso.cast` with better def-eqs. -/
 def RelIso.subrel {α : Type*} (r : α → α → Prop) {p q : α → Prop} (H : ∀ x, p x ↔ q x)
     : Subrel r p ≃r Subrel r q where
   map_rel_iff' := .rfl
@@ -64,67 +64,70 @@ open Order Set
 
 /-! ## Basic defs and instances -/
 
-/-- `SurrealHahnSeries` as a subfield. -/
-private def surrealHahnSeriesSubfield : Subfield (Lex <| HahnSeries Surrealᵒᵈ ℝ) :=
+namespace Surreal
+
+/-- `HahnSeries` as a subfield. -/
+private def hahnSeriesSubfield : Subfield (Lex <| HahnSeries Surrealᵒᵈ ℝ) :=
   have : Fact (_ < _) := ⟨Cardinal.aleph0_lt_univ.{u, u}⟩
   (HahnSeries.cardSuppLTSubfield Surrealᵒᵈ ℝ .univ).comap toLexRingEquiv.toRingHom
 
 /--
-The type of `u`-small Hahn series over `Surrealᵒᵈ`, endowed with the lexicographic ordering. We
-will show that this type is isomorphic as an ordered field to the surreals themselves.
+The type of `u`-small Hahn series over {lean}`Surrealᵒᵈ`, endowed with the lexicographic ordering.
+We will show that this type is isomorphic as an ordered field to the surreals themselves.
 -/
-def SurrealHahnSeries : Type (u + 1) := surrealHahnSeriesSubfield
+def HahnSeries : Type (u + 1) := hahnSeriesSubfield
 
-namespace SurrealHahnSeries
-
-@[no_expose]
-instance : Field SurrealHahnSeries := inferInstanceAs (Field surrealHahnSeriesSubfield)
+namespace HahnSeries
 
 @[no_expose]
-instance : LinearOrder SurrealHahnSeries := inferInstanceAs (LinearOrder surrealHahnSeriesSubfield)
+instance : Field HahnSeries := inferInstanceAs (Field hahnSeriesSubfield)
 
-instance : IsStrictOrderedRing SurrealHahnSeries :=
-  inferInstanceAs (IsStrictOrderedRing surrealHahnSeriesSubfield)
+@[no_expose]
+instance : LinearOrder HahnSeries := inferInstanceAs (LinearOrder hahnSeriesSubfield)
+
+instance : IsStrictOrderedRing HahnSeries :=
+  inferInstanceAs (IsStrictOrderedRing hahnSeriesSubfield)
 
 open Cardinal in
-/-- A constructor for `SurrealHahnSeries` which hides various implementation details. -/
+/-- A constructor for {name}`HahnSeries` which hides various implementation details. -/
 def mk
     (f : Surreal.{u} → ℝ)
     (small : Small.{u} (Function.support f)) (wf : (Function.support f).WellFoundedOn (· > ·))
-    : SurrealHahnSeries where
+    : HahnSeries where
   val := toLex ⟨f ∘ OrderDual.ofDual, IsWF.isPWO wf⟩
   property := by rwa [small_iff_lift_mk_lt_univ, lift_id, univ_umax.{u, u}] at small
 
 /-! ### `coeff` -/
 
-/-- Returns the coefficient for `X ^ i`. -/
-def coeff (x : SurrealHahnSeries) (i : Surreal) : ℝ := x.val.coeff <| OrderDual.toDual i
+/-- Returns the coefficient for {lit}`X ^ i`. -/
+def coeff (x : HahnSeries) (i : Surreal) : ℝ := x.val.coeff <| OrderDual.toDual i
 
 @[ext]
-theorem ext {x y : SurrealHahnSeries} (h : x.coeff = y.coeff) : x = y :=
-  Subtype.ext <| HahnSeries.ext h
+theorem ext {x y : HahnSeries} (h : x.coeff = y.coeff) : x = y :=
+  Subtype.ext <| _root_.HahnSeries.ext h
 
 @[simp, grind =]
 theorem coeff_mk (f small wf) : coeff (mk f small wf) = f := (rfl)
 @[simp, grind =]
 theorem coeff_zero : coeff 0 = 0 := (rfl)
 @[simp, grind =]
-theorem coeff_one : coeff 1 = Pi.single 0 1 := by ext x; apply HahnSeries.coeff_one.trans; aesop
+theorem coeff_one : coeff 1 = Pi.single 0 1 := by
+  ext x; apply _root_.HahnSeries.coeff_one.trans; aesop
 
 @[simp, grind =]
-theorem coeff_neg (x : SurrealHahnSeries) : (-x).coeff = -x.coeff := (rfl)
+theorem coeff_neg (x : HahnSeries) : (-x).coeff = -x.coeff := (rfl)
 
 @[simp, grind =]
-theorem coeff_add (x y : SurrealHahnSeries) : (x + y).coeff = x.coeff + y.coeff := (rfl)
+theorem coeff_add (x y : HahnSeries) : (x + y).coeff = x.coeff + y.coeff := (rfl)
 
 @[simp, grind =]
-theorem coeff_sub (x y : SurrealHahnSeries) : (x - y).coeff = x.coeff - y.coeff := (rfl)
+theorem coeff_sub (x y : HahnSeries) : (x - y).coeff = x.coeff - y.coeff := (rfl)
 
-theorem coeff_add_apply (x y : SurrealHahnSeries) (i : Surreal)
+theorem coeff_add_apply (x y : HahnSeries) (i : Surreal)
     : (x + y).coeff i = x.coeff i + y.coeff i :=
   (rfl)
 
-theorem coeff_sub_apply (x y : SurrealHahnSeries) (i : Surreal)
+theorem coeff_sub_apply (x y : HahnSeries) (i : Surreal)
     : (x - y).coeff i = x.coeff i - y.coeff i :=
   (rfl)
 
@@ -132,23 +135,22 @@ theorem coeff_sub_apply (x y : SurrealHahnSeries) (i : Surreal)
 
 /-- The support of the Hahn series. -/
 @[expose]
-def support (x : SurrealHahnSeries) : Set Surreal := Function.support x.coeff
+def support (x : HahnSeries) : Set Surreal := Function.support x.coeff
 
 @[simp]
-theorem support_coeff (x : SurrealHahnSeries) : Function.support x.coeff = x.support := (rfl)
+theorem support_coeff (x : HahnSeries) : Function.support x.coeff = x.support := (rfl)
 
 @[simp]
 theorem support_mk (f small wf) : support (mk f small wf) = Function.support f := (rfl)
 
 @[simp, grind =]
-theorem mem_support_iff {x : SurrealHahnSeries} {i : Surreal} : i ∈ x.support ↔ x.coeff i ≠ 0 :=
-  .rfl
+theorem mem_support_iff {x : HahnSeries} {i : Surreal} : i ∈ x.support ↔ x.coeff i ≠ 0 := .rfl
 
-theorem notMem_support_iff {x : SurrealHahnSeries} {i : Surreal} : i ∉ x.support ↔ x.coeff i = 0 :=
+theorem notMem_support_iff {x : HahnSeries} {i : Surreal} : i ∉ x.support ↔ x.coeff i = 0 :=
   mem_support_iff.not_left
 
 @[simp]
-theorem support_eq_empty {x : SurrealHahnSeries} : support x = ∅ ↔ x = 0 := by
+theorem support_eq_empty {x : HahnSeries} : support x = ∅ ↔ x = 0 := by
   aesop (add simp [Set.eq_empty_iff_forall_notMem])
 
 @[simp]
@@ -158,48 +160,47 @@ theorem support_zero : support 0 = ∅ := support_eq_empty.2 rfl
 theorem support_one : support 1 = {0} := by simp [support]
 
 @[simp]
-theorem support_neg {x : SurrealHahnSeries} : support (-x) = support x := Function.support_neg _
+theorem support_neg {x : HahnSeries} : support (-x) = support x := Function.support_neg _
 
-theorem support_add_subset {x y : SurrealHahnSeries} : (x + y).support ⊆ x.support ∪ y.support :=
+theorem support_add_subset {x y : HahnSeries} : (x + y).support ⊆ x.support ∪ y.support :=
   Function.support_add ..
 
 theorem support_add_subset_of_subset
-    {x y : SurrealHahnSeries} {s : Set Surreal} (hx : x.support ⊆ s) (hy : y.support ⊆ s)
+    {x y : HahnSeries} {s : Set Surreal} (hx : x.support ⊆ s) (hy : y.support ⊆ s)
     : (x + y).support ⊆ s := by
   grw [support_add_subset, hx, hy, union_self]
 
-theorem support_sub_subset {x y : SurrealHahnSeries} : (x - y).support ⊆ x.support ∪ y.support :=
+theorem support_sub_subset {x y : HahnSeries} : (x - y).support ⊆ x.support ∪ y.support :=
   Function.support_sub ..
 
 theorem support_sub_subset_of_subset
-    {x y : SurrealHahnSeries} {s : Set Surreal} (hx : x.support ⊆ s) (hy : y.support ⊆ s)
+    {x y : HahnSeries} {s : Set Surreal} (hx : x.support ⊆ s) (hy : y.support ⊆ s)
     : (x - y).support ⊆ s := by
   grw [support_sub_subset, hx, hy, union_self]
 
-theorem wellFoundedOn_support (x : SurrealHahnSeries) : x.support.WellFoundedOn (· > ·) :=
+theorem wellFoundedOn_support (x : HahnSeries) : x.support.WellFoundedOn (· > ·) :=
   x.val.isWF_support
 
-instance (x : SurrealHahnSeries) : WellFoundedGT x.support := x.val.isWF_support.to_subtype
+instance (x : HahnSeries) : WellFoundedGT x.support := x.val.isWF_support.to_subtype
 
-instance (x : SurrealHahnSeries) : IsWellOrder x.support (Subrel (· > ·) (· ∈ x.support)) :=
+instance (x : HahnSeries) : IsWellOrder x.support (Subrel (· > ·) (· ∈ x.support)) :=
   inferInstanceAs (IsWellOrder x.support (· > ·))
 
-instance small_support (x : SurrealHahnSeries.{u}) : Small.{u} x.support := by
+instance small_support (x : HahnSeries.{u}) : Small.{u} x.support := by
   rw [Cardinal.small_iff_lift_mk_lt_univ, Cardinal.lift_id]
   exact lt_of_lt_of_eq x.prop Cardinal.univ_umax.symm
 
 @[simp]
-theorem mk_coeff (x : SurrealHahnSeries) : mk x.coeff x.small_support x.wellFoundedOn_support = x :=
-  (rfl)
+theorem mk_coeff (x : HahnSeries) : mk x.coeff x.small_support x.wellFoundedOn_support = x := (rfl)
 
-theorem lt_def {x y : SurrealHahnSeries} : x < y ↔ toColex x.coeff < toColex y.coeff := .rfl
-theorem le_def {x y : SurrealHahnSeries} : x ≤ y ↔ toColex x.coeff ≤ toColex y.coeff := .rfl
+theorem lt_def {x y : HahnSeries} : x < y ↔ toColex x.coeff < toColex y.coeff := .rfl
+theorem le_def {x y : HahnSeries} : x ≤ y ↔ toColex x.coeff ≤ toColex y.coeff := .rfl
 
 /--
-{lean}`antidiagonal x y i` is the set of all pairs in the supports of {name}`x` and {name}`y`
-that add to {name}`i`. By the well-ordering condition, this is a finite set.
+The antidiagonal {lean}`antidiagonal x y i` is the set of all pairs in the supports of {name}`x` and
+{name}`y` that add to {name}`i`. By the well-ordering condition, this is a finite set.
 -/
-def antidiagonal (x y : SurrealHahnSeries) (i : Surreal) : Finset (Surreal × Surreal) :=
+def antidiagonal (x y : HahnSeries) (i : Surreal) : Finset (Surreal × Surreal) :=
   (Finset.antidiagonal x.val.isWF_support.isPWO y.val.isWF_support.isPWO (OrderDual.toDual i) :)
 
 @[simp, grind =]
@@ -207,22 +208,22 @@ theorem mem_antidiagonal {x y} {i j}
     : j ∈ antidiagonal x y i ↔ j.1 ∈ x.support ∧ j.2 ∈ y.support ∧ j.1 + j.2 = i :=
   Finset.mem_antidiagonal ..
 
-theorem coeff_mul (x y : SurrealHahnSeries) (i : Surreal)
+theorem coeff_mul (x y : HahnSeries) (i : Surreal)
     : (x * y).coeff i = ∑ ij ∈ antidiagonal x y i, x.coeff ij.1 * y.coeff ij.2 :=
   (rfl)
 
 theorem antidiagonal_add_subset_singleton_of_subset_Iic
-    {x y : SurrealHahnSeries} {i j : Surreal} (hx : x.support ⊆ Iic i) (hy : y.support ⊆ Iic j)
+    {x y : HahnSeries} {i j : Surreal} (hx : x.support ⊆ Iic i) (hy : y.support ⊆ Iic j)
     : antidiagonal x y (i + j) ⊆ {(i, j)} := by
   grind
 
 theorem antidiagonal_add_subset_singleton_of_subset_Ici
-    {x y : SurrealHahnSeries} {i j : Surreal} (hx : x.support ⊆ Ici i) (hy : y.support ⊆ Ici j)
+    {x y : HahnSeries} {i j : Surreal} (hx : x.support ⊆ Ici i) (hy : y.support ⊆ Ici j)
     : antidiagonal x y (i + j) ⊆ {(i, j)} := by
   grind
 
 theorem coeff_mul_add_of_support_subset_Iic
-    {x y : SurrealHahnSeries} {i j : Surreal} (hx : x.support ⊆ Iic i) (hy : y.support ⊆ Iic j)
+    {x y : HahnSeries} {i j : Surreal} (hx : x.support ⊆ Iic i) (hy : y.support ⊆ Iic j)
     : (x * y).coeff (i + j) = x.coeff i * y.coeff j := by
   rw [coeff_mul]
   obtain h | h :=
@@ -234,7 +235,7 @@ theorem coeff_mul_add_of_support_subset_Iic
   · simp [h]
 
 theorem coeff_mul_add_of_support_subset_Ici
-    {x y : SurrealHahnSeries} {i j : Surreal} (hx : x.support ⊆ Ici i) (hy : y.support ⊆ Ici j)
+    {x y : HahnSeries} {i j : Surreal} (hx : x.support ⊆ Ici i) (hy : y.support ⊆ Ici j)
     : (x * y).coeff (i + j) = x.coeff i * y.coeff j := by
   rw [coeff_mul]
   obtain h | h :=
@@ -246,13 +247,13 @@ theorem coeff_mul_add_of_support_subset_Ici
   · simp [h]
 
 open Pointwise in
-theorem support_mul_subset {x y : SurrealHahnSeries} : (x * y).support ⊆ x.support + y.support :=
-  HahnSeries.support_mul_subset (x := x.val)
+theorem support_mul_subset {x y : HahnSeries} : (x * y).support ⊆ x.support + y.support :=
+  _root_.HahnSeries.support_mul_subset (x := x.val)
 
 /-! ### `single` -/
 
 /-- The Hahn series with a single entry. -/
-def single (x : Surreal) (r : ℝ) : SurrealHahnSeries :=
+def single (x : Surreal) (r : ℝ) : HahnSeries :=
   mk (Pi.single x r) (small_subset Pi.support_single_subset)
     (WellFoundedOn.subset wellFoundedOn_singleton Pi.support_single_subset)
 
@@ -281,29 +282,29 @@ private theorem antidiagonal_single_left {r i x j} (hr : r ≠ 0)
     : antidiagonal (single i r) x j = if j - i ∈ x.support then {(i, j - i)} else ∅ := by
   aesop
 
-theorem coeff_single_mul_add {r : ℝ} {x : SurrealHahnSeries} {i j : Surreal}
+theorem coeff_single_mul_add {r : ℝ} {x : HahnSeries} {i j : Surreal}
     : (single j r * x).coeff (i + j) = r * x.coeff i := by
   obtain rfl | hr := eq_or_ne r 0
   · simp
   rw [coeff_mul, antidiagonal_single_left hr]
   aesop
 
-theorem coeff_mul_single_add {r : ℝ} {x : SurrealHahnSeries} {i j : Surreal}
+theorem coeff_mul_single_add {r : ℝ} {x : HahnSeries} {i j : Surreal}
     : (x * single j r).coeff (i + j) = x.coeff i * r := by
   rw [mul_comm, coeff_single_mul_add, mul_comm]
 
 @[simp]
-theorem coeff_single_mul {r : ℝ} {x : SurrealHahnSeries} {i j : Surreal}
+theorem coeff_single_mul {r : ℝ} {x : HahnSeries} {i j : Surreal}
     : (single j r * x).coeff i = r * x.coeff (i - j) := by
   simpa using coeff_single_mul_add (i := i - j) (j := j)
 
 @[simp]
-theorem coeff_mul_single {r : ℝ} {x : SurrealHahnSeries} {i j : Surreal}
+theorem coeff_mul_single {r : ℝ} {x : HahnSeries} {i j : Surreal}
     : (x * single j r).coeff i = x.coeff (i - j) * r := by
   simpa using coeff_mul_single_add (i := i - j) (j := j)
 
 theorem lt_of_support_subset_of_lt
-    {x y : SurrealHahnSeries}
+    {x y : HahnSeries}
     (i : Surreal) (hx : x.support ⊆ Iic i) (hy : y.support ⊆ Iic i) (h : x.coeff i < y.coeff i)
     : x < y := by
   rw [lt_def]
@@ -316,70 +317,66 @@ theorem lt_of_support_subset_of_lt
 theorem single_mul_single (i r j s) : single i r * single j s = single (i + j) (r * s) := by aesop
 
 @[simp]
-theorem support_single_mul {r : ℝ} (hr : r ≠ 0) {x : SurrealHahnSeries} {i : Surreal}
+theorem support_single_mul {r : ℝ} (hr : r ≠ 0) {x : HahnSeries} {i : Surreal}
     : support (single i r * x) = (· - i) ⁻¹' x.support := by
   ext; simp [hr]
 
 @[simp]
-theorem support_mul_single {r : ℝ} (hr : r ≠ 0) {x : SurrealHahnSeries} {i : Surreal}
+theorem support_mul_single {r : ℝ} (hr : r ≠ 0) {x : HahnSeries} {i : Surreal}
     : support (x * single i r) = (· - i) ⁻¹' x.support := by
   rw [mul_comm, support_single_mul hr]
 
-theorem support_single_mul_subset {r : ℝ} {x : SurrealHahnSeries} {i : Surreal}
+theorem support_single_mul_subset {r : ℝ} {x : HahnSeries} {i : Surreal}
     : support (single i r * x) ⊆ (· - i) ⁻¹' x.support := by
   obtain rfl | hr := eq_or_ne r 0
   · simp
   · rw [support_single_mul hr]
 
-theorem support_mul_single_subset {r : ℝ} {x : SurrealHahnSeries} {i : Surreal}
+theorem support_mul_single_subset {r : ℝ} {x : HahnSeries} {i : Surreal}
     : support (x * single i r) ⊆ (· - i) ⁻¹' x.support := by
   grw [mul_comm, support_single_mul_subset]
 
 /-! ### `trunc` -/
 
-/-- Zeroes out any terms of the Hahn series less than or equal to `i`. -/
-def trunc (x : SurrealHahnSeries) (i : Surreal) : SurrealHahnSeries :=
+/-- Zeroes out any terms of the Hahn series less than or equal to {name}`i`. -/
+def trunc (x : HahnSeries) (i : Surreal) : HahnSeries :=
   let g j := if i < j then x.coeff j else 0
   have hg : Function.support g ⊆ x.support := by simp [g]
   mk _ (small_subset hg) (WellFoundedOn.subset x.wellFoundedOn_support hg)
 
 @[aesop simp]
-theorem coeff_trunc (x : SurrealHahnSeries) (i : Surreal)
+theorem coeff_trunc (x : HahnSeries) (i : Surreal)
     : (x.trunc i).coeff = fun j ↦ if i < j then x.coeff j else 0 :=
   (rfl)
 
 @[simp]
-theorem coeff_trunc_of_lt {x : SurrealHahnSeries} {i j : Surreal} (h : i < j)
+theorem coeff_trunc_of_lt {x : HahnSeries} {i j : Surreal} (h : i < j)
     : (x.trunc i).coeff j = x.coeff j :=
   ite_eq_left h
 
 @[simp]
-theorem coeff_trunc_of_ge {x : SurrealHahnSeries} {i j : Surreal} (h : j ≤ i)
-    : (x.trunc i).coeff j = 0 :=
+theorem coeff_trunc_of_ge {x : HahnSeries} {i j : Surreal} (h : j ≤ i) : (x.trunc i).coeff j = 0 :=
   ite_eq_right h.not_gt
 
 @[simp, grind =]
-theorem support_trunc (x : SurrealHahnSeries) (i : Surreal)
-    : (x.trunc i).support = x.support ∩ Ioi i := by
+theorem support_trunc (x : HahnSeries) (i : Surreal) : (x.trunc i).support = x.support ∩ Ioi i := by
   aesop
 
-theorem support_trunc_subset (x : SurrealHahnSeries) (i : Surreal)
-    : (x.trunc i).support ⊆ x.support := by
+theorem support_trunc_subset (x : HahnSeries) (i : Surreal) : (x.trunc i).support ⊆ x.support := by
   simp
 
-theorem support_trunc_anti {x : SurrealHahnSeries}
+theorem support_trunc_anti {x : HahnSeries}
     : Antitone fun i ↦ (trunc x i).support := fun _ _ _ _ ↦ by
   aesop (add safe tactic (by order))
 
-theorem support_sub_trunc {x : SurrealHahnSeries} {i : Surreal}
-    : (x - x.trunc i).support ⊆ Iic i := by
+theorem support_sub_trunc {x : HahnSeries} {i : Surreal} : (x - x.trunc i).support ⊆ Iic i := by
   intro; aesop
 
-theorem coeff_trunc_eq_zero {x : SurrealHahnSeries} {i j : Surreal} (h : x.coeff i = 0)
+theorem coeff_trunc_eq_zero {x : HahnSeries} {i j : Surreal} (h : x.coeff i = 0)
     : (x.trunc j).coeff i = 0 := by
   aesop
 
-theorem coeff_trunc_of_mem {x : SurrealHahnSeries} {i j : Surreal} (h : j ∈ (x.trunc i).support)
+theorem coeff_trunc_of_mem {x : HahnSeries} {i j : Surreal} (h : j ∈ (x.trunc i).support)
     : (x.trunc i).coeff j = x.coeff j := by
   aesop
 
@@ -387,16 +384,14 @@ theorem coeff_trunc_of_mem {x : SurrealHahnSeries} {i j : Surreal} (h : j ∈ (x
 theorem trunc_zero (i : Surreal) : trunc 0 i = 0 := by aesop
 
 @[simp]
-theorem trunc_neg (x : SurrealHahnSeries) (i : Surreal) : (-x).trunc i = - x.trunc i := by aesop
+theorem trunc_neg (x : HahnSeries) (i : Surreal) : (-x).trunc i = - x.trunc i := by aesop
 
 @[simp]
-theorem trunc_add (x y : SurrealHahnSeries) (i : Surreal)
-    : (x + y).trunc i = x.trunc i + y.trunc i := by
+theorem trunc_add (x y : HahnSeries) (i : Surreal) : (x + y).trunc i = x.trunc i + y.trunc i := by
   aesop
 
 @[simp]
-theorem trunc_sub (x y : SurrealHahnSeries) (i : Surreal)
-    : (x - y).trunc i = x.trunc i - y.trunc i := by
+theorem trunc_sub (x y : HahnSeries) (i : Surreal) : (x - y).trunc i = x.trunc i - y.trunc i := by
   aesop
 
 @[simp]
@@ -417,8 +412,7 @@ theorem trunc_one_of_lt {i : Surreal} (h : i < 0) : trunc 1 i = 1 := by
   rw [← single_one, trunc_single_of_lt h]
 
 @[simp]
-theorem trunc_trunc (x : SurrealHahnSeries) (i j : Surreal)
-    : (x.trunc i).trunc j = x.trunc (max i j) := by
+theorem trunc_trunc (x : HahnSeries) (i j : Surreal) : (x.trunc i).trunc j = x.trunc (max i j) := by
   ext k
   obtain hi | hi := lt_or_ge i k
   · obtain hj | hj := lt_or_ge j k
@@ -426,7 +420,7 @@ theorem trunc_trunc (x : SurrealHahnSeries) (i j : Surreal)
     · rw [coeff_trunc_of_ge hj, coeff_trunc_of_ge (le_max_of_le_right hj)]
   · rw [coeff_trunc_eq_zero (coeff_trunc_of_ge hi), coeff_trunc_of_ge (le_max_of_le_left hi)]
 
-theorem trunc_eq_self_iff {x : SurrealHahnSeries} {i : Surreal}
+theorem trunc_eq_self_iff {x : HahnSeries} {i : Surreal}
     : x.trunc i = x ↔ ∀ j ∈ x.support, i < j := by
   refine ⟨fun hx j hj ↦ ?_, fun _ ↦ ?_⟩
   · by_contra! hi
@@ -438,12 +432,12 @@ theorem trunc_eq_self_iff {x : SurrealHahnSeries} {i : Surreal}
 
 alias ⟨_, trunc_eq_self⟩ := trunc_eq_self_iff
 
-theorem self_mem_range_trunc (x : SurrealHahnSeries) : x ∈ range x.trunc := by
+theorem self_mem_range_trunc (x : HahnSeries) : x ∈ range x.trunc := by
   refine ⟨!{∅ | x.support}, trunc_eq_self ?_⟩
   aesop
 
 theorem trunc_eq_trunc
-    {x : SurrealHahnSeries} {i j : Surreal} (h : i ≤ j) (H : ∀ k, i < k → k ≤ j → x.coeff k = 0)
+    {x : HahnSeries} {i j : Surreal} (h : i ≤ j) (H : ∀ k, i < k → k ≤ j → x.coeff k = 0)
     : x.trunc i = x.trunc j := by
   ext k
   obtain hi | hi := le_or_gt k i
@@ -454,7 +448,7 @@ theorem trunc_eq_trunc
     · rw [coeff_trunc_of_ge hj]
       exact H _ hi hj
 
-theorem trunc_add_single {x : SurrealHahnSeries} {i : Surreal} (hi : i ∈ lowerBounds x.support)
+theorem trunc_add_single {x : HahnSeries} {i : Surreal} (hi : i ∈ lowerBounds x.support)
     : x.trunc i + single i (x.coeff i) = x := by
   ext j
   have := @hi j
@@ -463,12 +457,12 @@ theorem trunc_add_single {x : SurrealHahnSeries} {i : Surreal} (hi : i ∈ lower
 theorem single_add {i : Surreal} {r s : ℝ} : single i (r + s) = single i r + single i s := by aesop
 
 @[simp]
-theorem trunc_single_mul {x : SurrealHahnSeries} {i j : Surreal} {r : ℝ}
+theorem trunc_single_mul {x : HahnSeries} {i j : Surreal} {r : ℝ}
     : (single i r * x).trunc j = single i r * x.trunc (j - i) := by
   aesop
 
 @[simp]
-theorem trunc_mul_single {x : SurrealHahnSeries} {i j : Surreal} {r : ℝ}
+theorem trunc_mul_single {x : HahnSeries} {i j : Surreal} {r : ℝ}
     : (x * single i r).trunc j = x.trunc (j - i) * single i r := by
   rw [mul_comm, trunc_single_mul, mul_comm]
 
@@ -476,33 +470,31 @@ theorem trunc_mul_single {x : SurrealHahnSeries} {i j : Surreal} {r : ℝ}
 
 open Ordinal
 
-local instance (x : SurrealHahnSeries.{u}) : IsWellOrder (Shrink.{u} x.support) (· > ·) :=
+local instance (x : HahnSeries.{u}) : IsWellOrder (Shrink.{u} x.support) (· > ·) :=
   (orderIsoShrink x.support).dual.symm.toRelIsoLT.toRelEmbedding.isWellOrder
 
 /-! ### `length` -/
 
 /--
 The length of a surreal Hahn series is the order type of its support. Note that this is an
-{name}`Ordinal`, rather than a `NatOrdinal`.
+{name}`Ordinal`, rather than a {name}`NatOrdinal`.
 -/
-def length (x : SurrealHahnSeries.{u}) : Ordinal.{u} := type (α := Shrink.{u} x.support) (· > ·)
+def length (x : HahnSeries.{u}) : Ordinal.{u} := type (α := Shrink.{u} x.support) (· > ·)
 
 @[simp]
-theorem type_support (x : SurrealHahnSeries.{u})
-    : type (α := x.support) (· > ·) = lift.{u + 1} x.length :=
+theorem type_support (x : HahnSeries.{u}) : type (α := x.support) (· > ·) = lift.{u + 1} x.length :=
   ((orderIsoShrink x.support).dual.toRelIsoLT.trans
     (RelIso.preimage Equiv.ulift _).symm).ordinalType_congr
 
 @[simp]
-theorem length_eq_zero {x : SurrealHahnSeries} : length x = 0 ↔ x = 0 := by
+theorem length_eq_zero {x : HahnSeries} : length x = 0 ↔ x = 0 := by
   rw [← lift_inj, ← type_support, lift_zero, type_eq_zero_iff_isEmpty]
   aesop
 
 @[simp]
 theorem length_zero : length 0 = 0 := length_eq_zero.2 rfl
 
-theorem length_mono {x y : SurrealHahnSeries} (h : x.support ⊆ y.support)
-    : x.length ≤ y.length := by
+theorem length_mono {x y : HahnSeries} (h : x.support ⊆ y.support) : x.length ≤ y.length := by
   rw [← lift_le, ← type_support, ← type_support]
   exact (Subrel.inclusionEmbedding (· > ·) h).ordinal_type_le
 
@@ -511,48 +503,48 @@ theorem length_mono {x y : SurrealHahnSeries} (h : x.support ⊆ y.support)
 /--
 Returns the `i`-th largest exponent with a non-zero coefficient.
 
-This is registered as a `RelIso` between `Iio x.length` and `x.support`, so that `x.exp.symm` can be
-used to return the index of an element in the support.
+This is registered as a {name}`RelIso` between {lean}`Iio x.length` and {lean}`x.support`, so that
+{lean}`x.exp.symm` can be used to return the index of an element in the support.
 -/
-def exp (x : SurrealHahnSeries) : (· < · : Iio x.length → _) ≃r (· > · : x.support → _) :=
+def exp (x : HahnSeries) : (· < · : Iio x.length → _) ≃r (· > · : x.support → _) :=
   (Ordinal.enum _).trans (orderIsoShrink x.support).toRelIsoGT.symm
 
 @[simp]
-theorem symm_exp_lt {x : SurrealHahnSeries} (i) : x.exp.symm i < x.length := (x.exp.symm i).prop
+theorem symm_exp_lt {x : HahnSeries} (i) : x.exp.symm i < x.length := (x.exp.symm i).prop
 
-theorem exp_strictAnti {x : SurrealHahnSeries} : StrictAnti x.exp := fun _ _ ↦ x.exp.map_rel_iff'.2
+theorem exp_strictAnti {x : HahnSeries} : StrictAnti x.exp := fun _ _ ↦ x.exp.map_rel_iff'.2
 
-theorem exp_anti {x : SurrealHahnSeries} : Antitone x.exp := x.exp_strictAnti.antitone
+theorem exp_antitone {x : HahnSeries} : Antitone x.exp := x.exp_strictAnti.antitone
 
 @[simp]
-theorem exp_lt_exp_iff {x : SurrealHahnSeries} {i j : Iio x.length} : x.exp i < x.exp j ↔ j < i :=
+theorem exp_lt_exp_iff {x : HahnSeries} {i j : Iio x.length} : x.exp i < x.exp j ↔ j < i :=
   x.exp_strictAnti.lt_iff_gt
 
 @[simp]
-theorem exp_le_exp_iff {x : SurrealHahnSeries} {i j : Iio x.length} : x.exp i ≤ x.exp j ↔ j ≤ i :=
+theorem exp_le_exp_iff {x : HahnSeries} {i j : Iio x.length} : x.exp i ≤ x.exp j ↔ j ≤ i :=
   x.exp_strictAnti.le_iff_ge
 
 @[simp]
-theorem symm_exp_lt_symm_exp_iff {x : SurrealHahnSeries} {i j : x.support}
+theorem symm_exp_lt_symm_exp_iff {x : HahnSeries} {i j : x.support}
     : x.exp.symm i < x.exp.symm j ↔ j < i := by
   simp [← exp_lt_exp_iff]
 
 @[simp]
-theorem symm_exp_le_symm_exp_iff {x : SurrealHahnSeries} {i j : x.support}
+theorem symm_exp_le_symm_exp_iff {x : HahnSeries} {i j : x.support}
     : x.exp.symm i ≤ x.exp.symm j ↔ j ≤ i := by
   simp [← exp_le_exp_iff]
 
-theorem eq_exp_of_mem_support {x : SurrealHahnSeries} {i : Surreal} (h : i ∈ x.support)
+theorem eq_exp_of_mem_support {x : HahnSeries} {i : Surreal} (h : i ∈ x.support)
     : ∃ j, x.exp j = i := by
   use x.exp.symm ⟨i, h⟩
   simp
 
 /-- This lemma is useful for rewriting. -/
-theorem exp_congr {x y : SurrealHahnSeries} (h : x = y) (i : Iio x.length)
+theorem exp_congr {x y : HahnSeries} (h : x = y) (i : Iio x.length)
     : (x.exp i).val = (y.exp ⟨i.val, h ▸ i.prop⟩).val := by
   congr!
 
-theorem exp_zero_of_isGreatest {x : SurrealHahnSeries} (i : Surreal) (hi : IsGreatest x.support i)
+theorem exp_zero_of_isGreatest {x : HahnSeries} (i : Surreal) (hi : IsGreatest x.support i)
     : x.exp ⟨0, by contrapose hi; simp_all [IsGreatest]⟩ = i := by
   obtain ⟨j, rfl⟩ := eq_exp_of_mem_support hi.1
   apply (hi.2 (Subtype.prop _)).antisymm
@@ -560,7 +552,7 @@ theorem exp_zero_of_isGreatest {x : SurrealHahnSeries} (i : Surreal) (hi : IsGre
   exact zero_le (a := j.val)
 
 @[simp]
-theorem typein_support {x : SurrealHahnSeries.{u}} (i : x.support)
+theorem typein_support {x : HahnSeries.{u}} (i : x.support)
     : typein (· > ·) i = lift.{u + 1} (x.exp.symm i) := by
   unfold exp length
   rw [typein, RelEmbedding.ofMonotone_coe, ← lift_id'.{u, u + 1} (type _)]
@@ -574,32 +566,30 @@ theorem typein_support {x : SurrealHahnSeries.{u}} (i : x.support)
 Returns the coefficient which corresponds to the `i`-th largest exponent, or `0` if no such
 coefficient exists.
 -/
-def coeffIdx (x : SurrealHahnSeries) (i : Ordinal) : ℝ :=
+def coeffIdx (x : HahnSeries) (i : Ordinal) : ℝ :=
   if h : i < x.length then x.coeff (x.exp ⟨i, h⟩) else 0
 
-theorem coeffIdx_of_lt {x : SurrealHahnSeries} {i : Ordinal} (h : i < x.length)
+theorem coeffIdx_of_lt {x : HahnSeries} {i : Ordinal} (h : i < x.length)
     : x.coeffIdx i = x.coeff (x.exp ⟨i, h⟩) := by
   rw [coeffIdx, dite_eq_left]
 
-theorem coeffIdx_of_ge {x : SurrealHahnSeries} {i : Ordinal} (h : x.length ≤ i)
-    : x.coeffIdx i = 0 := by
+theorem coeffIdx_of_ge {x : HahnSeries} {i : Ordinal} (h : x.length ≤ i) : x.coeffIdx i = 0 := by
   rw [coeffIdx, dite_eq_right h.not_gt]
 
 @[simp]
 theorem coeffIdx_zero : coeffIdx 0 = 0 := by ext j; simp [coeffIdx]
 
 @[simp]
-theorem coeff_exp (x : SurrealHahnSeries) (i) : x.coeff (x.exp i) = x.coeffIdx i :=
+theorem coeff_exp (x : HahnSeries) (i) : x.coeff (x.exp i) = x.coeffIdx i :=
   (coeffIdx_of_lt i.prop).symm
 
 @[simp]
-theorem coeffIdx_symm_exp (x : SurrealHahnSeries) (i) : x.coeffIdx (x.exp.symm i) = x.coeff i := by
+theorem coeffIdx_symm_exp (x : HahnSeries) (i) : x.coeffIdx (x.exp.symm i) = x.coeff i := by
   rw [coeffIdx_of_lt (by simp)]
   simp
 
 @[simp]
-theorem coeffIdx_eq_zero_iff {x : SurrealHahnSeries} {i : Ordinal}
-    : x.coeffIdx i = 0 ↔ x.length ≤ i where
+theorem coeffIdx_eq_zero_iff {x : HahnSeries} {i : Ordinal} : x.coeffIdx i = 0 ↔ x.length ≤ i where
   mp h := by
     contrapose! h
     rw [coeffIdx_of_lt h]
@@ -612,41 +602,40 @@ theorem coeffIdx_eq_zero_iff {x : SurrealHahnSeries} {i : Ordinal}
 Truncates the series at the `i`-th largest exponent, or returns it unchanged if no such
 coefficient exists.
 -/
-def truncIdx (x : SurrealHahnSeries) (i : Ordinal.{u}) : SurrealHahnSeries :=
+def truncIdx (x : HahnSeries) (i : Ordinal.{u}) : HahnSeries :=
   if h : i < x.length then x.trunc (x.exp ⟨i, h⟩) else x
 
 @[aesop simp]
-theorem support_truncIdx (x : SurrealHahnSeries) (i : Ordinal)
+theorem support_truncIdx (x : HahnSeries) (i : Ordinal)
     : (truncIdx x i).support
       = if hi : i < x.length then x.support ∩ Ioi (x.exp ⟨i, hi⟩) else x.support := by
   unfold truncIdx
   aesop
 
-theorem exp_notMem_support_truncIdx (x : SurrealHahnSeries) (i : Iio x.length)
+theorem exp_notMem_support_truncIdx (x : HahnSeries) (i : Iio x.length)
     : (x.exp i).val ∉ (x.truncIdx i).support := by
   aesop (add safe tactic (by order))
 
-theorem truncIdx_of_lt {x : SurrealHahnSeries} {i : Ordinal} (h : i < x.length)
+theorem truncIdx_of_lt {x : HahnSeries} {i : Ordinal} (h : i < x.length)
     : x.truncIdx i = x.trunc (x.exp ⟨i, h⟩) := by
   rw [truncIdx, dite_eq_left]
 
-theorem truncIdx_of_ge {x : SurrealHahnSeries} {i : Ordinal} (h : x.length ≤ i)
-    : x.truncIdx i = x := by
+theorem truncIdx_of_ge {x : HahnSeries} {i : Ordinal} (h : x.length ≤ i) : x.truncIdx i = x := by
   rw [truncIdx, dite_eq_right h.not_gt]
 
 @[simp]
 theorem truncIdx_zero_left : truncIdx 0 = 0 := by ext j; simp [truncIdx]
 
 @[simp, grind =]
-theorem trunc_exp (x : SurrealHahnSeries) (i) : x.trunc (x.exp i) = x.truncIdx i :=
+theorem trunc_exp (x : HahnSeries) (i) : x.trunc (x.exp i) = x.truncIdx i :=
   (truncIdx_of_lt i.prop).symm
 
 @[simp]
-theorem truncIdx_symm_exp (x : SurrealHahnSeries) (i) : x.truncIdx (x.exp.symm i) = x.trunc i := by
+theorem truncIdx_symm_exp (x : HahnSeries) (i) : x.truncIdx (x.exp.symm i) = x.trunc i := by
   rw [truncIdx_of_lt (by simp)]
   simp
 
-theorem support_truncIdx_ssubset {x : SurrealHahnSeries} {i : Ordinal} (h : i < x.length)
+theorem support_truncIdx_ssubset {x : HahnSeries} {i : Ordinal} (h : i < x.length)
     : support (truncIdx x i) ⊂ support x := by
   rw [truncIdx_of_lt h]
   refine ⟨support_trunc_subset .., ?_⟩
@@ -654,14 +643,14 @@ theorem support_truncIdx_ssubset {x : SurrealHahnSeries} {i : Ordinal} (h : i < 
   use x.exp ⟨i, h⟩
   aesop
 
-theorem support_truncIdx_subset (x : SurrealHahnSeries) (i : Ordinal)
+theorem support_truncIdx_subset (x : HahnSeries) (i : Ordinal)
     : support (truncIdx x i) ⊆ support x := by
   obtain h | h := lt_or_ge i x.length
   · exact (support_truncIdx_ssubset h).le
   · rw [truncIdx_of_ge h]
 
 @[simp, grind =]
-theorem length_truncIdx (x : SurrealHahnSeries) (i : Ordinal)
+theorem length_truncIdx (x : HahnSeries) (i : Ordinal)
     : (x.truncIdx i).length = min i x.length := by
   obtain hi | hi := lt_or_ge i x.length
   · rw [← lift_inj, ← type_support]
@@ -677,43 +666,40 @@ theorem length_truncIdx (x : SurrealHahnSeries) (i : Ordinal)
   · rw [truncIdx_of_ge hi, min_eq_right hi]
 
 @[simp]
-theorem truncIdx_zero_right (x : SurrealHahnSeries) : x.truncIdx 0 = 0 := by
+theorem truncIdx_zero_right (x : HahnSeries) : x.truncIdx 0 = 0 := by
   rw [← length_eq_zero, length_truncIdx, zero_min]
 
-theorem length_trunc_lt {x : SurrealHahnSeries} {i : Surreal} (h : i ∈ x.support)
+theorem length_trunc_lt {x : HahnSeries} {i : Surreal} (h : i ∈ x.support)
     : (x.trunc i).length < x.length := by
   obtain ⟨⟨i, hi⟩, rfl⟩ := eq_exp_of_mem_support h
   rwa [trunc_exp, length_truncIdx, min_eq_left hi.le]
 
-theorem truncIdx_ne {x : SurrealHahnSeries} {i : Ordinal} (h : i < x.length)
-    : x.truncIdx i ≠ x := by
+theorem truncIdx_ne {x : HahnSeries} {i : Ordinal} (h : i < x.length) : x.truncIdx i ≠ x := by
   apply_fun length
   simpa
 
 @[simp]
-theorem truncIdx_eq_self {x : SurrealHahnSeries} {i : Ordinal}
-    : x.truncIdx i = x ↔ x.length ≤ i where
+theorem truncIdx_eq_self {x : HahnSeries} {i : Ordinal} : x.truncIdx i = x ↔ x.length ≤ i where
   mp h := by
     contrapose! h
     exact truncIdx_ne h
   mpr := truncIdx_of_ge
 
 @[simp]
-theorem truncIdx_length (x : SurrealHahnSeries) : x.truncIdx x.length = x := by simp
+theorem truncIdx_length (x : HahnSeries) : x.truncIdx x.length = x := by simp
 
 theorem coeff_truncIdx_of_lt
-    {x : SurrealHahnSeries} {i : Ordinal} {j : Surreal} (hi : i < x.length) (h : x.exp ⟨i, hi⟩ < j)
+    {x : HahnSeries} {i : Ordinal} {j : Surreal} (hi : i < x.length) (h : x.exp ⟨i, hi⟩ < j)
     : (x.truncIdx i).coeff j = x.coeff j := by
   rw [truncIdx_of_lt hi, coeff_trunc_of_lt h]
 
 theorem coeff_truncIdx_of_ge
-    {x : SurrealHahnSeries} {i : Ordinal} {j : Surreal} (hi : i < x.length) (h : j ≤ x.exp ⟨i, hi⟩)
+    {x : HahnSeries} {i : Ordinal} {j : Surreal} (hi : i < x.length) (h : j ≤ x.exp ⟨i, hi⟩)
     : (x.truncIdx i).coeff j = 0 := by
   rw [truncIdx_of_lt hi, coeff_trunc_of_ge h]
 
 theorem coeff_truncIdx_of_mem
-    {x : SurrealHahnSeries} {i : Ordinal} {j k : Surreal}
-    (hjk : j ≤ k) (h : j ∈ (x.truncIdx i).support)
+    {x : HahnSeries} {i : Ordinal} {j k : Surreal} (hjk : j ≤ k) (h : j ∈ (x.truncIdx i).support)
     : (x.truncIdx i).coeff k = x.coeff k := by
   obtain hi | hi := lt_or_ge i x.length
   · by_cases hk : k ∈ (x.truncIdx i).support
@@ -727,19 +713,16 @@ theorem coeff_truncIdx_of_mem
   · rw [truncIdx_of_ge hi]
 
 theorem trunc_truncIdx_of_mem
-    {x : SurrealHahnSeries} {i : Ordinal} {a b : Surreal}
-    (hab : a ≤ b) (ha : a ∈ (x.truncIdx i).support)
+    {x : HahnSeries} {i : Ordinal} {a b : Surreal} (hab : a ≤ b) (ha : a ∈ (x.truncIdx i).support)
     : (x.truncIdx i).trunc b = x.trunc b := by
   ext k
   obtain h | h := lt_or_ge b k
   · rw [coeff_trunc_of_lt h, coeff_trunc_of_lt h, coeff_truncIdx_of_mem (hab.trans h.le) ha]
   · rw [coeff_trunc_of_ge h, coeff_trunc_of_ge h]
 
-theorem self_mem_range_truncIdx (x : SurrealHahnSeries) : x ∈ range x.truncIdx :=
-  ⟨_, x.truncIdx_length⟩
+theorem self_mem_range_truncIdx (x : HahnSeries) : x ∈ range x.truncIdx := ⟨_, x.truncIdx_length⟩
 
-theorem range_truncIdx_eq_range_trunc (x : SurrealHahnSeries)
-    : range x.truncIdx = range x.trunc := by
+theorem range_truncIdx_eq_range_trunc (x : HahnSeries) : range x.truncIdx = range x.trunc := by
   ext y
   constructor <;> rintro ⟨i, rfl⟩
   · obtain h | h := lt_or_ge i x.length
@@ -761,67 +744,66 @@ theorem range_truncIdx_eq_range_trunc (x : SurrealHahnSeries)
       by_contra hk''
       exact hj' ⟨k, hk''⟩ hk' hk
 
-theorem truncIdx_mem_range_trunc (x : SurrealHahnSeries) (i : Ordinal)
-    : x.truncIdx i ∈ range x.trunc := by
+theorem truncIdx_mem_range_trunc (x : HahnSeries) (i : Ordinal) : x.truncIdx i ∈ range x.trunc := by
   simp [← range_truncIdx_eq_range_trunc]
 
-theorem trunc_mem_range_truncIdx (x : SurrealHahnSeries) (i : Surreal)
-    : x.trunc i ∈ range x.truncIdx := by
+theorem trunc_mem_range_truncIdx (x : HahnSeries) (i : Surreal) : x.trunc i ∈ range x.truncIdx := by
   simp [range_truncIdx_eq_range_trunc]
 
 /-! ### `term` -/
 
-/-- Returns the `i`-th largest term of the sum, or `0` if it doesn't exist. -/
-def term (x : SurrealHahnSeries) (i : Ordinal) : Surreal :=
+/-- Returns the {name}`i`-th largest term of the sum, or {lean}`0 : Surreal` if it doesn't exist. -/
+def term (x : HahnSeries) (i : Ordinal) : Surreal :=
   if hi : i < x.length then x.coeffIdx i * ω^ (x.exp ⟨i, hi⟩).val else 0
 
-theorem term_of_lt {x : SurrealHahnSeries} {i : Ordinal} (hi : i < x.length)
+theorem term_of_lt {x : HahnSeries} {i : Ordinal} (hi : i < x.length)
     : x.term i = x.coeffIdx i * ω^ (x.exp ⟨i, hi⟩).val :=
   dite_eq_left hi
 
 @[simp]
-theorem term_eq_zero {x : SurrealHahnSeries} {i : Ordinal} : x.term i = 0 ↔ x.length ≤ i := by
+theorem term_eq_zero {x : HahnSeries} {i : Ordinal} : x.term i = 0 ↔ x.length ≤ i := by
   simp [term, ← not_le]
 
 alias ⟨_, term_of_ge⟩ := term_eq_zero
 
 @[simp]
-theorem leadingTerm_term (x : SurrealHahnSeries) (i : Ordinal)
-    : (x.term i).leadingTerm = x.term i := by
+theorem leadingTerm_term (x : HahnSeries) (i : Ordinal) : (x.term i).leadingTerm = x.term i := by
   rw [term]
   aesop
 
 @[simp]
-theorem leadingCoeff_term (x : SurrealHahnSeries) (i : Ordinal)
+theorem leadingCoeff_term (x : HahnSeries) (i : Ordinal)
     : (x.term i).leadingCoeff = x.coeffIdx i := by
   rw [term]
   aesop (add simp [eq_comm 0])
 
-theorem wlog_term {x : SurrealHahnSeries} {i : Ordinal} (hi : i < x.length)
+theorem wlog_term {x : HahnSeries} {i : Ordinal} (hi : i < x.length)
     : (x.term i).wlog = x.exp ⟨i, hi⟩ := by
   rw [term_of_lt hi]
   aesop
 
-theorem mk_term {x : SurrealHahnSeries} {i : Ordinal} (hi : i < x.length)
+theorem mk_term {x : HahnSeries} {i : Ordinal} (hi : i < x.length)
     : ArchimedeanClass.mk (x.term i) = .mk (ω^ (x.exp ⟨i, hi⟩)) := by
   rw [term_of_lt hi]
   aesop
 
-theorem term_zero_of_isGreatest {x : SurrealHahnSeries} (i : Surreal) (hi : IsGreatest x.support i)
+theorem term_zero_of_isGreatest {x : HahnSeries} (i : Surreal) (hi : IsGreatest x.support i)
     : x.term 0 = x.coeff i * ω^ i := by
   have hx : 0 < x.length := by contrapose hi; simp_all [IsGreatest]
   rw [term_of_lt hx, coeffIdx_of_lt hx, exp_zero_of_isGreatest i hi]
 
-theorem coeffIdx_zero_of_isGreatest
-    {x : SurrealHahnSeries} (i : Surreal) (hi : IsGreatest x.support i)
+theorem coeffIdx_zero_of_isGreatest {x : HahnSeries} (i : Surreal) (hi : IsGreatest x.support i)
     : x.coeffIdx 0 = x.coeff i := by
   rw [← leadingCoeff_term, term_zero_of_isGreatest i hi]; simp
+
+end HahnSeries
 
 /-! ## Assemble Hahn series from sequences -/
 
 /--
-An auxiliary structure for a decreasing sequence of exponents and their bundled coefficients.
-Use the coercion `TermSeq.toSurrealHahnSeries` to cast this into a `SurrealHahnSeries`.
+An auxiliary structure for a decreasing sequence of exponents and their bundled coefficients. Use
+the coercion {name (scope := "CombinatorialGames.Surreal.HahnSeries")}`TermSeq.toHahnSeries` to cast
+this into a {name}`Surreal.HahnSeries`.
 -/
 structure TermSeq : Type (u + 1) where
   /-- The length of the sequence. -/
@@ -835,9 +817,10 @@ structure TermSeq : Type (u + 1) where
   /-- All of the coefficients must be non-zero. -/
   coeff_ne_zero (i) : coeff i ≠ 0
 
-namespace TermSeq
+attribute [simp, grind .] TermSeq.coeff_ne_zero
 
-attribute [simp, grind .] coeff_ne_zero
+namespace TermSeq
+open Surreal.HahnSeries
 
 @[ext]
 theorem ext
@@ -876,15 +859,15 @@ theorem length_eq_zero {s : TermSeq} : s.length = 0 ↔ s = 0 where
   mpr := by simp +contextual
 
 open Classical in
-private theorem toSurrealHahnSeries_aux (o : Ordinal.{u}) (f : Iio o → Surreal.{u} × ℝ)
+private theorem toHahnSeries_aux (o : Ordinal.{u}) (f : Iio o → Surreal.{u} × ℝ)
     : Function.support (fun i ↦ if h : ∃ o, (f o).1 = i then (f <| Classical.choose h).2 else 0)
       ⊆ range (Prod.fst ∘ f) := by
   aesop
 
-/-- Cast a sequence of terms into a `SurrealHahnSeries`. -/
+/-- Cast a sequence of terms into a {name}`HahnSeries`. -/
 @[coe]
-def toSurrealHahnSeries (s : TermSeq) : SurrealHahnSeries :=
-  have H := toSurrealHahnSeries_aux s.length fun i ↦ (s.exp i, s.coeff i)
+def toHahnSeries (s : TermSeq) : HahnSeries :=
+  have H := toHahnSeries_aux s.length fun i ↦ (s.exp i, s.coeff i)
   .mk _ (small_subset H)
     (.subset
       (by
@@ -894,54 +877,28 @@ def toSurrealHahnSeries (s : TermSeq) : SurrealHahnSeries :=
         exact s.exp_strictAnti.lt_iff_gt)
       H)
 
-instance : Coe TermSeq SurrealHahnSeries where
-  coe := toSurrealHahnSeries
-
-/-- Build a `TermSeq` from a `SurrealHahnSeries`. -/
-def ofSurrealHahnSeries (x : SurrealHahnSeries) : TermSeq where
-  length := x.length
-  exp := (↑) ∘ x.exp
-  coeff i := x.coeffIdx i
-  exp_strictAnti _ := by simp
-  coeff_ne_zero := by simp
-
-@[simp]
-theorem length_ofSurrealHahnSeries (x : SurrealHahnSeries)
-    : (ofSurrealHahnSeries x).length = x.length :=
-  (rfl)
-
-@[simp]
-theorem exp_ofSurrealHahnSeries (x : SurrealHahnSeries) (i)
-    : (ofSurrealHahnSeries x).exp i = x.exp ⟨i.val, length_ofSurrealHahnSeries _ ▸ i.prop⟩ :=
-  (rfl)
-
-@[simp]
-theorem coeff_ofSurrealHahnSeries (x : SurrealHahnSeries) (i)
-    : (ofSurrealHahnSeries x).coeff i = x.coeffIdx i :=
-  (rfl)
+instance : Coe TermSeq HahnSeries where
+  coe := toHahnSeries
 
 @[simp, grind =]
-theorem coeff_coe {s : TermSeq} (i : Iio s.length) : coeff s (s.exp i) = s.coeff i := by
-  rw [toSurrealHahnSeries, coeff_mk, dite_eq_left ⟨i, rfl⟩]
+theorem coeff_toHahnSeries {s : TermSeq} (i : Iio s.length) : coeff s (s.exp i) = s.coeff i := by
+  rw [toHahnSeries, HahnSeries.coeff_mk, dite_eq_left ⟨i, rfl⟩]
   generalize_proofs H
   rw [s.exp_strictAnti.injective <| Classical.choose_spec H]
 
-theorem coeff_coe_of_notMem {s : TermSeq} {x : Surreal} (h : x ∉ range s.exp) : coeff s x = 0 := by
-  grind [toSurrealHahnSeries]
-
-private theorem coeff_ofSurrealHahnSeries_coe {x : SurrealHahnSeries} (i : Iio x.length)
-    : coeff (ofSurrealHahnSeries x) (x.exp i) = x.coeffIdx i :=
-  coeff_coe ..
+theorem coeff_toHahnSeries_of_notMem {s : TermSeq} {x : Surreal} (h : x ∉ range s.exp)
+    : coeff s x = 0 := by
+  grind [toHahnSeries]
 
 @[simp, grind =]
-theorem support_coe (s : TermSeq) : support s = range s.exp := by
+theorem support_toHahnSeries (s : TermSeq) : support s = range s.exp := by
   ext i
   by_cases hi : i ∈ range s.exp
   · obtain ⟨i, rfl⟩ := hi
     simp
-  · grind [coeff_coe_of_notMem hi]
+  · grind [coeff_toHahnSeries_of_notMem hi]
 
-/-- Order isomorphism between `Iio x.length` and the range of `x.exp`. -/
+/-- Order isomorphism between {lean}`Iio s.length` and the range of {lean}`s.exp`. -/
 private def relIso' (s : TermSeq) : (· < · : Iio s.length → _) ≃r (· > · : range s.exp → _) := by
   refine .ofSurjective ⟨⟨fun i ↦ ⟨s.exp i, mem_range_self i⟩, ?_⟩, s.exp_lt_exp_iff⟩ fun _ ↦ ?_
   · -- TODO: why is unfold needed?
@@ -949,85 +906,114 @@ private def relIso' (s : TermSeq) : (· < · : Iio s.length → _) ≃r (· > ·
     aesop
   · aesop
 
-/-- Order isomorphism between `Iio s.length` and the support of `x`. -/
+/-- Order isomorphism between {lean}`Iio s.length` and the support of {name}`s`. -/
 private def relIso (s : TermSeq) : (· < · : Iio s.length → _) ≃r (· > · : support s → _) :=
   (relIso' s).trans (RelIso.subrel (· > ·) (by simp))
 
 @[simp, grind =]
-theorem length_coe (s : TermSeq) : length s = s.length := by
-  rw [← lift_inj, ← type_support, ← type_lt_Iio]
+theorem length_toHahnSeries (s : TermSeq) : length s = s.length := by
+  rw [← Ordinal.lift_inj, ← type_support, ← Ordinal.type_lt_Iio]
   exact (relIso s).ordinalType_congr.symm
 
 @[simp, grind =]
-theorem exp_coe (s : TermSeq) (i) : exp s i = s.exp ⟨i, by simpa using i.prop⟩ := by
+theorem exp_toHahnSeries (s : TermSeq) (i) : exp s i = s.exp ⟨i, by simpa using i.prop⟩ := by
   change _ = (((RelIso.subrel (· < ·) (by simp)).trans <| relIso s) i).val
   congr
   subsingleton
 
-theorem coeffIdx_coe_of_lt {s : TermSeq} {i} (h : i < s.length)
+theorem coeffIdx_toHahnSeries_of_lt {s : TermSeq} {i} (h : i < s.length)
     : coeffIdx s i = s.coeff ⟨i, h⟩ := by
-  rw [coeffIdx_of_lt (by simpa), exp_coe, coeff_coe]
+  rw [coeffIdx_of_lt (by simpa), exp_toHahnSeries, coeff_toHahnSeries]
 
-theorem coeffIdx_coe_of_ge {s : TermSeq} {i} (h : s.length ≤ i) : coeffIdx s i = 0 :=
+theorem coeffIdx_toHahnSeries_of_ge {s : TermSeq} {i} (h : s.length ≤ i) : coeffIdx s i = 0 :=
   coeffIdx_of_ge (by simpa)
 
 @[aesop simp]
-theorem coeffIdx_coe (s : TermSeq) (i)
+theorem coeffIdx_toHahnSeries (s : TermSeq) (i)
     : coeffIdx s i = if h : i < s.length then s.coeff ⟨i, h⟩ else 0 := by
   split_ifs with h
-  · exact coeffIdx_coe_of_lt h
-  · exact coeffIdx_coe_of_ge (le_of_not_gt h)
+  · exact coeffIdx_toHahnSeries_of_lt h
+  · exact coeffIdx_toHahnSeries_of_ge (le_of_not_gt h)
 
-theorem term_coe_of_lt {s : TermSeq} {i} (h : i < s.length)
+theorem term_toHahnSeries_of_lt {s : TermSeq} {i} (h : i < s.length)
     : term s i = s.coeff ⟨i, h⟩ * ω^ (s.exp ⟨i, h⟩) := by
-  rw [term_of_lt (by simpa), coeffIdx_coe_of_lt, exp_coe]
+  rw [term_of_lt (by simpa), coeffIdx_toHahnSeries_of_lt, exp_toHahnSeries]
 
-theorem term_coe_of_ge {s : TermSeq} {i} (h : s.length ≤ i) : term s i = 0 := term_of_ge (by simpa)
+theorem term_toHahnSeries_of_ge {s : TermSeq} {i} (h : s.length ≤ i) : term s i = 0 :=
+  term_of_ge (by simpa)
 
 @[aesop simp]
-theorem term_coe (s : TermSeq) (i)
+theorem term_toHahnSeries (s : TermSeq) (i)
     : term s i = if h : i < s.length then s.coeff ⟨i, h⟩ * ω^ (s.exp ⟨i, h⟩) else 0 := by
   split_ifs with h
-  · exact term_coe_of_lt h
-  · exact term_coe_of_ge (le_of_not_gt h)
+  · exact term_toHahnSeries_of_lt h
+  · exact term_toHahnSeries_of_ge (le_of_not_gt h)
 
-/-- `TermSeq` and `SurrealHahnSeries` are alternate representations for the same structure. -/
+end TermSeq
+
+namespace HahnSeries
+
+/-- Build a {name}`TermSeq` from a {name}`HahnSeries`. -/
+def toTermSeq (x : HahnSeries) : TermSeq where
+  length := x.length
+  exp := (↑) ∘ x.exp
+  coeff i := x.coeffIdx i
+  exp_strictAnti _ := by simp
+  coeff_ne_zero := by simp
+
+@[simp]
+theorem length_toTermSeq (x : HahnSeries) : (toTermSeq x).length = x.length := (rfl)
+
+@[simp]
+theorem exp_toTermSeq (x : HahnSeries) (i)
+    : (toTermSeq x).exp i = x.exp ⟨i.val, length_toTermSeq _ ▸ i.prop⟩ :=
+  (rfl)
+
+@[simp]
+theorem coeff_toTermSeq (x : HahnSeries) (i) : (toTermSeq x).coeff i = x.coeffIdx i := (rfl)
+
+private theorem coeff_toTermSeq_toHahnSeries {x : HahnSeries} (i : Iio x.length)
+    : coeff (toTermSeq x) (x.exp i) = x.coeffIdx i :=
+  TermSeq.coeff_toHahnSeries ..
+
+end HahnSeries
+
+/-- `TermSeq` and `HahnSeries` are alternate representations for the same structure. -/
 @[simps!, expose]
-def surrealHahnSeriesEquiv : TermSeq ≃ SurrealHahnSeries where
-  toFun := toSurrealHahnSeries
-  invFun := ofSurrealHahnSeries
+def termSeqHahnSeriesEquiv : TermSeq ≃ HahnSeries where
+  toFun := TermSeq.toHahnSeries
+  invFun := HahnSeries.toTermSeq
   left_inv s := by
     ext x _ h
     · simp
     · simp
-    · simp [coeffIdx_coe_of_lt h]
+    · simp [TermSeq.coeffIdx_toHahnSeries_of_lt h]
   right_inv x := by
     ext i
     by_cases h : i ∈ x.support
-    · obtain ⟨⟨i, _⟩, hi, rfl⟩ := eq_exp_of_mem_support h
-      rw [coeff_ofSurrealHahnSeries_coe]
+    · obtain ⟨⟨i, _⟩, hi, rfl⟩ := HahnSeries.eq_exp_of_mem_support h
+      rw [HahnSeries.coeff_toTermSeq_toHahnSeries]
       simp
-    · have hx : x.coeff i = 0 := by rwa [← notMem_support_iff]
-      rw [coeff_coe_of_notMem, hx]
-      simpa [ofSurrealHahnSeries]
+    · have hx : x.coeff i = 0 := by rwa [← HahnSeries.notMem_support_iff]
+      rw [TermSeq.coeff_toHahnSeries_of_notMem, hx]
+      simpa [HahnSeries.toTermSeq]
 
 @[simp]
-theorem coe_ofSurrealHahnSeries (x : SurrealHahnSeries) : ofSurrealHahnSeries x = x :=
-  surrealHahnSeriesEquiv.apply_symm_apply x
+theorem HahnSeries.toHahnSeries_toTermSeq (x : HahnSeries) : HahnSeries.toTermSeq x = x :=
+  termSeqHahnSeriesEquiv.apply_symm_apply x
 
 @[simp]
-theorem ofSurrealHahnSeries_coe (x : TermSeq) : ofSurrealHahnSeries x = x :=
-  surrealHahnSeriesEquiv.symm_apply_apply x
+theorem TermSeq.toTermSeq_toHahnSeries (x : TermSeq) : HahnSeries.toTermSeq x = x :=
+  termSeqHahnSeriesEquiv.symm_apply_apply x
 
 @[simp]
-theorem coe_inj {x y : TermSeq} : (x : SurrealHahnSeries) = y ↔ x = y :=
-  surrealHahnSeriesEquiv.apply_eq_iff_eq
+theorem HahnSeries.toTermSeq_inj {x y : HahnSeries}
+    : HahnSeries.toTermSeq x = HahnSeries.toTermSeq y ↔ x = y :=
+  termSeqHahnSeriesEquiv.symm.apply_eq_iff_eq
 
 @[simp]
-theorem ofSurrealHahnSeries_inj {x y : SurrealHahnSeries}
-    : ofSurrealHahnSeries x = ofSurrealHahnSeries y ↔ x = y :=
-  surrealHahnSeriesEquiv.symm.apply_eq_iff_eq
+theorem TermSeq.toHahnSeries_inj {x y : TermSeq} : (x : HahnSeries) = y ↔ x = y :=
+  termSeqHahnSeriesEquiv.apply_eq_iff_eq
 
-end TermSeq
-end SurrealHahnSeries
+end Surreal
 end
