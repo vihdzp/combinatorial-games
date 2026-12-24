@@ -191,6 +191,18 @@ instance small_support (x : HahnSeries.{u}) : Small.{u} x.support := by
 @[simp]
 theorem mk_coeff (x : HahnSeries) : mk x.coeff x.small_support x.wellFoundedOn_support = x := (rfl)
 
+/-- Recursion principle for {name}`HahnSeries`. -/
+@[elab_as_elim, cases_eliminator]
+def recOn {motive : HahnSeries → Sort*} (x : HahnSeries) (mk : ∀ f small wf, motive (mk f small wf))
+    : motive x :=
+  mk x.coeff x.small_support x.wellFoundedOn_support
+
+@[simp]
+theorem recOn_mk
+    {motive : HahnSeries → Sort*} {f small wf} (mk' : ∀ f small wf, motive (mk f small wf))
+    : recOn (mk f small wf) mk' = mk' f small wf :=
+  (rfl)
+
 theorem lt_def {x y : HahnSeries} : x < y ↔ toColex x.coeff < toColex y.coeff := .rfl
 theorem le_def {x y : HahnSeries} : x ≤ y ↔ toColex x.coeff ≤ toColex y.coeff := .rfl
 
