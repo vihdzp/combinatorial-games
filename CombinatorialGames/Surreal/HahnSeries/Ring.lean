@@ -36,7 +36,7 @@ lemma LinearOrderedAddCommGroupWithTop.sub_nonneg_of_le {α} [LinearOrderedAddCo
 /-! ## Addition -/
 
 namespace Surreal
-open ArchimedeanClass Order Set Surreal HahnSeries
+open ArchimedeanClass Order Set HahnSeries
 
 variable {x y : Surreal} (h : x.support ⊆ Ioi y.wlog)
 include h
