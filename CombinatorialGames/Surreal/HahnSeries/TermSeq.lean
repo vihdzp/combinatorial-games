@@ -430,5 +430,238 @@ theorem HahnSeries.toTermSeq_inj {x y : HahnSeries}
 theorem TermSeq.toHahnSeries_inj {x y : TermSeq} : (x : HahnSeries) = y ↔ x = y :=
   termSeqHahnSeriesEquiv.apply_eq_iff_eq
 
+/-! ## Recursion principle -/
+
+namespace HahnSeries
+
+/-- Build data for a {name}`HahnSeries` by building it for a {name}`TermSeq`. -/
+def termSeqRecOn {motive : HahnSeries → Sort*} (x : HahnSeries) (mk : ∀ s : TermSeq, motive s)
+    : motive x :=
+  cast (congrArg _ (by simp)) (mk x.toTermSeq)
+
+@[simp]
+theorem termSeqRecOn_coe {motive : HahnSeries → Sort*} {mk} (s : TermSeq)
+    : termSeqRecOn (motive := motive) s mk = mk s := by
+  rw [termSeqRecOn, cast_eq_iff_heq]
+  congr
+  simp
+
+theorem length_add_single
+    {x : HahnSeries} {i : Surreal} {r : ℝ} (h : ∀ j ∈ x.support, i < j) (hr : r ≠ 0)
+    : (x + single i r).length = x.length + 1 := by
+  induction x using termSeqRecOn with
+  | mk s
+  rw [← TermSeq.toHahnSeries_appendSingle hr fun _ ↦ h _ (by simp)]
+  rw [TermSeq.length_toHahnSeries]
+  simp
+
+theorem length_add_single_le {x : HahnSeries} {i : Surreal} {r : ℝ} (h : ∀ j ∈ x.support, i < j)
+    : (x + single i r).length ≤ x.length + 1 := by
+  obtain rfl | hr := eq_or_ne r 0
+  · simp
+  · rw [length_add_single h hr]
+
+@[simp]
+theorem length_single (i : Surreal) {r : ℝ} (hr : r ≠ 0) : length (.single i r) = 1 := by
+  rw [← zero_add (single i r), length_add_single _ hr] <;> simp
+
+theorem length_single_le (i : Surreal) (r : ℝ) : length (.single i r) ≤ 1 := by
+  obtain rfl | hr := eq_or_ne r 0 <;> simp_all
+
+@[simp]
+theorem length_one : length 1 = 1 := by simpa using length_single 0 one_ne_zero
+
+open Order
+
+private theorem isLeast_support_succ {x : HahnSeries} {o : Ordinal} (h : x.length = o + 1)
+    : (x.exp ⟨o, by simp [h]⟩).val ∈ lowerBounds x.support := by
+  refine fun j hj ↦ ?_
+  change _ ≤ ↑(⟨j, hj⟩ : x.support)
+  rw [← symm_exp_le_symm_exp_iff, x.exp.symm_apply_apply, ← Subtype.coe_le_coe, ← lt_add_one_iff]
+  exact h ▸ symm_exp_lt _
+
+/-- Auxiliary construction for `lengthRecOn`. -/
+private def lengthRecOnAux
+    {motive : HahnSeries → Sort*}
+    (o : Ordinal)
+    (succ : ∀ y i r, (∀ j ∈ y.support, i < j) → r ≠ 0 → motive y → motive (y + single i r))
+    (limit : ∀ y, IsSuccPrelimit y.length → (∀ z, length z < length y → motive z) → motive y)
+    : ∀ x, x.length = o → motive x :=
+  SuccOrder.prelimitRecOn o
+    (by
+      refine fun a _ IH x hx ↦
+        cast (congrArg _ <| trunc_add_single (isLeast_support_succ hx))
+          (succ (x.trunc <| x.exp ⟨a, ?_⟩) _ _ ?_ ?_ (IH _ ?_))
+      all_goals aesop)
+    (fun a ha IH x hx ↦ limit _ (hx ▸ ha) fun y hy ↦ IH _ (hx ▸ hy) _ rfl)
+
+private theorem lengthRecOnAux_succ
+    {motive : HahnSeries → Sort*} {o a : Ordinal} (ha : a = o + 1) {succ limit}
+    : lengthRecOnAux (motive := motive) a succ limit
+      = fun x _ ↦
+        cast (congrArg _ <| trunc_add_single (isLeast_support_succ <| by simp_all))
+          (succ (x.trunc <| x.exp ⟨o, _⟩) _ _ (by grind) (by simp_all)
+            (lengthRecOnAux o succ limit _ (by grind))) := by
+  subst ha; exact SuccOrder.prelimitRecOn_succ ..
+
+private theorem lengthRecOnAux_limit
+    {motive : HahnSeries → Sort*} {o : Ordinal} (ho : IsSuccPrelimit o) {succ limit}
+    : lengthRecOnAux (motive := motive) o succ limit
+      = fun y hy ↦ limit y (by simp_all) fun z _ ↦ lengthRecOnAux _ succ limit z rfl :=
+  SuccOrder.prelimitRecOn_of_isSuccPrelimit _ _ ho
+
+/--
+Recursion on the length of a Hahn series, separating out the case where it's a succesor ordinal.
+
+This will be used in order to define the map from {name}`Surreal` into {name}`HahnSeries`.
+-/
+def lengthRecOn
+    {motive : HahnSeries → Sort*}
+    (x : HahnSeries)
+    (succ : ∀ y i r, (∀ j ∈ y.support, i < j) → r ≠ 0 → motive y → motive (y + single i r))
+    (limit : ∀ y, IsSuccPrelimit y.length → (∀ z, length z < length y → motive z) → motive y)
+    : motive x :=
+  lengthRecOnAux _ succ limit _ rfl
+
+theorem lengthRecOn_succ
+    {motive : HahnSeries → Sort*} {succ limit} {x : HahnSeries} {i : Surreal} {r : ℝ}
+    (hi : ∀ j ∈ x.support, i < j) (hr : r ≠ 0)
+    : lengthRecOn (motive := motive) (x + single i r) succ limit
+      = succ _ _ _ hi hr (lengthRecOn x succ limit) := by
+  rw [lengthRecOn, lengthRecOnAux_succ (o := x.length), cast_eq_iff_heq, lengthRecOn]
+  · have H : ∀ {hx}, ↑((x + single i r).exp ⟨x.length, hx⟩) = i := by
+      induction x using termSeqRecOn with
+      | mk s
+      rw [← TermSeq.toHahnSeries_appendSingle hr fun _ ↦ hi _ (by simp)]
+      simp
+    congr!
+    · rw [H, trunc_add, trunc_single_of_ge le_rfl, add_zero, trunc_eq_self hi]
+    · exact H
+    · rw [H]
+      simpa using mt (hi i) (lt_irrefl i)
+  · exact length_add_single hi hr
+
+theorem lengthRecOn_limit
+    {motive : HahnSeries → Sort*} {x : HahnSeries} (hx : IsSuccPrelimit x.length) {succ limit}
+    : lengthRecOn (motive := motive) x succ limit
+      = limit x hx fun y _ ↦ lengthRecOn y succ limit := by
+  rw [lengthRecOn, lengthRecOnAux_limit hx]
+  rfl
+
+/-! ## Extra lemmas on {name}`Surreal.HahnSeries` -/
+
+theorem length_truncIdx_add_single {x : HahnSeries} (i : Iio x.length) {r : ℝ} (hr : r ≠ 0)
+    : (x.truncIdx i + single (x.exp i) r).length = i + 1 := by
+  rw [length_add_single _ hr, length_truncIdx]
+  · grind
+  · rw [truncIdx_of_lt i.prop, support_trunc]
+    aesop
+
+theorem length_truncIdx_add_single_le {x : HahnSeries} (i : Iio x.length) (r : ℝ)
+    : (x.truncIdx i + single (x.exp i) r).length ≤ i + 1 := by
+  obtain rfl | hr := eq_or_ne r 0
+  · simp
+  · rw [length_truncIdx_add_single _ hr]
+
+@[simp]
+theorem truncIdx_truncIdx (x : HahnSeries) (i j : Ordinal)
+    : (x.truncIdx i).truncIdx j = x.truncIdx (min i j) := by
+  induction x using termSeqRecOn with
+  | mk s
+  simp [← TermSeq.toHahnSeries_trunc]
+
+@[aesop simp]
+theorem coeffIdx_truncIdx (x : HahnSeries) (i : Ordinal)
+    : (x.truncIdx i).coeffIdx = fun j ↦ if j < i then x.coeffIdx j else 0 := by
+  ext j
+  induction x using termSeqRecOn with
+  | mk s
+  rw [← TermSeq.toHahnSeries_trunc, TermSeq.coeffIdx_toHahnSeries]
+  aesop
+
+theorem coeffIdx_truncIdx_of_lt {x : HahnSeries} {i j : Ordinal} (h : j < i)
+    : (x.truncIdx i).coeffIdx j = x.coeffIdx j := by
+  rw [coeffIdx_truncIdx]
+  exact ite_eq_left h
+
+theorem coeffIdx_truncIdx_of_ge {x : HahnSeries} {i j : Ordinal} (h : i ≤ j)
+    : (x.truncIdx i).coeffIdx j = 0 := by
+  rw [coeffIdx_truncIdx]
+  exact ite_eq_right h.not_gt
+
+theorem truncIdx_add_one {x : HahnSeries} {i : Ordinal} (hi : i < x.length)
+    : x.truncIdx (i + 1) = x.truncIdx i + single (x.exp ⟨i, hi⟩) (x.coeffIdx i) := by
+  induction x using termSeqRecOn with
+  | mk s
+  rw [← TermSeq.toHahnSeries_trunc, ← TermSeq.toHahnSeries_trunc, TermSeq.exp_toHahnSeries,
+    ← TermSeq.toHahnSeries_appendSingle, TermSeq.trunc_add_one]
+  · congr
+    rw [TermSeq.coeffIdx_toHahnSeries_of_lt (by simpa using hi)]
+  · simpa using hi
+  · simp_rw [TermSeq.exp_trunc]
+    grind
+
+theorem eq_of_length_eq_add_one {x : HahnSeries} {i : Ordinal} (hi : x.length = i + 1)
+    : x = x.truncIdx i + single (x.exp ⟨i, by simp [hi]⟩) (x.coeffIdx i) :=
+  (truncIdx_of_ge hi.le).symm.trans (truncIdx_add_one ..)
+
+theorem support_truncIdx_strictMonoOn {x : HahnSeries}
+    : StrictMonoOn (fun i ↦ (truncIdx x i).support) (Iio x.length) := by
+  intro i hi j hj h
+  dsimp
+  rw [← min_eq_right h.le, ← truncIdx_truncIdx]
+  apply support_truncIdx_ssubset
+  simp_all
+
+theorem support_truncIdx_mono {x : HahnSeries} : Monotone fun i ↦ (truncIdx x i).support := by
+  intro i j h
+  dsimp
+  rw [← min_eq_right h, ← truncIdx_truncIdx]
+  exact support_truncIdx_subset ..
+
+@[simp]
+theorem exp_truncIdx {x : HahnSeries} {i : Ordinal} (j : Iio (x.truncIdx i).length)
+    : (x.truncIdx i).exp j = ⟨x.exp ⟨j, by aesop⟩, by have := j.prop; aesop⟩ := by
+  induction x using termSeqRecOn with
+  | mk s
+  apply Subtype.val_injective
+  rw [exp_congr (TermSeq.toHahnSeries_trunc s i).symm]
+  simp
+
+theorem term_truncIdx_of_lt {x : HahnSeries} {i j : Ordinal} (h : j < i)
+    : (x.truncIdx i).term j = x.term j := by
+  obtain h' | h' := le_or_gt x.length j
+  · rw [truncIdx_of_ge (h'.trans h.le)]
+  · rw [term_of_lt, term_of_lt h', coeffIdx_truncIdx_of_lt h]
+    · simp
+    · simpa [h]
+
+theorem term_truncIdx_of_ge {x : HahnSeries} {i j : Ordinal} (h : i ≤ j)
+    : (x.truncIdx i).term j = 0 := by
+  rw [term_of_ge]
+  simp [h]
+
+theorem term_injective : term.Injective := by
+  intro x y h
+  induction x using termSeqRecOn with
+  | mk s
+  induction y using termSeqRecOn with
+  | mk t
+  congr
+  ext i
+  · refine eq_of_forall_ge_iff fun _ ↦ ?_
+    simp_rw [← TermSeq.length_toHahnSeries, ← term_eq_zero, h]
+  · have := congrFun h i
+    convert congrArg Surreal.wlog this
+      <;> · rw [wlog_term, TermSeq.exp_toHahnSeries]
+            simpa
+  · have := congrFun h i
+    convert congrArg Surreal.leadingCoeff this
+      <;> rw [leadingCoeff_term, TermSeq.coeffIdx_toHahnSeries_of_lt]
+
+@[simp]
+theorem term_inj {x y : HahnSeries} : x.term = y.term ↔ x = y := term_injective.eq_iff
+
+end HahnSeries
 end Surreal
 end
