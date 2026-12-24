@@ -34,7 +34,7 @@ public noncomputable section
 namespace Surreal
 open Set
 
-/-! ## Assemble Hahn series from sequences -/
+/-! ## Term sequences -/
 
 /--
 An auxiliary structure for a decreasing sequence of exponents and their bundled coefficients. Use
@@ -94,13 +94,152 @@ theorem length_eq_zero {s : TermSeq} : s.length = 0 ↔ s = 0 where
     · simp at hx
   mpr := by simp +contextual
 
+/-! ### `single` -/
+
+/-- A {name}`TermSeq` with a single term. -/
+def single (r : ℝ) (e : Surreal) (hr : r ≠ 0) : TermSeq where
+  length := 1
+  exp _ := e
+  coeff _ := r
+  exp_strictAnti _ := by simp
+  coeff_ne_zero _ := hr
+
+@[simp, grind =]
+theorem length_single (r e hr) : (single r e hr).length = 1 := (rfl)
+
+@[simp, grind =]
+theorem exp_single (r e hr) (i : Iio (single r e hr).length) : (single r e hr).exp i = e := (rfl)
+
+@[simp, grind =]
+theorem coeff_single (r e hr) (i : Iio (single r e hr).length) : (single r e hr).coeff i = r :=
+  (rfl)
+
+attribute [grind =] Order.lt_add_one_iff
+
+/-- Appends a single term at the end of a {name}`TermSeq`. -/
+def appendSingle (s : TermSeq) (r : ℝ) (e : Surreal) (hr : r ≠ 0) (he : ∀ i, e < s.exp i)
+    : TermSeq where
+  length := s.length + 1
+  exp i := if h : i = s.length then e else s.exp ⟨i, by grind⟩
+  coeff i := if h : i = s.length then r else s.coeff ⟨i, by grind⟩
+  exp_strictAnti := by grind [StrictAnti]
+  coeff_ne_zero := by grind
+
+@[simp, grind =]
+theorem length_appendSingle (s : TermSeq) (r e hr he)
+    : (s.appendSingle r e hr he).length = s.length + 1 :=
+  (rfl)
+
+@[grind =]
+theorem exp_appendSingle (s : TermSeq) (r e hr he) (i : Iio (s.appendSingle r e hr he).length)
+    : (s.appendSingle r e hr he).exp i = if h : i = s.length then e else s.exp ⟨i, by grind⟩ := by
+  rfl
+
+@[grind =]
+theorem coeff_appendSingle (s : TermSeq) (r e hr he) (i : Iio (s.appendSingle r e hr he).length)
+    : (s.appendSingle r e hr he).coeff i
+      = if h : i = s.length then r else s.coeff ⟨i, by grind⟩ := by
+  rfl
+
+theorem exp_eq_exp_appendSingle (s : TermSeq) (r e hr he i)
+    : s.exp i = (s.appendSingle r e hr he).exp ⟨i.val, by grind⟩ := by
+  unfold appendSingle
+  grind
+
+theorem coeff_eq_coeff_appendSingle (s : TermSeq) (r e hr he i)
+    : s.coeff i = (s.appendSingle r e hr he).coeff ⟨i.val, by grind⟩ := by
+  unfold appendSingle
+  grind
+
+@[simp]
+theorem exp_appendSingle_same (s : TermSeq) (r e hr he)
+    : (s.appendSingle r e hr he).exp ⟨s.length, by grind⟩ = e := by
+  unfold appendSingle
+  simp
+
+@[simp]
+theorem coeff_appendSingle_same (s : TermSeq) (r e hr he)
+    : (s.appendSingle r e hr he).coeff ⟨s.length, by grind⟩ = r := by
+  unfold appendSingle
+  simp
+
+/-! ### `trunc` -/
+
+/-- Truncate a `TermSeq` at the i-th term. -/
+def trunc (s : TermSeq) (i : Ordinal) : TermSeq where
+  length := min i s.length
+  exp j := s.exp ⟨j, by grind⟩
+  coeff j := s.coeff ⟨j, by grind⟩
+  exp_strictAnti _ := by grind
+  coeff_ne_zero := by grind
+
+@[simp, grind =]
+theorem length_trunc (s : TermSeq) (i : Ordinal) : (s.trunc i).length = min i s.length := (rfl)
+
+@[simp, grind =]
+theorem exp_trunc (s : TermSeq) (i : Ordinal) (j) : (s.trunc i).exp j = s.exp ⟨j.val, by grind⟩ :=
+  (rfl)
+
+@[simp, grind =]
+theorem coeff_trunc (s : TermSeq) (i : Ordinal) (j)
+    : (s.trunc i).coeff j = s.coeff ⟨j.val, by grind⟩ :=
+  (rfl)
+
+theorem exp_eq_exp_trunc (s : TermSeq) {i : Ordinal} {j} (hj : j.val < i)
+    : s.exp j = (s.trunc i).exp ⟨j, by simpa using ⟨hj, j.prop⟩⟩ :=
+  (rfl)
+
+theorem coeff_eq_coeff_trunc (s : TermSeq) (i : Ordinal) (j) (hj : j.val < i)
+    : s.coeff j = (s.trunc i).coeff ⟨j, by simpa using ⟨hj, j.prop⟩⟩ :=
+  (rfl)
+
+@[simp]
+theorem trunc_of_ge {s : TermSeq} {i : Ordinal} (h : s.length ≤ i) : s.trunc i = s := by
+  ext
+  · simpa
+  · rfl
+  · rfl
+
+@[simp]
+theorem trunc_trunc (s : TermSeq) (i j : Ordinal) : (s.trunc i).trunc j = s.trunc (min i j) := by
+  ext
+  · simp
+    ac_rfl
+  · simp
+  · simp
+
+theorem trunc_appendSingle {s : TermSeq} {r e hr he} {i} (hi : i ≤ s.length)
+    : trunc (s.appendSingle r e hr he) i = trunc s i := by
+  ext
+  · rw [← Order.lt_add_one_iff] at hi
+    rw [length_trunc, length_trunc, length_appendSingle]
+    grind
+  · simp [exp_appendSingle]; grind
+  · simp [coeff_appendSingle]; grind
+
+@[simp]
+theorem trunc_appendSingle_self (s : TermSeq) {r e} (hr he)
+    : trunc (s.appendSingle r e hr he) s.length = s := by
+  rw [trunc_appendSingle le_rfl, trunc_of_ge le_rfl]
+
+theorem trunc_add_one {s : TermSeq} {i} (hi : i < s.length)
+    : s.trunc (i + 1)
+      = (s.trunc i).appendSingle (s.coeff ⟨i, hi⟩) (s.exp ⟨i, hi⟩) (by simp) (by grind) := by
+  ext
+  · rw [← Order.add_one_le_iff] at hi
+    grind
+  · simp [exp_appendSingle]; grind
+  · simp [coeff_appendSingle]; grind
+
 open Classical in
 private theorem toHahnSeries_aux (o : Ordinal.{u}) (f : Iio o → Surreal.{u} × ℝ)
     : Function.support (fun i ↦ if h : ∃ o, (f o).1 = i then (f <| Classical.choose h).2 else 0)
       ⊆ range (Prod.fst ∘ f) := by
   aesop
 
-/-- Cast a sequence of terms into a {name}`HahnSeries`. -/
+/-! ## Term sequences to Hahn series -/
+
+/-- Cast a {name}`TermSeq` into a {name}`HahnSeries`. -/
 @[coe]
 def toHahnSeries (s : TermSeq) : HahnSeries :=
   have H := toHahnSeries_aux s.length fun i ↦ (s.exp i, s.coeff i)
@@ -134,7 +273,7 @@ theorem support_toHahnSeries (s : TermSeq) : support s = range s.exp := by
     simp
   · grind [coeff_toHahnSeries_of_notMem hi]
 
-/-- Order isomorphism between {lean}`Iio s.length` and the range of {lean}`s.exp`. -/
+/-- Order isomorphism between {lean}`Iio s.length` and {lean}`range s.exp`. -/
 private def relIso' (s : TermSeq) : (· < · : Iio s.length → _) ≃r (· > · : range s.exp → _) := by
   refine .ofSurjective ⟨⟨fun i ↦ ⟨s.exp i, mem_range_self i⟩, ?_⟩, s.exp_lt_exp_iff⟩ fun _ ↦ ?_
   · -- TODO: why is unfold needed?
@@ -142,7 +281,7 @@ private def relIso' (s : TermSeq) : (· < · : Iio s.length → _) ≃r (· > ·
     aesop
   · aesop
 
-/-- Order isomorphism between {lean}`Iio s.length` and the support of {name}`s`. -/
+/-- Order isomorphism between {lean}`Iio s.length` and {lean}`support s`. -/
 private def relIso (s : TermSeq) : (· < · : Iio s.length → _) ≃r (· > · : support s → _) :=
   (relIso' s).trans (RelIso.subrel (· > ·) (by simp))
 
@@ -185,7 +324,47 @@ theorem term_toHahnSeries (s : TermSeq) (i)
   · exact term_toHahnSeries_of_lt h
   · exact term_toHahnSeries_of_ge (le_of_not_gt h)
 
+@[simp]
+theorem toHahnSeries_appendSingle {s : TermSeq} {r : ℝ} {e : Surreal} (hr he)
+    : appendSingle s r e hr he = s + HahnSeries.single e r := by
+  ext j
+  by_cases hj : j ∈ range s.exp
+  · obtain ⟨j, rfl⟩ := hj
+    conv_lhs => rw [exp_eq_exp_appendSingle s r e hr he, coeff_toHahnSeries, coeff_appendSingle]
+    simp
+    grind
+  · rw [coeff_add_apply, coeff_toHahnSeries_of_notMem hj, zero_add]
+    obtain rfl | he := eq_or_ne e j
+    · conv_lhs => right; rw [← exp_appendSingle_same s r e hr he]
+      rw [coeff_toHahnSeries]
+      simp
+    · rw [coeff_single_of_ne he]
+      apply coeff_toHahnSeries_of_notMem
+      rw [mem_range]
+      grind
+
+@[simp]
+theorem toHahnSeries_trunc (s : TermSeq) (i : Ordinal) : s.trunc i = truncIdx s i := by
+  obtain hi | hi := lt_or_ge i s.length
+  · rw [truncIdx_of_lt (by simpa), exp_toHahnSeries]
+    ext j
+    by_cases hj : j ∈ range s.exp
+    · obtain ⟨⟨j, hj⟩, _, rfl⟩ := hj
+      obtain hj' | hj' := lt_or_ge j i
+      · rw [coeff_trunc_of_lt, exp_eq_exp_trunc s hj', coeff_toHahnSeries]
+        · simp
+        · simpa
+      · rw [coeff_trunc_of_ge, coeff_toHahnSeries_of_notMem]
+        · grind
+        · simpa
+    · rw [coeff_trunc_eq_zero, coeff_toHahnSeries_of_notMem]
+      · grind
+      · rwa [← support_toHahnSeries, mem_support_iff, not_ne_iff] at hj
+  · rw [trunc_of_ge hi, truncIdx_of_ge (by simpa)]
+
 end TermSeq
+
+/-! ## Hahn series to term sequences -/
 
 namespace HahnSeries
 
