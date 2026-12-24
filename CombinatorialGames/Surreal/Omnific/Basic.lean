@@ -343,11 +343,6 @@ theorem isOmnific_ratCast_iff {q : ℚ} : IsOmnific q ↔ q ∈ range ((↑) : �
   refine exists_congr fun _ ↦ ?_
   norm_cast
 
-/-- This seemingly innocuous theorem seems to require the result that any surreal is at distance at
-most 1 from an omnific integer, which itself seems to require the characterization in the module
-docstring. -/
-proof_wanted IsOmnific.round (x : Surreal) : (x.round 1).IsOmnific
-
 instance : SuccOrder Omnific :=
   fast_instance% .ofCore (fun x ↦ x + 1) (by
     refine @fun x _ y ↦ ⟨fun h ↦ ?_, (lt_add_one x).trans_le⟩
