@@ -30,6 +30,20 @@ in `truncRel p x` have a smaller length than `x`, whenever `x` has a limit lengt
 We use mutual induction to show that `toIGame x` is always numeric, and that `toIGame` is strictly
 monotone. As a corollary, the equivalence `toIGame x ≈ !{fun p ↦ toIGame '' (truncRel p x)}` holds
 unconditionally.
+
+## Surreals to Hahn series
+
+For a given surreal `x`, we define the type `PartialSum x` of partial sums of `x`. These are surreal
+Hahn series `y` characterized by the equation `y.term i = (x - y).leadingTerm` for every
+`i < y.length`. The idea is that terms of `PartialSum x` represent successive approximations to the
+Hahn series which correspond to `x`, which will be the longest one.
+
+We define a `Preorder` instance on `PartialSum x` via the lift of the `length` function. We first
+show that `length` is injective on `PartialSum x`, meaning we can lift this to a linear order. We
+then show that `PartialSum x` is `Small` via a birthday argument. We build a `CompleteLinearOrder`
+instance, by setting the supremum to the directed union of series. Finally, we show that
+`⊤ : PartialSum x` must be a Hahn series with `toSurreal ⊤ = x`; if it wasn't, we'd be able to
+extend it by at least one entry.
 -/
 
 universe u
@@ -586,5 +600,442 @@ theorem birthday_trunc_antitone (x : HahnSeries)
   rw [trunc_trunc, max_eq_right h]
 
 end HahnSeries
+
+/-! ## Surreals as Hahn series -/
+
+/--
+An auxiliary type containing the truncations of `x.toHahnSeries`.
+
+We show that this type, ordered by length, forms a complete linear order. In particular, it has a
+supremum, which will satisfy `toSurreal ⊤ = x`.
+-/
+@[ext]
+structure PartialSum (x : Surreal) : Type _ where
+  /-- The underlying `HahnSeries`. -/
+  carrier : HahnSeries
+  /-- Every term matches that of `x.toHahnSeries`. -/
+  term_eq_leadingTerm_sub {i} (hi : i < carrier.length)
+    : carrier.term i = (x - carrier.truncIdx i).leadingTerm
+
+namespace PartialSum
+variable {x : Surreal.{u}}
+
+open HahnSeries
+
+instance : Bot (PartialSum x) where
+  bot := ⟨0, by simp⟩
+
+theorem carrier_injective : Function.Injective (carrier (x := x)) := by
+  intro i j h
+  ext
+  rw [h]
+
+@[simp]
+theorem carrier_inj {y z : PartialSum x} : y.carrier = z.carrier ↔ y = z := carrier_injective.eq_iff
+
+@[simp]
+theorem carrier_bot : carrier (⊥ : PartialSum x) = 0 := rfl
+
+/-- The length of the carrier. -/
+abbrev length (y : PartialSum x) : Ordinal := y.carrier.length
+
+theorem length_bot : length (⊥ : PartialSum x) = 0 := by simp
+
+instance : Preorder (PartialSum x) := .lift length
+
+instance : WellFoundedLT (PartialSum x) := InvImage.wf length wellFounded_lt
+
+instance : WellFoundedRelation (PartialSum x) := ⟨_, wellFounded_lt⟩
+
+theorem length_strictMono : StrictMono (length (x := x)) := fun _ _ ↦ id
+
+@[simp]
+theorem length_lt_length {y z : PartialSum x} : length y < length z ↔ y < z := .rfl
+@[simp]
+theorem length_le_length {y z : PartialSum x} : length y ≤ length z ↔ y ≤ z := .rfl
+
+/-- Truncating the series preserves that it is a partial sum. -/
+def truncIdx (y : PartialSum x) (i : Ordinal) : PartialSum x where
+  carrier := y.carrier.truncIdx i
+  term_eq_leadingTerm_sub {j} hj := by
+    have hj' : j < i := hj.trans_le (by simp)
+    rw [term_truncIdx_of_lt hj', truncIdx_truncIdx, min_eq_right hj'.le]
+    apply y.term_eq_leadingTerm_sub (hj.trans_le _)
+    simp
+
+@[simp]
+theorem carrier_truncIdx (y : PartialSum x) (i : Ordinal)
+    : (y.truncIdx i).carrier = y.carrier.truncIdx i :=
+  (rfl)
+
+@[simp, grind =]
+theorem length_truncIdx (y : PartialSum x) (i : Ordinal) : (y.truncIdx i).length = min i y.length :=
+  y.carrier.length_truncIdx i
+
+theorem truncIdx_le (y : PartialSum x) (i : Ordinal) : y.truncIdx i ≤ y :=
+  (length_truncIdx ..).trans_le (min_le_right ..)
+
+@[simp]
+theorem truncIdx_truncIdx (y : PartialSum x) (i j : Ordinal)
+    : (y.truncIdx i).truncIdx j = y.truncIdx (min i j) :=
+  carrier_injective <| HahnSeries.truncIdx_truncIdx ..
+
+@[simp]
+theorem truncIdx_length (y : PartialSum x) : y.truncIdx y.length = y := by
+  apply carrier_injective
+  rw [carrier_truncIdx, truncIdx_of_ge]
+  rfl
+
+@[simp]
+theorem truncIdx_lt_iff {y : PartialSum x} {i : Ordinal} : y.truncIdx i < y ↔ i < y.length := by
+  simp [← length_lt_length]
+
+theorem truncIdx_length_of_le {y z : PartialSum x} (h : y ≤ z) : z.truncIdx y.length = y := by
+  have IH {i} (hi : i < y.length) : (z.truncIdx y.length).truncIdx i = y.truncIdx i := by
+    have : y.truncIdx i < y := by simpa
+    convert truncIdx_length_of_le (y := y.truncIdx i) (z := z) _ using 1
+    · simp [min_comm]
+    · exact (truncIdx_le y i).trans h
+  refine carrier_injective (term_injective <| funext fun i ↦ ?_)
+  obtain hi | hi := lt_or_ge i y.length
+  · rw [term_eq_leadingTerm_sub, term_eq_leadingTerm_sub _ hi]
+    · congr 3
+      rw [← carrier_truncIdx, ← carrier_truncIdx, carrier_inj, IH hi]
+    · simpa [hi] using hi.trans_le h
+  · rw [term_of_ge (by simp [hi]), term_of_ge hi]
+termination_by y
+
+theorem length_injective : Function.Injective (length (x := x)) := by
+  intro y z h
+  rw [← truncIdx_length_of_le h.le, h, truncIdx_length]
+
+@[simp]
+theorem length_inj {y z : PartialSum x} : length y = length z ↔ y = z := length_injective.eq_iff
+
+instance : LinearOrder (PartialSum x) where
+  le_antisymm y z h₁ h₂ := by
+    rw [← length_inj]
+    exact h₁.antisymm h₂
+  le_total y z := le_total y.length z.length
+  toDecidableLE := Classical.decRel _
+
+theorem exp_lt_exp
+    {y z : PartialSum x} {i : Iio y.carrier.length} {j : Iio z.carrier.length} (h : i.val < j.val)
+    : (z.carrier.exp j).val < (y.carrier.exp i).val := by
+  obtain hyz | hyz := le_total y z
+  all_goals
+    rw [exp_congr (carrier_inj.2 (truncIdx_length_of_le hyz).symm), exp_congr (carrier_truncIdx ..),
+      exp_truncIdx]
+    simpa
+
+theorem term_congr {y z : PartialSum x} {i : Ordinal} (hy : i < y.length) (hz : i < z.length)
+    : term y.carrier i = term z.carrier i := by
+  obtain hyz | hyz := le_total y z
+    <;> rwa [← truncIdx_length_of_le hyz, carrier_truncIdx, term_truncIdx_of_lt]
+
+theorem exp_congr {y z : PartialSum x} {i : Ordinal} (hy : i < y.length) (hz : i < z.length)
+    : (exp y.carrier ⟨i, hy⟩).val = exp z.carrier ⟨i, hz⟩ := by
+  rw [← wlog_term hy, ← wlog_term hz, term_congr hy hz]
+
+theorem birthday_strictMono : StrictMono fun y : PartialSum x ↦ birthday y.carrier := by
+  intro y z h
+  dsimp
+  rw [← truncIdx_length_of_le h.le]
+  exact birthday_truncIdx_lt h
+
+theorem birthday_le (y : PartialSum x) : birthday y.carrier ≤ birthday x := by
+  cases x with
+  | mk z
+  rw [toSurreal_def']
+  apply Fits.surrealBirthday_le
+  constructor
+  all_goals
+    rw [moves_ofSets, forall_mem_image, forall_mem_truncSet]
+    intro i hi r hr
+    grw [Numeric.not_le, toIGame_succ_equiv (by simp), add_comm]
+    first | rw [← IGame.lt_sub_iff_add_lt] | rw [← IGame.sub_lt_iff_lt_add]
+    rw [← Surreal.mk_lt_mk]
+    apply leadingTerm_mono.reflect_lt
+    obtain ⟨⟨i, hi'⟩, rfl⟩ := eq_exp_of_mem_support hi
+    rw [mk_sub, mk_toIGame, trunc_exp, ← term_eq_leadingTerm_sub _ hi', term_of_lt hi']
+    simpa using hr
+
+instance : Small.{u} (PartialSum x) := by
+  refine small_of_injective (β := Iic x.birthday)
+    (f := fun y ↦ ⟨_, mem_Iic.2 <| birthday_le y⟩)
+    fun y z h ↦ birthday_strictMono.injective ?_
+  simpa using h
+
+/-- Auxiliary definition for the `SupSet` instance. -/
+private def sSupAux (s : Set (PartialSum x)) : TermSeq where
+  length := ⨆ x : s, x.val.length
+  exp i :=
+    haveI H := (lt_ciSup_iff' Ordinal.bddAbove_of_small).1 i.prop
+    exp _ ⟨_, Classical.choose_spec H⟩
+  coeff i :=
+    haveI H := (lt_ciSup_iff' Ordinal.bddAbove_of_small).1 i.prop
+    coeffIdx (Classical.choose H).val.carrier i
+  exp_strictAnti _ _ h := exp_lt_exp h
+  coeff_ne_zero i := by
+    generalize_proofs H
+    rw [ne_eq, coeffIdx_eq_zero_iff, not_le]
+    exact Classical.choose_spec H
+
+private theorem term_sSupAux
+    {s : Set (PartialSum x)} {y : PartialSum x} {i : Ordinal}
+    (hs : i < (sSupAux s).length) (hi : i < y.length)
+    : term (sSupAux s) i = term y.carrier i := by
+  unfold sSupAux at *
+  generalize_proofs _ H _
+  rw [TermSeq.term_toHahnSeries_of_lt, ← term_of_lt, term_congr hi]
+  · exact H _
+  · simpa using hs
+
+private theorem truncIdx_sSupAux
+    {s : Set (PartialSum x)} {y : PartialSum x} {i : Ordinal}
+    (hs : i < (sSupAux s).length) (hy : i < y.length)
+    : .truncIdx (sSupAux s) i = y.carrier.truncIdx i := by
+  refine term_injective <| funext fun j ↦ ?_
+  obtain hj | hj := lt_or_ge j i
+  · rw [term_truncIdx_of_lt hj, term_truncIdx_of_lt hj, term_sSupAux (hj.trans hs) (hj.trans hy)]
+  · rw [term_truncIdx_of_ge hj, term_truncIdx_of_ge hj]
+
+/-- Directed union of partial sums. -/
+@[no_expose]
+instance : SupSet (PartialSum x) where
+  sSup s := ⟨
+    sSupAux s,
+    fun hi ↦ by
+      have hi' := TermSeq.length_toHahnSeries _ ▸ hi
+      obtain ⟨⟨y, hy⟩, hy'⟩ := (lt_ciSup_iff' Ordinal.bddAbove_of_small).1 hi'
+      rw [truncIdx_sSupAux hi' hy', term_sSupAux hi' hy', term_eq_leadingTerm_sub _ hy']
+  ⟩
+
+@[simp]
+theorem length_sSup (s : Set (PartialSum x)) : (sSup s).length = ⨆ x : s, x.val.length :=
+  TermSeq.length_toHahnSeries _
+
+instance : CompleteSemilatticeSup (PartialSum x) where
+  isLUB_sSup s := by
+    refine ⟨fun y hy ↦ ?_, fun y hy ↦ ?_⟩
+    · rw [← length_le_length, length_sSup]
+      exact le_ciSup Ordinal.bddAbove_of_small (⟨y, hy⟩ : s)
+    · rw [← length_le_length, length_sSup, ciSup_le_iff' Ordinal.bddAbove_of_small]
+      simpa
+
+instance : CompleteLattice (PartialSum x) := completeLatticeOfCompleteSemilatticeSup _
+
+instance : CompleteLinearOrder (PartialSum x) where
+  __ := LinearOrder.toBiheytingAlgebra _
+  __ := instCompleteLattice
+  __ := instLinearOrder
+
+theorem leadingTerm_sub {y z : PartialSum x} (h : y < z)
+    : (x - y.carrier).leadingTerm = leadingTerm (z.carrier - y.carrier) := by
+  rw [← truncIdx_length_of_le h.le, carrier_truncIdx, ← z.term_eq_leadingTerm_sub h,
+    leadingTerm_sub_truncIdx]
+
+theorem mk_sub {y z : PartialSum x} (h : y < z)
+    : ArchimedeanClass.mk (x - y.carrier) = .mk (z.carrier - y.carrier) := by
+  rw [← mk_leadingTerm, leadingTerm_sub h, mk_leadingTerm]
+
+theorem mk_le_mk_of_sub {x y : Surreal} (h : ArchimedeanClass.mk x ≤ ArchimedeanClass.mk (x - y))
+    : ArchimedeanClass.mk x ≤ .mk y := by
+  simpa using ArchimedeanClass.mk_left_le_mk_sub h
+
+theorem mk_sub_strictMono
+    : StrictMono fun y : PartialSum x ↦ ArchimedeanClass.mk (x - y.carrier) := by
+  intro y z h
+  obtain ⟨z, hz⟩ := z
+  dsimp at *
+  induction hz' : z.length using SuccOrder.prelimitRecOn generalizing y z with
+  | succ i _ IH =>
+    have hi : i < z.length := by simp [hz']
+    have H : ArchimedeanClass.mk (x - z.truncIdx i) < .mk (x - z) := by
+      conv_rhs => rw [toSurreal_of_length_le_add_one hz'.le, ← sub_sub]
+      rw [hz hi]
+      apply mk_lt_mk_sub_leadingTerm
+      rwa [ne_eq, ← leadingTerm_eq_zero, ← hz hi, term_eq_zero, not_le]
+    rw [← length_lt_length] at h
+    have hy := h.trans_eq hz'
+    rw [Order.lt_succ_iff] at hy
+    obtain hy | hy := hy.eq_or_lt
+    · obtain rfl := hy ▸ truncIdx_length_of_le h.le
+      exact H
+    · apply (IH _ (truncIdx ⟨z, hz⟩ i).term_eq_leadingTerm_sub (hy.trans_eq _) _).trans H
+        <;> simp [length, hz']
+  | isSuccPrelimit i hi IH =>
+    subst hz'
+    have hi' := hi.add_one_lt h
+    apply (IH _ hi' _ (truncIdx ⟨z, hz⟩ (y.length + 1)).term_eq_leadingTerm_sub _ _).trans_le
+    · apply mk_le_mk_of_sub
+      rw [carrier_truncIdx, sub_sub_sub_cancel_left]
+      simp_rw [← mk_leadingTerm (_ - _)]
+      rwa [← hz, ← leadingTerm_sub_truncIdx]
+    · rw [← length_lt_length]
+      simpa [length]
+    · simpa
+
+theorem wlog_sub_lt {y : PartialSum x} (h : x ≠ y.carrier) (i)
+    : (x - y.carrier).wlog < y.carrier.exp i := by
+  obtain ⟨i, hi⟩ := i
+  have hi' : (y.truncIdx i).length = i := by simpa using hi.le
+  have hy := hi' ▸ hi
+  rw [← wlog_term hi, term_eq_leadingTerm_sub _ hi, ← carrier_truncIdx, wlog_leadingTerm]
+  exact wlog_lt_wlog_of_vlt (by simpa [sub_eq_zero]) (vlt_def.2 <| mk_sub_strictMono hy)
+
+/-- An explicit formula for the successor of a partial sum. -/
+private def succ' (y : PartialSum x) : PartialSum x where
+  carrier := y.carrier + single (x - y.carrier).wlog (x - y.carrier).leadingCoeff
+  term_eq_leadingTerm_sub {j} hj := by
+    obtain hx | hx := eq_or_ne x y.carrier
+    · simp_all [y.term_eq_leadingTerm_sub]
+    obtain ⟨y, hy⟩ := y
+    induction y using termSeqRecOn with
+    | mk s
+    have hr : (x - ↑ ↑s).leadingCoeff ≠ 0 := by simpa [sub_eq_zero]
+    have he : ∀ i, (x - s).wlog < s.exp i := by simpa using wlog_sub_lt hx
+    rw [← TermSeq.toHahnSeries_appendSingle hr he] at ⊢ hj
+    rw [TermSeq.length_toHahnSeries, TermSeq.length_appendSingle, Order.lt_add_one_iff] at hj
+    rw [TermSeq.term_toHahnSeries_of_lt (by simpa), TermSeq.coeff_appendSingle,
+      ← TermSeq.toHahnSeries_trunc, TermSeq.trunc_appendSingle hj]
+    split_ifs with h
+    · subst h
+      simp [leadingTerm]
+    · have hj : j < s.length := hj.lt_of_ne h
+      rw [TermSeq.toHahnSeries_trunc, ← hy (by simpa), term_of_lt (by simpa),
+        TermSeq.coeffIdx_toHahnSeries_of_lt hj]
+      grind
+
+private theorem length_succ'_of_ne {y : PartialSum x} (h : x ≠ y.carrier)
+    : (succ' y).length = y.length + 1 := by
+  have h' : ¬ x - y.carrier = 0 := by rwa [sub_eq_zero]
+  apply length_add_single
+  · intro i hi
+    obtain ⟨⟨i, hi⟩, rfl⟩ := eq_exp_of_mem_support hi
+    exact wlog_sub_lt h _
+  · rwa [ne_eq, leadingCoeff_eq_zero]
+
+variable (x) in
+/-- The longest partial sum is the one that we're looking for. -/
+theorem coe_carrier_top : (⊤ : PartialSum x).carrier = x := by
+  by_contra! h
+  apply (le_top (a := succ' ⊤)).not_gt
+  rw [← length_lt_length, length_succ'_of_ne h.symm, Order.lt_add_one_iff]
+
+@[no_expose]
+instance : SuccOrder (PartialSum x) :=
+  .ofCore succ'
+    (by
+      intro y hy z
+      rw [isMax_iff_eq_top] at hy
+      rw [← length_lt_length, ← length_le_length, length_succ'_of_ne, Order.add_one_le_iff]
+      contrapose hy
+      rwa [← carrier_inj, ← toSurreal_inj, coe_carrier_top, eq_comm])
+    (by simp [succ', coe_carrier_top])
+
+@[simp]
+theorem length_succ_of_ne_top (y : PartialSum x) (h : y ≠ ⊤) : (succ y).length = y.length + 1 := by
+  apply length_succ'_of_ne
+  conv_lhs => rw [← coe_carrier_top x]
+  rwa [ne_eq, toSurreal_inj, carrier_inj, eq_comm]
+
+@[simp]
+theorem term_succ_length (y : PartialSum x)
+    : (succ y).carrier.term y.length = (x - y.carrier).leadingTerm := by
+  obtain rfl | hy := eq_top_or_lt_top y
+  · rw [succ_top, coe_carrier_top, term_of_ge]
+    · simp
+    · rfl
+  · rw [term_eq_leadingTerm_sub]
+    · rw [← carrier_truncIdx, truncIdx_length_of_le]
+      exact le_succ y
+    · exact lt_succ_of_not_isMax hy.not_isMax
+
+end PartialSum
+
+variable {x y : Surreal}
+
+/-- The *Conway normal form* of a surreal number. -/
+@[coe]
+def toHahnSeries (x : Surreal) : HahnSeries := (⊤ : PartialSum x).carrier
+
+@[simp]
+theorem toSurreal_toHahnSeries (x : Surreal) : x.toHahnSeries = x := PartialSum.coe_carrier_top x
+
+@[simp]
+theorem PartialSum.carrier_top (x : Surreal) : (⊤ : PartialSum x).carrier = x.toHahnSeries := (rfl)
+
+@[simp]
+theorem HahnSeries.toHahnSeries_toSurreal (x : HahnSeries) : x.toSurreal.toHahnSeries = x := by
+  apply HahnSeries.toSurreal_strictMono.injective
+  rw [toSurreal_toHahnSeries]
+
+/-- {name}`Surreal.toHahnSeries` as an {name}`OrderIso`. -/
+@[simps!, expose]
+def toHahnSeriesOrderIso : Surreal ≃o HahnSeries :=
+  .symm {
+    toFun := HahnSeries.toSurreal
+    invFun := toHahnSeries
+    left_inv := HahnSeries.toHahnSeries_toSurreal
+    right_inv := toSurreal_toHahnSeries
+    map_rel_iff' := HahnSeries.toSurreal_le_toSurreal_iff
+  }
+
+theorem toHahnSeries_strictMono : StrictMono toHahnSeries := toHahnSeriesOrderIso.strictMono
+
+@[simp, norm_cast]
+theorem toHahnSeries_lt_toHahnSeries_iff : toHahnSeries x < toHahnSeries y ↔ x < y :=
+  toHahnSeries_strictMono.lt_iff_lt
+
+@[simp, norm_cast]
+theorem toHahnSeries_le_toHahnSeries_iff : toHahnSeries x ≤ toHahnSeries y ↔ x ≤ y :=
+  toHahnSeries_strictMono.le_iff_le
+
+@[simp, norm_cast]
+theorem toHahnSeries_inj : toHahnSeries x = toHahnSeries y ↔ x = y :=
+  toHahnSeries_strictMono.injective.eq_iff
+
+theorem toHahnSeries_eq {x : Surreal} {y : HahnSeries} (h : y.toSurreal = x)
+    : x.toHahnSeries = y := by
+  rw [← h, y.toHahnSeries_toSurreal]
+
+theorem HahnSeries.toSurreal_eq {x : HahnSeries} {y : Surreal} (h : y.toHahnSeries = x)
+    : x.toSurreal = y := by
+  rw [← h, y.toSurreal_toHahnSeries]
+
+@[simp, norm_cast]
+theorem toHahnSeries_realCast (r : ℝ) : toHahnSeries r = .single 0 r := toHahnSeries_eq (by simp)
+
+@[simp, norm_cast]
+theorem toHahnSeries_ratCast (q : ℚ) : toHahnSeries q = .single 0 q :=
+  mod_cast toHahnSeries_realCast q
+
+@[simp, norm_cast]
+theorem toHahnSeries_intCast (n : ℤ) : toHahnSeries n = .single 0 n :=
+  mod_cast toHahnSeries_realCast n
+
+@[simp, norm_cast]
+theorem toHahnSeries_natCast (n : ℕ) : toHahnSeries n = .single 0 n :=
+  mod_cast toHahnSeries_realCast n
+
+@[simp, norm_cast]
+theorem toHahnSeries_zero : toHahnSeries 0 = 0 := by simpa using toHahnSeries_natCast 0
+
+@[simp]
+theorem toHahnSeries_wpow (x : Surreal) : toHahnSeries (ω^ x) = .single x 1 :=
+  toHahnSeries_eq (by simp)
+
+@[simp, norm_cast]
+theorem toHahnSeries_one : toHahnSeries 1 = 1 := by simpa using toHahnSeries_wpow 0
+
+@[simp, norm_cast]
+theorem toHahnSeries_eq_zero {x : Surreal} : toHahnSeries x = 0 ↔ x = 0 := by
+  rw [← toHahnSeries_zero, toHahnSeries_inj]
+
+@[simp, norm_cast]
+theorem toHahnSeries_eq_one {x : Surreal} : toHahnSeries x = 1 ↔ x = 1 := by
+  rw [← toHahnSeries_one, toHahnSeries_inj]
+
 end Surreal
 end
