@@ -799,7 +799,7 @@ theorem coeffIdx_zero_of_isGreatest {x : HahnSeries} (i : Surreal) (hi : IsGreat
 end HahnSeries
 
 /-! ## Assemble Hahn series from sequences -/
-
+-- don't commit this
 /--
 An auxiliary structure for a decreasing sequence of exponents and their bundled coefficients. Use
 the coercion {name (scope := "CombinatorialGames.Surreal.HahnSeries")}`TermSeq.toHahnSeries` to cast
