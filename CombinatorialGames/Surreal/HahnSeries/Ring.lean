@@ -249,8 +249,7 @@ theorem toHahnSeries_sub (x y : Surreal) : (x - y).toHahnSeries = x.toHahnSeries
   map_sub toHahnSeriesMonoidIso x y
 
 @[simp, norm_cast]
-theorem HahnSeries.toSurreal_neg (x : HahnSeries)
-    : (-x).toSurreal = -x.toSurreal :=
+theorem HahnSeries.toSurreal_neg (x : HahnSeries) : (-x).toSurreal = -x.toSurreal :=
   map_neg toHahnSeriesMonoidIso.symm x
 
 @[simp, norm_cast]
@@ -345,11 +344,11 @@ private theorem toSurreal_single_mul (i : Surreal) (r : ℝ) (x : HahnSeries)
     rw [toSurreal_def', ← mk_wpow, ← mk_real_toIGame, ← mk_mul, ← mk_toIGame, ← mk_mul, eq_comm,
       mk_eq_mk]
     have He := IGame.Numeric.realCast_mul_wpow_equiv r i
-    apply IGame.Fits.equiv_of_forall_mem_moves_of_equiv _ (IGame.Numeric.mul_congr_left He (y := x))
+    apply IGame.Fits.equiv_of_forall_mem_moves_of_equiv _
+      (IGame.Numeric.mul_congr_left He (y := toIGame x))
     · constructor
       all_goals
-        · simp_rw [IGame.moves_ofSets, Player.cases, Set.forall_mem_image]
-          first | rw [forall_mem_truncLT] | rw [forall_mem_truncGT]
+        · simp_rw [IGame.moves_ofSets, Set.forall_mem_image, forall_mem_truncSet]
           simp_rw [support_single_mul hr, coeff_single_mul, trunc_single_mul, IGame.Numeric.not_le]
           intro j hj s hs
           rw [← mk_lt_mk, mk_toIGame, toSurreal_add, IH _ (length_trunc_lt hj)]
@@ -359,12 +358,12 @@ private theorem toSurreal_single_mul (i : Surreal) (r : ℝ) (x : HahnSeries)
           apply leadingTerm_mono.reflect_lt
           simp_all [mul_assoc]
           simpa [← mul_assoc, ← Real.toSurreal_mul]
-    · simp_rw [IGame.forall_mem_moves_mul, Player.mul_left, IGame.moves_left_ofSets,
-        Set.exists_mem_image, exists_mem_truncLT, coeff_single_mul, support_single_mul hr]
+    · simp_rw [IGame.forall_mem_moves_mul, Player.mul_left, IGame.moves_ofSets,
+        Set.exists_mem_image, exists_mem_truncSet, coeff_single_mul, support_single_mul hr]
       intro p a ha b hb
-      rw [IGame.moves_ofSets, ← Player.apply_cases, Set.mem_image] at ha
+      rw [← Player.apply_cases, Set.mem_image] at ha
       obtain ⟨s, hs, rfl⟩ := ha
-      rw [toIGame_limit hx, IGame.moves_ofSets, ← Player.apply_cases, Set.mem_image] at hb
+      rw [toIGame_limit hx, IGame.moves_ofSets, Set.mem_image] at hb
       obtain ⟨j, hj, t, H, rfl⟩
           : ∃ j ∈ x.support, ∃ t : ℝ,
             s * x.coeff j - s * t + r * t < r * x.coeff j
@@ -372,10 +371,11 @@ private theorem toSurreal_single_mul (i : Surreal) (r : ℝ) (x : HahnSeries)
         cases p
         all_goals
           · dsimp [Player.cases] at hb hs
-            first | rw [exists_mem_truncLT] at hb | rw [exists_mem_truncGT] at hb
+            rw [exists_mem_truncSet] at hb
             first | rw [Set.mem_Iio] at hs | rw [Set.mem_Ioi] at hs
             obtain ⟨j, hj, t, ht, rfl⟩ := hb
             refine ⟨j, hj, t, ?_, rfl⟩
+            dsimp [Player.LT] at ht
             rw [← sub_pos] at hs ht ⊢
             convert mul_pos hs ht
             ring
@@ -391,12 +391,12 @@ private theorem toSurreal_single_mul (i : Surreal) (r : ℝ) (x : HahnSeries)
         leadingTerm_realCast, ← mul_rotate', mul_lt_mul_iff_of_pos_left (wpow_pos j),
         ← Real.toSurreal_mul, Real.toSurreal_lt_iff]
       linarith only [hk]
-    · simp_rw [IGame.forall_mem_moves_mul, Player.mul_right, IGame.moves_right_ofSets,
-        Set.exists_mem_image, exists_mem_truncGT, coeff_single_mul, support_single_mul hr]
+    · simp_rw [IGame.forall_mem_moves_mul, Player.mul_right, IGame.moves_ofSets,
+        Set.exists_mem_image, exists_mem_truncSet, coeff_single_mul, support_single_mul hr]
       intro p a ha b hb
-      rw [IGame.moves_ofSets, ← Player.apply_cases, Set.mem_image] at ha
+      rw [← Player.apply_cases, Set.mem_image] at ha
       obtain ⟨s, hs, rfl⟩ := ha
-      rw [toIGame_limit hx, IGame.moves_ofSets, ← Player.apply_cases, Set.mem_image] at hb
+      rw [toIGame_limit hx, IGame.moves_ofSets, Set.mem_image] at hb
       obtain ⟨j, hj, t, H, rfl⟩
           : ∃ j ∈ x.support, ∃ t : ℝ,
             r * x.coeff j < s * x.coeff j - s * t + r * t
@@ -404,10 +404,11 @@ private theorem toSurreal_single_mul (i : Surreal) (r : ℝ) (x : HahnSeries)
         cases p
         all_goals
           · dsimp [Player.cases] at hb hs
-            first | rw [exists_mem_truncLT] at hb | rw [exists_mem_truncGT] at hb
+            rw [exists_mem_truncSet] at hb
             first | rw [Set.mem_Iio] at hs | rw [Set.mem_Ioi] at hs
             obtain ⟨j, hj, t, ht, rfl⟩ := hb
             refine ⟨j, hj, t, ?_, rfl⟩
+            dsimp [Player.LT] at ht
             rw [← sub_pos] at hs ht ⊢
             convert mul_pos hs ht
             ring
@@ -441,8 +442,7 @@ private theorem exists_sub_mul_sub_gt (a b : ℝ) {r : ℝ} (hr : r < 0)
   simpa [lt_sub_iff_add_lt'] using hpa
 
 @[simp]
-theorem toSurreal_mul (x y : HahnSeries)
-    : (x * y).toSurreal = x.toSurreal * y.toSurreal := by
+theorem toSurreal_mul (x y : HahnSeries) : (x * y).toSurreal = x.toSurreal * y.toSurreal := by
   rw [← mk_toIGame, toSurreal_def', toSurreal_def', ← mk_mul, mk_eq_mk]
   apply IGame.Fits.equiv_of_forall_mem_moves_of_equiv _ (toIGame_equiv _)
   · constructor
@@ -588,8 +588,7 @@ def toHahnSeriesRingIso : Surreal ≃+*o HahnSeries :=
 theorem toHahnSeriesRingIso_toFun : toHahnSeriesRingIso = toHahnSeries := rfl
 
 @[simp]
-theorem toHahnSeriesRingIso_toFun_symm : toHahnSeriesRingIso.symm = toSurreal :=
-  rfl
+theorem toHahnSeriesRingIso_toFun_symm : toHahnSeriesRingIso.symm = toSurreal := rfl
 
 @[simp, norm_cast]
 theorem toHahnSeries_mul (x y : Surreal) : (x * y).toHahnSeries = x.toHahnSeries * y.toHahnSeries :=
@@ -604,8 +603,7 @@ theorem toHahnSeries_div (x y : Surreal) : (x / y).toHahnSeries = x.toHahnSeries
   map_div₀ toHahnSeriesRingIso x y
 
 @[simp, norm_cast]
-theorem HahnSeries.toSurreal_inv (x : SurrealHahnSeries)
-    : (x⁻¹).toSurreal = x.toSurreal⁻¹ :=
+theorem HahnSeries.toSurreal_inv (x : SurrealHahnSeries) : (x⁻¹).toSurreal = x.toSurreal⁻¹ :=
   map_inv₀ toHahnSeriesRingIso.symm x
 
 @[simp, norm_cast]
@@ -634,8 +632,8 @@ theorem mem_antidiagonal {x y} {i j}
 
 theorem coeff_mul (x y i : Surreal)
     : (x * y).coeff i = ∑ ij ∈ antidiagonal x y i, x.coeff ij.1 * y.coeff ij.2 := by
-  rw [← toSurreal_toHahnSeries x, ← toSurreal_toHahnSeries y, ← toSurreal_mul,
-    Surreal.coeff, toHahnSeries_toSurreal, coeff_mul]
+  rw [← toSurreal_toHahnSeries x, ← toSurreal_toHahnSeries y, ← toSurreal_mul, Surreal.coeff,
+    toHahnSeries_toSurreal, coeff_mul]
   simp [antidiagonal]
 
 theorem coeff_mul_add_of_support_subset_Iic
