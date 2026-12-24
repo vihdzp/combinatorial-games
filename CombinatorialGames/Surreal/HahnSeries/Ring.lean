@@ -648,3 +648,4 @@ theorem coeff_mul_add_of_support_subset_Ici
   exact HahnSeries.coeff_mul_add_of_support_subset_Ici hx hy
 
 end Surreal
+end
