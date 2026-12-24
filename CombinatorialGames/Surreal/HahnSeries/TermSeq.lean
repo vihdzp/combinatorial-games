@@ -343,6 +343,7 @@ theorem toHahnSeries_appendSingle {s : TermSeq} {r : ℝ} {e : Surreal} (hr he)
       rw [mem_range]
       grind
 
+@[simp]
 theorem toHahnSeries_trunc (s : TermSeq) (i : Ordinal) : s.trunc i = truncIdx s i := by
   obtain hi | hi := lt_or_ge i s.length
   · rw [truncIdx_of_lt (by simpa), exp_toHahnSeries]
