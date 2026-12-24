@@ -30,6 +30,20 @@ in `truncRel p x` have a smaller length than `x`, whenever `x` has a limit lengt
 We use mutual induction to show that `toIGame x` is always numeric, and that `toIGame` is strictly
 monotone. As a corollary, the equivalence `toIGame x ≈ !{fun p ↦ toIGame '' (truncRel p x)}` holds
 unconditionally.
+
+## Surreals to Hahn series
+
+For a given surreal `x`, we define the type `PartialSum x` of partial sums of `x`. These are surreal
+Hahn series `y` characterized by the equation `y.term i = (x - y).leadingTerm` for every
+`i < y.length`. The idea is that terms of `PartialSum x` represent successive approximations to the
+Hahn series which correspond to `x`, which will be the longest one.
+
+We define a `Preorder` instance on `PartialSum x` via the lift of the `length` function. We first
+show that `length` is injective on `PartialSum x`, meaning we can lift this to a linear order. We
+then show that `PartialSum x` is `Small` via a birthday argument. We build a `CompleteLinearOrder`
+instance, by setting the supremum to the directed union of series. Finally, we show that
+`⊤ : PartialSum x` must be a Hahn series with `toSurreal ⊤ = x`; if it wasn't, we'd be able to
+extend it by at least one entry.
 -/
 
 universe u
