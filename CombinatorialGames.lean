@@ -62,6 +62,7 @@ public import CombinatorialGames.Surreal.Dyadic
 public import CombinatorialGames.Surreal.HahnSeries.Basic
 public import CombinatorialGames.Surreal.HahnSeries.Surreal
 public import CombinatorialGames.Surreal.HahnSeries.TermSeq
+public import CombinatorialGames.Surreal.HahnSeries.Transfer
 public import CombinatorialGames.Surreal.Leading
 public import CombinatorialGames.Surreal.Multiplication
 public import CombinatorialGames.Surreal.Omnific.Basic
