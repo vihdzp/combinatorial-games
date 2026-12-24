@@ -430,29 +430,28 @@ theorem HahnSeries.toTermSeq_inj {x y : HahnSeries}
 theorem TermSeq.toHahnSeries_inj {x y : TermSeq} : (x : HahnSeries) = y ↔ x = y :=
   termSeqHahnSeriesEquiv.apply_eq_iff_eq
 
-/-! ## Recursion principle -/
+/-! ## Recursion principles -/
 
 namespace HahnSeries
 
 /-- Build data for a {name}`HahnSeries` by building it for a {name}`TermSeq`. -/
 def termSeqRecOn {motive : HahnSeries → Sort*} (x : HahnSeries) (mk : ∀ s : TermSeq, motive s)
     : motive x :=
-  cast (congrArg _ (by simp)) (mk x.toTermSeq)
+  cast (congrArg _ (toHahnSeries_toTermSeq x)) (mk x.toTermSeq)
 
 @[simp]
 theorem termSeqRecOn_coe {motive : HahnSeries → Sort*} {mk} (s : TermSeq)
     : termSeqRecOn (motive := motive) s mk = mk s := by
   rw [termSeqRecOn, cast_eq_iff_heq]
   congr
-  simp
+  exact s.toTermSeq_toHahnSeries
 
 theorem length_add_single
     {x : HahnSeries} {i : Surreal} {r : ℝ} (h : ∀ j ∈ x.support, i < j) (hr : r ≠ 0)
     : (x + single i r).length = x.length + 1 := by
   induction x using termSeqRecOn with
   | mk s
-  rw [← TermSeq.toHahnSeries_appendSingle hr fun _ ↦ h _ (by simp)]
-  rw [TermSeq.length_toHahnSeries]
+  rw [← TermSeq.toHahnSeries_appendSingle hr fun _ ↦ h _ (by simp), TermSeq.length_toHahnSeries]
   simp
 
 theorem length_add_single_le {x : HahnSeries} {i : Surreal} {r : ℝ} (h : ∀ j ∈ x.support, i < j)
@@ -512,7 +511,6 @@ private theorem lengthRecOnAux_limit
 
 /--
 Recursion on the length of a Hahn series, separating out the case where it's a succesor ordinal.
-
 This will be used in order to define the map from {name}`Surreal` into {name}`HahnSeries`.
 -/
 def lengthRecOn
