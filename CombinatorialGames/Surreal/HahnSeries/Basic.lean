@@ -21,11 +21,11 @@ of an ordered field.
 The aphorism goes that surreals are real Hahn series over themselves. However, there are a few
 technicalities. Hahn series are conventionally defined so that the support has well-founded `<`,
 whereas for surreals it's more natural to assume well-founded `>`. Moreover, the Hahn series that
-correspond to surreals must have a `Small` support.
+correspond to surreals must have a {name}`Small` support.
 
 This file provides the translation layer between Hahn series as they're implemented in Mathlib, and
-the Hahn series relevant to surreal numbers, by defining the type `Surreal.HahnSeries` for the
-latter.
+the Hahn series relevant to surreal numbers, by defining the type
+{name (scope := "CombinatorialGames.Surreal.HahnSeries.Basic")}`Surreal.HahnSeries` for the latter.
 -/
 
 universe u
