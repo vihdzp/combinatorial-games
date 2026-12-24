@@ -201,7 +201,7 @@ theorem round_eq_of_support_subset (hy : 0 < y) : x.round y = x := by
   refine round_eq_of_forall_birthday_le (by simpa) fun w hw ↦ ?_
   rw [← toSurreal_toHahnSeries w]
   convert ← birthday_trunc_le _ y.wlog
-  rw [SurrealHahnSeries.toSurreal_trunc, toSurreal_toHahnSeries, ← add_sub_cancel x w]
+  rw [toSurreal_trunc, toSurreal_toHahnSeries, ← add_sub_cancel x w]
   apply trunc_add_of_subset h <| ValuativeRel.vle_trans _ (wpow_wlog_veq hy.ne').ge
   apply ArchimedeanClass.mk_le_mk_of_abs
   grind
@@ -235,7 +235,7 @@ theorem toHahnSeries_add (x y : Surreal)
 
 /-- `Surreal.toHahnSeries` as an `OrderAddMonoidIso`. -/
 @[expose, simps!]
-def toHahnSeriesMonoidIso : Surreal ≃+o SurrealHahnSeries where
+def toHahnSeriesMonoidIso : Surreal ≃+o HahnSeries where
   map_add' := toHahnSeries_add
   map_le_map_iff' := toHahnSeries_le_toHahnSeries_iff
   __ := toHahnSeriesOrderIso
@@ -249,28 +249,28 @@ theorem toHahnSeries_sub (x y : Surreal) : (x - y).toHahnSeries = x.toHahnSeries
   map_sub toHahnSeriesMonoidIso x y
 
 @[simp, norm_cast]
-theorem _root_.SurrealHahnSeries.toSurreal_neg (x : SurrealHahnSeries)
+theorem HahnSeries.toSurreal_neg (x : HahnSeries)
     : (-x).toSurreal = -x.toSurreal :=
   map_neg toHahnSeriesMonoidIso.symm x
 
 @[simp, norm_cast]
-theorem _root_.SurrealHahnSeries.toSurreal_add (x y : SurrealHahnSeries)
+theorem HahnSeries.toSurreal_add (x y : HahnSeries)
     : (x + y).toSurreal = x.toSurreal + y.toSurreal :=
   map_add toHahnSeriesMonoidIso.symm x y
 
 @[simp, norm_cast]
-theorem _root_.SurrealHahnSeries.toSurreal_sub (x y : SurrealHahnSeries)
+theorem HahnSeries.toSurreal_sub (x y : HahnSeries)
     : (x - y).toSurreal = x.toSurreal - y.toSurreal :=
   map_sub toHahnSeriesMonoidIso.symm x y
 
 @[simp]
 theorem support_neg {x : Surreal} : support (-x) = support x := by
-  rw [support, toHahnSeries_neg, SurrealHahnSeries.support_neg, support]
+  rw [support, toHahnSeries_neg, HahnSeries.support_neg, support]
 
 theorem support_add_subset {x y : Surreal} : support (x + y) ⊆ support x ∪ support y := by
   conv_lhs => rw [← toSurreal_toHahnSeries x, ← toSurreal_toHahnSeries y, ← toSurreal_add]
   rw [support_toSurreal]
-  exact SurrealHahnSeries.support_add_subset
+  exact HahnSeries.support_add_subset
 
 theorem support_sub_subset {x y : Surreal} : support (x - y) ⊆ support x ∪ support y := by
   simpa [sub_eq_add_neg] using support_add_subset (y := -y)
@@ -316,7 +316,7 @@ theorem archimedeanClassMk_infPart_pos (x : Surreal) : 0 < ArchimedeanClass.mk (
 @[simp]
 theorem leadingTerm_sub_trunc_of_mem_support {x i : Surreal} (hi : i ∈ x.support)
     : (x - x.trunc i).leadingTerm = x.coeff i * ω^ i := by
-  rw [← toSurreal_toHahnSeries (_ - _), SurrealHahnSeries.leadingTerm_toSurreal, toHahnSeries_sub,
+  rw [← toSurreal_toHahnSeries (_ - _), leadingTerm_toSurreal, toHahnSeries_sub,
     term_zero_of_isGreatest i]
   · simp
   · refine ⟨?_, fun _ ↦ ?_⟩
@@ -329,16 +329,13 @@ theorem leadingCoeff_sub_trunc_of_mem_support {x i : Surreal} (hi : i ∈ x.supp
   rw [← leadingCoeff_leadingTerm, leadingTerm_sub_trunc_of_mem_support hi]
   simp
 
-end Surreal
-
 /-! ## Multiplication -/
 
-namespace SurrealHahnSeries
-open Surreal
+namespace HahnSeries
 
-private theorem toSurreal_single_mul (i : Surreal) (r : ℝ) (x : SurrealHahnSeries)
+private theorem toSurreal_single_mul (i : Surreal) (r : ℝ) (x : HahnSeries)
     : (single i r * x).toSurreal = r * ω^ i * x.toSurreal := by
-  induction x using SurrealHahnSeries.lengthRecOn with
+  induction x using lengthRecOn with
   | succ x j s hj hs IH => simp [mul_add, IH]; ring
   | limit x hx IH =>
     obtain rfl | hr := eq_or_ne r 0
@@ -427,7 +424,7 @@ private theorem toSurreal_single_mul (i : Surreal) (r : ℝ) (x : SurrealHahnSer
         ← Real.toSurreal_mul, Real.toSurreal_lt_iff]
       linarith only [hk']
 
-private theorem toSurreal_single_mul' (i : Surreal) (r : ℝ) (x : SurrealHahnSeries)
+private theorem toSurreal_single_mul' (i : Surreal) (r : ℝ) (x : HahnSeries)
     : (single i r * x).toSurreal = r * (ω^ i * x.toSurreal) := by
   rw [toSurreal_single_mul, mul_assoc]
 
@@ -444,7 +441,7 @@ private theorem exists_sub_mul_sub_gt (a b : ℝ) {r : ℝ} (hr : r < 0)
   simpa [lt_sub_iff_add_lt'] using hpa
 
 @[simp]
-theorem toSurreal_mul (x y : SurrealHahnSeries)
+theorem toSurreal_mul (x y : HahnSeries)
     : (x * y).toSurreal = x.toSurreal * y.toSurreal := by
   rw [← mk_toIGame, toSurreal_def', toSurreal_def', ← mk_mul, mk_eq_mk]
   apply IGame.Fits.equiv_of_forall_mem_moves_of_equiv _ (toIGame_equiv _)
@@ -584,14 +581,14 @@ namespace Surreal
 
 /-- `Surreal.toHahnSeries` as an `OrderRingIso`. -/
 @[expose]
-def toHahnSeriesRingIso : Surreal ≃+*o SurrealHahnSeries :=
-  .symm { map_mul' := SurrealHahnSeries.toSurreal_mul, __ := toHahnSeriesMonoidIso.symm }
+def toHahnSeriesRingIso : Surreal ≃+*o HahnSeries :=
+  .symm { map_mul' := toSurreal_mul, __ := toHahnSeriesMonoidIso.symm }
 
 @[simp]
 theorem toHahnSeriesRingIso_toFun : toHahnSeriesRingIso = toHahnSeries := rfl
 
 @[simp]
-theorem toHahnSeriesRingIso_toFun_symm : toHahnSeriesRingIso.symm = SurrealHahnSeries.toSurreal :=
+theorem toHahnSeriesRingIso_toFun_symm : toHahnSeriesRingIso.symm = toSurreal :=
   rfl
 
 @[simp, norm_cast]
@@ -607,50 +604,50 @@ theorem toHahnSeries_div (x y : Surreal) : (x / y).toHahnSeries = x.toHahnSeries
   map_div₀ toHahnSeriesRingIso x y
 
 @[simp, norm_cast]
-theorem _root_.SurrealHahnSeries.toSurreal_inv (x : SurrealHahnSeries)
+theorem HahnSeries.toSurreal_inv (x : SurrealHahnSeries)
     : (x⁻¹).toSurreal = x.toSurreal⁻¹ :=
   map_inv₀ toHahnSeriesRingIso.symm x
 
 @[simp, norm_cast]
-theorem _root_.SurrealHahnSeries.toSurreal_div (x y : SurrealHahnSeries)
+theorem HahnSeries.toSurreal_div (x y : SurrealHahnSeries)
     : (x / y).toSurreal = x.toSurreal / y.toSurreal :=
   map_div₀ toHahnSeriesRingIso.symm x y
 
 open Pointwise in
 theorem support_mul_subset {x y : Surreal} : support (x * y) ⊆ support x + support y := by
   conv_lhs => rw [← toSurreal_toHahnSeries x, ← toSurreal_toHahnSeries y,
-    ← SurrealHahnSeries.toSurreal_mul]
-  rw [SurrealHahnSeries.support_toSurreal]
-  exact SurrealHahnSeries.support_mul_subset
+    ← toSurreal_mul]
+  rw [support_toSurreal]
+  exact support_mul_subset
 
 /--
 `Surreal.antidiagonal x y i` is the set of all pairs in the supports of `x` and `y`
 that add to `i`. By the well-ordering condition, this is a finite set.
 -/
 def antidiagonal (x y i : Surreal) : Finset (Surreal × Surreal) :=
-  SurrealHahnSeries.antidiagonal x.toHahnSeries y.toHahnSeries i
+  antidiagonal x.toHahnSeries y.toHahnSeries i
 
 @[simp, grind =]
 theorem mem_antidiagonal {x y} {i j}
     : j ∈ antidiagonal x y i ↔ j.1 ∈ x.support ∧ j.2 ∈ y.support ∧ j.1 + j.2 = i :=
-  SurrealHahnSeries.mem_antidiagonal ..
+  mem_antidiagonal ..
 
 theorem coeff_mul (x y i : Surreal)
     : (x * y).coeff i = ∑ ij ∈ antidiagonal x y i, x.coeff ij.1 * y.coeff ij.2 := by
-  rw [← toSurreal_toHahnSeries x, ← toSurreal_toHahnSeries y, ← SurrealHahnSeries.toSurreal_mul,
-    Surreal.coeff, SurrealHahnSeries.toHahnSeries_toSurreal, SurrealHahnSeries.coeff_mul]
+  rw [← toSurreal_toHahnSeries x, ← toSurreal_toHahnSeries y, ← toSurreal_mul,
+    Surreal.coeff, toHahnSeries_toSurreal, coeff_mul]
   simp [antidiagonal]
 
 theorem coeff_mul_add_of_support_subset_Iic
     {x y i j : Surreal} (hx : x.support ⊆ Set.Iic i) (hy : y.support ⊆ Set.Iic j)
     : (x * y).coeff (i + j) = x.coeff i * y.coeff j := by
   rw [coeff, toHahnSeries_mul]
-  exact SurrealHahnSeries.coeff_mul_add_of_support_subset_Iic hx hy
+  exact HahnSeries.coeff_mul_add_of_support_subset_Iic hx hy
 
 theorem coeff_mul_add_of_support_subset_Ici
     {x y i j : Surreal} (hx : x.support ⊆ Set.Ici i) (hy : y.support ⊆ Set.Ici j)
     : (x * y).coeff (i + j) = x.coeff i * y.coeff j := by
   rw [coeff, toHahnSeries_mul]
-  exact SurrealHahnSeries.coeff_mul_add_of_support_subset_Ici hx hy
+  exact HahnSeries.coeff_mul_add_of_support_subset_Ici hx hy
 
 end Surreal
