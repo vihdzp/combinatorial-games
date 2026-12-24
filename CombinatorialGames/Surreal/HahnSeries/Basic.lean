@@ -35,7 +35,6 @@ public noncomputable section
 /-! ## For Mathlib -/
 
 attribute [aesop simp] Pi.single_apply
-attribute [grind =] Subtype.mk_le_mk Subtype.mk_lt_mk Order.lt_add_one_iff
 
 theorem Set.IsWF.to_subtype {α : Type*} [LT α] {s : Set α} (h : IsWF s) : WellFoundedLT s := h
 
