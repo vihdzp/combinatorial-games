@@ -18,14 +18,6 @@ We define the
 {name (scope := "CombinatorialGames.Surreal.Omnific.Basic") (full := Surreal.Omnific)}`Omnific`
 integers, as the subring of surreals {given (type := "Surreal")}`x` such that
 {lean}`x = !{{x - 1} | {x + 1}}`.
-
-## TODO
-
-Prove the characterization of omnific integers, as surreals whose Hahn series `x` have the
-following form:
-
-* `x.support ⊆ Ici 0`
-* `x.coeff 0` is an integer
 -/
 
 public noncomputable section
