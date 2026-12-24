@@ -206,7 +206,6 @@ theorem lt_congr
 theorem neg_lt_iff_swap [LT α] {p : Player} {x y : α} : (-p).LT x y ↔ p.LT y x := by cases p <;> rfl
 
 end LE
-
 end Player
 
 /-! ## Outcomes -/
