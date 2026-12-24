@@ -802,8 +802,8 @@ end HahnSeries
 
 /--
 An auxiliary structure for a decreasing sequence of exponents and their bundled coefficients. Use
-the coercion {name (scope := "CombinatorialGames.Surreal.HahnSeries")}`TermSeq.toHahnSeries` to cast
-this into a {name}`Surreal.HahnSeries`.
+the coercion {name (scope := "CombinatorialGames.Surreal.HahnSeries.Basic")}`TermSeq.toHahnSeries`
+to cast this into a {name}`Surreal.HahnSeries`.
 -/
 structure TermSeq : Type (u + 1) where
   /-- The length of the sequence. -/
