@@ -31,6 +31,7 @@ public import CombinatorialGames.Mathlib.Dyadic
 public import CombinatorialGames.Mathlib.EtaSet
 public import CombinatorialGames.Mathlib.SignType
 public import CombinatorialGames.Mathlib.Small
+public import CombinatorialGames.Mathlib.Veblen
 public import CombinatorialGames.Mathlib.WithTop
 public import CombinatorialGames.NatOrdinal.AddMonoidAlgebra
 public import CombinatorialGames.NatOrdinal.Basic
