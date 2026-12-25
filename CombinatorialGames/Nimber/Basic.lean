@@ -5,10 +5,12 @@ Authors: Violeta Hernández Palacios
 -/
 module
 
-public meta import CombinatorialGames.Tactic.Register
-public import Mathlib.SetTheory.Ordinal.Family
+public import Mathlib.Algebra.Order.Monoid.Unbundled.WithTop
+public import Mathlib.SetTheory.Ordinal.Basic
 
+import Batteries.Data.Nat.Bitwise.Lemmas
 import CombinatorialGames.Tactic.OrdinalAlias
+import CombinatorialGames.Tactic.Register
 import Mathlib.Data.Nat.Bitwise
 
 /-!
@@ -26,9 +28,9 @@ together as nimbers.
 
 ## Notation
 
-Following [On Numbers And Games][conway2001] (p. 121), we define notation `∗o` for the cast from
-`Ordinal` to `Nimber`. Note that for general `n : ℕ`, `∗n` is **not** the same as `↑n`. For
-instance, `∗2 ≠ 0`, whereas `↑2 = ↑1 + ↑1 = 0`.
+Following {cite "conway2001"}[On Numbers And Games] (p. 121), we define notation `∗o` for the cast
+from {name}`Ordinal` to `Nimber`. Note that for general `n : ℕ`, `∗n` is *not* the same as `↑n`.
+For instance, `∗2 ≠ 0`, whereas `↑2 = ↑1 + ↑1 = 0`.
 
 ## Implementation notes
 
@@ -36,8 +38,8 @@ The nimbers inherit the order from the ordinals - this makes working with minimu
 much more convenient. However, the fact that nimbers are of characteristic 2 prevents the order from
 interacting with the arithmetic in any nice way.
 
-To reduce API duplication, we opt not to implement operations on `Nimber` on `Ordinal`. The order
-isomorphisms `Nimber.of` and `Nimber.val` allow us to cast between them whenever needed.
+To reduce API duplication, we opt not to implement operations on `Nimber` on {name}`Ordinal`. The
+order isomorphisms `Nimber.of` and `Nimber.val` allow us to cast between them whenever needed.
 -/
 
 universe u v
@@ -46,7 +48,7 @@ open Function Order
 
 public noncomputable section
 
-/-! ### Basic casts between `Ordinal` and `Nimber` -/
+/-! ## Basic casts between {name}`Ordinal` and `Nimber` -/
 
 ordinal_alias!
   /-- A type synonym for ordinals with nimber addition and multiplication. -/ Nimber
@@ -54,208 +56,166 @@ ordinal_alias!
 namespace Nimber
 
 attribute [game_cmp] of_zero of_one
+attribute [simp] succ_zero succ_ne_zero Iio_one lt_one_iff one_le_val
 
-@[inherit_doc] scoped prefix:75 "∗" => of
+@[inherit_doc]
+scoped prefix:75 "∗" => of
 recommended_spelling "of" for "∗" in [Nimber.«term∗_»]
 
-@[simp] theorem Iio_two : Set.Iio (∗2) = {0, 1} := Ordinal.Iio_two
+@[simp]
+theorem Iio_two : Set.Iio (∗2) = {0, 1} := Order.Iio_two (α := Ordinal)
+
 theorem lt_two_iff {x : Nimber} : x < ∗2 ↔ x = 0 ∨ x = 1 := Set.ext_iff.1 Iio_two x
 
-@[simp] theorem succ_one : Order.succ 1 = ∗2 := Ordinal.succ_one
+theorem lt_three_iff {x : Nimber} : x < ∗3 ↔ x = 0 ∨ x = 1 ∨ x = ∗2 := Ordinal.lt_three_iff
+
+theorem le_three_iff {x : Nimber} : x ≤ ∗3 ↔ x = 0 ∨ x = 1 ∨ x = ∗2 ∨ x = ∗3 := Ordinal.le_three_iff
+
+theorem lt_four_iff {x : Nimber} : x < ∗4 ↔ x = 0 ∨ x = 1 ∨ x = ∗2 ∨ x = ∗3 := Ordinal.lt_four_iff
+
+theorem le_four_iff {x : Nimber} : x ≤ ∗4 ↔ x = 0 ∨ x = 1 ∨ x = ∗2 ∨ x = ∗3 ∨ x = ∗4 :=
+  Ordinal.le_four_iff
+
+@[simp]
+theorem succ_one : Order.succ 1 = ∗2 := one_add_one_eq_two (R := Ordinal)
 
 theorem not_small_nimber : ¬ Small.{u} Nimber.{u} := not_small_ordinal
 
-/-! ### Nimber addition -/
+/-! ## Nimber addition -/
 
 variable {a b c : Nimber.{u}}
 
 -- We write the binders like this so that the termination checker works.
 private def add (a b : Nimber.{u}) : Nimber.{u} :=
-  sInf {x | (∃ a', ∃ (_ : a' < a), Nimber.add a' b = x) ∨
-    ∃ b', ∃ (_ : b' < b), Nimber.add a b' = x}ᶜ
+  sInf {x | (∃ a', ∃ (_ : a' < a), add a' b = x) ∨ ∃ b', ∃ (_ : b' < b), add a b' = x}ᶜ
 termination_by (a, b)
 
-/-- Nimber addition is recursively defined so that `a + b` is the smallest nimber not equal to
-`a' + b` or `a + b'` for `a' < a` and `b' < b`. -/
+/--
+Nimber addition is recursively defined so that `a + b` is the smallest nimber not equal to
+`a' + b` or `a + b'` for `a' < a` and `b' < b`.
+-/
 @[no_expose]
-instance : Add Nimber :=
-  ⟨Nimber.add⟩
+instance : Add Nimber := ⟨Nimber.add⟩
 
-theorem add_def (a b : Nimber) :
-    a + b = sInf {x | (∃ a' < a, a' + b = x) ∨ ∃ b' < b, a + b' = x}ᶜ := by
-  change Nimber.add a b = _
-  rw [Nimber.add]
+theorem add_def (a b : Nimber)
+    : a + b = sInf {x | (∃ a' < a, a' + b = x) ∨ ∃ b' < b, a + b' = x}ᶜ := by
+  change add a b = _
+  rw [add]
   simp_rw [exists_prop]
   rfl
 
-/-- The set in the definition of `Nimber.add` is nonempty. -/
-private theorem add_nonempty (a b : Nimber.{u}) :
-    {x | (∃ a' < a, a' + b = x) ∨ ∃ b' < b, a + b' = x}ᶜ.Nonempty :=
-  nonempty_of_not_bddAbove <| not_bddAbove_compl_of_small
-    ((· + b) '' Set.Iio a ∪ (a + ·) '' Set.Iio b)
+/-- The set in the definition of `add` is nonempty. -/
+private theorem add_nonempty (a b : Nimber.{u})
+    : {x | (∃ a' < a, a' + b = x) ∨ ∃ b' < b, a + b' = x}ᶜ.Nonempty :=
+  nonempty_of_not_bddAbove <|
+    not_bddAbove_compl_of_small ((· + b) '' Set.Iio a ∪ (a + ·) '' Set.Iio b)
 
 theorem exists_of_lt_add (h : c < a + b) : (∃ a' < a, a' + b = c) ∨ ∃ b' < b, a + b' = c := by
   rw [add_def] at h
   have := notMem_of_lt_csInf' h
   rwa [Set.mem_compl_iff, not_not] at this
 
-theorem add_le_of_forall_ne (h₁ : ∀ a' < a, a' + b ≠ c) (h₂ : ∀ b' < b, a + b' ≠ c) :
-    a + b ≤ c := by
+theorem add_le_of_forall_ne (h₁ : ∀ a' < a, a' + b ≠ c) (h₂ : ∀ b' < b, a + b' ≠ c)
+    : a + b ≤ c := by
   by_contra! h
   have := exists_of_lt_add h
   tauto
 
-private theorem add_ne_of_lt (a b : Nimber) :
-    (∀ a' < a, a' + b ≠ a + b) ∧ ∀ b' < b, a + b' ≠ a + b := by
+private theorem add_ne_of_lt (a b : Nimber)
+    : (∀ a' < a, a' + b ≠ a + b) ∧ ∀ b' < b, a + b' ≠ a + b := by
   have H := csInf_mem (add_nonempty a b)
   rw [← add_def] at H
   simpa using H
 
-protected theorem add_comm (a b : Nimber) : a + b = b + a := by
+private theorem add_comm (a b : Nimber) : a + b = b + a := by
   rw [add_def, add_def]
   simp_rw [or_comm]
-  congr! 7 <;>
-    (rw [and_congr_right_iff]; intro; rw [Nimber.add_comm])
+  congr! 7 <;> (rw [and_congr_right_iff]; intro; rw [add_comm])
 termination_by (a, b)
 
 instance : IsLeftCancelAdd Nimber where
   add_left_cancel a b c h := by
-    apply le_antisymm <;>
-    apply le_of_not_gt
+    apply le_antisymm <;> apply le_of_not_gt
     · exact fun hc ↦ (add_ne_of_lt a b).2 c hc h.symm
     · exact fun hb ↦ (add_ne_of_lt a c).2 b hb h
 
 instance : IsRightCancelAdd Nimber where
   add_right_cancel a b c h := by
-    simp_rw [Nimber.add_comm] at h
+    simp_rw [add_comm] at h
     exact add_left_cancel h
 
 theorem add_eq_zero {a b : Nimber} : a + b = 0 ↔ a = b := by
-  constructor <;>
-    intro hab
+  constructor <;> intro hab
   · obtain h | rfl | h := lt_trichotomy a b
     · have ha : a + a = 0 := add_eq_zero.2 rfl
       rwa [← ha, add_right_inj, eq_comm] at hab
     · rfl
     · have hb : b + b = 0 := add_eq_zero.2 rfl
       rwa [← hb, add_left_inj] at hab
-  · rw [← Nimber.le_zero]
-    apply add_le_of_forall_ne <;>
-    simp_rw [ne_eq] <;>
-    intro x hx
+  · rw [← nonpos_iff_eq_zero]
+    apply add_le_of_forall_ne <;> simp_rw [ne_eq] <;> intro x hx
     · rw [add_eq_zero, ← hab]
       exact hx.ne
     · rw [add_eq_zero, hab]
       exact hx.ne'
 termination_by (a, b)
 
-theorem add_ne_zero_iff : a + b ≠ 0 ↔ a ≠ b :=
-  add_eq_zero.not
+theorem add_ne_zero_iff : a + b ≠ 0 ↔ a ≠ b := add_eq_zero.not
 
 @[simp]
-theorem add_self (a : Nimber) : a + a = 0 :=
-  add_eq_zero.2 rfl
+theorem add_self (a : Nimber) : a + a = 0 := add_eq_zero.2 rfl
 
-protected theorem add_assoc (a b c : Nimber) : a + b + c = a + (b + c) := by
-  apply le_antisymm <;>
-    apply add_le_of_forall_ne <;>
-    intro x hx <;>
-    try obtain ⟨y, hy, rfl⟩ | ⟨y, hy, rfl⟩ := exists_of_lt_add hx
-  on_goal 1 => rw [Nimber.add_assoc y, add_ne_add_left]
-  on_goal 2 => rw [Nimber.add_assoc _ y, add_ne_add_right, add_ne_add_left]
-  on_goal 3 => rw [Nimber.add_assoc _ _ x, add_ne_add_right, add_ne_add_right]
-  on_goal 4 => rw [← Nimber.add_assoc x, add_ne_add_left, add_ne_add_left]
-  on_goal 5 => rw [← Nimber.add_assoc _ y, add_ne_add_left, add_ne_add_right]
-  on_goal 6 => rw [← Nimber.add_assoc _ _ y, add_ne_add_right]
+private theorem add_assoc (a b c : Nimber) : a + b + c = a + (b + c) := by
+  apply le_antisymm <;> apply add_le_of_forall_ne <;> intro x hx
+    <;> try obtain ⟨y, hy, rfl⟩ | ⟨y, hy, rfl⟩ := exists_of_lt_add hx
+  on_goal 1 => rw [add_assoc y, add_ne_add_left]
+  on_goal 2 => rw [add_assoc _ y, add_ne_add_right, add_ne_add_left]
+  on_goal 3 => rw [add_assoc _ _ x, add_ne_add_right, add_ne_add_right]
+  on_goal 4 => rw [← add_assoc x, add_ne_add_left, add_ne_add_left]
+  on_goal 5 => rw [← add_assoc _ y, add_ne_add_left, add_ne_add_right]
+  on_goal 6 => rw [← add_assoc _ _ y, add_ne_add_right]
   all_goals apply ne_of_lt; assumption
 termination_by (a, b, c)
 
-protected theorem add_zero (a : Nimber) : a + 0 = a := by
+private theorem add_zero (a : Nimber) : a + 0 = a := by
   apply le_antisymm
   · apply add_le_of_forall_ne
     · intro a' ha
-      rw [Nimber.add_zero]
+      rw [add_zero]
       exact ha.ne
     · intro _ h
-      exact (Nimber.not_neg _ h).elim
+      cases not_lt_zero h
   · by_contra! h
     replace h := h -- needed to remind `termination_by`
-    have := Nimber.add_zero (a + 0)
+    have := add_zero (a + 0)
     rw [add_left_inj] at this
     exact this.not_lt h
 termination_by a
 
-protected theorem zero_add (a : Nimber) : 0 + a = a := by
-  rw [Nimber.add_comm, Nimber.add_zero]
-
-instance : Neg Nimber :=
-  ⟨id⟩
+instance : Neg Nimber := ⟨id⟩
 
 @[simp]
-protected theorem neg_eq (a : Nimber) : -a = a :=
-  rfl
+protected theorem neg_eq (a : Nimber) : -a = a := rfl
 
 instance : AddCommGroupWithOne Nimber where
-  add_assoc := Nimber.add_assoc
-  add_zero := Nimber.add_zero
-  zero_add := Nimber.zero_add
+  add_assoc := by exact add_assoc
+  add_zero := by exact add_zero
+  zero_add _ := by rw [add_comm, add_zero]
   nsmul := nsmulRec
   zsmul := zsmulRec
   neg_add_cancel := add_self
-  add_comm := Nimber.add_comm
-
--- #34622
-section Mathlib
-
-theorem _root_.Set.range_if {α β : Type*} {p : α → Prop} [DecidablePred p] {x y : β}
-    (hp : ∃ a, p a) (hn : ∃ a, ¬ p a) :
-    Set.range (fun a ↦ if p a then x else y) = {x, y} := by
-  grind
-
-set_option backward.isDefEq.respectTransparency false in
-theorem natCast_eq_if (n : ℕ) : (n : Nimber) = if Even n then 0 else 1 := by
-  induction n <;> aesop
+  add_comm := by exact add_comm
 
 @[simp]
-theorem range_natCast : Set.range ((↑) : ℕ → Nimber) = {0, 1} := by
-  rw [funext natCast_eq_if, Set.range_if]
-  · use 0; simp
-  · use 1; simp
-
-theorem natCast_eq_mod (n : ℕ) : (n : Nimber) = (n % 2 : ℕ) := by
-  simp [natCast_eq_if, Nat.even_iff]
+theorem add_cancel_right (a b : Nimber) : a + b + b = a := by rw [add_assoc, add_self, add_zero]
 
 @[simp]
-theorem ofNat_eq_mod (n : ℕ) [n.AtLeastTwo] : (ofNat(n) : Nimber) = (n % 2 : ℕ) :=
-  natCast_eq_mod n
+theorem add_cancel_left (a b : Nimber) : a + (a + b) = b := by rw [← add_assoc, add_self, zero_add]
 
-theorem intCast_eq_if (n : ℤ) : (n : Nimber) = if Even n then 0 else 1 := by
-  obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg <;> simpa using natCast_eq_if n
-
-@[simp]
-theorem range_intCast : Set.range ((↑) : ℤ → Nimber) = {0, 1} := by
-  rw [funext intCast_eq_if, Set.range_if]
-  · use 0; simp
-  · use 1; simp
-
-theorem intCast_eq_mod (n : ℤ) : (n : Nimber) = (n % 2 : ℤ) := by
-  simp [intCast_eq_if, Int.even_iff]
-
-end Mathlib
-
-@[simp]
-theorem add_cancel_right (a b : Nimber) : a + b + b = a := by
-  rw [add_assoc, add_self, add_zero]
-
-@[simp]
-theorem add_cancel_left (a b : Nimber) : a + (a + b) = b := by
-  rw [← add_assoc, add_self, zero_add]
-
-theorem add_trichotomy {a b c : Nimber} (h : a + b + c ≠ 0) :
-    b + c < a ∨ c + a < b ∨ a + b < c := by
-  rw [← Nimber.pos_iff_ne_zero] at h
-  obtain ⟨x, hx, hx'⟩ | ⟨x, hx, hx'⟩ := exists_of_lt_add h <;>
-  rw [add_eq_zero] at hx'
+theorem add_trichotomy {a b c : Nimber} (h : a + b + c ≠ 0)
+    : b + c < a ∨ c + a < b ∨ a + b < c := by
+  rw [← pos_iff_ne_zero] at h
+  obtain ⟨x, hx, hx'⟩ | ⟨x, hx, hx'⟩ := exists_of_lt_add h <;> rw [add_eq_zero] at hx'
   · obtain ⟨x, hx, hx'⟩ | ⟨x, hx, hx'⟩ := exists_of_lt_add (hx' ▸ hx)
     · rw [← hx', add_comm, add_cancel_right]
       exact Or.inl hx
@@ -288,5 +248,23 @@ theorem add_nat (a b : ℕ) : ∗a + ∗b = ∗(a ^^^ b) := by
       simpa [Nat.xor_comm, Nat.xor_xor_cancel_left, ← hc'] using add_nat (c ^^^ b) b
     · apply h.ne
       simpa [Nat.xor_comm, Nat.xor_xor_cancel_left, ← hc'] using add_nat a (c ^^^ a)
+
+@[simp]
+theorem one_add_two : 1 + ∗2 = ∗3 := by simpa using add_nat 1 2
+
+@[simp]
+theorem two_add_one : ∗2 + 1 = ∗3 := by rw [add_comm, one_add_two]
+
+@[simp]
+theorem one_add_three : 1 + ∗3 = ∗2 := by simpa using add_nat 1 3
+
+@[simp]
+theorem three_add_one : ∗3 + 1 = ∗2 := by rw [add_comm, one_add_three]
+
+@[simp]
+theorem two_add_three : ∗2 + ∗3 = 1 := by simpa using add_nat 2 3
+
+@[simp]
+theorem three_add_two : ∗3 + ∗2 = 1 := by rw [add_comm, two_add_three]
 
 end Nimber

@@ -5,14 +5,16 @@ Authors: Violeta Hernández Palacios
 -/
 module
 
-public import CombinatorialGames.Game.Ordinal
 public import CombinatorialGames.Surreal.Multiplication
 public import Mathlib.Algebra.Order.Hom.Ring
+
+set_option doc.verso.suggestions true
 
 /-!
 # Ordinals as surreals
 
-We define the canonical map `NatOrdinal → Surreal` in terms of the map `NatOrdinal.toIGame`.
+We define the canonical map {lean}`NatOrdinal → Surreal` in terms of the map
+{name}`NatOrdinal.toIGame`.
 -/
 
 open IGame Set Surreal
@@ -35,22 +37,21 @@ instance : Coe NatOrdinal Surreal where
   coe x := toSurreal x
 
 @[simp]
-theorem _root_.Surreal.mk_natOrdinal_toIGame (o : NatOrdinal) : .mk o.toIGame = o.toSurreal :=
-  rfl
+theorem _root_.Surreal.mk_natOrdinal_toIGame (o : NatOrdinal) : .mk o.toIGame = o.toSurreal := rfl
 
 @[simp]
-theorem _root_.Surreal.toGame_toSurreal (o : NatOrdinal) : o.toSurreal.toGame = o.toGame :=
-  rfl
+theorem _root_.Surreal.toGame_toSurreal (o : NatOrdinal) : o.toSurreal.toGame = o.toGame := rfl
 
 theorem toSurreal_def (o : NatOrdinal) : o.toSurreal = !{toSurreal '' Iio o | ∅} := by
   simp_rw [← Surreal.mk_natOrdinal_toIGame, toIGame_def o, Surreal.mk_ofSets]
   congr! <;> aesop
 
-@[simp] theorem toSurreal_zero : toSurreal 0 = 0 := by simp [← Surreal.mk_natOrdinal_toIGame]
-@[simp] theorem toSurreal_one : toSurreal 1 = 1 := by simp [← Surreal.mk_natOrdinal_toIGame]
+@[simp]
+theorem toSurreal_zero : toSurreal 0 = 0 := by simp [← Surreal.mk_natOrdinal_toIGame]
+@[simp]
+theorem toSurreal_one : toSurreal 1 = 1 := by simp [← Surreal.mk_natOrdinal_toIGame]
 
-theorem toSurreal_nonneg (a : NatOrdinal) : 0 ≤ a.toGame :=
-  toIGame_nonneg a
+theorem toSurreal_nonneg (a : NatOrdinal) : 0 ≤ a.toGame := toIGame_nonneg a
 
 @[simp]
 theorem toSurreal_add (a b : NatOrdinal) : (a + b).toSurreal = a.toSurreal + b.toSurreal :=
@@ -60,7 +61,7 @@ theorem toSurreal_add (a b : NatOrdinal) : (a + b).toSurreal = a.toSurreal + b.t
 theorem toSurreal_mul (a b : NatOrdinal) : (a * b).toSurreal = a.toSurreal * b.toSurreal :=
   mk_eq (toIGame_mul a b)
 
-/-- `NatOrdinal.toGame` as an `OrderRingHom`. -/
+/-- {name}`NatOrdinal.toGame` as an {name}`OrderRingHom`. -/
 @[simps]
 def toSurrealRingHom : NatOrdinal →+*o Surreal where
   toFun := toSurreal
@@ -71,8 +72,7 @@ def toSurrealRingHom : NatOrdinal →+*o Surreal where
   monotone' := toSurreal.monotone
 
 @[simp]
-theorem toSurreal_natCast : ∀ n : ℕ, toSurreal n = n :=
-  map_natCast' toSurrealRingHom toSurreal_one
+theorem toSurreal_natCast : ∀ n : ℕ, toSurreal n = n := map_natCast' toSurrealRingHom toSurreal_one
 
 end NatOrdinal
 end

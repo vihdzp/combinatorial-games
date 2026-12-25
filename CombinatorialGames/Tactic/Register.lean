@@ -5,13 +5,13 @@ Authors: Violeta Hernández Palacios
 -/
 module
 
-public import Mathlib.Init
-public meta import Lean.LabelAttribute -- TODO: `registerLabelAttr` should be marked `meta`
-import Lean.Meta.Tactic.Simp.Attr
+public meta import Lean.Meta.Tactic.Simp.Simproc
+meta import Lean.Meta.Tactic.Simp.Attr
+import Lean.Meta.Tactic.Simp.RegisterCommand
 
 /-!
-We register a `simp` attribute for the `game_cmp` tactic. This needs to be done in a separate file
-to where the tactic is defined.
+We register a {tactic}`simp` attribute for the `game_cmp` tactic. This needs to be done in a
+separate file to where the tactic is defined.
 -/
 
 /-- Simp attribute for lemmas used in `game_cmp`. -/

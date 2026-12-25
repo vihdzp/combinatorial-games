@@ -5,90 +5,111 @@ Authors: Aaron Liu, Violeta Hernández Palacios
 -/
 module
 
+public import CombinatorialGames.Mathlib.SignType
 public import CombinatorialGames.NatOrdinal.Basic
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.Data.Fintype.Order
-public import Mathlib.Data.Sign.Defs
 public import Mathlib.Order.CompleteLattice.PiLex
+
+import Mathlib.Order.ConditionallyCompleteLattice.WithTop
+
+set_option doc.verso.suggestions true
 
 /-!
 # Sign expansions
 
-In this repository we define the type of `Surreal` numbers following Conway's theory of games. A
-popular alternative is to instead define the surreals as potentially infinite "expansions of signs",
-setting for instance `+ = 1`, `- = -1`, `+- = ½`, etc.
+In this repository we define the type of
+{name (scope := "CombinatorialGames.Surreal.Basic")}`Surreal` numbers following Conway's theory of
+games. A popular alternative is to instead define the surreals as potentially infinite "expansions
+of signs", setting for instance {lit}`+ = 1`, {lit}`- = -1`, {lit}`+- = ½`, etc.
 
-This file defines the type `SignExpansion` and constructs its basic instances. We do not yet link it
-to the development of surreal numbers.
+This file defines the type {name (scope := "CombinatorialGames.SignExpansion.Basic")}`SignExpansion`
+and constructs its basic instances. We do not yet link it to the development of surreal numbers.
 -/
 
 universe u
 
 @[expose] public section
 
-/-! ### For Mathlib -/
+/-! ## For Mathlib -/
 
 attribute [grind =] Pi.toLex_apply
 
 instance : ZeroLEOneClass SignType where
   zero_le_one := by decide
 
-@[local simp← ]
-theorem Set.preimage_neg {α ι : Type*} [InvolutiveNeg α] (f : ι → α) {s : Set α} :
-    f ⁻¹' (-s) = (-f) ⁻¹' s :=
+open Pointwise in
+@[local simp ←]
+theorem Set.preimage_neg {α ι : Type*} [InvolutiveNeg α] (f : ι → α) {s : Set α}
+    : f ⁻¹' (-s) = (-f) ⁻¹' s :=
   rfl
 
 @[simp]
-theorem Pi.Lex.neg_apply {α β : Type*} [Neg β] (x : Lex (α → β)) (i : α) : (-x) i = -x i :=
-  rfl
+theorem Pi.Lex.neg_apply {α β : Type*} [Neg β] (x : Lex (α → β)) (i : α) : (-x) i = - x i := rfl
+
+protected theorem SignType.neg_lt {x y : SignType} : -x < y ↔ -y < x := by decide +revert
+
+protected theorem SignType.lt_neg {x y : SignType} : x < -y ↔ y < -x := by decide +revert
 
 -- TODO: we're missing an `AntitoneNeg` typeclass to express the following theorems generally.
 
-theorem Pi.Lex.neg_lt_neg {α : Type*} [LinearOrder α] [WellFoundedLT α]
-    {x y : Lex (α → SignType)} (h : x < y) : -y < -x := by
+theorem Pi.Lex.neg_lt_neg {α : Type*} [LinearOrder α] {x y : Lex (α → SignType)} (h : x < y)
+    : -y < -x := by
   obtain ⟨i, hi⟩ := h
   use i
   simp_all
 
 @[simp]
-theorem Pi.Lex.neg_lt_neg_iff {α : Type*} [LinearOrder α] [WellFoundedLT α]
-    {x y : Lex (α → SignType)} : -x < -y ↔ y < x where
-  mp := by simpa using @Pi.Lex.neg_lt_neg _ _ _ (-x) (-y)
+theorem Pi.Lex.neg_lt_neg_iff {α : Type*} [LinearOrder α] {x y : Lex (α → SignType)}
+    : -x < -y ↔ y < x where
+  mp := by simpa using @Pi.Lex.neg_lt_neg _ _ (-x) (-y)
   mpr := Pi.Lex.neg_lt_neg
 
-set_option backward.isDefEq.respectTransparency false in
-@[simp]
-theorem Pi.Lex.neg_le_neg_iff {α : Type*} [LinearOrder α] [WellFoundedLT α]
-    {x y : Lex (α → SignType)} : -x ≤ -y ↔ y ≤ x := by
-  simp [← not_lt]
+theorem Pi.Lex.neg_le_neg {α : Type*} [LinearOrder α] {x y : Lex (α → SignType)} (h : x ≤ y)
+    : -y ≤ -x :=
+  map_le_of_gt_imp_le_of_ge (fun h' ↦ (Pi.Lex.neg_lt_neg h').le) h
 
-theorem Pi.Lex.neg_lt_iff {α : Type*} [LinearOrder α] [WellFoundedLT α]
-    {x y : Lex (α → SignType)} : -x < y ↔ -y < x := by
+@[simp]
+theorem Pi.Lex.neg_le_neg_iff {α : Type*} [LinearOrder α] {x y : Lex (α → SignType)}
+    : -x ≤ -y ↔ y ≤ x where
+  mp := by simpa using @Pi.Lex.neg_le_neg _ _ (-x) (-y)
+  mpr := Pi.Lex.neg_le_neg
+
+theorem Pi.Lex.neg_lt_iff {α : Type*} [LinearOrder α] {x y : Lex (α → SignType)}
+    : -x < y ↔ -y < x := by
   simpa using Pi.Lex.neg_lt_neg_iff (y := -y)
 
-theorem Pi.Lex.lt_neg_iff {α : Type*} [LinearOrder α] [WellFoundedLT α]
-    {x y : Lex (α → SignType)} : x < -y ↔ y < -x := by
+theorem Pi.Lex.lt_neg_iff {α : Type*} [LinearOrder α] {x y : Lex (α → SignType)}
+    : x < -y ↔ y < -x := by
   simpa using Pi.Lex.neg_lt_neg_iff (x := -x)
 
-theorem Pi.Lex.neg_le_iff {α : Type*} [LinearOrder α] [WellFoundedLT α]
-    {x y : Lex (α → SignType)} : -x ≤ y ↔ -y ≤ x := by
+theorem Pi.Lex.neg_le_iff {α : Type*} [LinearOrder α] {x y : Lex (α → SignType)}
+    : -x ≤ y ↔ -y ≤ x := by
   simpa using Pi.Lex.neg_le_neg_iff (y := -y)
 
-theorem Pi.Lex.le_neg_iff {α : Type*} [LinearOrder α] [WellFoundedLT α]
-    {x y : Lex (α → SignType)} : x ≤ -y ↔ y ≤ -x := by
+theorem Pi.Lex.le_neg_iff {α : Type*} [LinearOrder α] {x y : Lex (α → SignType)}
+    : x ≤ -y ↔ y ≤ -x := by
   simpa using Pi.Lex.neg_le_neg_iff (x := -x)
 
-/-! ### Sign expansions -/
+/-! ## Sign expansions -/
 
 noncomputable section
 
-/-- A sign expansion is a an ordinal indexed sequence of `1`s and `-1`s, followed by `0`s. -/
+set_option linter.style.longLine false in
+/--
+A sign expansion is a an ordinal indexed sequence of {lit}`1`s and {lit}`-1`s,
+followed by {lit}`0`s.
+-/
 structure SignExpansion : Type (u + 1) where
   /-- The sequence defining the sign expansion. -/
   sign : NatOrdinal.{u} → SignType
-  /-- Every sign after the first `0` is also `0`.
+  /--
+  Every sign after the first {lit}`0` is also {lit}`0`.
 
-  Do not use directly, use `isUpperSet_preimage_singleton_zero` instead. -/
+  Do not use directly, use
+  {name (scope := "CombinatorialGames.SignExpansion.Basic")}`SignExpansion.isUpperSet_preimage_singleton_zero`
+  instead.
+  -/
   isUpperSet_preimage_singleton_zero' : IsUpperSet (sign ⁻¹' {0})
 
 namespace SignExpansion
@@ -96,43 +117,44 @@ open Order
 
 instance : FunLike SignExpansion NatOrdinal SignType where
   coe := sign
-  coe_injective' a b hab := by cases a; cases b; cases hab; rfl
+  coe_injective a b hab := by cases a; cases b; cases hab; rfl
 
-/-- Every sign after the first `0` is also `0`. -/
-theorem isUpperSet_preimage_singleton_zero (x : SignExpansion) : IsUpperSet (x ⁻¹' {0}) := x.2
+/-- Every sign after the first {lit}`0` is also {lit}`0`. -/
+theorem isUpperSet_preimage_singleton_zero (x : SignExpansion) : IsUpperSet (x ⁻¹' {0}) :=
+  x.isUpperSet_preimage_singleton_zero'
 
 /-- Adjust definitional equalities of a sign expansion. -/
-def copy (x : SignExpansion) (sign : NatOrdinal → SignType)
-    (h : sign = x) : SignExpansion where
+def copy (x : SignExpansion) (sign : NatOrdinal → SignType) (h : sign = x) : SignExpansion where
   sign
   isUpperSet_preimage_singleton_zero' := h ▸ isUpperSet_preimage_singleton_zero x
 
 @[simp]
-theorem copy_eq (x : SignExpansion) (sign : NatOrdinal → SignType)
-    (h : sign = x) : x.copy sign h = x :=
+theorem copy_eq (x : SignExpansion) (sign : NatOrdinal → SignType) (h : sign = x)
+    : x.copy sign h = x :=
   DFunLike.coe_injective h
 
-@[simp] theorem coe_mk (f h) : mk f h = f := rfl
-@[simp] theorem sign_eq_coe (x : SignExpansion) : x.sign = ⇑x := rfl
+@[simp]
+theorem coe_mk (f h) : mk f h = f := rfl
+@[simp]
+theorem sign_eq_coe (x : SignExpansion) : x.sign = ⇑x := rfl
 
 @[ext]
 protected theorem ext {x y : SignExpansion} (hxy : ∀ o, x o = y o) : x = y :=
   DFunLike.coe_injective (funext hxy)
 
-@[simp]
-theorem mk_eq_mk {f g h₁ h₂} : mk f h₁ = mk g h₂ ↔ f = g := by
-  simp [DFunLike.ext'_iff]
+theorem mk_eq_mk {f g h₁ h₂} : mk f h₁ = mk g h₂ ↔ f = g := by simp
 
-theorem apply_eq_zero_of_le {x : SignExpansion} {o o' : Ordinal}
-    (hoo' : o ≤ o') (ho : x o = 0) : x o' = 0 :=
+theorem apply_eq_zero_of_le {x : SignExpansion} {o o' : NatOrdinal} (hoo' : o ≤ o') (ho : x o = 0)
+    : x o' = 0 :=
   isUpperSet_preimage_singleton_zero x hoo' ho
 
-/-- The length of a sign expansion is the smallest ordinal at which it equals zero,
-or `⊤` is no such ordinal exists. -/
-def length (x : SignExpansion) : WithTop NatOrdinal :=
-  sInf ((↑) '' (x ⁻¹' {0}))
+/--
+The length of a sign expansion is the smallest ordinal at which it equals zero,
+or {lit}`⊤` is no such ordinal exists.
+-/
+@[no_expose]
+def length (x : SignExpansion) : WithTop NatOrdinal := sInf ((↑) '' (x ⁻¹' {0}))
 
-set_option backward.isDefEq.respectTransparency false in
 theorem apply_of_length_le {x : SignExpansion} {o : NatOrdinal} (h : x.length ≤ o) : x o = 0 := by
   obtain he | he := (WithTop.some '' (x ⁻¹' {0})).eq_empty_or_nonempty
   · simp_all [length]
@@ -144,12 +166,15 @@ theorem apply_eq_zero {x : SignExpansion} {o : NatOrdinal} : x o = 0 ↔ x.lengt
   refine ⟨fun h ↦ csInf_le' ?_, apply_of_length_le⟩
   simpa
 
-set_option backward.isDefEq.respectTransparency false in
+theorem apply_ne_zero {x : SignExpansion} {o : NatOrdinal} : x o ≠ 0 ↔ o < x.length := by
+  simpa using apply_eq_zero.not
+
 theorem length_eq_top {x : SignExpansion} : x.length = ⊤ ↔ ∀ o, x o ≠ 0 := by
   simpa [apply_eq_zero] using WithTop.eq_top_iff_forall_gt
 
-/-! ### Basic sign expansions -/
+/-! ## Basic sign expansions -/
 
+/-- The constant sign expansion `sss...` -/
 def const (s : SignType) : SignExpansion where
   sign _ := s
   isUpperSet_preimage_singleton_zero' := by aesop
@@ -157,112 +182,187 @@ def const (s : SignType) : SignExpansion where
 instance : Zero SignExpansion where
   zero := const 0
 
-@[simp] theorem coe_zero : ⇑(0 : SignExpansion) = 0 := rfl
+instance : Inhabited SignExpansion where
+  default := 0
+
+@[simp]
+theorem coe_zero : ⇑(0 : SignExpansion) = 0 := rfl
 theorem zero_apply (o : NatOrdinal) : (0 : SignExpansion) o = 0 := rfl
 
 @[simp]
-theorem length_zero : length 0 = 0 := by
-  apply csInf_eq_bot_of_bot_mem; simp
+theorem length_zero : length 0 = 0 := by apply csInf_eq_bot_of_bot_mem; simp
 
 instance : Bot SignExpansion where
   bot := const (-1)
 
-@[simp] theorem coe_bot : ⇑(⊥ : SignExpansion) = -1 := rfl
+@[simp]
+theorem coe_bot : ⇑(⊥ : SignExpansion) = -1 := rfl
 theorem bot_apply (o : NatOrdinal) : (⊥ : SignExpansion) o = -1 := rfl
 
 @[simp]
-theorem length_bot : length ⊥ = ⊤ := by
-  simp [length]
+theorem length_bot : length ⊥ = ⊤ := by simp [length]
 
 instance : Top SignExpansion where
   top := const 1
 
-@[simp] theorem coe_top : ⇑(⊤ : SignExpansion) = 1 := rfl
+@[simp]
+theorem coe_top : ⇑(⊤ : SignExpansion) = 1 := rfl
 theorem top_apply (o : NatOrdinal) : (⊤ : SignExpansion) o = 1 := rfl
 
 @[simp]
-theorem length_top : length ⊤ = ⊤ := by
-  simp [length]
+theorem length_top : length ⊤ = ⊤ := by simp [length]
+
+/--
+We say a sign expansion is "small" when it has length < ⊤. Equivalently, it contains at least
+one (and thus infinitely many) zeros.
+-/
+@[mk_iff small_iff_length_ne_top']
+protected class Small (x : SignExpansion) : Prop where
+  length_ne_top (x) : x.length ≠ ⊤
+
+/-- The length of a small sign expansion, as a {name}`NatOrdinal`. -/
+abbrev Small.length (x : SignExpansion) [x.Small] : NatOrdinal :=
+  x.length.untop (Small.length_ne_top x)
+
+theorem Small.coe_length (x : SignExpansion) [x.Small] : Small.length x = x.length := by simp
+
+@[simp]
+theorem Small.apply_length (x : SignExpansion) [x.Small] : x (Small.length x) = 0 := by
+  rw [apply_eq_zero, coe_length]
+
+theorem Small.of_length_le_coe {x : SignExpansion} {o : NatOrdinal} (ho : x.length ≤ o)
+    : x.Small where
+  length_ne_top := by
+    rw [← lt_top_iff_ne_top]
+    grw [ho]
+    exact WithTop.coe_lt_top o
+
+theorem Small.length_eq {x : SignExpansion} {o : NatOrdinal} (ho : x.length = o)
+    : haveI := Small.of_length_le_coe ho.le
+      Small.length x = o := by
+  rw! [Small.length, ho, WithTop.untop_coe]
+  rfl
+
+theorem small_iff_length_ne_top {x : SignExpansion} : x.Small ↔ x.length ≠ ⊤ :=
+  small_iff_length_ne_top' x
+theorem small_iff_length_lt_top {x : SignExpansion} : x.Small ↔ x.length < ⊤ :=
+  small_iff_length_ne_top.trans lt_top_iff_ne_top.symm
+
+alias ⟨Small.length_lt_top, _⟩ := small_iff_length_lt_top
+
+@[simp]
+theorem Small.zero : SignExpansion.Small 0 := ⟨by simp⟩
+
+theorem small_iff_exists_eq_zero {x : SignExpansion} : x.Small ↔ ∃ o, x o = 0 := by
+  rw [small_iff_length_ne_top, ne_eq, length_eq_top, not_forall_not]
 
 instance : Neg SignExpansion where
-  neg e := ⟨-e, by simpa using e.2⟩
+  neg e := ⟨-e, by simpa using e.isUpperSet_preimage_singleton_zero⟩
 
-@[simp] theorem coe_neg (x : SignExpansion) : ⇑(-x : SignExpansion) = -⇑x := rfl
-theorem neg_apply (x : SignExpansion) (o : NatOrdinal) : (-x) o = -x o := rfl
-@[simp] theorem neg_mk (f h) : -mk f h = mk (-f) (by simpa) := rfl
+@[simp]
+theorem coe_neg (x : SignExpansion) : ⇑(-x : SignExpansion) = - ⇑x := rfl
+theorem neg_apply (x : SignExpansion) (o : NatOrdinal) : (-x) o = - x o := rfl
+@[simp]
+theorem neg_mk (f h) : - mk f h = mk (-f) (by simpa) := rfl
 
-@[simp] theorem neg_zero : -(0 : SignExpansion) = 0 := rfl
-@[simp] theorem neg_bot : -(⊥ : SignExpansion) = ⊤ := rfl
-@[simp] theorem neg_top : -(⊤ : SignExpansion) = ⊥ := rfl
+@[simp]
+theorem neg_zero : -(0 : SignExpansion) = 0 := rfl
+@[simp]
+theorem neg_bot : -(⊥ : SignExpansion) = ⊤ := rfl
+@[simp]
+theorem neg_top : -(⊤ : SignExpansion) = ⊥ := rfl
+
+@[simp]
+theorem length_neg (x : SignExpansion) : length (-x) = length x := by simp [length]
+@[simp]
+theorem small_neg_iff {x : SignExpansion} : (-x).Small ↔ x.Small := by
+  simp [small_iff_length_ne_top]
+
+instance Small.neg (x : SignExpansion) [x.Small] : (-x).Small := by rwa [small_neg_iff]
+
+@[simp]
+theorem Small.length_neg (x : SignExpansion) [x.Small] : Small.length (-x) = Small.length x := by
+  rw [← WithTop.coe_inj, Small.coe_length, Small.coe_length, x.length_neg]
 
 instance : InvolutiveNeg SignExpansion where
   neg_neg x := by ext; simp
 
--- TODO: why is this needed all of a sudden?
-instance : DecidableLT (WithTop NatOrdinal) :=
-  Classical.decRel _
-
-/-- Cut off the part of a sign expansion after an ordinal `o`, by filling it in with zeros. -/
+/-- Cut off the part of a sign expansion after an ordinal {name}`o`, by filling it in with zeros. -/
 def restrict (x : SignExpansion) (o : WithTop NatOrdinal) : SignExpansion where
   sign i := if i < o then x i else 0
-  isUpperSet_preimage_singleton_zero' a b hab ha := by
+  isUpperSet_preimage_singleton_zero' := by
+    intro a b hab ha
     rw [← WithTop.coe_le_coe] at hab
     simp only [Set.mem_preimage, Set.mem_singleton_iff, ite_eq_right_iff, apply_eq_zero] at ha ⊢
     exact fun hb ↦ (ha (hab.trans_lt hb)).trans hab
 
-@[inherit_doc] scoped notation x:70 " ↾ " o:70 => restrict x o
+-- This notation comes from Siegel, p. 418.
+@[inherit_doc]
+scoped notation x:70 " ↾ " o:70 => restrict x o
 recommended_spelling "restrict" for "↾" in [«term_↾_»]
 
 @[aesop simp]
-theorem coe_restrict (x : SignExpansion) (o : WithTop NatOrdinal) :
-    ⇑(x ↾ o) = fun i : NatOrdinal ↦ if i < o then x i else 0 :=
+theorem coe_restrict (x : SignExpansion) (o : WithTop NatOrdinal)
+    : ⇑(x ↾ o) = fun i : NatOrdinal ↦ if i < o then x i else 0 :=
   rfl
 
-theorem restrict_apply_of_coe_lt {x : SignExpansion} {o₁ : WithTop NatOrdinal}
-    {o₂ : NatOrdinal} (h : o₂ < o₁) : (x ↾ o₁) o₂ = x o₂ := if_pos h
-
-theorem restrict_apply_of_le_coe {x : SignExpansion} {o₁ : WithTop NatOrdinal}
-    {o₂ : NatOrdinal} (h : o₁ ≤ o₂) : (x ↾ o₁) o₂ = 0 := if_neg h.not_gt
-
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
-theorem length_restrict (x : SignExpansion) (o : WithTop NatOrdinal) :
-    (x.restrict o).length = min x.length o := by
+theorem restrict_neg (x : SignExpansion) (o : WithTop NatOrdinal) : (-x) ↾ o = - x ↾ o := by aesop
+
+theorem restrict_apply_of_coe_lt
+    {x : SignExpansion} {o₁ : WithTop NatOrdinal} {o₂ : NatOrdinal} (h : o₂ < o₁)
+    : (x ↾ o₁) o₂ = x o₂ :=
+  ite_eq_left h
+
+theorem restrict_apply_of_le_coe
+    {x : SignExpansion} {o₁ : WithTop NatOrdinal} {o₂ : NatOrdinal} (h : o₁ ≤ o₂)
+    : (x ↾ o₁) o₂ = 0 :=
+  ite_eq_right h.not_gt
+
+@[simp]
+theorem length_restrict (x : SignExpansion) (o : WithTop NatOrdinal)
+    : (x ↾ o).length = min x.length o := by
   refine eq_of_forall_ge_iff fun c ↦ ?_
   cases c <;> simp [← apply_eq_zero, restrict, imp_iff_or_not]
 
-set_option backward.isDefEq.respectTransparency false in
-theorem restrict_of_length_le {x : SignExpansion} {o : WithTop NatOrdinal}
-    (ho : x.length ≤ o) : x ↾ o = x := by
-  ext o'
-  obtain ho' | ho' := lt_or_ge (↑o') x.length
-  · rw [restrict_apply_of_coe_lt (ho'.trans_le ho)]
-  · rw [apply_of_length_le ho']
-    apply apply_of_length_le
-    simp [ho']
-
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
-theorem restrict_zero_left (o : NatOrdinal) : 0 ↾ o = 0 := by
-  ext; simp [apply_eq_zero]
+theorem small_restrict (x : SignExpansion) (o : NatOrdinal) : (x ↾ o).Small := by
+  rw [small_iff_length_ne_top, length_restrict]
+  exact (min_lt_of_right_lt <| WithTop.coe_lt_top o).ne
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
-theorem restrict_zero_right (x : SignExpansion) : x ↾ 0 = 0 := by
-  ext; simp [apply_eq_zero]
+theorem restrict_eq_self {x : SignExpansion} {o : WithTop NatOrdinal}
+    : x ↾ o = x ↔ x.length ≤ o := by
+  constructor <;> intro ho
+  · rw [← ho, length_restrict]
+    exact min_le_right ..
+  · ext o'
+    obtain ho' | ho' := lt_or_ge (↑o') x.length
+    · exact restrict_apply_of_coe_lt (ho'.trans_le ho)
+    · rw [apply_of_length_le ho']
+      apply apply_of_length_le
+      simp [ho']
 
-set_option backward.isDefEq.respectTransparency false in
+@[simp] alias ⟨_, restrict_of_length_le⟩ := restrict_eq_self
+
+@[simp, grind =]
+theorem restrict_restrict {x : SignExpansion} {o₁ o₂ : WithTop NatOrdinal}
+    : (x ↾ o₁) ↾ o₂ = x ↾ min o₁ o₂ := by
+  aesop
+
+theorem restrict_zero_left (o : WithTop NatOrdinal) : 0 ↾ o = 0 := by simp
+
 @[simp]
-theorem restrict_top_right {x : SignExpansion} : x ↾ ⊤ = x := by
-  apply restrict_of_length_le; simp
+theorem restrict_zero_right (x : SignExpansion) : x ↾ 0 = 0 := by ext; simp [apply_eq_zero]
 
-/-! ### Order structure -/
+theorem restrict_top_right {x : SignExpansion} : x ↾ ⊤ = x := by simp
+
+/-! ## Order structure -/
 
 -- This has deliberately not been upstreamed to Mathlib.
 instance : CompleteLinearOrder SignType := Fintype.toCompleteLinearOrder _
 
-instance : LinearOrder SignExpansion :=
-  LinearOrder.lift' (toLex ⇑·) (by simp [Function.Injective])
+instance : LinearOrder SignExpansion := LinearOrder.lift' (toLex ⇑·) (by simp [Function.Injective])
 
 theorem le_iff_toLex {x y : SignExpansion} : x ≤ y ↔ toLex ⇑x ≤ toLex ⇑y := .rfl
 theorem lt_iff_toLex {x y : SignExpansion} : x < y ↔ toLex ⇑x < toLex ⇑y := .rfl
@@ -271,62 +371,109 @@ instance : BoundedOrder SignExpansion where
   le_top _ := le_iff_toLex.2 le_top
   bot_le _ := le_iff_toLex.2 bot_le
 
-protected theorem neg_lt_neg {x y : SignExpansion} (h : x < y) : -y < -x :=
-  Pi.Lex.neg_lt_neg h
+protected theorem neg_lt_neg {x y : SignExpansion} (h : x < y) : -y < -x := Pi.Lex.neg_lt_neg h
 
 @[simp]
-protected theorem neg_lt_neg_iff {x y : SignExpansion} : -x < -y ↔ y < x :=
-  Pi.Lex.neg_lt_neg_iff
+protected theorem neg_lt_neg_iff {x y : SignExpansion} : -x < -y ↔ y < x := Pi.Lex.neg_lt_neg_iff
 
 @[simp]
-protected theorem neg_le_neg_iff {x y : SignExpansion} : -x ≤ -y ↔ y ≤ x :=
-  Pi.Lex.neg_le_neg_iff
+protected theorem neg_le_neg_iff {x y : SignExpansion} : -x ≤ -y ↔ y ≤ x := Pi.Lex.neg_le_neg_iff
 
-protected theorem neg_le {x y : SignExpansion} : -x ≤ y ↔ -y ≤ x :=
-  by simpa using SignExpansion.neg_le_neg_iff (y := -y)
+@[simp]
+protected theorem neg_covBy_neg_iff {x y : SignExpansion} : -x ⋖ -y ↔ y ⋖ x := by
+  rw [covBy_iff_le_iff_lt_left, covBy_iff_le_iff_lt_right, (Equiv.neg _).forall_congr_left]
+  simp
 
-protected theorem le_neg {x y : SignExpansion} : x ≤ -y ↔ y ≤ -x :=
-  by simpa using SignExpansion.neg_le_neg_iff (x := -x)
+protected theorem neg_le {x y : SignExpansion} : -x ≤ y ↔ -y ≤ x := by
+  simpa using SignExpansion.neg_le_neg_iff (y := -y)
 
-protected theorem neg_lt {x y : SignExpansion} : -x < y ↔ -y < x :=
-  by simpa using SignExpansion.neg_lt_neg_iff (y := -y)
+protected theorem le_neg {x y : SignExpansion} : x ≤ -y ↔ y ≤ -x := by
+  simpa using SignExpansion.neg_le_neg_iff (x := -x)
 
-protected theorem lt_neg {x y : SignExpansion} : x < -y ↔ y < -x :=
-  by simpa using SignExpansion.neg_lt_neg_iff (x := -x)
+protected theorem neg_lt {x y : SignExpansion} : -x < y ↔ -y < x := by
+  simpa using SignExpansion.neg_lt_neg_iff (y := -y)
 
-/-! #### Floor function -/
+protected theorem lt_neg {x y : SignExpansion} : x < -y ↔ y < -x := by
+  simpa using SignExpansion.neg_lt_neg_iff (x := -x)
+
+protected theorem neg_covBy {x y : SignExpansion} : -x ⋖ y ↔ -y ⋖ x := by
+  simpa using SignExpansion.neg_covBy_neg_iff (y := -y)
+
+protected theorem covBy_neg {x y : SignExpansion} : x ⋖ -y ↔ y ⋖ -x := by
+  simpa using SignExpansion.neg_covBy_neg_iff (x := -x)
+
+theorem cmp_restrict (x : SignExpansion) (o : NatOrdinal)
+    : cmp x (x ↾ o) = (x o).orderingEquiv := by
+  cases ho : x o
+  · rwa [SignType.orderingEquiv_zero, cmp_eq_eq_iff, eq_comm, restrict_eq_self, ← apply_eq_zero]
+  · rw [SignType.orderingEquiv_neg_one, cmp_eq_lt_iff]
+    use o
+    aesop
+  · rw [SignType.orderingEquiv_one, cmp_eq_gt_iff]
+    use o
+    aesop
+
+@[simp]
+theorem lt_restrict_iff {x : SignExpansion} {o : NatOrdinal} : x < x ↾ o ↔ x o = -1 := by
+  rw [← cmp_eq_lt_iff, cmp_restrict, SignType.orderingEquiv_eq_lt_iff]
+
+@[simp]
+theorem restrict_lt_iff {x : SignExpansion} {o : NatOrdinal} : x ↾ o < x ↔ x o = 1 := by
+  rw [← cmp_eq_gt_iff, cmp_restrict, SignType.orderingEquiv_eq_gt_iff]
+
+/-! ### Floor function -/
 
 open Classical in
-/-- The floor function on a function `NatOrdinal → SignType` "rounds" it downwards to the nearest
-valid `SignExpansion`. -/
+/--
+The floor function on a function {lean}`NatOrdinal → SignType` "rounds" it downwards to the nearest
+valid {name}`SignExpansion`.
+-/
+@[no_expose]
 def floor (f : NatOrdinal → SignType) : SignExpansion :=
-  if hf : IsUpperSet (f ⁻¹' {0}) then ⟨f, hf⟩ else
+  if hf : IsUpperSet (f ⁻¹' {0}) then
+    ⟨f, hf⟩
+  else
     let a := sInf (f ⁻¹' {0})
     haveI ha b : b < a → f b ≠ 0 := notMem_of_lt_csInf'
-    { sign c := if c < a then f c else
-        if f (sInf {b | a < b ∧ f b ≠ 0}) = -1 then
+    {
+      sign c :=
+        if c < a then
+          f c
+        else if f (sInf {b | a < b ∧ f b ≠ 0}) = -1 then
           if c = a then -1 else 1
-        else 0
+        else
+          0
       isUpperSet_preimage_singleton_zero' := by
         by_cases h : f (sInf {b | a < b ∧ f b ≠ 0}) = -1
         · convert isUpperSet_empty
           aesop
-        · convert isUpperSet_Ici a
-          aesop }
+        · convert IsUpperSet.Ici a
+          aesop
+    }
 
-private theorem floor_of_eq_neg_one {f : NatOrdinal → SignType} (hf : ¬ IsUpperSet (f ⁻¹' {0}))
-    (hf' : f (sInf {b | sInf (f ⁻¹' {0}) < b ∧ f b ≠ 0}) = -1) (c : NatOrdinal) :
-    floor f c = if c < sInf (f ⁻¹' {0}) then f c else if c = sInf (f ⁻¹' {0}) then -1 else 1 := by
+private theorem floor_of_eq_neg_one
+    {f : NatOrdinal → SignType}
+    (hf : ¬ IsUpperSet (f ⁻¹' {0})) (hf' : f (sInf {b | sInf (f ⁻¹' {0}) < b ∧ f b ≠ 0}) = -1)
+    (c : NatOrdinal)
+    : floor f c
+      = if c < sInf (f ⁻¹' {0}) then
+          f c
+        else if c = sInf (f ⁻¹' {0}) then
+          -1
+        else
+          1 := by
   simp_all [floor]
 
-private theorem floor_of_eq_one {f : NatOrdinal → SignType} (hf : ¬ IsUpperSet (f ⁻¹' {0}))
-    (hf' : f (sInf {b | sInf (f ⁻¹' {0}) < b ∧ f b ≠ 0}) = 1) (c : NatOrdinal) :
-    floor f c = if c < sInf (f ⁻¹' {0}) then f c else 0 := by
+private theorem floor_of_eq_one
+    {f : NatOrdinal → SignType}
+    (hf : ¬ IsUpperSet (f ⁻¹' {0})) (hf' : f (sInf {b | sInf (f ⁻¹' {0}) < b ∧ f b ≠ 0}) = 1)
+    (c : NatOrdinal)
+    : floor f c = if c < sInf (f ⁻¹' {0}) then f c else 0 := by
   simp_all [floor]
 
-private theorem nonempty_of_not_isUpperSet {f : NatOrdinal → SignType}
-    (hf : ¬ IsUpperSet (f ⁻¹' {0})) :
-    (f ⁻¹' {0}).Nonempty ∧ {b | sInf (f ⁻¹' {0}) < b ∧ f b ≠ 0}.Nonempty := by
+private theorem nonempty_of_not_isUpperSet
+    {f : NatOrdinal → SignType} (hf : ¬ IsUpperSet (f ⁻¹' {0}))
+    : (f ⁻¹' {0}).Nonempty ∧ {b | sInf (f ⁻¹' {0}) < b ∧ f b ≠ 0}.Nonempty := by
   constructor
   · contrapose! hf
     rw [hf]
@@ -337,26 +484,27 @@ private theorem nonempty_of_not_isUpperSet {f : NatOrdinal → SignType}
     · contradiction
     · exact ⟨b, hab.trans_le' <| csInf_le' ha, hb⟩
 
-theorem floor_of_isUpperSet {f : NatOrdinal → SignType} (hf : IsUpperSet (f ⁻¹' {0})) :
-    floor f = ⟨f, hf⟩ :=
-  dif_pos hf
+theorem floor_of_isUpperSet {f : NatOrdinal → SignType} (hf : IsUpperSet (f ⁻¹' {0}))
+    : floor f = ⟨f, hf⟩ :=
+  dite_eq_left hf
 
 @[simp]
 theorem floor_coe (x : SignExpansion) : floor x = x :=
-  floor_of_isUpperSet x.2
+  floor_of_isUpperSet x.isUpperSet_preimage_singleton_zero
 
-theorem floor_apply_of_lt_sInf {f : NatOrdinal → SignType} {a : NatOrdinal}
-    (hf : a < sInf (f ⁻¹' {0})) : floor f a = f a := by
+theorem floor_apply_of_lt_sInf
+    {f : NatOrdinal → SignType} {a : NatOrdinal} (hf : a < sInf (f ⁻¹' {0}))
+    : floor f a = f a := by
   rw [floor]
   split_ifs
   · rfl
   · simp [hf.not_ge]
 
-theorem floor_lt_of_not_isUpperSet {f : NatOrdinal → SignType} (hf : ¬ IsUpperSet (f ⁻¹' {0})) :
-    toLex ⇑(floor f) < toLex f := by
+theorem floor_lt_of_not_isUpperSet {f : NatOrdinal → SignType} (hf : ¬ IsUpperSet (f ⁻¹' {0}))
+    : toLex ⇑(floor f) < toLex f := by
   obtain ⟨hf₁, hf₂⟩ := nonempty_of_not_isUpperSet hf
   have hf' := csInf_mem hf₁
-  rw [floor, dif_neg hf]
+  rw [floor, dite_eq_right hf]
   dsimp
   split_ifs with h
   · use sInf (f ⁻¹' {0})
@@ -369,7 +517,7 @@ theorem floor_lt_of_not_isUpperSet {f : NatOrdinal → SignType} (hf : ¬ IsUppe
       · simp_all
       · exact notMem_of_lt_csInf' ha ⟨ha', Ne.symm ha₀⟩
     · dsimp
-      rw [if_neg]
+      rw [ite_eq_right]
       · obtain h | h | h := (f (sInf {b | sInf (f ⁻¹' {0}) < b ∧ f b ≠ 0})).trichotomy
         · contradiction
         · cases (csInf_mem hf₂).2 h
@@ -381,8 +529,8 @@ theorem floor_le (f : NatOrdinal → SignType) : toLex ⇑(floor f) ≤ toLex f 
   · rw [floor_of_isUpperSet hf]; rfl
   · exact (floor_lt_of_not_isUpperSet hf).le
 
-theorem floor_lt {f : NatOrdinal → SignType} {x : SignExpansion} :
-    floor f < x ↔ toLex f < toLex ⇑x := by
+theorem floor_lt {f : NatOrdinal → SignType} {x : SignExpansion}
+    : floor f < x ↔ toLex f < toLex ⇑x := by
   by_cases hf : IsUpperSet (f ⁻¹' {0})
   · rw [floor_of_isUpperSet hf]
     rfl
@@ -395,10 +543,10 @@ theorem floor_lt {f : NatOrdinal → SignType} {x : SignExpansion} :
   · rw [floor_apply_of_lt_sInf ha'] at ha
     exact ⟨a, fun b hb ↦ (floor_apply_of_lt_sInf (hb.trans ha')).symm.trans (ha.1 _ hb), ha.2⟩
   · obtain h | h | h := (f (sInf {b | sInf (f ⁻¹' {0}) < b ∧ f b ≠ 0})).trichotomy
-    · simp_rw [floor_of_eq_neg_one hf h, if_neg ha'.not_gt] at ha
+    · simp_rw [floor_of_eq_neg_one hf h, ite_eq_right ha'.not_gt] at ha
       obtain rfl | ha' := ha'.eq_or_lt
-      · rw [if_pos rfl] at ha
-        simp +contextual only [↓reduceIte] at ha
+      · rw [ite_eq_left rfl] at ha
+        simp +contextual only [↓ reduceIte] at ha
         obtain hx | hx | hx := (x (sInf (f ⁻¹' {0}))).trichotomy
         · simp [hx] at ha
         · refine ⟨sInf {b | sInf (f ⁻¹' {0}) < b ∧ f b ≠ 0}, fun b hb ↦ ?_, ?_⟩
@@ -413,10 +561,10 @@ theorem floor_lt {f : NatOrdinal → SignType} {x : SignExpansion} :
             exact (x.isUpperSet_preimage_singleton_zero hf₂'.1.le hx).ge
         · use sInf (f ⁻¹' {0})
           simp_all
-      · rw [if_neg ha'.ne'] at ha
+      · rw [ite_eq_right ha'.ne'] at ha
         simpa using ha.2
     · cases hf₂'.2 h
-    · simp_rw [floor_of_eq_one hf h, if_neg ha'.not_gt] at ha
+    · simp_rw [floor_of_eq_one hf h, ite_eq_right ha'.not_gt] at ha
       obtain rfl | ha' := ha'.eq_or_lt
       · use sInf (f ⁻¹' {0})
         simp_all
@@ -424,44 +572,47 @@ theorem floor_lt {f : NatOrdinal → SignType} {x : SignExpansion} :
         simpa using (ha.1 _ ha').symm
 
 set_option backward.isDefEq.respectTransparency false in
-theorem le_floor {f : NatOrdinal → SignType} {x : SignExpansion} :
-    x ≤ floor f ↔ toLex ⇑x ≤ toLex f := by
+theorem le_floor {f : NatOrdinal → SignType} {x : SignExpansion}
+    : x ≤ floor f ↔ toLex ⇑x ≤ toLex f := by
   simpa using floor_lt.not
 
 theorem gc_coe_floor : GaloisConnection (toLex ∘ (⇑·) : SignExpansion → _) (floor ∘ ofLex) :=
   fun _ _ ↦ le_floor.symm
 
-/-- `floor` as a Galois coinsertion. -/
+/-- {name}`floor` as a Galois coinsertion. -/
 def gciFloor : GaloisCoinsertion (toLex ∘ (⇑·) : SignExpansion → _) (floor ∘ ofLex) where
   gc := gc_coe_floor
   u_l_le := by simp
   choice x h := (floor (ofLex x)).copy (ofLex x) (toLex_inj.1 (h.antisymm (gc_coe_floor.l_u_le x)))
   choice_eq x h := copy_eq ..
 
-/-! #### Ceiling function -/
+/-! ### Ceiling function -/
 
-/-- The ceiling function on a function `NatOrdinal → SignType` "rounds" it upwards to the nearest
-valid `SignExpansion`. -/
-def ceil (f : NatOrdinal → SignType) : SignExpansion :=
-  -floor (-f)
+/--
+The ceiling function on a function {lean}`NatOrdinal → SignType` "rounds" it upwards to the nearest
+valid {name}`SignExpansion`.
+-/
+@[no_expose]
+def ceil (f : NatOrdinal → SignType) : SignExpansion := - floor (-f)
 
-theorem ceil_of_isUpperSet {f : NatOrdinal → SignType} (hf : IsUpperSet (f ⁻¹' {0})) :
-    ceil f = ⟨f, hf⟩ := by
+theorem ceil_of_isUpperSet {f : NatOrdinal → SignType} (hf : IsUpperSet (f ⁻¹' {0}))
+    : ceil f = ⟨f, hf⟩ := by
   rw [ceil, floor_of_isUpperSet (by simpa)]
   simp
 
 @[simp]
 theorem ceil_coe (x : SignExpansion) : ceil x = x :=
-  ceil_of_isUpperSet x.2
+  ceil_of_isUpperSet x.isUpperSet_preimage_singleton_zero
 
-theorem ceil_apply_of_lt_sInf {f : NatOrdinal → SignType} {a : NatOrdinal}
-    (hf : a < sInf (f ⁻¹' {0})) : ceil f a = f a := by
+theorem ceil_apply_of_lt_sInf
+    {f : NatOrdinal → SignType} {a : NatOrdinal} (hf : a < sInf (f ⁻¹' {0}))
+    : ceil f a = f a := by
   rw [ceil, neg_apply, floor_apply_of_lt_sInf]
   · simp
   · simpa
 
-theorem lt_ceil_of_not_isUpperSet {f : NatOrdinal → SignType} (h : ¬ IsUpperSet (f ⁻¹' {0})) :
-    toLex f < toLex ⇑(ceil f) := by
+theorem lt_ceil_of_not_isUpperSet {f : NatOrdinal → SignType} (h : ¬ IsUpperSet (f ⁻¹' {0}))
+    : toLex f < toLex ⇑(ceil f) := by
   rw [ceil]
   simpa [Pi.Lex.lt_neg_iff] using floor_lt_of_not_isUpperSet (f := -f) (by simpa)
 
@@ -469,20 +620,20 @@ theorem le_ceil (f : NatOrdinal → SignType) : toLex f ≤ toLex ⇑(ceil f) :=
   rw [ceil]
   simpa [Pi.Lex.le_neg_iff] using floor_le (-f)
 
-theorem lt_ceil {f : NatOrdinal → SignType} {x : SignExpansion} :
-    x < ceil f ↔ toLex ⇑x < toLex f := by
+theorem lt_ceil {f : NatOrdinal → SignType} {x : SignExpansion}
+    : x < ceil f ↔ toLex ⇑x < toLex f := by
   rw [ceil, SignExpansion.lt_neg, floor_lt]
   simp
 
 set_option backward.isDefEq.respectTransparency false in
-theorem ceil_le {f : NatOrdinal → SignType} {x : SignExpansion} :
-    ceil f ≤ x ↔ toLex f ≤ toLex ⇑x := by
+theorem ceil_le {f : NatOrdinal → SignType} {x : SignExpansion}
+    : ceil f ≤ x ↔ toLex f ≤ toLex ⇑x := by
   simpa using lt_ceil.not
 
 theorem gc_ceil_coe : GaloisConnection (ceil ∘ ofLex) (toLex ∘ (⇑·) : SignExpansion → _) :=
   fun _ _ ↦ ceil_le
 
-/-- `ceil` as a Galois insertion. -/
+/-- {name}`ceil` as a Galois insertion. -/
 def giCeil : GaloisInsertion (ceil ∘ ofLex) (toLex ∘ (⇑·) : SignExpansion → _) where
   gc := gc_ceil_coe
   le_l_u := by simp
@@ -490,21 +641,19 @@ def giCeil : GaloisInsertion (ceil ∘ ofLex) (toLex ∘ (⇑·) : SignExpansion
   choice_eq x h := copy_eq ..
 
 @[simp]
-theorem floor_neg (f : NatOrdinal → SignType) : floor (-f) = -ceil f := by
-  simp [ceil]
+theorem floor_neg (f : NatOrdinal → SignType) : floor (-f) = - ceil f := by simp [ceil]
 
 @[simp]
-theorem ceil_neg (f : NatOrdinal → SignType) : ceil (-f) = -floor f := by
-  simp [ceil]
+theorem ceil_neg (f : NatOrdinal → SignType) : ceil (-f) = - floor f := by simp [ceil]
 
 theorem floor_le_ceil (f : NatOrdinal → SignType) : floor f ≤ ceil f :=
   (floor_le f).trans (le_ceil f)
 
-theorem floor_lt_ceil_of_not_isUpperSet {f : NatOrdinal → SignType} (h : ¬ IsUpperSet (f ⁻¹' {0})) :
-    floor f < ceil f :=
+theorem floor_lt_ceil_of_not_isUpperSet {f : NatOrdinal → SignType} (h : ¬ IsUpperSet (f ⁻¹' {0}))
+    : floor f < ceil f :=
   (floor_lt_of_not_isUpperSet h).trans_le (le_ceil f)
 
-/-! #### Complete linear order instance -/
+/-! ### Complete linear order instance -/
 
 instance : CompleteLattice SignExpansion :=
   fast_instance%
@@ -517,35 +666,345 @@ instance : CompleteLinearOrder SignExpansion where
   __ := instCompleteLattice
   __ := instLinearOrder
 
-theorem coe_sInf (s : Set SignExpansion) :
-    sInf s = ofLex (sInf ((fun x : SignExpansion ↦ toLex ⇑x) '' s)) := rfl
+theorem coe_sInf (s : Set SignExpansion)
+    : sInf s = ofLex (sInf ((fun x : SignExpansion ↦ toLex ⇑x) '' s)) :=
+  rfl
 
-theorem coe_iInf {ι} (f : ι → SignExpansion) :
-    ⨅ i, f i = ofLex (⨅ i : ι, toLex (⇑(f i))) := by
+theorem coe_iInf {ι} (f : ι → SignExpansion) : ⨅ i, f i = ofLex (⨅ i : ι, toLex (⇑(f i))) := by
   rw [iInf, coe_sInf]
   congr
   aesop
 
-theorem sInf_apply (s : Set SignExpansion) (i : NatOrdinal) :
-    sInf s i = ⨅ x : {x : SignExpansion // x ∈ s ∧ ∀ j < i, x j = sInf s j}, x.1 i := by
+theorem sInf_apply (s : Set SignExpansion) (i : NatOrdinal)
+    : sInf s i = ⨅ x : {x : SignExpansion // x ∈ s ∧ ∀ j < i, x j = sInf s j}, x.val i := by
   rw [coe_sInf, Pi.ofLex_apply, Pi.Lex.sInf_apply]
   apply congrArg sInf
   aesop
 
-theorem coe_sSup (s : Set SignExpansion) :
-    sSup s = ofLex (sSup ((fun x : SignExpansion ↦ toLex ⇑x) '' s)) := rfl
+theorem coe_sSup (s : Set SignExpansion)
+    : sSup s = ofLex (sSup ((fun x : SignExpansion ↦ toLex ⇑x) '' s)) :=
+  rfl
 
-theorem coe_iSup {ι} (f : ι → SignExpansion) :
-    ⨆ i, f i = ofLex (⨆ i : ι, toLex (⇑(f i))) := by
+theorem coe_iSup {ι} (f : ι → SignExpansion) : ⨆ i, f i = ofLex (⨆ i : ι, toLex (⇑(f i))) := by
   rw [iSup, coe_sSup]
   congr
   aesop
 
-theorem sSup_apply (s : Set SignExpansion) (i : NatOrdinal) :
-    sSup s i = ⨆ x : {x : SignExpansion // x ∈ s ∧ ∀ j < i, x j = sSup s j}, x.1 i := by
+theorem sSup_apply (s : Set SignExpansion) (i : NatOrdinal)
+    : sSup s i = ⨆ x : {x : SignExpansion // x ∈ s ∧ ∀ j < i, x j = sSup s j}, x.val i := by
   rw [coe_sSup, Pi.ofLex_apply, Pi.Lex.sSup_apply]
   apply congrArg sSup
   aesop
 
+/-! ### Successor function -/
+
+private def succFun (x : SignExpansion) [x.Small] (o : NatOrdinal) : SignType :=
+  let o' := Small.length x
+  if o < o' then
+    x o
+  else if o' < o then
+    -1
+  else
+    1
+
+private theorem succFun_ne_zero (x : SignExpansion) [x.Small] (o : NatOrdinal)
+    : succFun x o ≠ 0 := by
+  unfold succFun
+  suffices ∀ o < Small.length x, x o ≠ 0 by aesop
+  simp [apply_eq_zero]
+
+/-- The successor of a small sign expansion is the unique sign expansion which covers it. -/
+@[no_expose]
+def succ (x : SignExpansion) [x.Small] : SignExpansion where
+  sign := succFun x
+  isUpperSet_preimage_singleton_zero' := by
+    convert isUpperSet_empty
+    ext o
+    simpa using succFun_ne_zero x o
+
+@[aesop simp]
+theorem coe_succ (x : SignExpansion) [x.Small]
+    : succ x
+      = fun o ↦
+        if o < Small.length x then
+          x o
+        else if Small.length x < o then
+          -1
+        else
+          1 :=
+  (rfl)
+
+@[simp]
+theorem succ_apply_ne_zero (x : SignExpansion) [x.Small] (o : NatOrdinal) : succ x o ≠ 0 :=
+  succFun_ne_zero x o
+
+@[simp]
+theorem length_succ (x : SignExpansion) [x.Small] : (succ x).length = ⊤ :=
+  length_eq_top.2 <| succ_apply_ne_zero x
+
+theorem succ_apply_of_lt {x : SignExpansion} [x.Small] {o : NatOrdinal} (ho : o < x.length)
+    : succ x o = x o :=
+  ite_eq_left (by simpa)
+
+@[simp]
+theorem succ_apply_smallLength {x : SignExpansion} [x.Small] : succ x (Small.length x) = 1 := by
+  aesop
+
+theorem succ_apply_of_eq {x : SignExpansion} {o : NatOrdinal} (ho : x.length = o)
+    : haveI := Small.of_length_le_coe ho.le
+      succ x o = 1 := by
+  generalize_proofs
+  rw [← Small.length_eq ho, succ_apply_smallLength]
+
+theorem succ_apply_of_gt {x : SignExpansion} {o : NatOrdinal} (ho : x.length < o)
+    : haveI := Small.of_length_le_coe ho.le
+      succ x o = -1 := by
+  aesop (add simp [lt_asymm])
+
+theorem lt_succ (x : SignExpansion) [x.Small] : x < succ x := ⟨Small.length x, by aesop⟩
+
+@[simp]
+theorem apply_lt_succ_apply_iff {x : SignExpansion} [x.Small] {o : NatOrdinal}
+    : x o < succ x o ↔ length x = o := by
+  rw [← Small.coe_length x, WithTop.coe_inj]
+  aesop (add apply unsafe le_antisymm)
+
+@[simp]
+theorem succ_apply_lt_apply_iff {x : SignExpansion} [x.Small] {o : NatOrdinal}
+    : succ x o < x o ↔ length x < o := by
+  refine ⟨by aesop, fun ho ↦ ?_⟩
+  rw [succ_apply_of_gt ho, apply_of_length_le ho.le]
+  decide
+
+@[simp]
+theorem succ_apply_eq_apply_iff {x : SignExpansion} [x.Small] {o : NatOrdinal}
+    : succ x o = x o ↔ o < length x := by
+  refine ⟨fun ho ↦ ?_, succ_apply_of_lt⟩
+  contrapose! ho
+  obtain ho | ho := ho.lt_or_eq
+  · exact (succ_apply_lt_apply_iff.2 ho).ne
+  · exact (apply_lt_succ_apply_iff.2 ho).ne'
+
+theorem succ_apply_ne_apply_iff {x : SignExpansion} [x.Small] {o : NatOrdinal}
+    : succ x o ≠ x o ↔ length x ≤ o := by
+  simp
+
+@[simp]
+theorem apply_le_succ_apply_iff {x : SignExpansion} [x.Small] {o : NatOrdinal}
+    : x o ≤ succ x o ↔ o ≤ length x := by
+  rw [le_iff_lt_or_eq', apply_lt_succ_apply_iff, succ_apply_eq_apply_iff, le_iff_eq_or_lt']
+
+@[simp]
+theorem succ_apply_le_apply_iff {x : SignExpansion} [x.Small] {o : NatOrdinal}
+    : succ x o ≤ x o ↔ length x ≠ o := by
+  rw [← not_lt, apply_lt_succ_apply_iff, ne_eq]
+
+theorem covBy_succ (x : SignExpansion) [x.Small] : x ⋖ succ x := by
+  refine ⟨lt_succ x, fun y ↦ ?_⟩
+  rw [lt_iff_toLex]
+  rintro ⟨i, hi₁, hi₂⟩ ⟨j, hj₁, hj₂⟩
+  dsimp at hi₁ hi₂ hj₁ hj₂
+  obtain hij | rfl | hji := lt_trichotomy i j
+  · rw [hj₁ i hij, apply_lt_succ_apply_iff] at hi₂
+    rw [← WithTop.coe_lt_coe, ← hi₂] at hij
+    simp [succ_apply_of_gt hij] at hj₂
+  · have := (Small.length_eq <| apply_lt_succ_apply_iff.1 (hi₂.trans hj₂)).symm
+    generalize_proofs at this
+    simp_all
+  · rw [← hi₁ j hji, apply_lt_succ_apply_iff] at hj₂
+    apply hi₂.ne'
+    rw [← Small.length_eq hj₂] at hji
+    rw [apply_eq_zero_of_le hji.le (by simpa using (hi₁ _ hji).symm), eq_comm, apply_eq_zero]
+    exact le_of_lt (by simpa using hji)
+
+/-! ### Predecessor function -/
+
+/--
+The predecessor of a small sign expansion is the unique sign expansion which is
+covered by it.
+-/
+@[no_expose]
+def pred (x : SignExpansion) [x.Small] : SignExpansion := -(succ (-x))
+
+@[aesop simp]
+theorem coe_pred (x : SignExpansion) [x.Small]
+    : pred x
+      = fun o ↦
+        if o < Small.length x then
+          x o
+        else if Small.length x < o then
+          1
+        else
+          -1 := by
+  unfold pred
+  aesop
+
+@[simp]
+theorem pred_apply_ne_zero (x : SignExpansion) [x.Small] (o : NatOrdinal) : pred x o ≠ 0 := by
+  simp [pred]
+
+@[simp]
+theorem length_pred (x : SignExpansion) [x.Small] : (pred x).length = ⊤ :=
+  length_eq_top.2 <| pred_apply_ne_zero x
+
+theorem pred_apply_of_lt {x : SignExpansion} [x.Small] {o : NatOrdinal} (ho : o < x.length)
+    : pred x o = x o := by
+  aesop
+
+@[simp]
+theorem pred_apply_smallLength {x : SignExpansion} [x.Small] : pred x (Small.length x) = -1 := by
+  aesop
+
+theorem pred_apply_of_eq {x : SignExpansion} {o : NatOrdinal} (ho : x.length = o)
+    : haveI := Small.of_length_le_coe ho.le
+      pred x o = -1 := by
+  generalize_proofs
+  rw [← Small.length_eq ho, pred_apply_smallLength]
+
+theorem pred_apply_of_gt {x : SignExpansion} {o : NatOrdinal} (ho : x.length < o)
+    : haveI := Small.of_length_le_coe ho.le
+      succ x o = -1 := by
+  aesop (add simp [lt_asymm])
+
+theorem pred_lt (x : SignExpansion) [x.Small] : pred x < x := ⟨Small.length x, by aesop⟩
+
+@[simp]
+theorem pred_apply_lt_apply_iff {x : SignExpansion} [x.Small] {o : NatOrdinal}
+    : pred x o < x o ↔ length x = o := by
+  rw [pred, neg_apply, SignType.neg_lt, ← neg_apply, apply_lt_succ_apply_iff, length_neg]
+
+@[simp]
+theorem apply_lt_pred_apply_iff {x : SignExpansion} [x.Small] {o : NatOrdinal}
+    : x o < pred x o ↔ length x < o := by
+  rw [pred, neg_apply, SignType.lt_neg, ← neg_apply, succ_apply_lt_apply_iff, length_neg]
+
+@[simp]
+theorem pred_apply_eq_apply_iff {x : SignExpansion} [x.Small] {o : NatOrdinal}
+    : pred x o = x o ↔ o < length x := by
+  rw [pred, neg_apply, neg_eq_iff_eq_neg, ← neg_apply, succ_apply_eq_apply_iff, length_neg]
+
+theorem pred_apply_ne_apply_iff {x : SignExpansion} [x.Small] {o : NatOrdinal}
+    : pred x o ≠ x o ↔ length x ≤ o := by
+  simp
+
+@[simp]
+theorem pred_apply_le_apply_iff {x : SignExpansion} [x.Small] {o : NatOrdinal}
+    : pred x o ≤ x o ↔ o ≤ length x := by
+  rw [le_iff_lt_or_eq, pred_apply_lt_apply_iff, pred_apply_eq_apply_iff, le_iff_eq_or_lt']
+
+@[simp]
+theorem apply_le_pred_apply_iff {x : SignExpansion} [x.Small] {o : NatOrdinal}
+    : x o ≤ pred x o ↔ length x ≠ o := by
+  rw [← not_lt, pred_apply_lt_apply_iff, ne_eq]
+
+theorem pred_covBy (x : SignExpansion) [x.Small] : pred x ⋖ x := by
+  rw [pred, SignExpansion.neg_covBy]
+  exact covBy_succ _
+
+@[simp]
+theorem succ_neg (x : SignExpansion) [x.Small] : succ (-x) = - pred x := by simp [pred]
+
+@[simp]
+theorem pred_neg (x : SignExpansion) [x.Small] : pred (-x) = - succ x := by simp [pred]
+
 end SignExpansion
-end
+
+/-! ## Cast from ordinals -/
+
+namespace NatOrdinal
+open SignExpansion
+
+variable {o₁ o₂ : NatOrdinal}
+
+/-- Returns the sign expansion with the corresponding number of {lit}`1`s. -/
+def toSignExpansion : NatOrdinal ↪o SignExpansion :=
+  .ofStrictMono (⊤ ↾ ·) <| by
+    refine fun x y h ↦ ⟨x, ?_⟩
+    aesop (add apply unsafe [lt_trans])
+
+instance : Coe NatOrdinal SignExpansion where
+  coe x := x.toSignExpansion
+
+@[aesop simp]
+theorem coe_toSignExpansion (o : NatOrdinal)
+    : ⇑(o : SignExpansion) = fun i : NatOrdinal ↦ if i < o then 1 else 0 := by
+  unfold toSignExpansion
+  aesop
+
+@[simp]
+theorem top_restrict (o : NatOrdinal) : ⊤ ↾ o = o := rfl
+@[simp]
+theorem bot_restrict (o : NatOrdinal) : ⊥ ↾ o = -o := by aesop
+
+@[simp]
+theorem length_toSignExpansion (o : NatOrdinal) : length o = o := by simp [← top_restrict]
+
+theorem toSignExpansion_apply_of_lt (h : o₂ < o₁) : toSignExpansion o₁ o₂ = 1 := by aesop
+
+theorem toSignExpansion_apply_of_le (h : o₁ ≤ o₂) : toSignExpansion o₁ o₂ = 0 := by aesop
+
+instance _root_.SignExpansion.natCast : NatCast SignExpansion where
+  natCast n := (n : NatOrdinal)
+
+instance _root_.SignExpansion.intCast : IntCast SignExpansion where
+  intCast
+    | .ofNat n => n
+    | .negSucc n => -(n + 1 :)
+
+instance _root_.SignExpansion.one : One SignExpansion where
+  one := (1 : ℕ)
+
+@[simp]
+theorem toSignExpansion_natCast (n : ℕ) : NatOrdinal.toSignExpansion n = n := rfl
+
+@[simp]
+theorem toSignExpansion_zero : toSignExpansion 0 = 0 := by aesop
+
+@[simp]
+theorem toSignExpansion_one : toSignExpansion 1 = 1 := by simpa using! toSignExpansion_natCast 1
+
+end NatOrdinal
+
+namespace SignExpansion
+
+@[aesop simp]
+theorem coe_natCast (n : ℕ) : ⇑(n : SignExpansion) = fun i : NatOrdinal ↦ if i < n then 1 else 0 :=
+  NatOrdinal.coe_toSignExpansion n
+
+@[aesop simp]
+theorem coe_one : ⇑(1 : SignExpansion) = fun i : NatOrdinal ↦ if i = 0 then 1 else 0 := by
+  simp_rw [← NatOrdinal.toSignExpansion_one, NatOrdinal.coe_toSignExpansion, Order.lt_one_iff]
+
+@[simp]
+theorem natCast_zero : (0 : ℕ) = (0 : SignExpansion) := NatOrdinal.toSignExpansion_zero
+@[simp]
+theorem natCast_one : (1 : ℕ) = (1 : SignExpansion) := rfl
+
+@[simp]
+theorem length_natCast (n : ℕ) : length n = n := NatOrdinal.length_toSignExpansion n
+@[simp]
+theorem length_one : length 1 = 1 := by simpa using length_natCast 1
+
+@[simp]
+theorem intCast_natCast (n : ℕ) : (n : ℤ) = (n : SignExpansion) := rfl
+@[simp]
+theorem intCast_zero : (0 : ℤ) = (0 : SignExpansion) := NatOrdinal.toSignExpansion_zero
+@[simp]
+theorem intCast_one : (1 : ℤ) = (1 : SignExpansion) := rfl
+
+@[simp]
+theorem intCast_neg (n : ℤ) : (-n : ℤ) = -(n : SignExpansion) := by
+  cases n with
+  | ofNat n =>
+    cases n with
+    | zero => simp
+    | succ => rfl
+  | negSucc n =>
+    rw [Int.neg_negSucc, intCast_natCast, ← neg_neg ((n + 1 :) : SignExpansion)]
+    rfl
+
+@[simp]
+theorem length_intCast (n : ℤ) : length n = n.natAbs := by
+  obtain ⟨n, rfl | rfl⟩ := n.eq_nat_or_neg <;> simp
+
+end SignExpansion

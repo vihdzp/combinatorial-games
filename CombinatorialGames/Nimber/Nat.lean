@@ -5,16 +5,20 @@ Authors: Violeta Hernández Palacios
 -/
 module
 
-public import CombinatorialGames.Nimber.Basic
-public import Mathlib.Data.Nat.Lattice
+public import Mathlib.Order.Lattice.Nat
+public import Mathlib.Order.SuccPred.Nat
 
+import CombinatorialGames.Nimber.Basic
 import CombinatorialGames.Tactic.OrdinalAlias
+
+set_option doc.verso.suggestions true
 
 /-!
 # Finite nimber arithmetic
 
-This file defines the type alias `NatNimber` of the natural numbers, endowed with nimber arithmetic.
-The goal is to define the field structure computably, and prove that it matches that on `Nimber`.
+This file defines the type alias {name (scope := "CombinatorialGames.Nimber.Nat")}`NatNimber` of the
+natural numbers, endowed with nimber arithmetic. The goal is to define the field structure
+computably, and prove that it matches that on {name}`Nimber`.
 -/
 
 alias! /-- The natural numbers, endowed with nim operations. -/ NatNimber Nat
@@ -23,27 +27,29 @@ namespace NatNimber
 
 instance : LinearOrder NatNimber := Nat.instLinearOrder
 
-instance : Lean.ToExpr NatNimber where
-  toExpr x := .app (.const `NatNimber.of []) (Lean.toExpr x.val)
-  toTypeExpr := .const `NatNimber []
-
 instance : ToString NatNimber where
   toString x := "∗" ++ x.val.repr
 
-@[simp] theorem lt_one_iff_zero {a : NatNimber} : a < 1 ↔ a = 0 := Nat.lt_one_iff
-@[simp] theorem one_le_iff_ne_zero {a : NatNimber} : 1 ≤ a ↔ a ≠ 0 := Nat.one_le_iff_ne_zero
+@[simp]
+theorem lt_one_iff_zero {a : NatNimber} : a < 1 ↔ a = 0 := Nat.lt_one_iff
+@[simp]
+theorem one_le_iff_ne_zero {a : NatNimber} : 1 ≤ a ↔ a ≠ 0 := Nat.one_le_iff_ne_zero
 theorem le_one_iff {a : NatNimber} : a ≤ 1 ↔ a = 0 ∨ a = 1 := Nat.le_one_iff_eq_zero_or_eq_one
 
-set_option backward.isDefEq.respectTransparency false in
-/-- The embedding `NatNimber ↪o Nimber`. -/
+/-- The embedding {lean}`NatNimber ↪o Nimber`. -/
 def toNimber : NatNimber ↪o Nimber where
   toFun x := .of x.val
   inj' x y := by simp
-  map_rel_iff' := by simp
+  map_rel_iff' := by generalize_proofs; simp
 
-@[simp] theorem toNimber_zero : toNimber 0 = 0 := rfl
-@[simp] theorem toNimber_one : toNimber 1 = 1 := by simp [toNimber]
-@[simp] theorem toNimber_of (n : ℕ) : toNimber (of n) = Nimber.of n := rfl
+theorem toNimber_def (x : NatNimber) : toNimber x = .of x.val := rfl
+
+@[simp]
+theorem toNimber_zero : toNimber 0 = 0 := rfl
+@[simp]
+theorem toNimber_one : toNimber 1 = 1 := by simp [toNimber_def]
+@[simp]
+theorem toNimber_of (n : ℕ) : toNimber (of n) = Nimber.of n := rfl
 
 instance : Neg NatNimber where
   neg n := n
@@ -58,15 +64,20 @@ instance : Sub NatNimber where
 theorem toNimber_add (x y : NatNimber) : toNimber (x + y) = .of x.val + .of y.val :=
   (Nimber.add_nat ..).symm
 
-@[simp] theorem sub_eq (x y : NatNimber) : x - y = x + y := rfl
-@[simp] theorem neg_eq (x : NatNimber) : -x = x := rfl
+@[simp]
+theorem sub_eq (x y : NatNimber) : x - y = x + y := rfl
+@[simp]
+theorem neg_eq (x : NatNimber) : -x = x := rfl
 
-/-- Multiplies `x` by `∗2 ^ (2 ^ t - 1)`, whenever `x < ∗2 ^ 2 ^ t`. This is a subroutine needed to
-multiply two general nimbers. This makes use of the formula:
+open Nimber in
+/--
+Multiplies {name}`x` by {lean}`of (2 ^ (2 ^ t - 1))`, whenever {lean}`x < of (2 ^ 2 ^ t)`. This is a
+subroutine needed to multiply two general nimbers. This makes use of the formula:
 
-$$(a2^{2^t}+b)2^{2^{t+1}-1} = (a2^{2^t-1})2^{2^t-1}+((a+b)2^{2^t-1})2^{2^t}$$
+$$`(a2^{2^t}+b)2^{2^{t+1}-1} = (a2^{2^t-1})2^{2^t-1}+((a+b)2^{2^t-1})2^{2^t}`
 
-for $a, b < \ast 2 ^ {2 ^ t}$. -/
+for $`a, b < \ast 2 ^ {2 ^ t}`.
+-/
 private def mulHalf (t : ℕ) (x : NatNimber) : NatNimber :=
   match t with
   | 0 => x
@@ -75,14 +86,23 @@ private def mulHalf (t : ℕ) (x : NatNimber) : NatNimber :=
     let b := of (x.val % 2 ^ 2 ^ t)
     of ((mulHalf t (a + b)).val * 2 ^ 2 ^ t) + mulHalf t (mulHalf t a)
 
-/-- Multiplies `x` by `y`, whenever `x, y < ∗2 ^ 2 ^ t`. This makes use of the formula:
+/--
+Multiplies {name}`x` by {name}`y`, whenever {lean}`x < of (2 ^ 2 ^ t)` and
+{lean}`y < of (2 ^ 2 ^ t)`. This makes use of the formula:
 
-$$(a2^{2^t}+b)(c2^{2^t}+d)=(ac)2^{2^t-1}+(ac+ad+bc)2^{2^t}+bd$$
+$$`(a2^{2^t}+b)(c2^{2^t}+d)=(ac)2^{2^t-1}+(ac+ad+bc)2^{2^t}+bd`
 
-for $a, b, c, d < \ast 2 ^ {2 ^ t}$. -/
+for $`a, b, c, d < \ast 2 ^ {2 ^ t}`.
+-/
 private def mul (t : ℕ) (x y : NatNimber) : NatNimber :=
   match t with
-  | 0 => if x = 0 then 0 else if y = 0 then 0 else 1
+  | 0 =>
+    if x = 0 then
+      0
+    else if y = 0 then
+      0
+    else
+      1
   | t + 1 =>
     let a := of (x.val / 2 ^ 2 ^ t)
     let b := of (x.val % 2 ^ 2 ^ t)
