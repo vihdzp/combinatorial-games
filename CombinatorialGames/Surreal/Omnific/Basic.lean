@@ -18,14 +18,6 @@ We define the
 {name (scope := "CombinatorialGames.Surreal.Omnific.Basic") (full := Surreal.Omnific)}`Omnific`
 integers, as the subring of surreals {given (type := "Surreal")}`x` such that
 {lean}`x = !{{x - 1} | {x + 1}}`.
-
-## TODO
-
-Prove the characterization of omnific integers, as surreals whose Hahn series `x` have the
-following form:
-
-* `x.support ⊆ Ici 0`
-* `x.coeff 0` is an integer
 -/
 
 public noncomputable section
@@ -342,11 +334,6 @@ theorem isOmnific_ratCast_iff {q : ℚ} : IsOmnific q ↔ q ∈ range ((↑) : �
   rw [← Real.toSurreal_ratCast, isOmnific_realCast_iff]
   refine exists_congr fun _ ↦ ?_
   norm_cast
-
-/-- This seemingly innocuous theorem seems to require the result that any surreal is at distance at
-most 1 from an omnific integer, which itself seems to require the characterization in the module
-docstring. -/
-proof_wanted IsOmnific.round (x : Surreal) : (x.round 1).IsOmnific
 
 instance : SuccOrder Omnific :=
   fast_instance% .ofCore (fun x ↦ x + 1) (by
