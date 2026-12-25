@@ -156,7 +156,7 @@ private theorem isNormal_veblenWith₀_zero'
       specialize he' e
       aesop
     simp_rw [veblenWith₀_add_single_add_single f he₀ ha he]
-    exact isNormal_derivFamily ..
+    exact isNormal_derivFamily _
 
 theorem isNormal_veblenWith₀_zero (hf : IsNormal f) (g : Ordinal →₀ Ordinal)
     : IsNormal fun o : Ordinal ↦ veblenWith₀ f (g + single 0 o) := by
@@ -170,7 +170,9 @@ mutual
 theorem veblenWith₀_pos (hf : IsNormal f) (hp : 0 < f 0) (g : Ordinal →₀ Ordinal)
     : 0 < veblenWith₀ f g := by
   sorry
+termination_by wellFounded_lt.wrap <| toColex (g.mapRange WithTop.some rfl + single e ⊤)
 
+-- TODO: `he'` generalizes to a non-strict inequality
 theorem isNormal_veblenWith₀
     (hf : IsNormal f) (hp : 0 < f 0)
     (g : Ordinal →₀ Ordinal) (e : Ordinal) (he' : ∀ i ∈ g.support, e < i)
@@ -190,22 +192,28 @@ theorem isNormal_veblenWith₀
     conv_lhs => rw [← add_zero (_ + _), ← single_zero 0]
     apply (isNormal_veblenWith₀_zero' hf _ H).strictMono
     rw [← derivFamily_fp (i := i) (isNormal_veblenWith₀_zero' hf _ H)]
-    dsimp [i]
     exact veblenWith₀_pos hf hp _
-  · rw [veblenWith₀_add_single f he ho.ne_bot he', derivFamily_zero]
+  · rw [veblenWith₀_add_single f he ho.ne_zero he', derivFamily_zero]
     refine nfpFamily_le fun l ↦ ?_
-    suffices ∃ b < o, List.foldr _ 0 l ≤ veblenWith₀ f (g + single e b) by
+    suffices ∃ b < o, List.foldr _ 0 l < veblenWith₀ f (g + single e b) by
       obtain ⟨b, hb, hb'⟩ := this
-      exact hb'.trans (IH b hb)
+      exact hb'.le.trans (IH b hb)
     induction l with
-    | nil => exact ⟨0, ho.bot_lt, by simp⟩
+    | nil => exact ⟨0, ho.pos, by simpa using veblenWith₀_pos hf hp g⟩
     | cons i l IH =>
-      obtain ⟨j, hj, hj'⟩ := IH
+      obtain ⟨b, hb, hb'⟩ := IH
       rw [List.foldr_cons]
-      refine ⟨_, ho.add_one_lt (max_lt i.1.2 hj), ?_⟩
+      refine ⟨_, ho.add_one_lt (max_lt i.1.prop hb), ?_⟩
+      conv_rhs => rw [veblenWith₀_add_single f he (by simp) he']
+      rw [← derivFamily_fp (i := (⟨i.1, sorry⟩, i.2)) sorry]
+      apply (isNormal_veblenWith₀ hf hp _ _ sorry).strictMono
+      rw [← veblenWith₀_add_single f he (by simp) he']
+      apply hb'.trans
+      apply (isNormal_veblenWith₀ hf hp _ _ sorry).strictMono
+      simp
+termination_by wellFounded_lt.wrap <| toColex (g.mapRange WithTop.some rfl + single e ⊤)
 
-      sorry
-termination_by toColex (g.mapRange ((↑) : Ordinal → WithTop Ordinal) rfl + single e ⊤)
+end
 
 theorem veblenWith₀_veblenWith₀_of_lt
     (hf : IsNormal f) (hp : 0 < f 0)
@@ -215,12 +223,10 @@ theorem veblenWith₀_veblenWith₀_of_lt
       = veblenWith₀ f (g + single e b + single 0 c) := by
   rw [veblenWith₀_add_single_add_single f he.ne_bot ha.ne_bot he']
   apply derivFamily_fp (ι := Iio b × Iio e) (i := (⟨a, ha⟩, ⟨e', he⟩))
-    (f := fun x o ↦ veblenWith₀ f (g + single e x.1.1 + single x.2.1 o))
+    (f := fun x o ↦ veblenWith₀ f (g + single e x.1.val + single x.2.val o))
     (isNormal_veblenWith₀ hf hp ..) c
   simp only [mem_support_iff] at he' ⊢
   grind
-
-end
 
 theorem veblenWith₀_veblenWith₀_of_lt'
     (hf : IsNormal f) (hp : 0 < f 0)
@@ -238,5 +244,4 @@ theorem veblenWith₀_veblenWith₀_of_isLeast
   sorry
 
 end VeblenWith
-
 end Ordinal
