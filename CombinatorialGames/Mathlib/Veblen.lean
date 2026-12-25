@@ -44,28 +44,26 @@ other normal function, matching `Ordinal.veblenWith`.
 
 universe u
 
-attribute [aesop simp] Function.update_apply
-  Finsupp.single_apply Finsupp.erase_apply mem_lowerBounds IsLeast
-attribute [grind =] Pi.add_apply
+attribute [aesop simp] Function.update_apply Finsupp.single_apply Finsupp.erase_apply
+attribute [local simp] mem_lowerBounds IsLeast
+attribute [grind =] Pi.add_apply Finsupp.mem_support_iff
 
 namespace Finsupp
 variable {α β : Type*} [AddZeroClass β]
 
-open Classical in
-@[aesop simp, grind =]
-theorem update_apply' (f : α →₀ β) (a b i) : (f.update a b) i = if i = a then b else f i := by
-  classical exact update_apply ..
-
-theorem update_add_of_notMem_left {f g : α →₀ β} {x : α} (h : x ∉ support f) (y : β) :
-    update (f + g) x y = f + update g x y := by
+theorem update_add_of_notMem_left {f g : α →₀ β} {x : α} (h : x ∉ support f) (y : β)
+    : update (f + g) x y = f + update g x y := by
+  classical
   aesop
 
-theorem update_add_of_notMem_right {f g : α →₀ β} {x : α} (h : x ∉ support g) (y : β) :
-    update (f + g) x y = update f x y + g := by
+theorem update_add_of_notMem_right {f g : α →₀ β} {x : α} (h : x ∉ support g) (y : β)
+    : update (f + g) x y = update f x y + g := by
+  classical
   aesop
 
 @[simp]
 theorem update_single (x : α) (y z : β) : update (single x y) x z = single x z := by
+  classical
   aesop
 
 end Finsupp
@@ -78,15 +76,16 @@ section VeblenWith
 variable (f : Ordinal.{u} → Ordinal.{u})
 
 /-- The multivariate Veblen function, using `f` as a starting point. -/
-noncomputable def veblenWith₀ (f : Ordinal.{u} → Ordinal.{u}) (g : Ordinal.{u} →₀ Ordinal.{u}) :
-    Ordinal.{u} :=
+noncomputable def veblenWith₀ (f : Ordinal.{u} → Ordinal.{u}) (g : Ordinal.{u} →₀ Ordinal.{u})
+    : Ordinal.{u} :=
   let g' := g.erase 0
   if hg : g'.support.Nonempty then
     let e := g'.support.min' hg
     derivFamily
-      (fun (x : Set.Iio (g e) × Set.Iio e) o ↦ veblenWith₀ f (g'.update e x.1 + single x.2.val o))
+      (fun (x : Iio (g e) × Iio e) o ↦ veblenWith₀ f (g'.update e x.1 + single x.2.val o))
       (g 0)
-  else f (g 0)
+  else
+    f (g 0)
 termination_by wellFounded_lt.wrap (toColex g)
 decreasing_by
   use e
@@ -94,32 +93,36 @@ decreasing_by
   aesop
 
 @[simp]
-theorem veblenWith₀_single (x : Ordinal) : veblenWith₀ f (single 0 x) = f x := by
-  simp [veblenWith₀]
+theorem veblenWith₀_single (x : Ordinal) : veblenWith₀ f (single 0 x) = f x := by simp [veblenWith₀]
 
 @[simp]
-theorem veblenWith₀_zero : veblenWith₀ f 0 = f 0 := by
-  simpa using veblenWith₀_single f 0
+theorem veblenWith₀_zero : veblenWith₀ f 0 = f 0 := by simpa using veblenWith₀_single f 0
 
-theorem veblenWith₀_of_isLeast (f : Ordinal → Ordinal) {g : Ordinal →₀ Ordinal}
-    (e : Ordinal) (he : IsLeast (g.support \ {0}) e) :
-    veblenWith₀ f g = derivFamily
-      (fun (x : Set.Iio (g e) × Set.Iio e) o ↦
-        veblenWith₀ f ((g.erase 0).update e x.1 + single x.2.val o))
-      (g 0) := by
+theorem veblenWith₀_of_isLeast
+    (f : Ordinal → Ordinal)
+    {g : Ordinal →₀ Ordinal} (e : Ordinal) (he : IsLeast (g.support \ {0}) e)
+    : veblenWith₀ f g
+      = derivFamily
+        (fun (x : Iio (g e) × Iio e) o ↦
+          veblenWith₀ f ((g.erase 0).update e x.1 + single x.2.val o))
+        (g 0) := by
   have he' : (g.erase 0).support.Nonempty := ⟨e, by simpa [and_comm] using he.1⟩
   obtain rfl : (g.erase 0).support.min' he' = e := by
     rw [Finset.min'_eq_iff]
     aesop
   rw [veblenWith₀, dite_eq_left he']
 
-theorem veblenWith₀_add_single_add_single (f : Ordinal → Ordinal) {g : Ordinal →₀ Ordinal}
-    {e a b : Ordinal} (he : e ≠ 0) (ha : a ≠ 0) (hg : ∀ i ∈ g.support, e < i) :
-    veblenWith₀ f (g + single e a + single 0 b) = derivFamily (fun (x : Set.Iio a × Set.Iio e) o ↦
-      veblenWith₀ f (g + single e x.1.val + single x.2.val o)) b := by
+theorem veblenWith₀_add_single_add_single
+    (f : Ordinal → Ordinal)
+    {g : Ordinal →₀ Ordinal} {e a b : Ordinal}
+    (he : e ≠ 0) (ha : a ≠ 0) (hg : ∀ i ∈ g.support, e < i)
+    : veblenWith₀ f (g + single e a + single 0 b)
+      = derivFamily
+        (fun (x : Iio a × Iio e) o ↦ veblenWith₀ f (g + single e x.1.val + single x.2.val o))
+        b := by
   have : g 0 = 0 := by
     contrapose! hg
-    exact ⟨0, by simpa, bot_le⟩
+    exact ⟨0, by simpa, zero_le⟩
   have : g e = 0 := by
     contrapose! hg
     exact ⟨e, by simpa, le_rfl⟩
@@ -127,40 +130,36 @@ theorem veblenWith₀_add_single_add_single (f : Ordinal → Ordinal) {g : Ordin
   have : (g + single e a + single 0 b :) e = a := by simp_all
   rw [veblenWith₀_of_isLeast f e]
   · congr!
-    rw [erase_eq_update_zero, update_add_of_notMem_left, update_single, single_zero, add_zero,
-      update_add_of_notMem_left, update_single]
-    · congr!
-    · grind
-    · simp_all
-  · refine ⟨?_, fun x hx ↦ ?_⟩
-    · simp_all
-    · contrapose! hg
-      refine ⟨x, ?_, hg.le⟩
-      rw [mem_sdiff] at hx
-      grind
+    grind
+  · simp_all
+    grind
 
-theorem veblenWith₀_add_single (f : Ordinal.{u} → Ordinal.{u}) {g : Ordinal.{u} →₀ Ordinal.{u}}
-    {e a : Ordinal} (he : e ≠ 0) (ha : a ≠ 0) (hg : ∀ i ∈ g.support, e < i) :
-    veblenWith₀ f (g + single e a) = derivFamily (fun (x : Set.Iio a × Set.Iio e) o ↦
-      veblenWith₀ f (g + single e x.1.1 + single x.2.1 o)) 0 := by
+theorem veblenWith₀_add_single
+    (f : Ordinal.{u} → Ordinal.{u})
+    {g : Ordinal.{u} →₀ Ordinal.{u}} {e a : Ordinal}
+    (he : e ≠ 0) (ha : a ≠ 0) (hg : ∀ i ∈ g.support, e < i)
+    : veblenWith₀ f (g + single e a)
+      = derivFamily
+        (fun (x : Iio a × Iio e) o ↦ veblenWith₀ f (g + single e x.1.val + single x.2.val o))
+        0 := by
   simpa using veblenWith₀_add_single_add_single (b := 0) f he ha hg
 
 variable {f}
 
-private theorem isNormal_veblenWith₀_zero' (hf : IsNormal f) (g : Ordinal →₀ Ordinal)
-    (he' : ∀ i ∈ g.support, 0 < i) :
-    IsNormal fun o : Ordinal ↦ veblenWith₀ f (g + single 0 o) := by
+private theorem isNormal_veblenWith₀_zero'
+    (hf : IsNormal f) (g : Ordinal →₀ Ordinal) (he' : ∀ i ∈ g.support, 0 < i)
+    : IsNormal fun o : Ordinal ↦ veblenWith₀ f (g + single 0 o) := by
   cases g using Finsupp.induction_on_min₂ with
-  | h0 => simpa
-  | ha e a g he ha =>
+  | zero => simpa
+  | add_single e a g he ha =>
     have he₀ : e ≠ 0 := by
       specialize he' e
       aesop
     simp_rw [veblenWith₀_add_single_add_single f he₀ ha he]
     exact isNormal_derivFamily ..
 
-theorem isNormal_veblenWith₀_zero (hf : IsNormal f) (g : Ordinal →₀ Ordinal) :
-    IsNormal fun o : Ordinal ↦ veblenWith₀ f (g + single 0 o) := by
+theorem isNormal_veblenWith₀_zero (hf : IsNormal f) (g : Ordinal →₀ Ordinal)
+    : IsNormal fun o : Ordinal ↦ veblenWith₀ f (g + single 0 o) := by
   conv_rhs => rw [← erase_add_single 0 g]
   simp_rw [add_assoc, ← single_add]
   have H : ∀ i ∈ (erase 0 g).support, 0 < i := by simp +contextual [pos_iff_ne_zero]
@@ -168,13 +167,14 @@ theorem isNormal_veblenWith₀_zero (hf : IsNormal f) (g : Ordinal →₀ Ordina
 
 mutual
 
-theorem veblenWith₀_pos (hf : IsNormal f) (hp : 0 < f 0) (g : Ordinal →₀ Ordinal) :
-    0 < veblenWith₀ f g := by
+theorem veblenWith₀_pos (hf : IsNormal f) (hp : 0 < f 0) (g : Ordinal →₀ Ordinal)
+    : 0 < veblenWith₀ f g := by
   sorry
 
-theorem isNormal_veblenWith₀ (hf : IsNormal f) (hp : 0 < f 0) (g : Ordinal →₀ Ordinal) (e : Ordinal)
-    (he' : ∀ i ∈ g.support, e < i) :
-    IsNormal (fun o : Ordinal ↦ veblenWith₀ f (g + single e o)) := by
+theorem isNormal_veblenWith₀
+    (hf : IsNormal f) (hp : 0 < f 0)
+    (g : Ordinal →₀ Ordinal) (e : Ordinal) (he' : ∀ i ∈ g.support, e < i)
+    : IsNormal (fun o : Ordinal ↦ veblenWith₀ f (g + single e o)) := by
   obtain rfl | he := eq_or_ne e 0
   · exact isNormal_veblenWith₀_zero' hf g he'
   rw [isNormal_iff]
@@ -204,36 +204,37 @@ theorem isNormal_veblenWith₀ (hf : IsNormal f) (hp : 0 < f 0) (g : Ordinal →
       rw [List.foldr_cons]
       refine ⟨_, ho.add_one_lt (max_lt i.1.2 hj), ?_⟩
 
-
-
       sorry
 termination_by toColex (g.mapRange ((↑) : Ordinal → WithTop Ordinal) rfl + single e ⊤)
 
-
-theorem veblenWith₀_veblenWith₀_of_lt (hf : IsNormal f) (hp : 0 < f 0) (g : Ordinal →₀ Ordinal)
-    {e e' a b c : Ordinal} (he : e' < e) (ha : a < b) (he' : ∀ i ∈ g.support, e < i) :
-    veblenWith₀ f (g + single e a + single e' (veblenWith₀ f (g + single e b + single 0 c))) =
-      veblenWith₀ f (g + single e b + single 0 c) := by
+theorem veblenWith₀_veblenWith₀_of_lt
+    (hf : IsNormal f) (hp : 0 < f 0)
+    (g : Ordinal →₀ Ordinal)
+    {e e' a b c : Ordinal} (he : e' < e) (ha : a < b) (he' : ∀ i ∈ g.support, e < i)
+    : veblenWith₀ f (g + single e a + single e' (veblenWith₀ f (g + single e b + single 0 c)))
+      = veblenWith₀ f (g + single e b + single 0 c) := by
   rw [veblenWith₀_add_single_add_single f he.ne_bot ha.ne_bot he']
   apply derivFamily_fp (ι := Iio b × Iio e) (i := (⟨a, ha⟩, ⟨e', he⟩))
     (f := fun x o ↦ veblenWith₀ f (g + single e x.1.1 + single x.2.1 o))
     (isNormal_veblenWith₀ hf hp ..) c
-  simp only [mem_support_iff, coe_add] at he' ⊢
+  simp only [mem_support_iff] at he' ⊢
   grind
 
 end
 
-
-theorem veblenWith₀_veblenWith₀_of_lt' (hf : IsNormal f) (hp : 0 < f 0) (g : Ordinal →₀ Ordinal)
-    {e e' a b : Ordinal} (he : e' < e) (ha : a < b) (he' : ∀ i ∈ g.support, e < i) :
-    veblenWith₀ f (g + single e a + single e' (veblenWith₀ f (g + single e b))) =
-      veblenWith₀ f (g + single e b) := by
+theorem veblenWith₀_veblenWith₀_of_lt'
+    (hf : IsNormal f) (hp : 0 < f 0)
+    (g : Ordinal →₀ Ordinal)
+    {e e' a b : Ordinal} (he : e' < e) (ha : a < b) (he' : ∀ i ∈ g.support, e < i)
+    : veblenWith₀ f (g + single e a + single e' (veblenWith₀ f (g + single e b)))
+      = veblenWith₀ f (g + single e b) := by
   simpa using veblenWith₀_veblenWith₀_of_lt (c := 0) hf hp g he ha he'
 
-theorem veblenWith₀_veblenWith₀_of_isLeast (hf : IsNormal f) (hp : 0 < f 0)
+theorem veblenWith₀_veblenWith₀_of_isLeast
+    (hf : IsNormal f) (hp : 0 < f 0)
     (g : Ordinal →₀ Ordinal) (e e' a : Ordinal)
-    (he : IsLeast g.support e) (he' : e' < e) (ha : a < g e) :
-    veblenWith₀ f (g.update e a + single e' (veblenWith₀ f g)) = veblenWith₀ f g := by
+    (he : IsLeast g.support e) (he' : e' < e) (ha : a < g e)
+    : veblenWith₀ f (g.update e a + single e' (veblenWith₀ f g)) = veblenWith₀ f g := by
   sorry
 
 end VeblenWith
