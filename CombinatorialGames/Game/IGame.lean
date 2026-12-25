@@ -8,6 +8,7 @@ module
 
 public import CombinatorialGames.Game.Player
 public import Mathlib.Algebra.Group.Pointwise.Set.Small
+public import Mathlib.Algebra.Order.Monoid.Defs
 public import Mathlib.Data.Rat.Init
 public import Mathlib.Order.Comparable
 
@@ -905,40 +906,30 @@ theorem sub_self_equiv (x : IGame) : x - x ≈ 0 := by
 theorem neg_add_equiv (x : IGame) : -x + x ≈ 0 := by
   simpa [add_comm, sub_eq_add_neg] using sub_self_equiv x
 
-private theorem add_le_add_left' {x y : IGame} (h : x ≤ y) (z : IGame) : z + x ≤ z + y := by
-  induction x using wellFounded_subposition.induction generalizing y z with
-  | _ x ihx
-  induction y using wellFounded_subposition.induction generalizing z with
-  | _ y ihy
-  induction z using IGame.moveRecOn with
-  | ind z ihz
-  rw [le_iff_forall_lf, moves_add, moves_add]
-  refine ⟨?_, ?_⟩ <;> rintro a (⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩)
-  · exact lf_of_le_left (ihz left a ha) (add_right_mem_moves_add ha y)
-  · obtain (⟨b, hb, hb'⟩ | ⟨b, hb, hb'⟩) := lf_iff_exists_le.1 (left_lf_of_le h ha)
-    · exact lf_of_le_left (ihx a (.of_mem_moves ha) hb' z) (add_left_mem_moves_add hb z)
-    · exact lf_of_right_le (ihx b (.trans (.of_mem_moves hb) (.of_mem_moves ha)) hb' z)
-        (add_left_mem_moves_add hb z)
-  · exact lf_of_right_le (ihz right a ha) (add_right_mem_moves_add ha x)
-  · obtain (⟨b, hb, hb'⟩ | ⟨b, hb, hb'⟩) := lf_iff_exists_le.1 (lf_right_of_le h ha)
-    · exact lf_of_le_left (ihy b (.trans (.of_mem_moves hb) (.of_mem_moves ha)) hb' z)
-        (add_left_mem_moves_add hb z)
-    · exact lf_of_right_le (ihx b (.of_mem_moves hb) hb' z) (add_left_mem_moves_add hb z)
-
-private theorem add_le_add_right' {x y : IGame} (h : x ≤ y) (z : IGame) : x + z ≤ y + z := by
-  simpa [add_comm] using add_le_add_left' h z
-
-instance : AddLeftMono IGame := ⟨fun x _ _ h ↦ add_le_add_left' h x⟩
-instance : AddRightMono IGame := ⟨fun x _ _ h ↦ add_le_add_right' h x⟩
+instance : IsOrderedAddMonoid IGame where
+  add_le_add_left x y h z := by
+    induction x using wellFounded_subposition.induction generalizing y z with
+    | _ x ihx
+    induction y using wellFounded_subposition.induction generalizing z with
+    | _ y ihy
+    induction z using IGame.moveRecOn with
+    | ind z ihz
+    rw [le_iff_forall_lf, moves_add, moves_add]
+    constructor <;> rintro a (⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩)
+    · obtain (⟨b, hb, hb'⟩ | ⟨b, hb, hb'⟩) := lf_iff_exists_le.1 (left_lf_of_le h ha)
+      · exact lf_of_le_left (ihx a (.of_mem_moves ha) b hb' z) (add_right_mem_moves_add hb z)
+      · exact lf_of_right_le (ihx b (.trans (.of_mem_moves hb) (.of_mem_moves ha)) y hb' z)
+          (add_right_mem_moves_add hb z)
+    · exact lf_of_le_left (ihz left a ha) (add_left_mem_moves_add ha y)
+    · obtain (⟨b, hb, hb'⟩ | ⟨b, hb, hb'⟩) := lf_iff_exists_le.1 (lf_right_of_le h ha)
+      · exact lf_of_le_left (ihy b (.trans (.of_mem_moves hb) (.of_mem_moves ha)) hb' z)
+          (add_right_mem_moves_add hb z)
+      · exact lf_of_right_le (ihx b (.of_mem_moves hb) a hb' z) (add_right_mem_moves_add hb z)
+    · exact lf_of_right_le (ihz right a ha) (add_left_mem_moves_add ha x)
 
 instance : AddLeftReflectLE IGame where
   le_of_add_le_add_left {x y} z h := by
-    rw [← zero_add y, ← zero_add z]
-    apply (add_le_add_left (neg_add_equiv x).ge y).trans
-    rw [add_assoc]
-    apply (add_le_add_right h (-x)).trans
-    rw [← add_assoc]
-    exact add_le_add_left (neg_add_equiv x).le z
+    grw [← zero_add y, ← zero_add z, ← neg_add_equiv x, add_assoc, h, add_assoc]
 
 instance : AddRightReflectLE IGame := addRightReflectLE_of_addLeftReflectLE _
 
