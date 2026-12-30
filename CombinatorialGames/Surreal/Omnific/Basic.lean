@@ -59,7 +59,8 @@ theorem round_mk_of_pos {x r : IGame} (hr : 0 < r) [x.Numeric] [r.Numeric]
 
 theorem round_mem_Ioo {x r : Surreal} (hr : 0 < r) : round x r ∈ Ioo (x - r) (x + r) := by
   rw [round_of_pos hr]
-  exact ⟨lt_ofSets_of_mem_left (mem_singleton _), ofSets_lt_of_mem_right (mem_singleton _)⟩
+  exact
+    ⟨lt_ofSets_of_mem_left (mem_singleton_self _), ofSets_lt_of_mem_right (mem_singleton_self _)⟩
 
 theorem sub_lt_round {x r : Surreal} (hr : 0 < r) : x - r < round x r := (round_mem_Ioo hr).1
 theorem round_lt_add {x r : Surreal} (hr : 0 < r) : round x r < x + r := (round_mem_Ioo hr).2

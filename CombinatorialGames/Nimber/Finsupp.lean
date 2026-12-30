@@ -23,28 +23,28 @@ universe u
 
 /-! ## For Mathlib -/
 
-namespace Ordinal.CNF
+namespace Ordinal
 
-theorem coeff_lt {b : Ordinal} (hb : 1 < b) (o e : Ordinal) : coeff b o e < b := by
-  by_cases he : e ∈ (CNF b o).map Prod.fst
+theorem cantorCoeff_lt {b : Ordinal} (hb : 1 < b) (o e : Ordinal) : cantorCoeff b o e < b := by
+  by_cases he : e ∈ (cantorNF b o).map Prod.fst
   · rw [List.mem_map, Prod.exists] at he
     obtain ⟨c, _, hc, rfl⟩ := he
-    rw [coeff_of_mem_CNF hc]
-    exact snd_lt hb hc
-  · rw [coeff_of_notMem_CNF he]
+    rw [cantorCoeff_of_mem hc]
+    exact snd_lt_of_mem_cantorNF hb hc
+  · rw [cantorCoeff_of_notMem he]
     exact hb.pos
 
-theorem support_coeff_subset {b o x : Ordinal} (hx : x < b ^ o)
-    : ((coeff b x).support : Set _) ⊆ Set.Iio o := by
+theorem support_cantorCoeff_subset {b o x : Ordinal} (hx : x < b ^ o)
+    : ((cantorCoeff b x).support : Set _) ⊆ Set.Iio o := by
   obtain rfl | hb := eq_zero_or_pos b
   · have := hx.trans_le (zero_opow_le _)
     simp_all
   intro e
   rw [SetLike.mem_coe, Finsupp.mem_support_iff, Set.mem_Iio]
   contrapose!
-  exact fun he ↦ coeff_eq_zero_of_lt (hx.trans_le (opow_le_opow_right hb he))
+  exact fun he ↦ cantorCoeff_eq_zero_of_lt (hx.trans_le (opow_le_opow_right hb he))
 
-end Ordinal.CNF
+end Ordinal
 
 namespace Finsupp
 variable {M N α : Type*} [AddZeroClass M] [AddZeroClass N]
@@ -69,17 +69,17 @@ open Finsupp Ordinal Set
 
 /--
 For {given}`e : Ordinal`, {lean}`toFinsupp b hb x e` returns the coefficient of {lean}`b.val ^ e` in
-{name}`x`. This is a specialization of {name}`Ordinal.CNF.coeff`.
+{name}`x`. This is a specialization of {name}`Ordinal.cantorCoeff`.
 -/
 @[pp_nodot]
 def toFinsupp (x : Nimber) : Ordinal →₀ hb.toSubfield :=
-  (CNF.coeff b.val x.val).mapRange
+  (cantorCoeff b.val x.val).mapRange
     (fun z ↦ if h : z < b.val then ⟨z, h⟩ else 0)
     (dite_eq_left hb.pos)
 
 @[simp]
 private theorem toFinsupp_apply (x : Nimber) (e : Ordinal)
-    : toFinsupp b hb x e = ⟨∗(CNF.coeff b.val x.val e), CNF.coeff_lt hb.one_lt _ e⟩ :=
+    : toFinsupp b hb x e = ⟨∗(cantorCoeff b.val x.val e), cantorCoeff_lt hb.one_lt _ e⟩ :=
   dite_eq_left ..
 
 @[simp]
@@ -87,15 +87,15 @@ theorem toFinsupp_zero : toFinsupp b hb 0 = 0 := by ext; simp
 
 theorem support_toFinsupp_subset {o : Ordinal} {x : Nimber} (hx : x < ∗(b.val ^ o))
     : SetLike.coe (toFinsupp b hb x).support ⊆ Iio o :=
-  (SetLike.coe_subset_coe.2 (support_mapRange ..)).trans (CNF.support_coeff_subset hx)
+  (SetLike.coe_subset_coe.2 (support_mapRange ..)).trans (support_cantorCoeff_subset hx)
 
 /--
 Add a linear combination of ordinal powers of {name}`b` to create a nimber. This is a specialization
-of {name}`Ordinal.CNF.eval`.
+of {name}`Ordinal.cantorEval`.
 -/
 @[pp_nodot]
 def ofFinsupp (x : Ordinal →₀ hb.toSubfield) : Nimber :=
-  ∗(CNF.eval b.val (x.mapRange (fun e ↦ e.val.val) (id <| by simp)))
+  ∗(cantorEval b.val (x.mapRange (fun e ↦ e.val.val) (id <| by simp)))
 
 @[simp]
 theorem ofFinsupp_zero : ofFinsupp b hb 0 = 0 := by simp [ofFinsupp]
@@ -103,7 +103,7 @@ theorem ofFinsupp_zero : ofFinsupp b hb 0 = 0 := by simp [ofFinsupp]
 theorem ofFinsupp_lt
     {o : Ordinal} {x : Ordinal →₀ hb.toSubfield} (hf : SetLike.coe x.support ⊆ Iio o)
     : ofFinsupp b hb x < ∗(b.val ^ o) := by
-  apply CNF.eval_lt
+  apply cantorEval_lt
   · simp
   · aesop
 
@@ -111,12 +111,12 @@ theorem ofFinsupp_lt
 theorem toFinsupp_ofFinsupp (x) : toFinsupp b hb (ofFinsupp b hb x) = x := by
   ext e
   simp only [ofFinsupp, toFinsupp_apply, val_of]
-  rw [CNF.coeff_eval] <;> simp
+  rw [cantorCoeff_cantorEval] <;> simp
 
 @[simp]
 theorem ofFinsupp_toFinsupp (x) : ofFinsupp b hb (toFinsupp b hb x) = x := by
   rw [ofFinsupp, of_eq_iff]
-  convert CNF.eval_coeff ..
+  convert cantorEval_cantorCoeff ..
   ext
   simp
 
@@ -141,15 +141,15 @@ theorem ofFinsupp_def (x)
   | zero => simp
   | single_add o x f hf hx IH =>
     rw [ofFinsupp, mapRange_single_add_of_notMem_support (by contrapose! hf; use o),
-      CNF.eval_single_add', (hb.opow o).mul_add_eq_of_lt', hb.opow_mul_eq_of_lt]
+      cantorEval_single_add, (hb.opow o).mul_add_eq_of_lt', hb.opow_mul_eq_of_lt]
     · dsimp [linearCombination, lsum, Subfield.smul_def] at IH ⊢
       rw [sum_add_index' (by simp) (by simp [add_mul]), ← IH, sum_single_index (by simp), mul_comm]
       rfl
     · simp
-    · apply CNF.eval_lt
+    · apply cantorEval_lt
       · simp
       · simpa using hf
-    · simpa using hf
+    · aesop (add safe apply [le_of_lt])
 
 @[simp]
 theorem ofFinsupp_single (x y) : ofFinsupp b hb (single x y) = y * ∗(b.val ^ x) := by

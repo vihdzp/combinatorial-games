@@ -371,11 +371,11 @@ theorem numeric_iff_birthday {x : Cut} : x.Numeric ↔ ¬ Order.IsSuccPrelimit x
           · obtain hwb | hwb := hwb.eq_or_lt
             · exact ⟨
                 _,
-                (ofSets_lt_of_mem_right (mem_singleton v.val)).le,
+                (ofSets_lt_of_mem_right (mem_singleton_self v.val)).le,
                 birthday_ofSets_singleton_lt_of_birthday_eq hwb hvb hwv,
                 w,
                 hws,
-                (lt_ofSets_of_mem_left (mem_singleton w)).le
+                (lt_ofSets_of_mem_left (mem_singleton_self w)).le
               ⟩
             · exact ⟨w, hwv.le, hwb, w, hws, le_rfl⟩
           · exact ⟨v, le_rfl, hvb, v, v.prop, le_rfl⟩
@@ -410,11 +410,11 @@ theorem numeric_iff_birthday {x : Cut} : x.Numeric ↔ ¬ Order.IsSuccPrelimit x
           · obtain hwb | hwb := hwb.eq_or_lt
             · exact ⟨
                 _,
-                (lt_ofSets_of_mem_left (mem_singleton v.val)).le,
+                (lt_ofSets_of_mem_left (mem_singleton_self v.val)).le,
                 birthday_ofSets_singleton_lt_of_birthday_eq hvb hwb hvw,
                 w,
                 hws,
-                (ofSets_lt_of_mem_right (mem_singleton w)).le
+                (ofSets_lt_of_mem_right (mem_singleton_self w)).le
               ⟩
             · exact ⟨w, hvw.le, hwb, w, hws, le_rfl⟩
           · exact ⟨v, le_rfl, hvb, v, v.prop, le_rfl⟩

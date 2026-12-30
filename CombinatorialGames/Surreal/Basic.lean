@@ -443,8 +443,8 @@ theorem one_def : (1 : Surreal) = !{{0} | ∅} := by apply (mk_ofSets ..).trans;
 instance : DenselyOrdered Surreal where
   dense a b hab := ⟨
     !{{a} | {b}},
-    lt_ofSets_of_mem_left (Set.mem_singleton a),
-    ofSets_lt_of_mem_right (Set.mem_singleton b)
+    lt_ofSets_of_mem_left (Set.mem_singleton_self a),
+    ofSets_lt_of_mem_right (Set.mem_singleton_self b)
   ⟩
 
 protected theorem _root_.IGame.Numeric.exists_between

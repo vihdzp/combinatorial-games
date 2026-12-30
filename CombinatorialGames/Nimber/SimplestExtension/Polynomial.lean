@@ -792,7 +792,8 @@ theorem eq_oeval_of_lt_pow {x y : Nimber} {n : ℕ} (hx₀ : x ≠ 0) (h : y < o
 theorem eq_oeval_of_lt_opow_omega0 {x y : Nimber} (h : y < of (x.val ^ ω))
     : ∃ p : Nimber[X], (∀ k, p.coeff k < x) ∧ oeval x p = y := by
   have hx₀ : x ≠ 0 := by rintro rfl; simp at h
-  obtain ⟨c, hc, h : y < of (val x ^ c)⟩ := (lt_opow_of_isSuccLimit hx₀ isSuccLimit_omega0).1 h
+  obtain ⟨c, hc, h : y < of (val x ^ c)⟩ :=
+    (lt_opow_of_isSuccLimit (.inr hx₀) isSuccLimit_omega0).1 h
   obtain ⟨n, rfl⟩ := lt_omega0.1 hc
   rw [opow_natCast] at h
   obtain ⟨p, -, hp, rfl⟩ := eq_oeval_of_lt_pow hx₀ h

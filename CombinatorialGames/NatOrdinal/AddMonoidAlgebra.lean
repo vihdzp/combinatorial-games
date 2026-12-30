@@ -44,18 +44,15 @@ theorem natCast_toNat {o : Ordinal} (h : o < ω) : toNat o = o := by
 @[simp]
 theorem toNat_zero : toNat 0 = 0 := toNat_natCast 0
 
-namespace CNF
-
-theorem coeff_lt {b : Ordinal} (hb : 1 < b) (o e : Ordinal) : coeff b o e < b := by
-  by_cases he : e ∈ (CNF b o).map Prod.fst
+theorem cantorCoeff_lt {b : Ordinal} (hb : 1 < b) (o e : Ordinal) : cantorCoeff b o e < b := by
+  by_cases he : e ∈ (cantorNF b o).map Prod.fst
   · rw [List.mem_map, Prod.exists] at he
     obtain ⟨c, _, hc, rfl⟩ := he
-    rw [coeff_of_mem_CNF hc]
-    exact snd_lt hb hc
-  · rw [coeff_of_notMem_CNF he]
+    rw [cantorCoeff_of_mem hc]
+    exact snd_lt_of_mem_cantorNF hb hc
+  · rw [cantorCoeff_of_notMem he]
     exact hb.pos
 
-end CNF
 end Ordinal
 
 namespace Finsupp
@@ -84,14 +81,14 @@ open AddMonoidAlgebra Ordinal
 
 /--
 `(toAddMonoidAlgebra x).coeff e` returns the coefficient of `ω^ e` in `x`. This is a
-specialization of `Ordinal.CNF.coeff`.
+specialization of `Ordinal.cantorCoeff`.
 -/
 def toAddMonoidAlgebra (x : NatOrdinal) : ℕ[NatOrdinal] :=
-  .ofCoeff <| ((CNF.coeff ω x.val).mapRange toNat toNat_zero).equivMapDomain of
+  .ofCoeff <| ((cantorCoeff ω x.val).mapRange toNat toNat_zero).equivMapDomain of
 
 @[simp]
 private theorem coeff_toAddMonoidAlgebra (x e : NatOrdinal)
-    : (toAddMonoidAlgebra x).coeff e = (CNF.coeff ω x.val e.val).toNat :=
+    : (toAddMonoidAlgebra x).coeff e = (cantorCoeff ω x.val e.val).toNat :=
   rfl
 
 @[simp]
@@ -99,11 +96,11 @@ theorem toAddMonoidAlgebra_zero : toAddMonoidAlgebra 0 = 0 := by ext; simp
 
 /--
 Add a linear combination of powers of `ω` to create an ordinal. This is a specialization of
-`Ordinal.CNF.eval`.
+`Ordinal.cantorEval`.
 -/
 @[pp_nodot]
 def ofAddMonoidAlgebra (x : ℕ[NatOrdinal]) : NatOrdinal :=
-  of (CNF.eval ω ((x.coeff.mapRange (↑) Nat.cast_zero).equivMapDomain val))
+  of (cantorEval ω ((x.coeff.mapRange (↑) Nat.cast_zero).equivMapDomain val))
 
 @[simp]
 theorem ofAddMonoidAlgebra_zero : ofAddMonoidAlgebra 0 = 0 := by simp [ofAddMonoidAlgebra]
@@ -113,15 +110,15 @@ theorem toAddMonoidAlgebra_ofAddMonoidAlgebra (x)
     : toAddMonoidAlgebra (ofAddMonoidAlgebra x) = x := by
   ext e
   simp only [ofAddMonoidAlgebra, coeff_toAddMonoidAlgebra, val_of]
-  rw [CNF.coeff_eval] <;> simp
+  rw [cantorCoeff_cantorEval] <;> simp
 
 @[simp]
 theorem ofAddMonoidAlgebra_toAddMonoidAlgebra (x)
     : ofAddMonoidAlgebra (toAddMonoidAlgebra x) = x := by
   rw [ofAddMonoidAlgebra, of_eq_iff]
-  convert CNF.eval_coeff ..
+  convert cantorEval_cantorCoeff ..
   ext
-  simp [natCast_toNat (CNF.coeff_lt one_lt_omega0 _ _)]
+  simp [natCast_toNat (cantorCoeff_lt one_lt_omega0 _ _)]
 
 theorem toAddMonoidAlgebra_injective : Function.Injective toAddMonoidAlgebra :=
   Function.LeftInverse.injective (ofAddMonoidAlgebra_toAddMonoidAlgebra)
@@ -153,14 +150,14 @@ theorem ofAddMonoidAlgebra_def (x) : ofAddMonoidAlgebra x = x.coeff.sum fun o y 
   | zero => simp
   | single_add o n f hf hn IH =>
     rw [ofAddMonoidAlgebra, mapRange_add (by simp), mapRange_single, equivMapDomain_add,
-      equivMapDomain_single, CNF.eval_single_add', ← val_of (CNF.eval ..),
+      equivMapDomain_single, cantorEval_single_add, ← val_of (cantorEval ..),
       of_omega0_opow_mul_natCast_add']
     · rw [coeff_ofCoeff, sum_add_index, ← IH, Finsupp.sum_single_index (by simp), mul_comm]
       simp [ofAddMonoidAlgebra]
-    · apply CNF.eval_lt
+    · apply cantorEval_lt
       · simp
       · simpa using! hf
-    · simpa using! hf
+    · aesop (add safe apply [le_of_lt])
 
 @[simp]
 theorem ofAddMonoidAlgebra_single (x y) : ofAddMonoidAlgebra (single x y) = y * ω^ x := by
