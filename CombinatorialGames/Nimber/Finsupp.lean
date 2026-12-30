@@ -68,8 +68,8 @@ variable (b : Nimber) (hb : IsField b)
 open Finsupp Ordinal Set
 
 /--
-For {given}`e : Ordinal`, {lean}`toFinsupp b hb x e` returns the cantorCoefficient of
-{lean}`b.val ^ e` in {name}`x`. This is a specialization of {name}`Ordinal.cantorCoeff`.
+For {given}`e : Ordinal`, {lean}`toFinsupp b hb x e` returns the coefficient of {lean}`b.val ^ e` in
+{name}`x`. This is a specialization of {name}`Ordinal.cantorCoeff`.
 -/
 @[pp_nodot]
 def toFinsupp (x : Nimber) : Ordinal →₀ hb.toSubfield :=
