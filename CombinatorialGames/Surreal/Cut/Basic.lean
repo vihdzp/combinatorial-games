@@ -778,14 +778,14 @@ theorem simplestBtwn_eq
   · apply (birthday_ofSets_singleton_lt_of_birthday_eq hz rfl h').not_ge
     conv_lhs => rw [← hz]
     refine birthday_simplestBtwn_le_of_fits ⟨?_, ?_⟩
-    · exact x.isUpperSet_right (lt_ofSets_of_mem_left (mem_singleton _)).le
+    · exact x.isUpperSet_right (lt_ofSets_of_mem_left (mem_singleton_self _)).le
         (fits_simplestBtwn h.lt).1
-    · exact y.isLowerSet_left (ofSets_lt_of_mem_right (mem_singleton _)).le h.2
+    · exact y.isLowerSet_left (ofSets_lt_of_mem_right (mem_singleton_self _)).le h.2
   · apply (birthday_ofSets_singleton_lt_of_birthday_eq rfl hz h').not_ge
     conv_lhs => rw [← hz]
     refine birthday_simplestBtwn_le_of_fits ⟨?_, ?_⟩
-    · exact x.isUpperSet_right (lt_ofSets_of_mem_left (mem_singleton _)).le h.1
-    · exact y.isLowerSet_left (ofSets_lt_of_mem_right (mem_singleton _)).le
+    · exact x.isUpperSet_right (lt_ofSets_of_mem_left (mem_singleton_self _)).le h.1
+    · exact y.isLowerSet_left (ofSets_lt_of_mem_right (mem_singleton_self _)).le
         (fits_simplestBtwn h.lt).2
 
 /--

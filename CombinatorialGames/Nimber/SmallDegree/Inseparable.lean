@@ -71,7 +71,7 @@ theorem leastNoRoots_fieldClosure_succ
           --   ht.fieldAdjoin_simple_self]
           apply RingEquiv.coe_subfieldCongr_apply
         simp
-      have hrf : ((X ^ 2 + C tt).map e.symm).IsRoot (e.symm rr) := by
+      have hrf : ((X ^ 2 + C tt).map e.symm.toRingHom).IsRoot (e.symm rr) := by
         apply IsRoot.map
         simpa [rr, Subtype.ext_iff] using hrr
       rw [Polynomial.map_add, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_C, IsRoot.def,
@@ -172,26 +172,16 @@ private theorem sqrt_image_fieldClosure_succ_pow_two_pow_succ_aux (n : Nat)
     ← Equiv.eq_preimage_iff_image_eq, RingEquiv.coe_toEquiv, ← RingEquiv.image_symm_eq_preimage,
     ← RingEquiv.coe_toRingHom, ← Subfield.coe_map, IntermediateField.adjoin_toSubfield,
     Subfield.algebraMap_ofSubfield, ← RingHom.coe_fieldRange, Subfield.fieldRange_subtype,
-    coe_toSubfield,
-    /-
-    this was impossible to find
-    todo: fix names
-    -/
-    RingHom.map_field_closure, Set.image_union, Set.image_singleton, RingEquiv.coe_toRingHom,
-    Nimber.sqrt_symm_apply]
+    coe_toSubfield, Subfield.map_closure, Set.image_union, Set.image_singleton,
+    RingEquiv.coe_toRingHom, Nimber.sqrt_symm_apply]
   cases n with
   | zero =>
     rw [pow_zero, pow_one, of_val] at hf0 ⊢
     rw [ht.fieldClosure_succ_pow_two, ← coe_toSubfield hf0, ← ht.fieldAdjoin_simple_self,
       IntermediateField.adjoin_toSubfield, SetLike.coe_set_eq, Subfield.algebraMap_ofSubfield,
       ← RingHom.coe_fieldRange, Subfield.fieldRange_subtype, ← RingEquiv.coe_toRingHom,
-      ← Subfield.coe_map,
-      /-
-      this was impossible to find
-      todo: fix names
-      -/
-      RingHom.map_field_closure, Set.image_union, Set.image_singleton, RingEquiv.coe_toRingHom,
-      Nimber.sqrt_symm_apply]
+      ← Subfield.coe_map, Subfield.map_closure, Set.image_union, Set.image_singleton,
+      RingEquiv.coe_toRingHom, Nimber.sqrt_symm_apply]
     apply le_antisymm
     · gcongr
       grw [← Set.subset_union_left]

@@ -644,7 +644,7 @@ theorem dud_add (x : LGame) : dud + x = dud := by rw [add_comm, add_dud]
 theorem moves_sum (p : Player) (m : Multiset LGame)
     : m.sum.moves p = ⋃ y ∈ m, (· + (m.erase y).sum) '' y.moves p := by
   induction m using Multiset.induction with
-  | empty => cases p <;> simp
+  | zero => cases p <;> simp
   | cons a m IH =>
     simp_rw [Multiset.mem_cons, Multiset.sum_cons, iUnion_iUnion_eq_or_left,
       Multiset.erase_cons_head, moves_add, IH, image_iUnion, image_image]
@@ -995,7 +995,7 @@ theorem corec_mulOption (p : Player) (x y : α × β)
 theorem _root_.LGame.corec_mulTy (x : MulTy α β)
     : corec (MulTy.moves · movα movβ) x = (Multiset.map (toLGame movα movβ) x).sum := by
   induction x using Multiset.induction with
-  | empty => simp
+  | zero => simp
   | cons a x IH => simp [← Multiset.singleton_add, corec_add, IH]
 
 theorem corec_swap (x : MulTy α β)
