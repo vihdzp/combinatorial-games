@@ -7,6 +7,8 @@ module
 
 public import CombinatorialGames.Surreal.HahnSeries.Ring
 
+set_option doc.verso.suggestions true
+
 /-!
 # Characterization of omnific integers by Hahn series
 
@@ -61,6 +63,7 @@ theorem IsOmnific.coeff_zero_mem_range_intCast (h : IsOmnific x)
     : x.coeff 0 ∈ range ((↑) : ℤ → _) := by
   rwa [← isOmnific_realCast_iff, ← isOmnific_add_iff_right (.trunc_zero x), h.trunc_add_coeff_eq]
 
+/-- The characterization of omnific integers in terms of their Hahn series coefficients. -/
 theorem isOmnific_iff_subset_and_mem_range
     : IsOmnific x ↔ support x ⊆ Ici 0 ∧ x.coeff 0 ∈ range ((↑) : ℤ → _) where
   mp hx := ⟨hx.support_subset, hx.coeff_zero_mem_range_intCast⟩
@@ -79,7 +82,7 @@ theorem isOmnific_wpow_iff : IsOmnific (ω^ x) ↔ 0 ≤ x := by
   rw [isOmnific_iff_subset_and_mem_range]
   aesop
 
-/-- The `ω`-map as an omnific integer. -/
+/-- The {lit}`ω`-map as an omnific integer. -/
 def Omnific.wpow (x : Nonneg Surreal) : Omnific := .mk (ω^ x) (isOmnific_wpow_iff.2 x.val_nonneg)
 
 @[simp]
@@ -91,7 +94,9 @@ theorem Omnific.wpow_zero : wpow 0 = 1 := by ext; simp
 /-! ## Floor and ceiling -/
 
 open scoped Classical in
-/-- `⌊x⌋ₛ` is the greatest omnific integer `n` such that `n ≤ x`. -/
+/--
+`⌊x⌋ₛ` is the greatest omnific integer {given (type := "Omnific")}`n` such that {lean}`n ≤ x`.
+-/
 def floor (x : Surreal) : Omnific :=
   let n' := x.trunc 0 + ⌊x.coeff 0⌋
   let n := Omnific.mk n' <| (IsOmnific.trunc_zero x).add (.intCast _)
@@ -153,6 +158,10 @@ theorem lt_floor_add_one (x : Surreal) : x < ⌊x⌋ₛ + 1 := by
         · aesop
         · simp
 
+theorem sub_one_lt_floor (x : Surreal) : x - 1 < ⌊x⌋ₛ := by
+  rw [sub_lt_iff_lt_add]
+  exact lt_floor_add_one x
+
 theorem gc_coe_floor : GaloisConnection Omnific.coe floor := by
   intro n x
   obtain h | h := le_or_gt n ⌊x⌋ₛ
@@ -186,6 +195,28 @@ theorem floor_coe (n : Omnific) : ⌊n⌋ₛ = n := by
 theorem floor_of_isOmnific {x : Surreal} (hx : IsOmnific x) : ⌊x⌋ₛ = .mk x hx := by
   simpa using floor_coe (.mk x hx)
 
+@[simp]
+theorem floor_eq_self_iff {x : Surreal} : ⌊x⌋ₛ = x ↔ IsOmnific x := by
+  constructor <;> intro hx
+  · rw [← hx]
+    exact Omnific.prop _
+  · rw [floor_of_isOmnific hx, Omnific.coe_mk]
+
+@[simp]
+theorem floor_coe_add (n : Omnific) (x : Surreal) : ⌊n + x⌋ₛ = n + ⌊x⌋ₛ := by
+  rw [floor_eq_iff]
+  constructor
+  · simp
+  · simp [add_assoc]
+
+@[simp]
+theorem floor_add_coe (n : Omnific) (x : Surreal) : ⌊x + n⌋ₛ = ⌊x⌋ₛ + n := by
+  rw [add_comm, floor_coe_add, add_comm]
+
+@[simp]
+theorem floor_sub_coe (n : Omnific) (x : Surreal) : ⌊x - n⌋ₛ = ⌊x⌋ₛ - n := by
+  rw [sub_eq_add_neg, ← Omnific.coe_neg, floor_add_coe, sub_eq_add_neg]
+
 theorem floor_wpow_of_nonneg {x : Surreal} (hx : 0 ≤ x) : ⌊ω^ x⌋ₛ = .wpow ⟨x, hx⟩ :=
   floor_of_isOmnific (isOmnific_wpow_iff.2 hx)
 
@@ -215,7 +246,9 @@ theorem floor_zero : ⌊0⌋ₛ = 0 := by simpa using floor_coe 0
 @[simp]
 theorem floor_one : ⌊1⌋ₛ = 1 := by simpa using floor_coe 1
 
-/-- `⌈x⌉ₛ` is the smallest omnific integer `n` such that `x ≤ n`. -/
+/--
+`⌈x⌉ₛ` is the smallest omnific integer {given (type := "Omnific")}`n` such that {lean}`x ≤ n`.
+-/
 def ceil (x : Surreal) : Omnific := - ⌊-x⌋ₛ
 
 @[inherit_doc]
@@ -247,6 +280,10 @@ theorem ceil_sub_one_lt (x : Surreal) : ⌈x⌉ₛ - 1 < x := by
   rw [ceil, Omnific.coe_neg, ← neg_add', neg_lt]
   exact lt_floor_add_one _
 
+theorem ceil_lt_add_one (x : Surreal) : ⌈x⌉ₛ < x + 1 := by
+  rw [← sub_lt_iff_lt_add]
+  exact ceil_sub_one_lt x
+
 theorem gc_ceil_coe : GaloisConnection ceil Omnific.coe := by
   intro n x
   rw [ceil, neg_le, le_floor, Omnific.coe_neg, neg_le_neg_iff]
@@ -271,6 +308,28 @@ theorem ceil_coe (n : Omnific) : ⌈n⌉ₛ = n := by simpa using floor_coe (-n)
 
 theorem ceil_of_isOmnific {x : Surreal} (hx : IsOmnific x) : ⌈x⌉ₛ = .mk x hx := by
   simpa using ceil_coe (.mk x hx)
+
+@[simp]
+theorem ceil_eq_self_iff {x : Surreal} : ⌈x⌉ₛ = x ↔ IsOmnific x := by
+  constructor <;> intro hx
+  · rw [← hx]
+    exact Omnific.prop _
+  · rw [ceil_of_isOmnific hx, Omnific.coe_mk]
+
+@[simp]
+theorem ceil_coe_add (n : Omnific) (x : Surreal) : ⌈n + x⌉ₛ = n + ⌈x⌉ₛ := by
+  rw [ceil_eq_iff]
+  constructor
+  · simp [add_sub_assoc]
+  · simp
+
+@[simp]
+theorem ceil_add_coe (n : Omnific) (x : Surreal) : ⌈x + n⌉ₛ = ⌈x⌉ₛ + n := by
+  rw [add_comm, ceil_coe_add, add_comm]
+
+@[simp]
+theorem ceil_sub_coe (n : Omnific) (x : Surreal) : ⌈x - n⌉ₛ = ⌈x⌉ₛ - n := by
+  rw [sub_eq_add_neg, ← Omnific.coe_neg, ceil_add_coe, sub_eq_add_neg]
 
 theorem ceil_wpow_of_nonneg {x : Surreal} (hx : 0 ≤ x) : ⌈ω^ x⌉ₛ = .wpow ⟨x, hx⟩ :=
   ceil_of_isOmnific (isOmnific_wpow_iff.2 hx)
