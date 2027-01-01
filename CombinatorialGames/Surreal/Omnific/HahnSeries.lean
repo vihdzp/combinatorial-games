@@ -194,6 +194,28 @@ theorem floor_coe (n : Omnific) : ⌊n⌋ₛ = n := by
 theorem floor_of_isOmnific {x : Surreal} (hx : IsOmnific x) : ⌊x⌋ₛ = .mk x hx := by
   simpa using floor_coe (.mk x hx)
 
+@[simp]
+theorem floor_eq_self_iff {x : Surreal} : ⌊x⌋ₛ = x ↔ IsOmnific x := by
+  constructor <;> intro hx
+  · rw [← hx]
+    exact Omnific.prop _
+  · rw [floor_of_isOmnific hx, Omnific.coe_mk]
+
+@[simp]
+theorem floor_coe_add (n : Omnific) (x : Surreal) : ⌊n + x⌋ₛ = n + ⌊x⌋ₛ := by
+  rw [floor_eq_iff]
+  constructor
+  · simp
+  · simp [add_assoc]
+
+@[simp]
+theorem floor_add_coe (n : Omnific) (x : Surreal) : ⌊x + n⌋ₛ = ⌊x⌋ₛ + n := by
+  rw [add_comm, floor_coe_add, add_comm]
+
+@[simp]
+theorem floor_sub_coe (n : Omnific) (x : Surreal) : ⌊x - n⌋ₛ = ⌊x⌋ₛ - n := by
+  rw [sub_eq_add_neg, ← Omnific.coe_neg, floor_add_coe, sub_eq_add_neg]
+
 theorem floor_wpow_of_nonneg {x : Surreal} (hx : 0 ≤ x) : ⌊ω^ x⌋ₛ = .wpow ⟨x, hx⟩ :=
   floor_of_isOmnific (isOmnific_wpow_iff.2 hx)
 
@@ -285,6 +307,28 @@ theorem ceil_coe (n : Omnific) : ⌈n⌉ₛ = n := by simpa using floor_coe (-n)
 
 theorem ceil_of_isOmnific {x : Surreal} (hx : IsOmnific x) : ⌈x⌉ₛ = .mk x hx := by
   simpa using ceil_coe (.mk x hx)
+
+@[simp]
+theorem ceil_eq_self_iff {x : Surreal} : ⌈x⌉ₛ = x ↔ IsOmnific x := by
+  constructor <;> intro hx
+  · rw [← hx]
+    exact Omnific.prop _
+  · rw [ceil_of_isOmnific hx, Omnific.coe_mk]
+
+@[simp]
+theorem ceil_coe_add (n : Omnific) (x : Surreal) : ⌈n + x⌉ₛ = n + ⌈x⌉ₛ := by
+  rw [ceil_eq_iff]
+  constructor
+  · simp [add_sub_assoc]
+  · simp
+
+@[simp]
+theorem ceil_add_coe (n : Omnific) (x : Surreal) : ⌈x + n⌉ₛ = ⌈x⌉ₛ + n := by
+  rw [add_comm, ceil_coe_add, add_comm]
+
+@[simp]
+theorem ceil_sub_coe (n : Omnific) (x : Surreal) : ⌈x - n⌉ₛ = ⌈x⌉ₛ - n := by
+  rw [sub_eq_add_neg, ← Omnific.coe_neg, ceil_add_coe, sub_eq_add_neg]
 
 theorem ceil_wpow_of_nonneg {x : Surreal} (hx : 0 ≤ x) : ⌈ω^ x⌉ₛ = .wpow ⟨x, hx⟩ :=
   ceil_of_isOmnific (isOmnific_wpow_iff.2 hx)
