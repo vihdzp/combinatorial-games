@@ -289,6 +289,7 @@ theorem Omnific.coe_sub (x y : Omnific) : ((x - y : Omnific) : Surreal) = x - y 
 theorem Omnific.coe_mul (x y : Omnific) : ((x * y : Omnific) : Surreal) = x * y := (rfl)
 
 theorem Omnific.coe_add_one (x : Omnific) : ((x + 1 : Omnific) : Surreal) = x + 1 := (rfl)
+theorem Omnific.coe_sub_one (x : Omnific) : ((x - 1 : Omnific) : Surreal) = x - 1 := (rfl)
 
 @[simp, norm_cast, gcongr]
 theorem Omnific.coe_le_coe {x y : Omnific} : (x : Surreal) ≤ y ↔ x ≤ y := .rfl
