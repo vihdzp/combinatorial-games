@@ -260,6 +260,9 @@ def Omnific.mk (x : Surreal) (hx : IsOmnific x) : Omnific := ⟨x, hx⟩
 @[simp, norm_cast]
 theorem Omnific.coe_mk (x hx) : Omnific.mk x hx = x := (rfl)
 
+@[ext]
+theorem Omnific.ext {x y : Omnific} (h : x.coe = y.coe) : x = y := Subtype.ext h
+
 /-- The coercion from {name}`Omnific` integers into {name}`Surreal` as an {name}`OrderRingHom`. -/
 @[expose, simps!]
 def Omnific.coeOrderRingHom : Omnific →+*o Surreal where
@@ -311,8 +314,18 @@ theorem Omnific.zero_eq_coe {x : Omnific} : 0 = (x : Surreal) ↔ 0 = x := by no
 @[simp]
 theorem Omnific.coe_eq_zero {x : Omnific} : (x : Surreal) = 0 ↔ x = 0 := by norm_cast
 
-@[ext]
-theorem Omnific.ext {x y : Omnific} (h : x.coe = y.coe) : x = y := Subtype.ext h
+@[simp]
+theorem Omnific.one_le_coe {x : Omnific} : 1 ≤ (x : Surreal) ↔ 1 ≤ x := by norm_cast
+@[simp]
+theorem Omnific.coe_le_one {x : Omnific} : (x : Surreal) ≤ 1 ↔ x ≤ 1 := by norm_cast
+@[simp]
+theorem Omnific.one_lt_coe {x : Omnific} : 1 < (x : Surreal) ↔ 1 < x := by norm_cast
+@[simp]
+theorem Omnific.coe_lt_one {x : Omnific} : (x : Surreal) < 1 ↔ x < 1 := by norm_cast
+@[simp]
+theorem Omnific.one_eq_coe {x : Omnific} : 1 = (x : Surreal) ↔ 1 = x := by norm_cast
+@[simp]
+theorem Omnific.coe_eq_one {x : Omnific} : (x : Surreal) = 1 ↔ x = 1 := by norm_cast
 
 /-- Cast an ordinal to an omnific integer. -/
 @[expose]

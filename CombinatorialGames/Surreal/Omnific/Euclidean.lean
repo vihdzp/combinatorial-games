@@ -262,5 +262,11 @@ theorem intCast_dvd (m n : ℤ) : (m : Omnific) ∣ n ↔ m ∣ n := by
 theorem natCast_dvd (m n : ℕ) : (m : Omnific) ∣ n ↔ m ∣ n := by
   rw [dvd_iff_mod_eq_zero, ← natCast_mod, Nat.cast_eq_zero, Nat.dvd_iff_mod_eq_zero]
 
+/--
+This was, until recently, an open problem. See {url}`https://github.com/gaearon/conway-refinement`
+for a proof.
+-/
+theorem_wanted decompositionMonoid_omnific : DecompositionMonoid Omnific
+
 end Surreal.Omnific
 end
