@@ -40,8 +40,7 @@ theorem IsOmnific.trunc_zero (x : Surreal) : IsOmnific (x.trunc 0) := by
   simp
 
 /-- The subring of omnific integers is truncation-closed. -/
-theorem IsOmnific.trunc {x : Surreal} (hx : IsOmnific x) {i : Surreal} :
-    IsOmnific (x.trunc i) := by
+theorem IsOmnific.trunc {x : Surreal} (hx : IsOmnific x) {i : Surreal} : IsOmnific (x.trunc i) := by
   obtain hi | hi := le_or_gt 0 i
   · apply IsOmnific.of_support_subset_Ioi
     grind
@@ -79,6 +78,15 @@ theorem isOmnific_iff_subset_and_mem_range
 theorem isOmnific_wpow_iff : IsOmnific (ω^ x) ↔ 0 ≤ x := by
   rw [isOmnific_iff_subset_and_mem_range]
   aesop
+
+/-- The `ω`-map as an omnific integer. -/
+def Omnific.wpow (x : Nonneg Surreal) : Omnific := .mk (ω^ x) (isOmnific_wpow_iff.2 x.val_nonneg)
+
+@[simp]
+theorem Omnific.coe_wpow (x : Nonneg Surreal) : wpow x = ω^ x.val := coe_mk ..
+
+@[simp]
+theorem Omnific.wpow_zero : wpow 0 = 1 := by ext; simp
 
 /-! ## Floor and ceiling -/
 
@@ -160,11 +168,32 @@ theorem le_floor {n : Omnific} {x : Surreal} : n ≤ ⌊x⌋ₛ ↔ n ≤ x := g
 @[simp]
 theorem floor_lt {n : Omnific} {x : Surreal} : ⌊x⌋ₛ < n ↔ x < n := gc_coe_floor.lt_iff_lt.symm
 
+theorem floor_eq_iff {x : Surreal} {n : Omnific} : ⌊x⌋ₛ = n ↔ n ≤ x ∧ x < n + 1 := by
+  constructor
+  · rintro rfl
+    exact ⟨floor_le x, lt_floor_add_one x⟩
+  · intro ⟨hnx, hxn⟩
+    apply le_antisymm
+    · rwa [← Order.lt_add_one_iff, floor_lt, Omnific.coe_add_one]
+    · rwa [le_floor]
+
 @[simp]
 theorem floor_coe (n : Omnific) : ⌊n⌋ₛ = n := by
   rw [← Omnific.coe_inj]
   apply (floor_le n).antisymm
   rw [Omnific.coe_le_coe, le_floor]
+
+theorem floor_of_isOmnific {x : Surreal} (hx : IsOmnific x) : ⌊x⌋ₛ = .mk x hx := by
+  simpa using floor_coe (.mk x hx)
+
+theorem floor_wpow_of_nonneg {x : Surreal} (hx : 0 ≤ x) : ⌊ω^ x⌋ₛ = .wpow ⟨x, hx⟩ :=
+  floor_of_isOmnific (isOmnific_wpow_iff.2 hx)
+
+theorem floor_wpow_of_neg {x : Surreal} (hx : x < 0) : ⌊ω^ x⌋ₛ = 0 := by
+  rw [floor_eq_iff]
+  constructor
+  · simp
+  · simpa [← wpow_zero]
 
 @[simp]
 theorem floor_realCast (r : ℝ) : ⌊r⌋ₛ = ⌊r⌋ := by
@@ -228,8 +257,29 @@ theorem ceil_le {n : Omnific} {x : Surreal} : ⌈x⌉ₛ ≤ n ↔ x ≤ n := gc
 @[simp]
 theorem lt_ceil {n : Omnific} {x : Surreal} : n < ⌈x⌉ₛ ↔ n < x := gc_ceil_coe.lt_iff_lt
 
+theorem ceil_eq_iff {x : Surreal} {n : Omnific} : ⌈x⌉ₛ = n ↔ n - 1 < x ∧ x ≤ n := by
+  constructor
+  · rintro rfl
+    exact ⟨ceil_sub_one_lt x, le_ceil x⟩
+  · intro ⟨hnx, hxn⟩
+    apply le_antisymm
+    · rwa [ceil_le]
+    · rwa [← Order.sub_one_lt_iff, lt_ceil, Omnific.coe_sub_one]
+
 @[simp]
 theorem ceil_coe (n : Omnific) : ⌈n⌉ₛ = n := by simpa using floor_coe (-n)
+
+theorem ceil_of_isOmnific {x : Surreal} (hx : IsOmnific x) : ⌈x⌉ₛ = .mk x hx := by
+  simpa using ceil_coe (.mk x hx)
+
+theorem ceil_wpow_of_nonneg {x : Surreal} (hx : 0 ≤ x) : ⌈ω^ x⌉ₛ = .wpow ⟨x, hx⟩ :=
+  ceil_of_isOmnific (isOmnific_wpow_iff.2 hx)
+
+theorem ceil_wpow_of_neg {x : Surreal} (hx : x ≤ 0) : ⌈ω^ x⌉ₛ = 1 := by
+  rw [ceil_eq_iff]
+  constructor
+  · simp
+  · simpa [← wpow_zero]
 
 @[simp]
 theorem ceil_realCast (r : ℝ) : ⌈r⌉ₛ = ⌈r⌉ := by simpa [Int.floor_neg] using floor_realCast (-r)
