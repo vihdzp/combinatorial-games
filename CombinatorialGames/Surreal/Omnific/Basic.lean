@@ -298,6 +298,16 @@ theorem Omnific.coe_lt_coe {x y : Omnific} : (x : Surreal) < y ↔ x < y := .rfl
 @[simp, norm_cast, gcongr]
 theorem Omnific.coe_inj {x y : Omnific} : (x : Surreal) = y ↔ x = y := Subtype.coe_inj
 
+@[simp]
+theorem Omnific.zero_le_coe {x : Omnific} : 0 ≤ (x : Surreal) ↔ 0 ≤ x := by norm_cast
+@[simp]
+theorem Omnific.coe_le_zero {x : Omnific} : (x : Surreal) ≤ 0 ↔ x ≤ 0 := by norm_cast
+
+@[simp]
+theorem Omnific.zero_lt_coe {x : Omnific} : 0 < (x : Surreal) ↔ 0 < x := by norm_cast
+@[simp]
+theorem Omnific.coe_lt_zero {x : Omnific} : (x : Surreal) < 0 ↔ x < 0 := by norm_cast
+
 @[ext]
 theorem Omnific.ext {x y : Omnific} (h : x.coe = y.coe) : x = y := Subtype.ext h
 

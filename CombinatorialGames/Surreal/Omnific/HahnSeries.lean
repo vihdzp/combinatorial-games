@@ -7,6 +7,8 @@ module
 
 public import CombinatorialGames.Surreal.HahnSeries.Ring
 
+set_option doc.verso.suggestions true
+
 /-!
 # Characterization of omnific integers by Hahn series
 
@@ -79,7 +81,7 @@ theorem isOmnific_wpow_iff : IsOmnific (ω^ x) ↔ 0 ≤ x := by
   rw [isOmnific_iff_subset_and_mem_range]
   aesop
 
-/-- The `ω`-map as an omnific integer. -/
+/-- The {lit}`ω`-map as an omnific integer. -/
 def Omnific.wpow (x : Nonneg Surreal) : Omnific := .mk (ω^ x) (isOmnific_wpow_iff.2 x.val_nonneg)
 
 @[simp]
@@ -91,7 +93,9 @@ theorem Omnific.wpow_zero : wpow 0 = 1 := by ext; simp
 /-! ## Floor and ceiling -/
 
 open scoped Classical in
-/-- `⌊x⌋ₛ` is the greatest omnific integer `n` such that `n ≤ x`. -/
+/--
+`⌊x⌋ₛ` is the greatest omnific integer {given (type := "Omnific")}`n` such that {lean}`n ≤ x`.
+-/
 def floor (x : Surreal) : Omnific :=
   let n' := x.trunc 0 + ⌊x.coeff 0⌋
   let n := Omnific.mk n' <| (IsOmnific.trunc_zero x).add (.intCast _)
@@ -152,6 +156,10 @@ theorem lt_floor_add_one (x : Surreal) : x < ⌊x⌋ₛ + 1 := by
         refine ⟨0, fun j hji ↦ ?_, ?_⟩
         · aesop
         · simp
+
+theorem sub_one_lt_floor (x : Surreal) : x - 1 < ⌊x⌋ₛ := by
+  rw [sub_lt_iff_lt_add]
+  exact lt_floor_add_one x
 
 theorem gc_coe_floor : GaloisConnection Omnific.coe floor := by
   intro n x
@@ -215,7 +223,9 @@ theorem floor_zero : ⌊0⌋ₛ = 0 := by simpa using floor_coe 0
 @[simp]
 theorem floor_one : ⌊1⌋ₛ = 1 := by simpa using floor_coe 1
 
-/-- `⌈x⌉ₛ` is the smallest omnific integer `n` such that `x ≤ n`. -/
+/--
+`⌈x⌉ₛ` is the smallest omnific integer {given (type := "Omnific")}`n` such that {lean}`x ≤ n`.
+-/
 def ceil (x : Surreal) : Omnific := - ⌊-x⌋ₛ
 
 @[inherit_doc]
@@ -246,6 +256,10 @@ theorem le_ceil (x : Surreal) : x ≤ ⌈x⌉ₛ := by
 theorem ceil_sub_one_lt (x : Surreal) : ⌈x⌉ₛ - 1 < x := by
   rw [ceil, Omnific.coe_neg, ← neg_add', neg_lt]
   exact lt_floor_add_one _
+
+theorem ceil_lt_add_one (x : Surreal) : ⌈x⌉ₛ < x + 1 := by
+  rw [← sub_lt_iff_lt_add]
+  exact ceil_sub_one_lt x
 
 theorem gc_ceil_coe : GaloisConnection ceil Omnific.coe := by
   intro n x
