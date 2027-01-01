@@ -29,7 +29,7 @@ instance : Div Omnific where
 theorem div_of_nonneg {a b : Omnific} (hb : 0 ≤ b) : a / b = ⌊(a : Surreal) / b⌋ₛ := ite_eq_left hb
 
 @[simp]
-theorem div_zero (a : Omnific) : a / 0 = 0 := by simpa using div_of_nonneg le_rfl
+protected theorem div_zero (a : Omnific) : a / 0 = 0 := by simpa using div_of_nonneg le_rfl
 
 theorem div_of_nonpos {a b : Omnific} (hb : b ≤ 0) : a / b = ⌈(a : Surreal) / b⌉ₛ := by
   obtain rfl | hb := hb.eq_or_lt
@@ -37,13 +37,13 @@ theorem div_of_nonpos {a b : Omnific} (hb : b ≤ 0) : a / b = ⌈(a : Surreal) 
   · exact ite_eq_right hb.not_ge
 
 @[simp]
-theorem zero_div (a : Omnific) : 0 / a = 0 := by
+protected theorem zero_div (a : Omnific) : 0 / a = 0 := by
   obtain ha | ha := le_total 0 a
   · simp [div_of_nonneg ha]
   · simp [div_of_nonpos ha]
 
 @[simp]
-theorem div_one (a : Omnific) : a / 1 = a := by simp [div_of_nonneg]
+protected theorem div_one (a : Omnific) : a / 1 = a := by simp [div_of_nonneg]
 
 @[simp]
 protected theorem div_neg (a b : Omnific) : a / (-b) = -(a / b) := by
@@ -71,7 +71,7 @@ theorem mul_div_cancel_left {a b : Omnific} (ha : a ≠ 0) : a * b / a = b := by
 theorem mul_div_cancel_right {a b : Omnific} (hb : b ≠ 0) : a * b / b = a := by
   rw [mul_comm, mul_div_cancel_left hb]
 
-theorem div_self {a : Omnific} (ha : a ≠ 0) : a / a = 1 := by
+protected theorem div_self {a : Omnific} (ha : a ≠ 0) : a / a = 1 := by
   simpa using mul_div_cancel_left (b := 1) ha
 
 theorem mul_add_div_left {a b c : Omnific} (ha : a ≠ 0) : (a * b + c) / a = b + c / a := by
