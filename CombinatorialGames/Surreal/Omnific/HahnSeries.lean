@@ -63,6 +63,7 @@ theorem IsOmnific.coeff_zero_mem_range_intCast (h : IsOmnific x)
     : x.coeff 0 ∈ range ((↑) : ℤ → _) := by
   rwa [← isOmnific_realCast_iff, ← isOmnific_add_iff_right (.trunc_zero x), h.trunc_add_coeff_eq]
 
+/-- The characterization of omnific integers in terms of their Hahn series coefficients. -/
 theorem isOmnific_iff_subset_and_mem_range
     : IsOmnific x ↔ support x ⊆ Ici 0 ∧ x.coeff 0 ∈ range ((↑) : ℤ → _) where
   mp hx := ⟨hx.support_subset, hx.coeff_zero_mem_range_intCast⟩
