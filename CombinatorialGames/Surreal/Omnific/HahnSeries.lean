@@ -40,8 +40,7 @@ theorem IsOmnific.trunc_zero (x : Surreal) : IsOmnific (x.trunc 0) := by
   simp
 
 /-- The subring of omnific integers is truncation-closed. -/
-theorem IsOmnific.trunc {x : Surreal} (hx : IsOmnific x) {i : Surreal} :
-    IsOmnific (x.trunc i) := by
+theorem IsOmnific.trunc {x : Surreal} (hx : IsOmnific x) {i : Surreal} : IsOmnific (x.trunc i) := by
   obtain hi | hi := le_or_gt 0 i
   · apply IsOmnific.of_support_subset_Ioi
     grind
@@ -81,12 +80,13 @@ theorem isOmnific_wpow_iff : IsOmnific (ω^ x) ↔ 0 ≤ x := by
   aesop
 
 /-- The `ω`-map as an omnific integer. -/
-def Omnific.wpow (x : Nonneg Surreal) : Omnific :=
-  .mk (ω^ x) (isOmnific_wpow_iff.2 x.val_nonneg)
+def Omnific.wpow (x : Nonneg Surreal) : Omnific := .mk (ω^ x) (isOmnific_wpow_iff.2 x.val_nonneg)
 
 @[simp]
-theorem Omnific.coe_wpow (x : Nonneg Surreal) : wpow x = ω^ x.val :=
-  coe_mk ..
+theorem Omnific.coe_wpow (x : Nonneg Surreal) : wpow x = ω^ x.val := coe_mk ..
+
+@[simp]
+theorem Omnific.wpow_zero : wpow 0 = 1 := by ext; simp
 
 /-! ## Floor and ceiling -/
 
