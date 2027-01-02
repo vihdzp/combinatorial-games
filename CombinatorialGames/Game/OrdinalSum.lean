@@ -45,6 +45,15 @@ theorem moves_ordinalSum (p : Player) (x y : IGame)
   ext
   simp
 
+theorem moves_subset_moves_ordinalSum {p : Player} {x y : IGame} : x.moves p ⊆ (x ∶ y).moves p := by
+  rw [moves_ordinalSum]
+  exact subset_union_left
+
+theorem ordinalSum_mem_moves_ordinalSum {p : Player} (x : IGame) {y z : IGame} (h : y ∈ z.moves p)
+    : x ∶ y ∈ (x ∶ z).moves p := by
+  rw [moves_ordinalSum]
+  exact .inr ⟨y, h, rfl⟩
+
 theorem forall_mem_moves_ordinalSum {q : IGame → Prop} {p : Player} {x y : IGame}
     : (∀ z ∈ (x ∶ y).moves p, q z) ↔ (∀ z ∈ x.moves p, q z) ∧ (∀ z ∈ y.moves p, q (x ∶ z)) := by
   rw [moves_ordinalSum, forall_mem_union, forall_mem_image]
@@ -77,36 +86,6 @@ theorem ordinalSum_assoc (x y z : IGame) : (x ∶ y) ∶ z = x ∶ (y ∶ z) := 
   ext1 p
   simp_rw [moves_ordinalSum]
   rw [Set.image_union, Set.union_assoc, Set.image_image, Set.image_congr (ih p)]
-
-theorem nim_ordinalSum_nim (a b : Nimber) : nim a ∶ nim b = nim (.of (a.val + b.val)) := by
-  induction b using WellFoundedLT.induction with
-  | ind b ih
-  ext1 p
-  simp_rw [moves_ordinalSum, moves_nim, Set.image_image]
-  rw [Set.image_congr fun c hc => ih c (Set.mem_Iio.1 hc),
-    ← Set.image_image nim (fun z => .of (a.val + z.val)) (Iio b), ← Set.image_union]
-  congr
-  ext1 x
-  simp_rw [Set.mem_union, Set.mem_image, Set.mem_Iio]
-  rw [← Nimber.val_lt_iff, lt_add_iff_lt_left_or_exists_lt, ← Nimber.val.exists_congr_right]
-  simp_rw [Nimber.of_eq_iff, OrderIso.coe_toEquiv, Nimber.val.lt_iff_lt, eq_comm]
-
-theorem natOrdinal_ordinalSum_natOrdinal (a b : NatOrdinal)
-    : a.toIGame ∶ b.toIGame = (NatOrdinal.of (a.val + b.val)).toIGame := by
-  induction b using WellFoundedLT.induction with
-  | ind b ih
-  ext1 p
-  cases p with
-  | right => simp [moves_ordinalSum]
-  | left
-  simp_rw [moves_ordinalSum, NatOrdinal.moves_left_toIGame, Set.image_image]
-  rw [Set.image_congr fun c hc => ih c (Set.mem_Iio.1 hc),
-    ← Set.image_image NatOrdinal.toIGame (fun z => .of (a.val + z.val)) (Iio b), ← Set.image_union]
-  congr
-  ext1 x
-  simp_rw [Set.mem_union, Set.mem_image, Set.mem_Iio]
-  rw [← NatOrdinal.val_lt_iff, lt_add_iff_lt_left_or_exists_lt, ← NatOrdinal.val.exists_congr_right]
-  simp_rw [NatOrdinal.of_eq_iff, OrderIso.coe_toEquiv, NatOrdinal.val.lt_iff_lt, eq_comm]
 
 @[simp]
 theorem ordinalSum_le_ordinalSum_iff_left {x y z : IGame} : x ∶ y ≤ x ∶ z ↔ y ≤ z := by
@@ -155,6 +134,70 @@ theorem ordinalSum_fuzzy_ordinalSum_right (x : IGame) {y z : IGame} (h : y ‖ z
 
 theorem ordinalSum_right_congr (x : IGame) {y z : IGame} (h : y ≈ z) : x ∶ y ≈ x ∶ z :=
   ordinalSum_equiv_ordinalSum_iff_left.2 h
+
+instance Short.ordinalSum (x y : IGame) [Short x] [Short y] : Short (x ∶ y) := by
+  refine Short.mk fun p ↦ ⟨?_, ?_⟩
+  · rw [moves_ordinalSum]
+    exact (Short.finite_moves p x).union ((Short.finite_moves p y).image _)
+  · rw [forall_mem_moves_ordinalSum]
+    refine ⟨fun z ↦ .of_mem_moves, fun z hz ↦ ?_⟩
+    short
+    exact Short.ordinalSum x z
+termination_by y
+decreasing_by igame_wf
+
+/-- The ordinal sum of nimbers is the standard ordinal sum. -/
+theorem nim_ordinalSum_nim (a b : Nimber) : nim a ∶ nim b = nim (.of (a.val + b.val)) := by
+  induction b using WellFoundedLT.induction with
+  | ind b ih
+  ext1 p
+  simp_rw [moves_ordinalSum, moves_nim, Set.image_image]
+  rw [Set.image_congr fun c hc => ih c (Set.mem_Iio.1 hc),
+    ← Set.image_image nim (fun z => .of (a.val + z.val)) (Iio b), ← Set.image_union]
+  congr
+  ext1 x
+  simp_rw [Set.mem_union, Set.mem_image, Set.mem_Iio]
+  rw [← Nimber.val_lt_iff, lt_add_iff_lt_left_or_exists_lt, ← Nimber.val.exists_congr_right]
+  simp_rw [Nimber.of_eq_iff, OrderIso.coe_toEquiv, Nimber.val.lt_iff_lt, eq_comm]
+
+/-- The ordinal sum of natural ordinals is the standard ordinal sum. -/
+theorem natOrdinal_ordinalSum_natOrdinal (a b : NatOrdinal)
+    : a.toIGame ∶ b.toIGame = (NatOrdinal.of (a.val + b.val)).toIGame := by
+  induction b using WellFoundedLT.induction with
+  | ind b ih
+  ext1 p
+  cases p with
+  | right => simp [moves_ordinalSum]
+  | left
+  simp_rw [moves_ordinalSum, NatOrdinal.moves_left_toIGame, Set.image_image]
+  rw [Set.image_congr fun c hc => ih c (Set.mem_Iio.1 hc),
+    ← Set.image_image NatOrdinal.toIGame (fun z => .of (a.val + z.val)) (Iio b), ← Set.image_union]
+  congr
+  ext1 x
+  simp_rw [Set.mem_union, Set.mem_image, Set.mem_Iio]
+  rw [← NatOrdinal.val_lt_iff, lt_add_iff_lt_left_or_exists_lt, ← NatOrdinal.val.exists_congr_right]
+  simp_rw [NatOrdinal.of_eq_iff, OrderIso.coe_toEquiv, NatOrdinal.val.lt_iff_lt, eq_comm]
+
+/-- The ordinal sum of surreals is the lexicographic sum of sign expansions. -/
+instance Numeric.ordinalSum (x y : IGame) [Numeric x] [Numeric y] : Numeric (x ∶ y) := by
+  apply Numeric.mk
+  · simp_rw [forall_mem_moves_ordinalSum]
+    refine ⟨fun a ha ↦ ⟨fun b hb ↦ ?_, fun b hb ↦ ?_⟩, fun a ha ↦ ⟨fun b hb ↦ ?_, fun b hb ↦ ?_⟩⟩
+    · exact Numeric.left_lt_right ha hb
+    · numeric
+      have := Numeric.ordinalSum x b
+      exact Numeric.left_lt (moves_subset_moves_ordinalSum ha)
+    · numeric
+      have := Numeric.ordinalSum x a
+      exact Numeric.lt_right (moves_subset_moves_ordinalSum hb)
+    · rw [ordinalSum_lt_ordinalSum_iff_left]
+      exact Numeric.left_lt_right ha hb
+  · simp_rw [forall_mem_moves_ordinalSum]
+    refine fun p ↦ ⟨fun z ↦ .of_mem_moves, fun z hz ↦ ?_⟩
+    numeric
+    exact Numeric.ordinalSum x z
+termination_by y
+decreasing_by igame_wf
 
 mutual
 
