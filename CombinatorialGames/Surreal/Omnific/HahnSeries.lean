@@ -91,6 +91,37 @@ theorem Omnific.coe_wpow (x : Nonneg Surreal) : wpow x = ω^ x.val := coe_mk ..
 @[simp]
 theorem Omnific.wpow_zero : wpow 0 = 1 := by ext; simp
 
+@[simp]
+theorem Omnific.wpow_pos (x : Nonneg Surreal) : 0 < wpow x := by
+  rw [← zero_lt_coe, coe_wpow]
+  exact Surreal.wpow_pos x
+
+@[simp]
+theorem Omnific.wpow_ne_zero (x : Nonneg Surreal) : wpow x ≠ 0 := (Omnific.wpow_pos x).ne'
+
+/--
+Every surreal number is a quotient of two omnific integers. This proves, in particular, that
+{name}`Omnific` is not an elementary extension of {name}`Int`.
+-/
+theorem Omnific.exists_div_eq (x : Surreal) : ∃ a b : Omnific, b ≠ 0 ∧ a / b = x := by
+  obtain ⟨r, hr, hr'⟩ : ∃ r : Surreal, 0 ≤ r ∧ ∀ y ∈ x.support, -r < y := by
+    refine ⟨max 0 (- !{∅ | x.support}), le_max_left .., ?_⟩
+    rw [← min_neg_neg, neg_neg]
+    exact fun y hy ↦ min_lt_of_right_lt (ofSets_lt_of_mem_right' hy)
+  refine ⟨.mk (x * ω^ r) (.of_support_subset_Ioi ?_), .wpow ⟨r, hr⟩, ?_⟩
+  · grw [support_mul_subset, support_wpow, add_singleton]
+    grind
+  · simp
+
+instance : IsFractionRing Omnific Surreal where
+  map_units := by simp
+  exists_of_eq := by simp
+  surj x := by
+    obtain ⟨a, b, hb, rfl⟩ := Omnific.exists_div_eq x
+    refine ⟨⟨a, ⟨b, ?_⟩⟩, ?_⟩
+    · simpa
+    · simp [hb]
+
 /-! ## Floor and ceiling -/
 
 open scoped Classical in
