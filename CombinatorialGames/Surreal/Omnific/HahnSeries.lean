@@ -91,6 +91,14 @@ theorem Omnific.coe_wpow (x : Nonneg Surreal) : wpow x = ω^ x.val := coe_mk ..
 @[simp]
 theorem Omnific.wpow_zero : wpow 0 = 1 := by ext; simp
 
+@[simp]
+theorem Omnific.wpow_pos (x : Nonneg Surreal) : 0 < wpow x := by
+  rw [← zero_lt_coe, coe_wpow]
+  exact Surreal.wpow_pos x
+
+@[simp]
+theorem Omnific.wpow_ne_zero (x : Nonneg Surreal) : wpow x ≠ 0 := (Omnific.wpow_pos x).ne'
+
 /-! ## Floor and ceiling -/
 
 open scoped Classical in
@@ -405,6 +413,62 @@ def Omnific.residue : Omnific →+* ℤ where
 @[simp]
 theorem Omnific.intCast_residue (x : Omnific) : (x.residue : ℝ) = x.coe.coeff 0 :=
   intCast_residueFun _
+
+theorem Omnific.residue_eq_zero_iff {x : Omnific} : x.residue = 0 ↔ x.coe.coeff 0 = 0 := by
+  rw [← Int.cast_inj (α := ℝ), intCast_residue, Int.cast_zero]
+
+theorem Omnific.residue_wpow {x : Surreal} (hx : 0 < x) : residue (wpow ⟨x, hx.le⟩) = 0 := by
+  rw [residue_eq_zero_iff, coe_wpow, Nonneg.val_mk, coeff_wpow, Pi.single_eq_of_ne hx.ne]
+
+@[simp]
+theorem Omnific.residue_wpow_one : residue (wpow 1) = 0 := Omnific.residue_wpow zero_lt_one
+
+theorem Omnific.ker_residue_ne_bot : residue.ker ≠ ⊥ := by
+  intro h
+  rw [Submodule.eq_bot_iff] at h
+  simpa using h (wpow 1)
+
+/-- Any non-zero principal ideal has a least positive element. -/
+theorem Omnific.exists_minimal_of_isPrincipal {s : Ideal Omnific} (hs : s ≠ ⊥) (hs' : s.IsPrincipal)
+    : ∃ a, IsLeast ((s : Set Omnific) ∩ Ioi 0) a := by
+  obtain ⟨a, rfl⟩ := hs'
+  obtain ha | rfl | ha := lt_trichotomy 0 a
+  · refine ⟨a, ⟨by simp, ha⟩, fun b ⟨hb, hb'⟩ ↦ ?_⟩
+    rw [SetLike.mem_coe, Submodule.mem_span_singleton] at hb
+    obtain ⟨b, rfl⟩ := hb
+    replace hb' := pos_of_mul_pos_left hb' ha.le
+    rw [← Order.one_le_iff_pos] at hb'
+    exact le_mul_of_one_le_left ha.le hb'
+  · simp at hs
+  · refine ⟨-a, ⟨by simp, by simpa⟩, fun b ⟨hb, hb'⟩ ↦ ?_⟩
+    rw [SetLike.mem_coe, Submodule.mem_span_singleton] at hb
+    obtain ⟨b, rfl⟩ := hb
+    replace hb' := neg_of_mul_pos_left hb' ha.le
+    rw [← neg_pos, ← Order.one_le_iff_pos, ← le_neg] at hb'
+    rw [← neg_one_mul]
+    exact mul_le_mul_of_nonpos_right hb' ha.le
+
+/--
+The kernel of {name}`Omnific.residue` is an explicit counterexample for omnific integers being a
+principal ideal domain.
+-/
+theorem Omnific.not_isIntegral_ker_residue : ¬residue.ker.IsPrincipal := by
+  intro h
+  obtain ⟨a, ⟨⟨ha, ha₀ : 0 < a⟩, ha'⟩⟩ := exists_minimal_of_isPrincipal ker_residue_ne_bot h
+  rw [SetLike.mem_coe, RingHom.mem_ker, residue_eq_zero_iff] at ha
+  refine (@ha' (mk (a * (2⁻¹ : ℝ)) (.of_support_subset_Ioi ?_)) ⟨?_, ?_⟩).not_gt ?_
+  · grw [support_mul_subset, support_realCast_subset]
+    simp_rw [add_singleton, add_zero, image_id']
+    intro x hx
+    rw [Set.mem_Ioi]
+    apply (a.prop.support_subset hx).lt_of_ne
+    rintro rfl
+    contradiction
+  · rw [SetLike.mem_coe, RingHom.mem_ker, residue_eq_zero_iff, coe_mk, coeff_mul_realCast, ha,
+      zero_mul]
+  · simpa [← zero_lt_coe] using ha₀
+  · rw [← coe_lt_coe, coe_mk]
+    simp [ha₀, two_inv_lt_one]
 
 end Surreal
 end
