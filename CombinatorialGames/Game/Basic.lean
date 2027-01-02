@@ -51,6 +51,7 @@ namespace Game
 /-- The quotient map from {name}`IGame` into {name}`Game`. -/
 def mk (x : IGame) : Game := Quotient.mk _ x
 theorem mk_eq_mk {x y : IGame} : mk x = mk y ↔ x ≈ y := Quotient.eq
+theorem mk_surjective : Function.Surjective mk := Quotient.mk_surjective
 
 alias ⟨_, mk_eq⟩ := mk_eq_mk
 

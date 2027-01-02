@@ -160,6 +160,8 @@ namespace Surreal
 /-- The quotient map from the subtype of numeric {name}`IGame`s into {name}`Game`. -/
 def mk (x : IGame) [h : Numeric x] : Surreal := Quotient.mk _ ⟨x, h⟩
 theorem mk_eq_mk {x y : IGame} [Numeric x] [Numeric y] : mk x = mk y ↔ x ≈ y := Quotient.eq
+theorem mk_surjective : Function.Surjective (fun x : Subtype Numeric ↦ mk x.val) :=
+  Quotient.mk_surjective
 
 alias ⟨_, mk_eq⟩ := mk_eq_mk
 

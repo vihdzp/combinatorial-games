@@ -7,6 +7,7 @@ public import CombinatorialGames.Counterexamples.TinyOrder
 public import CombinatorialGames.Game.Basic
 public import CombinatorialGames.Game.Birthday
 public import CombinatorialGames.Game.Canonical
+public import CombinatorialGames.Game.Cardinal
 public import CombinatorialGames.Game.Classes
 public import CombinatorialGames.Game.Confusion
 public import CombinatorialGames.Game.Functor
@@ -56,6 +57,7 @@ public import CombinatorialGames.Surreal.Basic
 public import CombinatorialGames.Surreal.Birthday.Basic
 public import CombinatorialGames.Surreal.Birthday.Cut
 public import CombinatorialGames.Surreal.Birthday.Dyadic
+public import CombinatorialGames.Surreal.Cardinal
 public import CombinatorialGames.Surreal.Cut.Basic
 public import CombinatorialGames.Surreal.Cut.Infty
 public import CombinatorialGames.Surreal.Division
