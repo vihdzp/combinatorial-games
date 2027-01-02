@@ -619,6 +619,7 @@ theorem support_mul_subset {x y : Surreal} : support (x * y) ⊆ support x + sup
 
 /-! ### Antidiagonal -/
 
+/-- A convenience instance to avoid opening the `Classical` namespace everywhere. -/
 instance (x : Surreal) : DecidablePred (· ∈ x.support) := Classical.decPred _
 
 /--
