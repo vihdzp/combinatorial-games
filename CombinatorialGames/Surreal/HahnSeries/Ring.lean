@@ -617,6 +617,10 @@ theorem support_mul_subset {x y : Surreal} : support (x * y) ⊆ support x + sup
   rw [support_toSurreal]
   exact HahnSeries.support_mul_subset
 
+/-! ### Antidiagonal -/
+
+instance (x : Surreal) : DecidablePred (· ∈ x.support) := Classical.decPred _
+
 /--
 `Surreal.antidiagonal x y i` is the set of all pairs in the supports of `x` and `y`
 that add to `i`. By the well-ordering condition, this is a finite set.
@@ -635,45 +639,49 @@ theorem antidiagonal_zero_left (x i : Surreal) : antidiagonal 0 x i = ∅ := by 
 @[simp]
 theorem antidiagonal_zero_right (x i : Surreal) : antidiagonal x 0 i = ∅ := by aesop
 
-open Classical in
 theorem antidiagonal_realCast_left {r : ℝ} (hr : r ≠ 0) (x i : Surreal)
     : antidiagonal r x i = if i ∈ x.support then {(0, i)} else ∅ := by
   aesop
 
-open Classical in
 theorem antidiagonal_realCast_right {r : ℝ} (hr : r ≠ 0) (x i : Surreal)
     : antidiagonal x r i = if i ∈ x.support then {(i, 0)} else ∅ := by
   aesop
 
-open Classical in
 theorem antidiagonal_ratCast_left {q : ℚ} (hq : q ≠ 0) (x i : Surreal)
     : antidiagonal q x i = if i ∈ x.support then {(0, i)} else ∅ := by
   simpa using antidiagonal_realCast_left (r := q) (mod_cast hq) x i
 
-open Classical in
 theorem antidiagonal_ratCast_right {q : ℚ} (hq : q ≠ 0) (x i : Surreal)
     : antidiagonal x q i = if i ∈ x.support then {(i, 0)} else ∅ := by
   simpa using antidiagonal_realCast_right (r := q) (mod_cast hq) x i
 
-open Classical in
 theorem antidiagonal_intCast_left {n : ℤ} (hn : n ≠ 0) (x i : Surreal)
     : antidiagonal n x i = if i ∈ x.support then {(0, i)} else ∅ := by
   simpa using antidiagonal_realCast_left (r := n) (mod_cast hn) x i
 
-open Classical in
 theorem antidiagonal_intCast_right {n : ℤ} (hn : n ≠ 0) (x i : Surreal)
     : antidiagonal x n i = if i ∈ x.support then {(i, 0)} else ∅ := by
   simpa using antidiagonal_realCast_right (r := n) (mod_cast hn) x i
 
-open Classical in
 theorem antidiagonal_natCast_left {n : ℕ} (hn : n ≠ 0) (x i : Surreal)
     : antidiagonal n x i = if i ∈ x.support then {(0, i)} else ∅ := by
   simpa using antidiagonal_realCast_left (r := n) (mod_cast hn) x i
 
-open Classical in
 theorem antidiagonal_natCast_right {n : ℕ} (hn : n ≠ 0) (x i : Surreal)
     : antidiagonal x n i = if i ∈ x.support then {(i, 0)} else ∅ := by
   simpa using antidiagonal_realCast_right (r := n) (mod_cast hn) x i
+
+@[aesop simp]
+theorem antidiagonal_wpow_left (x i j : Surreal)
+    : antidiagonal (ω^ i) x j = if j - i ∈ x.support then {(i, j - i)} else ∅ := by
+  aesop
+
+@[aesop simp]
+theorem antidiagonal_wpow_right (x i j : Surreal)
+    : antidiagonal x (ω^ i) j = if j - i ∈ x.support then {(j - i, i)} else ∅ := by
+  aesop
+
+/-! ### Coefficients of multiplication -/
 
 theorem coeff_mul (x y i : Surreal)
     : (x * y).coeff i = ∑ ij ∈ antidiagonal x y i, x.coeff ij.1 * y.coeff ij.2 := by
@@ -727,6 +735,15 @@ theorem coeff_natCast_mul (n : ℕ) (x i : Surreal) : (n * x).coeff i = n * x.co
 @[simp]
 theorem coeff_mul_natCast (n : ℕ) (x i : Surreal) : (x * n).coeff i = x.coeff i * n := by
   simpa using coeff_mul_realCast n x i
+
+@[simp]
+theorem coeff_wpow_mul (x i j : Surreal) : (ω^ i * x).coeff j = x.coeff (j - i) := by
+  rw [coeff_mul]
+  aesop
+
+@[simp]
+theorem coeff_mul_wpow (x i j : Surreal) : (x * ω^ i).coeff j = x.coeff (j - i) := by
+  rw [mul_comm, coeff_wpow_mul]
 
 end Surreal
 end
