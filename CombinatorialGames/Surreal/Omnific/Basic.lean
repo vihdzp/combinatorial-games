@@ -273,12 +273,20 @@ def Omnific.coeOrderRingHom : Omnific →+*o Surreal where
   map_mul' x y := by rfl
   monotone' _ _ h := by exact h
 
+instance : Algebra Omnific Surreal := Omnific.coeOrderRingHom.toAlgebra
+
+@[simp]
+theorem Omnific.algebraMap_def : algebraMap Omnific Surreal = Omnific.coeOrderRingHom.toRingHom :=
+  rfl
+
 @[simp, norm_cast]
 theorem Omnific.coe_zero : ((0 : Omnific) : Surreal) = 0 := (rfl)
 @[simp, norm_cast]
 theorem Omnific.coe_one : ((1 : Omnific) : Surreal) = 1 := (rfl)
 @[simp, norm_cast]
 theorem Omnific.coe_natCast (n : ℕ) : ((n : Omnific) : Surreal) = n := (rfl)
+@[simp]
+theorem Omnific.coe_ofNat (n : ℕ) [n.AtLeastTwo] : ((ofNat(n) : Omnific) : Surreal) = n := (rfl)
 @[simp, norm_cast]
 theorem Omnific.coe_intCast (n : ℤ) : ((n : Omnific) : Surreal) = n := (rfl)
 @[simp, norm_cast]

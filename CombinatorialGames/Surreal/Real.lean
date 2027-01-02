@@ -637,6 +637,10 @@ def toSurrealRingHom : ℝ →+*o Surreal where
   map_mul' := toSurreal_mul
   monotone' := toSurrealEmbedding.monotone
 
+@[simp, norm_cast]
+theorem toSurreal_pow (x : ℝ) (n : ℕ) : (x ^ n : ℝ) = (x ^ n : Surreal) :=
+  toSurrealRingHom.map_pow x n
+
 instance : Algebra ℝ Surreal := Real.toSurrealRingHom.toAlgebra
 
 instance : IsOrderedModule ℝ Surreal where
